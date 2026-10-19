@@ -222,7 +222,7 @@ class VectorDB:
             # ── Fix 5: Keyword fallback — ensure schema chunks exist for
             #    tables mentioned in fewshot SQL results ───────────────────
             schema_hits = _ensure_fewshot_tables_in_schema(
-                self, fewshot_hits, schema_hits
+                self, fewshot_hits, schema_hits, department=department
             )
 
             # Few-shot examples first (highest semantic signal),
@@ -291,6 +291,7 @@ def _ensure_fewshot_tables_in_schema(
     vdb: 'VectorDB',
     fewshot_hits: List[Dict],
     schema_hits: List[Dict],
+    department: str | None = None,
 ) -> List[Dict]:
     """Fix 5: Keyword fallback — if fewshot SQL mentions tables that are not
     in the schema results, pull them from Milvus by scalar filter so the LLM
@@ -303,22 +304,27 @@ def _ensure_fewshot_tables_in_schema(
     for fs in fewshot_hits:
         sql = fs.get("raw_ddl", "")
         for match in re.findall(
-            r'(?:ap_citizen360)\.(\w+)', sql
+            r'(?:ap_citizen360|pensionap_mdf_schema|pension)\.(\w+)', sql, re.IGNORECASE
         ):
-            mentioned_tables.add(match)
+            mentioned_tables.add(match.lower())
 
     # Check which ones are already in schema results
-    existing_tables = {h["table_name"] for h in schema_hits}
+    existing_tables = {h["table_name"].lower() for h in schema_hits}
     missing_tables = mentioned_tables - existing_tables
 
     if not missing_tables:
         return schema_hits
 
-    # Query Milvus for the missing tables by scalar filter
+    # Query Milvus for the missing tables by scalar filter scoped to department
     try:
-        filter_expr = "table_name in [{}]".format(
+        table_filter = "table_name in [{}]".format(
             ", ".join(f'"{t}"' for t in missing_tables)
         )
+        if department and department != "all":
+            filter_expr = f'database_name == "{department}" and {table_filter}'
+        else:
+            filter_expr = table_filter
+
         extra = vdb.client.query(
             collection_name=vdb.collection,
             filter=filter_expr,
@@ -337,8 +343,9 @@ def _ensure_fewshot_tables_in_schema(
             })
         if extra:
             logger.info(
-                "_ensure_fewshot_tables_in_schema: backfilled %d table(s): %s",
+                "_ensure_fewshot_tables_in_schema: backfilled %d table(s) (dept=%s): %s",
                 len(extra),
+                department,
                 [r["table_name"] for r in extra],
             )
     except Exception as e:
@@ -477,11 +484,11 @@ def get_column_values(table: str, column: str) -> str:
     import yaml
     from pathlib import Path
     
-    # Locate the YAML file for this table
-    yaml_dir = Path(__file__).parent.parent / "schema" / "curated_datamodels" / "tables"
-    # The table might be passed as ap_citizen360.dim_student or just dim_student
-    table_name = table.split(".")[-1]
-    yaml_files = list(yaml_dir.rglob(f"{table_name}.yaml"))
+    # Locate the YAML file for this table across all schema directories (curated_datamodels, pension, etc.)
+    schema_root = Path(__file__).parent.parent / "schema"
+    # The table might be passed as ap_citizen360.dim_student, pensionap_mdf_schema.monthly_additions, or just monthly_additions
+    table_name = table.split(".")[-1].lower()
+    yaml_files = [f for f in schema_root.rglob("*.yaml") if f.stem.lower() == table_name]
     
     if not yaml_files:
         return f"Could not find schema definition for table '{table}'."

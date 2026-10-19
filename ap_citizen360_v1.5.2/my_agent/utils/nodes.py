@@ -104,6 +104,8 @@ else:
 
     _CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "qwen3.5:9b")
     _REASONING = os.getenv("OLLAMA_REASONING", "false").strip().lower() in ("true", "1", "yes")
+    _NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
+    _MAX_TOKENS = int(os.getenv("OLLAMA_NUM_PREDICT", "1024"))
     print(f"ChatOllama model: {_CHAT_MODEL}  |  thinking={'on' if _REASONING else 'off'}")
 
     _base_model = ChatOllama(
@@ -111,8 +113,8 @@ else:
         temperature=0,
         reasoning=_REASONING,
         base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
-        num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "4096")),
-        num_predict=int(os.getenv("OLLAMA_NUM_PREDICT", "512")),
+        num_ctx=_NUM_CTX,
+        num_predict=_MAX_TOKENS,
     )
     _model_with_tools = None
 
@@ -182,6 +184,34 @@ STRICT RULES — follow every rule without exception:
 
 if not _REASONING:
     SYSTEM_PROMPT += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+
+
+def _get_system_prompt(department: str | None = None) -> str:
+    dept = (department or "").lower()
+    if dept == "pension":
+        dialect_hint = "The database is Impala/Hive/pensionap_mdf_schema - prefix table names as specified in the retrieved DDLs (e.g. `pensionap_mdf_schema.MONTHLY_ADDITIONS`)." if _HIVE_ENABLED else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
+        prompt = f"""You are a data assistant for the Andhra Pradesh NTR Pension (pensionap_mdf_schema) data model.
+
+Available tools:
+- retrive_schema_rag: retrieve curated pension table DDL, schema, columns, and rules when you need schema context.
+- execute_sql: execute read-only SELECT queries against the pension database.
+- get_column_values: look up known distinct values for a specific table column (e.g. district names, mandal names, pension scheme types). Use this INSTEAD of running SELECT DISTINCT queries.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about pension counts, totals, lists, additions, deletions, disbursements, or averages — you MUST call execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
+3. {dialect_hint}
+4. BEFORE using any filter value in a WHERE clause (like district name, mandal name, or scheme type), verify the spelling by calling get_column_values.
+5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+6. NEVER answer without calling execute_sql for data questions.
+7. After execute_sql returns rows, summarize the result in plain language.
+8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like uid_no, mobile_number, mobile_num, pensionid, pension_id, name, relation_name must appear using their exact original column name.
+9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question, inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+"""
+        if not _REASONING:
+            prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+        return prompt
+    return SYSTEM_PROMPT
 
 
 
@@ -602,7 +632,8 @@ def llm_node(state: AgentState) -> dict:
     # Prune older turns if history exceeds the context budget (~4 chars per token)
     context_budget = _NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_NUM_CTX", "16384"))
     clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
-    system_message = SystemMessage(content=SYSTEM_PROMPT)
+    target_dept = state.get("department") or "ap_citizen360"
+    system_message = SystemMessage(content=_get_system_prompt(target_dept))
     messages_for_llm = [system_message] + clean_history
 
     rag_results = _tool_messages(history, "retrive_schema_rag")
@@ -768,6 +799,14 @@ def llm_node(state: AgentState) -> dict:
                 )
             # Recalculate increment after stripping
             rag_increment = 0
+
+    if getattr(response, "tool_calls", None):
+        for tc in response.tool_calls:
+            if tc.get("name") in ("retrive_schema_rag", "search_exact_fewshot"):
+                if not tc.get("args"):
+                    tc["args"] = {}
+                if "department" not in tc["args"] or not tc["args"]["department"]:
+                    tc["args"]["department"] = target_dept
 
     if response.content and not _REASONING:
         response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()

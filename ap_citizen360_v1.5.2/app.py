@@ -47,10 +47,46 @@ from fastapi import Request
 from auth_check import validate_issuer, safe_decode_jwt
 
 
-def extract_jwt_payload_from_request(request: Request) -> Optional[dict]:
+def extract_cfms_id_from_payload(payload: Optional[dict]) -> Optional[str]:
+    """
+    Extract unique user identifier strictly from CFMS ID claims.
+    Supported variations: cfmsId, cfms_id, cmfs_id, cmfsId, CFMSID, CFMS_ID.
+    DO NOT fall back to other claims (preferred_username, userId, sub, etc.) as the unique id.
+    """
+    if not payload or not isinstance(payload, dict):
+        return None
+    for key in ("cfmsId", "cfms_id", "cmfs_id", "cmfsId", "CFMSID", "CFMS_ID", "cfmsID"):
+        val = payload.get(key)
+        if val is not None and str(val).strip():
+            return str(val).strip()
+    return None
+
+
+def extract_display_name_from_payload(payload: Optional[dict], fallback: str = "User") -> str:
+    """
+    Extract user display name strictly prioritizing 'name' (e.g. "name": "Kishore").
+    """
+    if not payload or not isinstance(payload, dict):
+        return fallback
+    val = payload.get("name")
+    if val is not None and str(val).strip():
+        return str(val).strip()
+    for key in ("displayName", "fullName", "full_name", "preferred_username", "userName"):
+        val = payload.get(key)
+        if val is not None and str(val).strip():
+            return str(val).strip()
+    return fallback
+
+
+def extract_jwt_payload_from_request(request: Request, body_token: Optional[str] = None) -> Optional[dict]:
     """Extract and decode SSO JWT token claims without enforcing issuer verification."""
     if hasattr(request.state, "token_payload") and request.state.token_payload:
         return request.state.token_payload
+
+    if body_token:
+        payload = safe_decode_jwt(body_token)
+        if payload:
+            return payload
 
     auth = request.headers.get("Authorization")
     if auth and auth.startswith("Bearer "):
@@ -58,7 +94,12 @@ def extract_jwt_payload_from_request(request: Request) -> Optional[dict]:
         if payload:
             return payload
 
-    tok = request.query_params.get("token") or request.query_params.get("jwt") or request.query_params.get("authToken")
+    tok = (
+        request.query_params.get("token")
+        or request.query_params.get("jwt")
+        or request.query_params.get("authToken")
+        or request.headers.get("X-Auth-Token")
+    )
     if tok:
         payload = safe_decode_jwt(tok)
         if payload:
@@ -243,6 +284,9 @@ class AskRequest(BaseModel):
     chart_type: str | None = Field(default=None, description="Type of chart (e.g., 'bar', 'line', 'pie', 'scatter') for 'chart' action.")
     data: list[dict[str, Any]] | None = Field(default=None, description="Data to be plotted for 'chart' action.")
     username: str = Field(default="user", description="Required username to scope the chat history.")
+    cfmsId: str | None = Field(default=None, description="CFMS ID unique identifier.")
+    cfms_id: str | None = Field(default=None, description="CFMS ID unique identifier.")
+    token: str | None = Field(default=None, description="Optional SSO JWT token.")
     limit: int | None = Field(default=-1, description="Optional limit for suggestion count (-1 returns all).")
     layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_citizen360', 'schema_pension'")
     department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', etc.")
@@ -1217,56 +1261,26 @@ async def admin_change_password(request: Request):
 # 3. Server-Driven UI (SDUI) Configuration Endpoint
 
 @app.get("/api/sdui/config")
-async def get_sdui_config(username: str = Query(default="user")):
-    """Returns effective user privileges & frontend feature gates based on RBAC hierarchy."""
-    return rbac_manager.get_user_sdui_config(username)
-
-
-@app.get("/api/schema/meta")
-def get_canonical_schema_meta(request: Request, username: str = Query(default="user")):
-    """Retrieve database version and canonical schema metadata (RBAC protected)."""
-    if not rbac_manager.check_user_privilege(username, "about_section"):
-        raise HTTPException(
-            status_code=403,
-            detail="Access Denied: Canonical Schema and About Section documentation is restricted for your role."
-        )
-    return get_schema_metadata()
-
-
-@app.get("/api/schema")
-def get_canonical_schema_data(request: Request, username: str = Query(default="user")):
-    """Retrieve full sanitized canonical schema definition (RBAC protected)."""
-    if not rbac_manager.check_user_privilege(username, "about_section"):
-        raise HTTPException(
-            status_code=403,
-            detail="Access Denied: Canonical Schema and About Section documentation is restricted for your role."
-        )
-    return get_canonical_schema()
-
-
-# 3. Server-Driven UI (SDUI) Configuration Endpoint
-
-@app.get("/api/sdui/config")
 async def get_sdui_config(
     request: Request,
     username: Optional[str] = Query(default=None),
     userId: Optional[str] = Query(default=None),
     user_id: Optional[str] = Query(default=None),
+    cfmsId: Optional[str] = Query(default=None),
+    cfms_id: Optional[str] = Query(default=None),
 ):
     """Returns effective user privileges & frontend feature gates based on RBAC hierarchy."""
     token_payload = extract_jwt_payload_from_request(request)
-    resolved_user = username or userId or user_id
-    if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
-        if token_payload:
-            resolved_user = str(
-                token_payload.get("preferred_username")
-                or token_payload.get("userId")
-                or token_payload.get("sub")
-                or token_payload.get("cfms_id")
-                or "user"
-            ).strip()
-        else:
+    
+    # Priority: token's cfms_id / cfmsId is strictly the unique username (do not take others)
+    token_cfms = extract_cfms_id_from_payload(token_payload)
+    if token_cfms:
+        resolved_user = token_cfms
+    else:
+        resolved_user = cfmsId or cfms_id or username or userId or user_id
+        if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
             resolved_user = "user"
+
     return rbac_manager.get_user_sdui_config(resolved_user, token_payload=token_payload)
 
 
@@ -1274,17 +1288,16 @@ async def get_sdui_config(
 @validate_issuer
 async def ask(payload: AskRequest, request: Request):
     action = payload.action or "ask"
-    username = payload.username or "user"
-    token_payload = extract_jwt_payload_from_request(request)
-    if token_payload and (not username or username.lower() in ("user", "undefined", "null")):
-        token_uid = str(
-            token_payload.get("preferred_username")
-            or token_payload.get("userId")
-            or token_payload.get("sub")
-            or token_payload.get("cfms_id")
-            or "user"
-        ).strip()
-        username = token_uid
+    token_payload = extract_jwt_payload_from_request(request, body_token=payload.token)
+
+    # Strictly verify/decode token and extract unique username: cfmsId / cfms_id only (do not take others)
+    token_cfms = extract_cfms_id_from_payload(token_payload)
+    if token_cfms:
+        username = token_cfms
+    else:
+        username = payload.cfmsId or payload.cfms_id or payload.username or "user"
+        if not username or username.lower() in ("user", "undefined", "null"):
+            username = "user"
 
     # Auto-register user with Default Role and save decoded SSO token properties
     rbac_manager.auto_register_or_update_user(username, token_payload=token_payload)
@@ -1886,6 +1899,17 @@ class WebSocketSessionHandler:
         self.websocket = websocket
         self._send_lock = asyncio.Lock()
         self._active_tasks: dict[str, asyncio.Task] = {}
+        # Pre-extract token from websocket query parameters or headers
+        tok = (
+            websocket.query_params.get("token")
+            or websocket.query_params.get("jwt")
+            or websocket.query_params.get("authToken")
+            or websocket.headers.get("X-Auth-Token")
+        )
+        auth = websocket.headers.get("Authorization")
+        if auth and auth.startswith("Bearer "):
+            tok = auth.replace("Bearer ", "").strip()
+        self.conn_token_payload = safe_decode_jwt(tok) if tok else None
 
     async def send_json(self, payload: dict[str, Any]) -> None:
         """Thread-safe and coroutine-safe JSON frame sender with universal serialization support."""
@@ -1912,7 +1936,25 @@ class WebSocketSessionHandler:
 
         action = str(payload.get("action", "")).strip()
         request_id = payload.get("request_id") or f"req_{uuid.uuid4().hex[:12]}"
-        username = payload.get("username", "user")
+        
+        # Check token in message frame or connection
+        msg_tok = payload.get("token") or payload.get("jwt") or payload.get("authToken")
+        frame_token_payload = safe_decode_jwt(msg_tok) if msg_tok else None
+        token_payload = frame_token_payload or self.conn_token_payload
+
+        token_cfms = extract_cfms_id_from_payload(token_payload)
+        if token_cfms:
+            username = token_cfms
+        else:
+            username = payload.get("cfmsId") or payload.get("cfms_id") or payload.get("username", "user")
+            if not username or str(username).lower() in ("user", "undefined", "null"):
+                username = "user"
+        username = str(username).strip()
+
+        # Auto-register / sync user with token payload if available
+        if token_payload:
+            rbac_manager.auto_register_or_update_user(username, token_payload=token_payload)
+
         client_ip = extract_client_ip(self.websocket)
         set_current_client_ip(client_ip)
         set_current_user(username)
@@ -1920,13 +1962,13 @@ class WebSocketSessionHandler:
         # Spawn task to allow concurrent message processing (e.g. ws_cancel, ws_ping during ws_ask)
         task_name = f"ws_task_{request_id}"
         task = asyncio.create_task(
-            self._dispatch_action(action, payload, request_id, username),
+            self._dispatch_action(action, payload, request_id, username, token_payload=token_payload),
             name=task_name
         )
         self._active_tasks[request_id] = task
         task.add_done_callback(lambda t: self._active_tasks.pop(request_id, None))
 
-    async def _dispatch_action(self, action: str, payload: dict[str, Any], request_id: str, username: str) -> None:
+    async def _dispatch_action(self, action: str, payload: dict[str, Any], request_id: str, username: str, token_payload: Optional[dict] = None) -> None:
         client_ip = extract_client_ip(self.websocket)
         set_current_client_ip(client_ip)
         set_current_user(username)
@@ -1974,7 +2016,7 @@ class WebSocketSessionHandler:
                     "action": action,
                     "request_id": request_id,
                     "status": "success",
-                    "data": rbac_manager.get_user_sdui_config(username)
+                    "data": rbac_manager.get_user_sdui_config(username, token_payload=token_payload)
                 })
 
             # 2d. Logs (WebSocket Live Log Streaming with TOTP Auth)

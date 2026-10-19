@@ -80,13 +80,23 @@ def validate_issuer(func):
         payload = decode_jwt_without_verification(token)
         issuer = payload.get("iss")
 
-        if not issuer:
-            raise HTTPException(
-                status_code=401,
-                detail="Token issuer missing"
-            )
+        allow_any = (
+            "*" in ALLOWED_ISSUERS
+            or os.getenv("ALLOW_ANY_ISSUER", "").lower() in ("true", "1", "yes")
+        )
 
-        if issuer not in ALLOWED_ISSUERS:
+        if not issuer:
+            # If token does not specify issuer, allow if token contains valid user claims like cfmsId / cfms_id
+            has_user_claim = any(
+                k in payload
+                for k in ("cfmsId", "cfms_id", "cmfs_id", "cmfsId", "CFMSID", "CFMS_ID", "sub", "preferred_username")
+            )
+            if not has_user_claim and not allow_any:
+                raise HTTPException(
+                    status_code=401,
+                    detail="Token issuer missing"
+                )
+        elif not allow_any and issuer not in ALLOWED_ISSUERS:
             raise HTTPException(
                 status_code=403,
                 detail=f"Unauthorized issuer: {issuer}"

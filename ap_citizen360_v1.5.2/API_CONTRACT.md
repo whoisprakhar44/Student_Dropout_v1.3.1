@@ -377,34 +377,45 @@ Response:
 
 Retrieves the effective Role-Based Access Control (RBAC) and Server-Driven UI (SDUI) governance flags for a given user. Checks user assignment, role privileges, and universal master kill-switch status.
 
-Request (POST /ask):
+#### User Identity & Token Verification Contract
+- **Unique Username / User ID**: When verifying and decoding JWT tokens, the unique user identifier is strictly `cfmsId` (accepts `cfms_id`, `cmfs_id`, `cmfsId`, `CFMSID`). Other claims (such as `preferred_username`, `userId`, `sub`, etc.) are **not** used as the unique identifier.
+- **Display Name**: Display name is strictly resolved from `name` (e.g. `"name": "Kishore"`).
+- All chat history sessions, RBAC directory entries, and activity logs are mapped to the unique `cfmsId`.
+
+Request (POST /ask with Bearer token or payload token):
 ```json
 {
   "action": "sdui_config",
-  "username": "analyst"
+  "username": "10023456",
+  "cfmsId": "10023456"
 }
 ```
 
 Or via direct HTTP GET:
 ```http
-GET /api/sdui/config?username=analyst
+GET /api/sdui/config?cfmsId=10023456&username=10023456
+Authorization: Bearer <SSO_JWT_TOKEN>
 ```
 
 Response:
 ```json
 {
   "status": "success",
-  "username": "analyst",
-  "role": "Data Analyst",
-  "is_active": true,
-  "isSchemaEnabled": true,
-  "showAboutSection": true,
-  "allowTableExport": true,
-  "allowCsvExport": true,
-  "allowExcelExport": true,
-  "allowCopyTable": true,
-  "copyProtection": false,
-  "devToolsProtection": false,
+  "username": "10023456",
+  "cfmsId": "10023456",
+  "cfms_id": "10023456",
+  "name": "Kishore",
+  "display_name": "Kishore",
+  "role": "Citizen Viewer",
+  "is_active": 1,
+  "isSchemaEnabled": false,
+  "showAboutSection": false,
+  "allowTableExport": false,
+  "allowCsvExport": false,
+  "allowExcelExport": false,
+  "allowCopyTable": false,
+  "copyProtection": true,
+  "devToolsProtection": true,
   "universal_overrides": {
     "schema_layer": true,
     "about_section": true,

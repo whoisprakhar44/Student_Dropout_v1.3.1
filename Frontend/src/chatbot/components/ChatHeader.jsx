@@ -4,7 +4,7 @@ import { useChatbot } from '../hooks/useChatbot';
 import { DEFAULT_BOT_INFO, WS_CONNECTION_STATUS } from '../constants/chatbotConstants';
 
 export const ChatHeader = ({ isFullscreen = false, onToggleSidebar = null }) => {
-  const { closeChat, toggleFullscreen, clearChat, connectionStatus, isConnected, activeLayer, isUserActive, userDisplayName, username } = useChatbot();
+  const { closeChat, toggleFullscreen, clearChat, connectionStatus, isConnected, activeLayer, activeDepartment, isUserActive, userDisplayName, username } = useChatbot();
 
   const getStatusLabel = () => {
     switch (connectionStatus) {
@@ -42,7 +42,7 @@ export const ChatHeader = ({ isFullscreen = false, onToggleSidebar = null }) => 
             <span className="cb-bot-name">{DEFAULT_BOT_INFO.name}</span>
             {isSchema && (
               <span className="cb-header-layer-badge schema" title="Active Layer: Relational Schema Exploration">
-                Schema
+                {activeDepartment === 'pension' ? 'Schema (Pension)' : 'Schema'}
               </span>
             )}
             {userDisplayName && (

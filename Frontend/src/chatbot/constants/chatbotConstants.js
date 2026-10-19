@@ -7,24 +7,26 @@ export const CHAT_LAYERS = {
 
 export const SCHEMA_DEPARTMENTS = [
   {
-    id: 'ap_citizen360',
-    key: 'schema_citizen360',
-    layer: 'schema_citizen360',
-    name: 'Citizen 360',
-    shortName: 'Citizen 360',
-    description: 'AP Citizen 360 schema models, demographics and welfare tables',
-    badge: 'Citizen',
-    color: '#7c3aed'
-  },
-  {
     id: 'pension',
     key: 'schema_pension',
-    layer: 'schema_pension',
+    layer: 'schema',
     name: 'Pension',
     shortName: 'Pension',
-    description: 'Pension beneficiaries, disbursement records and scheme registry',
-    badge: 'Pension',
-    color: '#0284c7'
+    description: 'NTR Pension beneficiaries, monthly additions, unpaid records & transactions',
+    badge: 'Pension Data',
+    color: '#0284c7',
+    available: true,
+  },
+  {
+    id: 'ap_citizen360',
+    key: 'schema_citizen360',
+    layer: 'schema',
+    name: 'AP Citizen 360',
+    shortName: 'Citizen 360',
+    description: 'AP Citizen 360 schema models, demographics, land & welfare schemes',
+    badge: 'Citizen Data',
+    color: '#7c3aed',
+    available: true,
   }
 ];
 
@@ -151,6 +153,21 @@ export const WELCOME_FAQ_QUESTIONS = [
   'What is the total annual benefit for active scheme enrollments?',
   'Show welfare disbursements grouped by department.',
   'How many beneficiaries are currently enrolled in education schemes?'
+];
+
+export const INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_pension_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! 🔍 Welcome to NTR Pension Schema Mode.\nAsk questions directly about NTR Pension tables (`MONTHLY_ADDITIONS`, `UNPAID_PENSIONERS_DETAILS`, `MONTHLY_DELETIONS`, `SSP_REALTIME_TRANSACTIONS`, `PAYORDER_INFO_GSWS`), pensioner counts, disbursements, or district breakdowns.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS = [
+  'How many pensioners were added in each district?',
+  'Count the newly added pensioners grouped by gender.',
+  'What is the total monthly amount for new pensioners in Chittoor district?',
+  'Show the top 5 mandals with highest added pensioners.',
+  'Count unpaid pensioners grouped by scheme type in each district.'
 ];
 
 export const WELCOME_SCHEMA_FAQ_QUESTIONS = [

@@ -1,0 +1,606 @@
+database: pension
+table: monthly_additions
+department: pension
+description: Pensioners newly added to the NTR pension scheme in a given month.
+  One row per newly sanctioned pensioner, carrying the secretariat, scheme type,
+  monthly amount and demographic details. Used for month-on-month addition tracking
+  and scheme growth dashboards.
+source_file: NTR_Pension_DDL.txt
+raw_ddl: |
+  CREATE TABLE dbo.MONTHLY_ADDITIONS (
+      DISTRICT nvarchar(255),
+      MANDAL nvarchar(255),
+      SECRETARIAT_CODE varchar(255),
+      SECRETARIAT_NAME varchar(255),
+      PENSIONID bigint,
+      UID_NO nvarchar(255),
+      NAME nvarchar(255),
+      RELATION_NAME nvarchar(255),
+      TYPENAME varchar(255),
+      MONTH_AMT int,
+      AGE int,
+      GENDER varchar(255),
+      CASTE nvarchar(255),
+      CORPORATION varchar(255),
+      MOBILE_NUMBER varchar(255),
+      ROOBACKFLAG varchar(255),
+      PO_NUMBER varchar(255),
+      DATA_INSERTED_DATE datetime
+  )
+columns:
+- name: DISTRICT
+  type: STRING
+  nullable: true
+  description: 'District name where the pensioner resides. [Value Examples: ''CHITTOOR'',
+    ''SRIKAKULAM'', ''SRI POTTI SRIRAMULU NELLORE'', ''VIZIANAGARAM'', ''PALNADU'',
+    ''TIRUPATI'']'
+  distinct:
+  - CHITTOOR
+  - SRIKAKULAM
+  - SRI POTTI SRIRAMULU NELLORE
+  - VIZIANAGARAM
+  - PALNADU
+  - TIRUPATI
+  - PRAKASAM
+  - KAKINADA
+  - GUNTUR
+  - ANAKAPALLI
+  - ELURU
+  - SRI SATHYA SAI
+  - ANANTHAPURAMU
+  - DR.B.R. AMBEDKAR KONASEEMA
+  - YSR KADAPA
+  - EAST GODAVARI
+  - NTR
+  - WEST GODAVARI
+  - KRISHNA
+  - BAPATLA
+  - ANNAMAYYA
+  - KURNOOL
+  - NANDYAL
+  - VISAKHAPATNAM
+  - PARVATHIPURAM MANYAM
+  - ALLURI SITHARAMA RAJU
+  - MARKAPURAM
+  - POLAVARAM
+- name: MANDAL
+  type: STRING
+  nullable: true
+  description: 'Mandal name within the district. [Value Examples: ''Vijayawada (urban)'',
+    ''KUPPAM'', ''Guntur Municipal Corporation'', ''Nellore (urban)'', ''RAMA KUPPAM'',
+    ''Kurnool (urban)'']'
+  distinct:
+  - Vijayawada (urban)
+  - KUPPAM
+  - Guntur Municipal Corporation
+  - Nellore (urban)
+  - RAMA KUPPAM
+  - Kurnool (urban)
+  - SANTHI PURAM
+  - Kadapa (urban)
+  - Kakinada (urban)
+  - Eluru (urban)
+  - Rajahmundry (urban)
+  - Thullur
+  - Seethanagaram
+  - Zone -6 (Gajuwaka)
+  - Vijayanagaram (Urban)
+  - Mangalagiri
+  - GUDI PALLE
+  - Ongole (urban)
+  - Prathipadu
+  - Unguturu
+  - Pamarru
+  - Rajahmundry(rural)
+  - Anantapur (urban)
+  - Nandyal (urban)
+  - Vijayawada Rural
+  - Kakinada (rural)
+  - Zone -5 (Gnanapuram)
+  - Kaviti
+  - Chittoor (muni)
+  - Tirupati (muni)
+  - Gamtyaada
+  - Mylavaram
+  - Anantapur
+  - Atmakur
+  - Rajanagaram
+  - Anakapalli
+  - Machilipatnam (urban)
+  - Tenali Municipality
+  - Etcherla
+  - Veldurthi
+  - Ranastalam
+  - Sompeta
+  - Yelamanchili
+  - Vajrapukothuru
+  - Narasaraopeta
+  - Dharmavaram (urban)
+  - Adoni (urban)
+  - Tuni
+  - MADANAPALLE
+  - Proddatur (urban)
+  - Kothapalli
+  - Srikakulam
+  - Amalapuram
+  - Ponduru
+  - Mandasa
+  - Payakaraopeta
+  - Proddutur
+  - Hindupur (urban)
+  - Ravikamatham
+  - Pedavegi
+  - Sattenapalli
+  - Thondangi
+  - Gudur
+  - Jaggampeta
+  - Gannavaram
+  - Tenali
+  - Chirala
+  - Samalkota
+  - Santabommali
+  - Tadigadapa Municipality
+  - Tadikonda
+  - Regidi Amadalavalasa
+  - I Polavaram
+  - Atchuthapuram
+  - TIRUPATI RURAL
+  - Chodavaram
+  - Bapulapadu
+  - Tadepalligudem
+  - Devarapalle
+  - Gara
+  - S Rayavaram
+  - Butchayyapeta
+  - Narasapuram
+  - Nathavaram
+  - Thallarevu
+  - Katrenikona
+  - Gampalagudem
+  - Zone -2 (Madhuravada)
+  - Kapileswarapuram
+  - Ravulapalem
+  - Peddapuram
+  - VENKATAGIRI KOTA
+  - Kadiam
+  - Karapa
+  - Kondapuram
+  - K Kotapadu
+  - Nakkapalli
+  - Tekkali
+  - Alamuru
+  - P Gannavaram
+  - Korukonda
+  - Marturu
+  - Bobbili
+  - Laveru
+  - Podalakur
+  - Razole
+  - Kotabommali
+  - Saravakota
+  - Ponnur
+  - Mamidikuduru
+  - Naguluppalapadu
+  - Mogalthur
+  - Vatsavai
+  - Bondapalle
+  - Kothapeta
+  - Nagari (muni)
+  - GANGADHARA NELLORE
+  - Ramachandrapuram
+  - Pithapuram
+  - Pusapatirega
+  - Malkipuram
+  - Pathapatnam
+  - BANGARUPALEM
+  - Vetapalem
+  - Kothuru
+  - Srumgavarapukota
+  - Bheemavaram
+  - Gorantla
+  - Nuzvid
+  - Ambajipeta
+  - Kavali (urban)
+  - Agiripalle
+  - Tangutur
+  - Nallajerla
+  - Rompicherla
+  - Srikakulam (urban)
+  - V.madugula
+  - Kirlampudi
+  - Polaki
+  - Madanapalli (muni)
+  - Sakhinetipalli
+  - Nadendla
+  - Balijipeta
+  - Kodur
+  - Chebrolu
+  - Amarapuram
+  - Dattirajeru
+  - Kanchikacherla
+  - Parvathipuram
+  - Bapatla
+  - Anandapuram
+  - Jami
+  - Mandapeta
+  - Pedapudi
+  - Medikonduru
+  - Amaravathi
+  - Veragattam
+  - RENIGUNTA
+  - Makavarapalem
+  - Kanchili
+  - Singarayakonda
+  - YERPEDU
+  - Kurnool
+  - Kajuluru
+  - Atreyapuram
+  - Seethampeta
+  - Repalle
+  - Bhimavaram (urban)
+  - Zone -8 (Pendurthi)
+  - Chandarlapadu
+  - Allavaram
+  - Biccavolu
+  - Banaganapalle
+  - Kothavalasa
+  - Machilipatnam
+  - Palacole
+  - Venkatachalam
+  - Gurazala
+  - Denduluru
+  - Nandigam
+  - Chintalapudi
+  - Jiyyamma Valasa
+  - Jalumuru
+  - G.sigadam
+  - Narasannapeta
+  - Devarapalli
+  - Kaikalur
+  - Kasimkota
+  - SRIKALAHASTI
+  - Rayavaram
+  - Koyyalagudem
+  - Ainavilli
+  - Parchur
+  - PILERU
+  - Cherukupalli
+  - Jaggayyapeta
+  - Therlam
+  - Nagaram
+  - Penuganchiprolu
+  - Achampeta
+- name: SECRETARIAT_CODE
+  type: STRING
+  nullable: true
+  description: Code of the secretariat (ward office) responsible for the pensioner.
+- name: SECRETARIAT_NAME
+  type: STRING
+  nullable: true
+  description: 'Name of the secretariat (ward office). [Value Examples: ''KOTHAPALLI'',
+    ''VENKATAPURAM'', ''UPPALAPADU'', ''ANNAVARAM'', ''KOTHAPETA'', ''DHARMAVARAM'']'
+  distinct:
+  - KOTHAPALLI
+  - VENKATAPURAM
+  - UPPALAPADU
+  - ANNAVARAM
+  - KOTHAPETA
+  - DHARMAVARAM
+  - MACHAVARAM
+  - GANGAVARAM
+  - ANANTHAVARAM
+  - GANDHI NAGAR
+  - KRISHNAPURAM
+  - THIMMAPURAM
+  - GOVINDAPURAM
+  - LAKSHMIPURAM
+  - RAJUPALEM
+  - MITTAPALLI
+  - NARASAPURAM
+  - JAGANNADHAPURAM
+  - VEMAVARAM
+  - VALLURU
+  - RANGAPURAM
+  - KODURU
+  - MALLANURU-1
+  - RAMAPURAM
+  - NARAYANAPURAM
+  - GUDIPADU
+  - VEERNAMALA
+  - INDIRA NAGAR
+  - CHODAVARAM
+  - KOTAPADU
+  - KOTALURU
+  - MANKALDODDI
+  - BETHAPUDI
+  - KENCHANABALLA
+  - SIRIPURAM
+  - GANNAVARAM
+  - PALAVALASA
+  - GANDHINAGAR
+  - KAPAVARAM
+  - MALLAVARAM
+  - KOTTURU
+  - RAVIVALASA
+  - BRAHMANAPALLI
+  - ABAKALADODDI
+  - NADIMURU
+  - GUDIVADA
+  - SINGAVARAM
+  - VELAGAPUDI
+  - KONDURU
+  - KADAPALLE
+  - JARUGU
+  - KARUMANCHI
+  - CHERLOPALLI
+  - PEDAPALEM
+  - PERAVALI
+  - UPPARAPALLI
+  - KONDAPURAM
+  - INDIRANAGAR
+  - MUTHUKUR
+  - KOTCHERLA
+  - DASEGOWNUR
+  - SAMAGUTTAPALLI
+  - DALVAIKOTHAPALLI 1
+  - KUNAVARAM
+  - KODURU1
+  - NARAVA
+  - MALLANURU-2
+  - SRIHARIPURAM
+  - AMUDALAPALLI
+  - CHENNURU
+  - ACHANTA1
+  - MARRIPADU
+  - BHOGAPURAM
+  - LAXMIPURAM
+  - RAMACHANDRAPURAM
+  - JONNALAGADDA
+  - ANIGANURU
+  - GOPAVARAM
+  - KOTHAKOTA
+  - BUKKAPURAM
+  - SEETHARAMPURAM
+  - BURRIPALEM
+  - SANGANAPALLI
+  - GUDEM
+  - RALLABUDUGURU
+  - VENKANNAPALEM
+  - RAMPURAM
+  - AGRAHARAM
+  - SIVARAMAPURAM
+  - POLAVARAM
+  - VENKATAYAPALEM
+  - SETTIPALLI
+  - VENDUGAMPALLI
+  - SANTHI NAGAR
+  - KALLURU
+  - MACHAVARAM2
+  - NELATURU
+  - SIDDAVARAM
+  - LINGAPURAM
+  - PATHAPADU
+  - RAYAVARAM
+  - RAVIPADU
+  - PEDDABADANAWADA
+  - RAMAKUPPAM 1
+  - BHEEMAVARAM
+  - GUDIPUDI
+  - RAMAGIRI
+  - CHOWTAPALLI
+  - MADHAVARAM
+  - KUCHIPUDI
+  - KOTHURU
+  - VANKAYALAPADU
+  - PEDALANKA
+  - LINGALAVALASA
+  - KURAGALLU
+  - YSR NAGAR
+  - POLEPALLI
+  - MATTAM
+  - PEDAPUDI
+  - GANTYADA
+  - GANUGAPENTA
+  - KORRAPADU
+  - GUNJARLAPALLE
+  - ADAVIBUDUGURU
+  - GOTTIPADU
+  - ANIKERA
+  - TANGUTUR
+  - GURRAMPALEM
+  - SARIPALLI
+  - KARLAPALEM
+  - THULLURU - 1
+  - RAMALINGAPURAM
+  - KORLAM
+  - KARLAGATTA
+  - KOLAMADUGU
+  - DONDAPADU
+  - SODIGANIPALLI
+  - PRAGADAVARAM1
+  - BODDAM
+  - PEDDABANGARUNATHAM
+  - VELLATURU
+  - GANAPAVARAM
+  - G.MADAPADU1
+  - RAJAVARAM
+  - RAYAPUDI
+  - KODUR1
+  - BOLLAPALLI
+  - KODIPALLI
+  - CHINTADA
+  - INAVOLU
+  - KESANUPALLI
+  - SIDDARAMPURAM
+  - POTHAVARAM
+  - KANGUNDI 1
+  - PAIPALYAM
+  - THUMMALA
+  - BALLA
+  - GUNTUPALLI
+  - KODURU2
+  - LINGALA
+  - NARASINGAPURAM
+  - NOOLAKUNTA
+  - UPPULURU
+  - SETTIPALLI1
+  - BEGGILIPALLI
+  - UYYALAWADA
+  - AMBEDKAR NAGAR
+  - CHINNARIDODDI
+  - JANGALAPALLI
+  - KUPPAM 4
+  - GORIVIMAKULAPALLE
+  - BAYYAVARAM
+  - GODAVARRU
+  - MANDAPALLI
+  - SOMAVARAM
+  - UTUKUR
+  - BANDARUPALLI
+  - PANDYALAMADUGU
+  - KONDAYAPALEM
+  - CHEEMANAYANAPALLI
+  - YERRABALEM - 1
+  - RAVADA
+  - KOTHAPALLI1
+  - RAMAVARAM
+  - KRISHNADASANAPALLI
+  - ANIMIGANIPALLI
+  - MARUTHI NAGAR
+  - VEMPADU
+  - MARELLA
+  - BUDAWADA
+  - MARRIPUDI
+  - CHINTALACHERUVU
+  - NAGULAVARAM
+  - NADIGADDA
+  - PONNADA1
+  - GANDHI NAGAR-02
+  - KONANKI
+  - VENKATAPALEM
+  - CHANDALURU
+  - DAMARAPALLI
+- name: PENSIONID
+  type: BIGINT
+  nullable: true
+  description: Unique pensioner identifier (Pension ID).
+- name: UID_NO
+  type: STRING
+  nullable: true
+  description: Aadhaar UID number of the pensioner.
+- name: NAME
+  type: STRING
+  nullable: true
+  description: Full name of the pensioner.
+- name: RELATION_NAME
+  type: STRING
+  nullable: true
+  description: Name of the relation (e.g. spouse/parent) for survivor-type pensions.
+- name: TYPENAME
+  type: STRING
+  nullable: true
+  description: 'Pension scheme type name (e.g. old age, widow, disability). [Value
+    Examples: ''Widow'', ''CKDU Private'', ''O.A.P'', ''CKDU GOVT'', ''Disabled'',
+    ''Amaravathi Landless Poor'']'
+  distinct:
+  - Widow
+  - CKDU Private
+  - O.A.P
+  - CKDU GOVT
+  - Disabled
+  - Amaravathi Landless Poor
+  - Kidney, liver and heart transplant
+  - Abhayahastam
+  - Weavers
+  - CKD Serum creatinine of >5mg
+  - Single Women
+  - Multideformity leprosy
+  - Fishermen
+  - CKD Small contracted kidney
+  - Paralysis confining the person to wheel chair or bed
+  - CKD Estimated GFR <15 ml
+  - Bilateral Elephantiasis-Grade 4
+  - Traditional Cobblers
+  - Toddy Tappers
+  - Severe muscular dystrophy cases and accident victims
+  - Dappu Artists
+  - Transgender
+  - DMHO
+  - Thalassemia
+  - Pensions to artists
+  - Sickle Cell disease
+- name: MONTH_AMT
+  type: INT
+  nullable: true
+  description: Monthly pension amount in rupees.
+- name: AGE
+  type: INT
+  nullable: true
+  description: Age of the pensioner in years.
+- name: GENDER
+  type: STRING
+  nullable: true
+  description: 'Gender of the pensioner. [Value Examples: ''FEMALE'', ''MALE'',
+    ''-'', ''TRANSGENDER'']'
+  distinct:
+  - FEMALE
+  - MALE
+  - '-'
+  - TRANSGENDER
+- name: CASTE
+  type: STRING
+  nullable: true
+  description: 'Caste / social category of the pensioner. [Value Examples: ''BC'',
+    ''OC'', ''SC'', ''NA'', ''ST'', ''Minority'']'
+  distinct:
+  - BC
+  - OC
+  - SC
+  - NA
+  - ST
+  - Minority
+  - 'null'
+- name: CORPORATION
+  type: STRING
+  nullable: true
+  description: 'Municipal corporation / urban body the pensioner belongs to, if
+    any. [Value Examples: ''BC'', ''SC'', ''EBC'', ''Kapu'', ''ST'', ''REDDY'']'
+  distinct:
+  - BC
+  - SC
+  - EBC
+  - Kapu
+  - ST
+  - REDDY
+  - MUSLIM
+  - KAPU
+  - Kamma
+  - KAMMA
+  - Vysya
+  - Kshatriya
+  - Brahmin
+  - VYSYA
+  - Reddy
+  - APCRDA
+  - KSHATRIYA
+  - BRAHMIN
+  - CHRISTIAN
+  - Christian
+  - st
+  - kapu
+- name: MOBILE_NUMBER
+  type: STRING
+  nullable: true
+  description: Mobile number of the pensioner.
+- name: ROOBACKFLAG
+  type: STRING
+  nullable: true
+  description: Return-of-cheque / bank-reversal flag for the pensioner.
+- name: PO_NUMBER
+  type: STRING
+  nullable: true
+  description: Pay order number associated with the pensioner.
+- name: DATA_INSERTED_DATE
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when the record was inserted into the table.

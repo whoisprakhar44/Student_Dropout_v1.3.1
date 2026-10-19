@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Plus,
+  ChevronDown,
   Search,
   Trash2,
   Settings,
@@ -153,6 +154,23 @@ export const ChatHistorySidebar = () => {
     };
   }, [showSettings]);
 
+    const [isSchemaDropdownOpen, setIsSchemaDropdownOpen] = useState(false);
+  const schemaDropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (schemaDropdownRef.current && !schemaDropdownRef.current.contains(e.target)) {
+        setIsSchemaDropdownOpen(false);
+      }
+    };
+    if (isSchemaDropdownOpen) {
+      document.addEventListener('mousedown', handleOutsideClick);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [isSchemaDropdownOpen]);
+
   const isSchemaMode = activeLayer === CHAT_LAYERS.SCHEMA;
 
   return (
@@ -177,18 +195,83 @@ export const ChatHistorySidebar = () => {
                 <span>Curated</span>
               </button>
 
-              <button
-                type="button"
-                role="tab"
-                aria-selected={isSchemaMode}
-                className={`cb-layer-tab ${isSchemaMode ? 'active' : ''}`}
-                onClick={() => setActiveLayer(CHAT_LAYERS.SCHEMA)}
-                title="Schema Mode: Direct relational schema, table structures & metadata query"
-              >
-                <Database size={13} className="cb-layer-tab-icon" />
-                <span>Schema</span>
-                <span className="cb-layer-tab-badge">Beta</span>
-              </button>
+              <div className="cb-schema-tab-wrapper" ref={schemaDropdownRef}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isSchemaMode}
+                  className={`cb-layer-tab ${isSchemaMode ? 'active' : ''}`}
+                  onClick={() => {
+                    if (!isSchemaMode) {
+                      setActiveLayer(CHAT_LAYERS.SCHEMA);
+                    }
+                    setIsSchemaDropdownOpen(prev => !prev);
+                  }}
+                  title="Schema Mode: Direct relational schema, table structures & metadata query"
+                >
+                  <Database size={13} className="cb-layer-tab-icon" />
+                  <span>Schema</span>
+                  <span className="cb-layer-tab-badge">Beta</span>
+                  <span
+                    className="cb-schema-arrow-btn"
+                    title="Select Schema Layer Data"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!isSchemaMode) {
+                        setActiveLayer(CHAT_LAYERS.SCHEMA);
+                      }
+                      setIsSchemaDropdownOpen(prev => !prev);
+                    }}
+                  >
+                    <ChevronDown size={12} className={`cb-schema-arrow-icon ${isSchemaDropdownOpen ? 'open' : ''}`} />
+                  </span>
+                </button>
+
+                {/* Schema Dataset Selector Dropdown */}
+                {isSchemaDropdownOpen && (
+                  <div className="cb-schema-dropdown-menu" role="menu">
+                    <div className="cb-schema-dropdown-header">
+                      <div className="cb-schema-dropdown-title">Select Schema Layer Data</div>
+                      <div className="cb-schema-dropdown-subtitle">
+                        Select multiple schema data to query. Currently active: <strong>{activeDepartment === 'pension' ? 'Pension' : 'Citizen 360'}</strong>
+                      </div>
+                    </div>
+                    <div className="cb-schema-dropdown-list">
+                      {SCHEMA_DEPARTMENTS.map((dept) => {
+                        const isSelected = activeDepartment === dept.id;
+                        return (
+                          <div
+                            key={dept.id}
+                            className={`cb-schema-dropdown-item ${isSelected ? 'selected' : ''}`}
+                            onClick={() => {
+                              setActiveDepartment(dept.id);
+                              if (!isSchemaMode) {
+                                setActiveLayer(CHAT_LAYERS.SCHEMA);
+                              }
+                              setIsSchemaDropdownOpen(false);
+                            }}
+                          >
+                            <div className={`cb-schema-checkbox ${isSelected ? 'checked' : ''}`}>
+                              {isSelected && <Check size={11} strokeWidth={3} />}
+                            </div>
+                            <div className="cb-schema-item-details">
+                              <div className="cb-schema-item-header">
+                                <span className="cb-schema-item-name">{dept.name}</span>
+                                {dept.badge && (
+                                  <span className={`cb-schema-badge ${dept.id === 'pension' ? 'pension' : ''}`}>
+                                    {dept.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="cb-schema-item-desc">{dept.description}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Department Schema Selector */}
@@ -202,6 +285,7 @@ export const ChatHistorySidebar = () => {
                     onClick={() => setActiveDepartment(dept.id)}
                     title={dept.description}
                   >
+                    <span className="cb-dept-pill-indicator" />
                     <span>{dept.name}</span>
                   </button>
                 ))}

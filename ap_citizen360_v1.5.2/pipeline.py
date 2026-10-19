@@ -159,6 +159,9 @@ def load_yaml_schemas(yaml_dir: str) -> list[dict]:
         with open(fp, "r") as f:
             schema = yaml.safe_load(f)
 
+        if not isinstance(schema, dict) or ("table" not in schema and "columns" not in schema):
+            continue
+
         embedding_text = extract_embedding_text(schema)
         records.append({
             "schema":         schema,
@@ -387,8 +390,8 @@ class VectorDBClient:
         self._ensure_partitions()
 
     def _ensure_partitions(self):
-        """Idempotently create the two named partitions if they don't exist."""
-        for partition_name in (PARTITION_SCHEMA, PARTITION_FEW_SHOT):
+        """Idempotently create the named partitions if they don't exist."""
+        for partition_name in (PARTITION_SCHEMA, PARTITION_FEW_SHOT, "document_store"):
             if not self._client.has_partition(
                 collection_name=self._collection_name,
                 partition_name=partition_name,
@@ -397,6 +400,14 @@ class VectorDBClient:
                     collection_name=self._collection_name,
                     partition_name=partition_name,
                 )
+
+    def close(self):
+        """Cleanly close connection to avoid lingering locks on MilvusLite SQLite files."""
+        if self._client:
+            try:
+                self._client.close()
+            except Exception:
+                pass
 
     # ── Unified Insert ────────────────────────────────────────────────────────
 
@@ -452,6 +463,11 @@ class VectorDBClient:
             data=data,
         )
         print("Milvus insert result:", res)
+        # Flush to ensure WAL is written to SQLite before process exit
+        try:
+            self._client.flush(collection_name=self._collection_name)
+        except Exception:
+            pass  # flush is best-effort; not all MilvusLite versions support it
 
     # ── Query ─────────────────────────────────────────────────────────────────
 
@@ -539,14 +555,19 @@ def build_schema_records(
     """
     Combines YAML data + embeddings into insertable records for schema_store.
     Schema matches the original exactly — 7 fields + embedding.
-    Few-shot records will be built by a separate injector when those arrive.
+    Embeddings are L2-normalized so COSINE search behaves accurately in MilvusLite.
     """
+    import math
     records = []
     for yr, emb in zip(yaml_records, embeddings):
+        norm = math.sqrt(sum(x * x for x in emb))
+        if norm > 0:
+            emb = [x / norm for x in emb]
         schema = yr["schema"]
+        db_name = schema.get("department") or schema.get("database", "")
         record = {
             "id":             str(uuid.uuid4()),
-            "database_name":  schema.get("database", ""),
+            "database_name":  db_name,
             "table_name":     schema.get("table", ""),
             "embedding_text": yr["embedding_text"],
             "raw_ddl":        schema.get("raw_ddl", ""),
@@ -560,6 +581,45 @@ def build_schema_records(
 # ─────────────────────────────────────────────────────────────────────────────
 #  MAIN PIPELINE
 # ─────────────────────────────────────────────────────────────────────────────
+
+def _safe_delete_partition_records(client, collection_name: str, partition_name: str, department: str | None, logger: logging.Logger):
+    """
+    Safely delete records from a specific partition.
+    In MilvusLite, a generic scalar filter in delete() can delete records across
+    the entire collection regardless of partition_name.
+    Querying the partition specifically for IDs first and deleting by exact IDs
+    ensures sibling partitions sharing the same database_name are NOT touched.
+    """
+    try:
+        if not client.has_partition(collection_name=collection_name, partition_name=partition_name):
+            client.create_partition(collection_name=collection_name, partition_name=partition_name)
+            return
+
+        try:
+            client.load_collection(collection_name)
+        except Exception:
+            pass
+
+        filt = f'database_name == "{department}"' if department else 'id != ""'
+        existing = client.query(
+            collection_name=collection_name,
+            partition_names=[partition_name],
+            filter=filt,
+            output_fields=["id"],
+            limit=10000,
+        )
+        if existing:
+            ids = [f'"{r["id"]}"' for r in existing if "id" in r]
+            for i in range(0, len(ids), 100):
+                chunk = ids[i:i + 100]
+                client.delete(
+                    collection_name=collection_name,
+                    filter=f"id in [{','.join(chunk)}]",
+                )
+            logger.info(f"Safely cleared {len(ids)} record(s) matching '{filt}' from partition '{partition_name}'")
+    except Exception as e:
+        logger.warning(f"Could not safely clear partition '{partition_name}' records: {e}")
+
 
 def run_pipeline(config_path: str, yaml_dir_override: str | None = None, department: str | None = None):
     cfg    = load_config(config_path)
@@ -603,25 +663,18 @@ def run_pipeline(config_path: str, yaml_dir_override: str | None = None, departm
 
     # If department is specified, clear only that department's prior records from schema_store
     if vdb.provider == "milvus" and department:
-        try:
-            if vdb._client.has_partition(collection_name=vdb._collection_name, partition_name=PARTITION_SCHEMA):
-                vdb._client.delete(
-                    collection_name=vdb._collection_name,
-                    partition_name=PARTITION_SCHEMA,
-                    filter=f'database_name == "{department}"',
-                )
-                logger.info(f"Cleared existing '{department}' records from partition '{PARTITION_SCHEMA}'")
-        except Exception as e:
-            logger.warning(f"Could not clear prior department records: {e}")
+        _safe_delete_partition_records(vdb._client, vdb._collection_name, PARTITION_SCHEMA, department, logger)
 
     # Step 4 — Build and insert into schema_store partition
     records = build_schema_records(yaml_records, embeddings)
     vdb.insert(records, partition=PARTITION_SCHEMA)
+    if vdb.provider == "milvus":
+        vdb._client.load_collection(vdb._collection_name)
     logger.info(
         f"Inserted {len(records)} record(s) into "
         f"partition '{PARTITION_SCHEMA}'"
     )
-
+    vdb.close()
     return records
 
 
@@ -633,7 +686,7 @@ def run_pipeline(config_path: str, yaml_dir_override: str | None = None, departm
 import json
 
 
-def load_fewshot_records(jsonl_path: str) -> list[dict]:
+def load_fewshot_records(jsonl_path: str, department: str | None = None) -> list[dict]:
     """
     Reads the JSONL few-shot file.
     Each line must contain at minimum: id, question, sql.
@@ -775,27 +828,7 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str, department: str | No
 
     # Clear old few-shot records — if department given, clear only that department's records
     if vdb.provider == "milvus":
-        try:
-            if vdb._client.has_partition(collection_name=vdb._collection_name, partition_name=PARTITION_FEW_SHOT):
-                if target_dept:
-                    vdb._client.delete(
-                        collection_name=vdb._collection_name,
-                        partition_name=PARTITION_FEW_SHOT,
-                        filter=f'database_name == "{target_dept}"',
-                    )
-                    logger.info(f"Cleared existing '{target_dept}' records from partition '{PARTITION_FEW_SHOT}'")
-                else:
-                    vdb._client.delete(
-                        collection_name=vdb._collection_name,
-                        partition_name=PARTITION_FEW_SHOT,
-                        filter='id != ""',
-                    )
-                    logger.info(f"Cleared all existing records from partition '{PARTITION_FEW_SHOT}'")
-            else:
-                vdb._client.create_partition(collection_name=vdb._collection_name, partition_name=PARTITION_FEW_SHOT)
-                logger.info(f"Created partition '{PARTITION_FEW_SHOT}'")
-        except Exception as e:
-            logger.warning(f"Partition reset warning: {e}")
+        _safe_delete_partition_records(vdb._client, vdb._collection_name, PARTITION_FEW_SHOT, target_dept, logger)
 
     # Step 4 — Build and insert into few_shot_store partition
     records = build_fewshot_records(raw_records, embeddings)
@@ -806,7 +839,7 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str, department: str | No
         f"Inserted {len(records)} record(s) into "
         f"partition '{PARTITION_FEW_SHOT}'"
     )
-
+    vdb.close()
     return records
 
 

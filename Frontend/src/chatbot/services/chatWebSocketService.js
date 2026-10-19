@@ -94,7 +94,13 @@ class ChatWebSocketService {
     }
 
     this.isExplicitlyClosed = false;
-    this.wsUrl = resolveWebSocketUrl();
+    let url = resolveWebSocketUrl();
+    const token = chatStorage.getAuthToken();
+    if (token) {
+      const sep = url.includes('?') ? '&' : '?';
+      url = `${url}${sep}token=${encodeURIComponent(token)}`;
+    }
+    this.wsUrl = url;
     this._setStatus(WS_CONNECTION_STATUS.CONNECTING);
 
     try {
@@ -324,6 +330,7 @@ class ChatWebSocketService {
     const requestId = payload.request_id || `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
     const username = payload.username || chatStorage.getStoredUsername() || 'user';
 
+    const token = chatStorage.getAuthToken();
     const frame = {
       action,
       ...payload,
@@ -331,6 +338,9 @@ class ChatWebSocketService {
       username,
       userId: username,
       user_id: username,
+      cfmsId: username,
+      cfms_id: username,
+      ...(token ? { token } : {}),
     };
 
     return new Promise((resolve, reject) => {

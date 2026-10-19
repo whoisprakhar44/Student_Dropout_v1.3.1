@@ -405,7 +405,7 @@ def _build_milvus_client(cfg: dict):
 
     uri = cfg["vector_db"]["milvus"]["uri"]
     if not uri.startswith(("http://", "https://")) and not os.path.isabs(uri):
-        uri = os.path.normpath(os.path.join(MCP_DIR, uri))
+        uri = os.path.normpath(os.path.join(PROJECT_ROOT, uri))
 
     client = MilvusClient(uri=uri)
     return client

@@ -4,6 +4,7 @@ import {
   ROLES,
   INITIAL_WELCOME_MESSAGE,
   INITIAL_SCHEMA_WELCOME_MESSAGE,
+  INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE,
   SUGGESTION_LAYOUTS,
   WS_CONNECTION_STATUS,
   CHAT_LAYERS,
@@ -34,7 +35,28 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     if (!dept) return;
     setActiveDepartmentState(dept);
     chatStorage.saveActiveDepartment(dept);
-  }, []);
+
+    // Switch active session to matching department if in schema mode
+    if (activeLayer === CHAT_LAYERS.SCHEMA) {
+      const matchingDeptSessions = sessions.filter(s => {
+        const sLayer = s.layer || CHAT_LAYERS.CURATED;
+        const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
+        if (!isSchema) return false;
+        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        return sDept === dept;
+      });
+
+      if (matchingDeptSessions.length > 0) {
+        setActiveSessionId(matchingDeptSessions[0].id);
+        chatStorage.saveActiveSessionId(matchingDeptSessions[0].id, activeLayer);
+      } else {
+        const fresh = createSessionObject([], activeLayer, dept);
+        setSessions(prev => [fresh, ...prev]);
+        setActiveSessionId(fresh.id);
+        chatStorage.saveActiveSessionId(fresh.id, activeLayer);
+      }
+    }
+  }, [activeLayer, sessions, createSessionObject]);
 
   // SDUI Privileges state (includes table export, copy permissions, copy protection, devtools protection)
   const [sduiPrivileges, setSduiPrivilegesState] = useState(() => {
@@ -159,8 +181,11 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const newId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     const now = new Date().toISOString();
     const isSchema = layer === CHAT_LAYERS.SCHEMA || (typeof layer === 'string' && layer.startsWith('schema'));
-    const defaultWelcome = isSchema ? INITIAL_SCHEMA_WELCOME_MESSAGE : INITIAL_WELCOME_MESSAGE;
     const effectiveDept = department || (layer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+    let defaultWelcome = INITIAL_WELCOME_MESSAGE;
+    if (isSchema) {
+      defaultWelcome = effectiveDept === 'pension' ? INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE : INITIAL_SCHEMA_WELCOME_MESSAGE;
+    }
 
     return {
       id: newId,
@@ -201,6 +226,16 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     try {
       const serverSdui = await chatbotApi.getSduiSettings(customUsername);
       if (serverSdui && typeof serverSdui === 'object') {
+        if (serverSdui.cfmsId || serverSdui.cfms_id) {
+          const newUid = String(serverSdui.cfmsId || serverSdui.cfms_id).trim();
+          setUsernameState(newUid);
+          chatStorage.setStoredUsername(newUid);
+        }
+        if (serverSdui.name || serverSdui.display_name) {
+          const newName = String(serverSdui.name || serverSdui.display_name).trim();
+          setUserDisplayNameState(newName);
+          chatStorage.setStoredDisplayName(newName);
+        }
         setSduiPrivilegesState(prev => {
           const merged = { ...prev, ...serverSdui };
           chatStorage.saveSduiPrivileges(merged);
@@ -497,11 +532,32 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
   // Derived active session & messages
   const activeSession = useMemo(() => {
+    if (activeLayer === CHAT_LAYERS.SCHEMA) {
+      const inLayerAndDept = sessions.find(s => {
+        if (s.id !== activeSessionId) return false;
+        const sLayer = s.layer || CHAT_LAYERS.CURATED;
+        const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
+        if (!isSchema) return false;
+        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        return sDept === activeDepartment;
+      });
+      if (inLayerAndDept) return inLayerAndDept;
+
+      const fallbackDept = sessions.find(s => {
+        const sLayer = s.layer || CHAT_LAYERS.CURATED;
+        const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
+        if (!isSchema) return false;
+        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        return sDept === activeDepartment;
+      });
+      if (fallbackDept) return fallbackDept;
+    }
+
     const inLayer = sessions.find(s => s.id === activeSessionId && (s.layer || CHAT_LAYERS.CURATED) === activeLayer);
     if (inLayer) return inLayer;
     const fallbackInLayer = sessions.find(s => (s.layer || CHAT_LAYERS.CURATED) === activeLayer);
     return fallbackInLayer || sessions[0] || null;
-  }, [sessions, activeSessionId, activeLayer]);
+  }, [sessions, activeSessionId, activeLayer, activeDepartment]);
 
   const messages = useMemo(() => {
     return activeSession ? (activeSession.messages || []) : [];
@@ -520,7 +576,16 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     setActiveRightView('chat');
 
     // Check for existing session in target layer
-    const matchingSessions = sessions.filter(s => (s.layer || CHAT_LAYERS.CURATED) === newLayer);
+    const matchingSessions = sessions.filter(s => {
+      const sLayer = s.layer || CHAT_LAYERS.CURATED;
+      if (newLayer === CHAT_LAYERS.SCHEMA) {
+        const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
+        if (!isSchema) return false;
+        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        return sDept === activeDepartment;
+      }
+      return sLayer === newLayer;
+    });
     const savedLayerSessionId = chatStorage.getActiveSessionId(newLayer);
 
     let targetSession = null;
@@ -651,7 +716,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   // Session Handlers
   const createNewSession = useCallback((layerOverride, departmentOverride) => {
     const targetLayer = layerOverride || activeLayer;
-    const targetDept = departmentOverride || activeDepartment;
+    const targetDept = departmentOverride || (targetLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : 'ap_citizen360');
     const newSession = createSessionObject([], targetLayer, targetDept);
     setSessions(prev => [newSession, ...prev]);
     setActiveSessionId(newSession.id);
@@ -810,11 +875,13 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     if (!trimmed) return;
 
     let targetSessionId = targetSessionIdOverride || activeSessionId;
-    const targetLayer = layerOverride || (sessions.find(s => s.id === targetSessionId)?.layer) || activeLayer;
+    const targetSession = sessions.find(s => s.id === targetSessionId);
+    const targetLayer = layerOverride || targetSession?.layer || activeLayer;
+    const targetDept = targetSession?.department || (targetLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : 'ap_citizen360');
 
     // Ensure we have an active session
     if (!targetSessionId || !sessions.some(s => s.id === targetSessionId)) {
-      targetSessionId = createNewSession(targetLayer);
+      targetSessionId = createNewSession(targetLayer, targetDept);
     }
 
     // Check user active status from SDUI RBAC
@@ -854,6 +921,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       timestamp: now,
       sessionId: targetSessionId,
       layer: targetLayer,
+      department: targetDept,
     };
 
     // 1. Instantly append user message to target session in local state
@@ -868,6 +936,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
           ...session,
           title: newTitle,
           layer: targetLayer,
+          department: session.department || targetDept,
           updatedAt: now,
           messages: [...(session.messages || []), userMsg],
         };
@@ -898,6 +967,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         requestId: requestId,
         signal: controller.signal,
         layer: targetLayer,
+        department: targetDept,
         onProgress: (prog) => {
           setSessionProgress(prev => ({
             ...prev,
@@ -937,6 +1007,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
           timestamp: new Date().toISOString(),
           sessionId: targetSessionId,
           layer: targetLayer,
+          department: targetDept,
         };
         setSessions(prev => prev.map(session => {
           if (session.id === targetSessionId) {

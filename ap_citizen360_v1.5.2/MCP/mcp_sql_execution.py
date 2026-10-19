@@ -189,6 +189,7 @@ def execute_sql(query: str) -> str:
 
     # Strip schema prefixes for local SQLite mock execution
     query = query.replace("ap_citizen360.", "")
+    query = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", query, flags=re.IGNORECASE)
 
     # Validate query first
     is_valid, message = _validate_query(query)

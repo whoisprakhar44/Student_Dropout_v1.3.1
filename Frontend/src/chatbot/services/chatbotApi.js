@@ -172,12 +172,16 @@ export const chatbotApi = {
       throw new Error('API Base URL is not configured.');
     }
 
+    const token = chatStorage.getAuthToken();
     const payload = {
       action: 'ask',
       question: question,
       username: username,
       userId: username,
       user_id: username,
+      cfmsId: username,
+      cfms_id: username,
+      ...(token ? { token } : {}),
       request_id: reqId,
       session_id: sessionId,
       layer: layer,
@@ -600,7 +604,7 @@ export const chatbotApi = {
 
     try {
       const hostUrl = baseUrl.replace(/\/ask\/?$/, '');
-      const getRes = await fetch(`${hostUrl}/api/sdui/config?username=${encodeURIComponent(username)}&userId=${encodeURIComponent(username)}&user_id=${encodeURIComponent(username)}`, {
+      const getRes = await fetch(`${hostUrl}/api/sdui/config?username=${encodeURIComponent(username)}&userId=${encodeURIComponent(username)}&user_id=${encodeURIComponent(username)}&cfmsId=${encodeURIComponent(username)}&cfms_id=${encodeURIComponent(username)}`, {
         method: 'GET',
         headers: getAuthHeaders(),
       });
@@ -625,6 +629,9 @@ export const chatbotApi = {
           username: username,
           userId: username,
           user_id: username,
+          cfmsId: username,
+          cfms_id: username,
+          ...(chatStorage.getAuthToken() ? { token: chatStorage.getAuthToken() } : {}),
         }),
       });
 

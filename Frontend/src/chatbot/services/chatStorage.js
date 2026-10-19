@@ -322,10 +322,16 @@ export const chatStorage = {
       const isCandidatePayload = (p) => {
         if (!p || typeof p !== 'object') return false;
         return Boolean(
+          p.cfmsId ||
+          p.cfms_id ||
+          p.cmfs_id ||
+          p.cmfsId ||
+          p.CFMSID ||
+          p.CFMS_ID ||
+          p.name ||
           p.preferred_username ||
           p.userId ||
           p.sub ||
-          p.cfms_id ||
           p.role ||
           p.userRole ||
           p.department ||
@@ -431,65 +437,60 @@ export const chatStorage = {
   },
 
   /**
-   * Extract username from JWT payload saved in localStorage to use for backend APIs
-   * Prioritizes preferred_username (prod token structure) -> userId -> cfms_id -> sub
+   * Extract unique username from JWT payload saved in localStorage to use for backend APIs.
+   * Requirement: Strictly verify/decode token and extract unique username: cfmsId / cmfs_id ONLY.
+   * Do not take other claims (preferred_username, userId, sub, etc.) as the unique id.
    */
   getStoredUsername: () => {
     try {
       const payload = chatStorage.getUserPayloadFromJwt();
       if (payload) {
-        // 1. Prod token structure: preferred_username is the username
-        if (payload.preferred_username && typeof payload.preferred_username === 'string' && payload.preferred_username.trim()) {
-          return payload.preferred_username.trim();
-        }
-        // 2. Dev/SSO structure: userId
-        if (payload.userId && typeof payload.userId === 'string' && payload.userId.trim()) {
-          return payload.userId.trim();
-        }
-        // 3. CFMS ID
-        if (payload.cfms_id && typeof payload.cfms_id === 'string' && payload.cfms_id.trim()) {
-          return payload.cfms_id.trim();
-        }
-        // 4. JWT sub
-        if (payload.sub && typeof payload.sub === 'string' && payload.sub.trim() && payload.sub !== 'user') {
-          return payload.sub.trim();
+        // Unique username MUST be cfmsId / cfms_id / cmfs_id ONLY
+        const tokenCfms =
+          payload.cfmsId ??
+          payload.cfms_id ??
+          payload.cmfs_id ??
+          payload.cmfsId ??
+          payload.CFMSID ??
+          payload.CFMS_ID;
+        if (tokenCfms !== undefined && tokenCfms !== null && String(tokenCfms).trim()) {
+          return String(tokenCfms).trim();
         }
       }
 
-      // Direct storage keys
-      const directPref = localStorage.getItem('preferred_username');
-      if (directPref && typeof directPref === 'string' && directPref.trim()) {
-        return directPref.trim();
+      // Check direct localStorage keys for CFMS ID
+      const directCfms =
+        localStorage.getItem('cfmsId') ||
+        localStorage.getItem('cfms_id') ||
+        localStorage.getItem('cmfs_id') ||
+        localStorage.getItem('cmfsId') ||
+        localStorage.getItem('CFMSID');
+      if (directCfms && typeof directCfms === 'string' && directCfms.trim()) {
+        return directCfms.trim();
       }
 
-      const directId = localStorage.getItem('userId');
-      if (directId && typeof directId === 'string' && directId.trim()) {
-        return directId.trim();
-      }
-
-      const directUser = localStorage.getItem('username');
-      if (directUser && typeof directUser === 'string' && directUser.trim() && directUser !== 'user') {
-        return directUser.trim();
-      }
-
-      // Check inside userInfo JSON
+      // Check inside userInfo JSON for CFMS ID
       const raw = localStorage.getItem(STORAGE_KEYS.USER_INFO);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.preferred_username && typeof parsed.preferred_username === 'string' && parsed.preferred_username.trim()) {
-          return parsed.preferred_username.trim();
-        }
-        if (parsed?.userId && typeof parsed.userId === 'string' && parsed.userId.trim()) {
-          return parsed.userId.trim();
-        }
-        if (parsed?.username && typeof parsed.username === 'string' && parsed.username.trim() && parsed.username !== 'user') {
-          return parsed.username.trim();
-        }
+        try {
+          const parsed = JSON.parse(raw);
+          const parsedCfms =
+            parsed?.cfmsId ??
+            parsed?.cfms_id ??
+            parsed?.cmfs_id ??
+            parsed?.cmfsId ??
+            parsed?.CFMSID ??
+            parsed?.CFMS_ID;
+          if (parsedCfms !== undefined && parsedCfms !== null && String(parsedCfms).trim()) {
+            return String(parsedCfms).trim();
+          }
+        } catch {}
       }
 
-      // Fallback: userName if available
-      if (payload && payload.userName && typeof payload.userName === 'string' && payload.userName.trim()) {
-        return payload.userName.trim();
+      // Direct storage username fallback only if present and not generic
+      const directUser = localStorage.getItem('username');
+      if (directUser && typeof directUser === 'string' && directUser.trim() && !['user', 'undefined', 'null'].includes(directUser.trim().toLowerCase())) {
+        return directUser.trim();
       }
     } catch (error) {
       console.warn('Failed to parse JWT for username:', error);
@@ -505,36 +506,54 @@ export const chatStorage = {
   },
 
   /**
-   * Extract user display Name from JWT token:
-   * Prioritizes preferred_username / userName -> userId / cfms_id
+   * Extract user display name from JWT token.
+   * Requirement: Display name is strictly 'name' (e.g. "name": "Kishore").
    */
   getUserDisplayName: () => {
     try {
       const payload = chatStorage.getUserPayloadFromJwt();
       if (payload) {
+        // 1. Strictly prioritize 'name' (e.g. "name": "Kishore")
+        if (payload.name && typeof payload.name === 'string' && payload.name.trim()) {
+          return payload.name.trim();
+        }
+        if (payload.displayName && typeof payload.displayName === 'string' && payload.displayName.trim()) {
+          return payload.displayName.trim();
+        }
+        if (payload.fullName && typeof payload.fullName === 'string' && payload.fullName.trim()) {
+          return payload.fullName.trim();
+        }
+        if (payload.full_name && typeof payload.full_name === 'string' && payload.full_name.trim()) {
+          return payload.full_name.trim();
+        }
         if (payload.preferred_username && typeof payload.preferred_username === 'string' && payload.preferred_username.trim()) {
           return payload.preferred_username.trim();
         }
         if (payload.userName && typeof payload.userName === 'string' && payload.userName.trim()) {
           return payload.userName.trim();
         }
-        if (payload.name && typeof payload.name === 'string' && payload.name.trim()) {
-          return payload.name.trim();
-        }
-        if (payload.userId && typeof payload.userId === 'string' && payload.userId.trim()) {
-          return payload.userId.trim();
-        }
-        if (payload.cfms_id && typeof payload.cfms_id === 'string' && payload.cfms_id.trim()) {
-          return payload.cfms_id.trim();
-        }
-        if (payload.sub && typeof payload.sub === 'string' && payload.sub.trim() && payload.sub !== 'user') {
-          return payload.sub.trim();
-        }
       }
 
-      const directName = localStorage.getItem('preferred_username') || localStorage.getItem('userName') || localStorage.getItem('name');
+      const directName =
+        localStorage.getItem('name') ||
+        localStorage.getItem('displayName') ||
+        localStorage.getItem('fullName') ||
+        localStorage.getItem('preferred_username');
       if (directName && typeof directName === 'string' && directName.trim()) {
         return directName.trim();
+      }
+
+      const raw = localStorage.getItem(STORAGE_KEYS.USER_INFO);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed?.name && typeof parsed.name === 'string' && parsed.name.trim()) {
+            return parsed.name.trim();
+          }
+          if (parsed?.displayName && typeof parsed.displayName === 'string' && parsed.displayName.trim()) {
+            return parsed.displayName.trim();
+          }
+        } catch {}
       }
 
       const uid = chatStorage.getStoredUsername();
@@ -579,13 +598,31 @@ export const chatStorage = {
   },
 
   /**
-   * Extract CFMS ID from JWT token
+   * Extract CFMS ID from JWT token or localStorage
    */
   getCfmsId: () => {
     try {
       const payload = chatStorage.getUserPayloadFromJwt();
       if (payload) {
-        return payload.cfms_id || null;
+        const id =
+          payload.cfmsId ??
+          payload.cfms_id ??
+          payload.cmfs_id ??
+          payload.cmfsId ??
+          payload.CFMSID ??
+          payload.CFMS_ID;
+        if (id !== undefined && id !== null && String(id).trim()) {
+          return String(id).trim();
+        }
+      }
+      const direct =
+        localStorage.getItem('cfmsId') ||
+        localStorage.getItem('cfms_id') ||
+        localStorage.getItem('cmfs_id') ||
+        localStorage.getItem('cmfsId') ||
+        localStorage.getItem('CFMSID');
+      if (direct && typeof direct === 'string' && direct.trim()) {
+        return direct.trim();
       }
     } catch {}
     return null;
@@ -597,11 +634,28 @@ export const chatStorage = {
   setStoredUsername: (username) => {
     try {
       if (username && typeof username === 'string') {
-        localStorage.setItem('username', username.trim());
-        localStorage.setItem('userId', username.trim());
+        const val = username.trim();
+        localStorage.setItem('username', val);
+        localStorage.setItem('cfmsId', val);
+        localStorage.setItem('cfms_id', val);
+        localStorage.setItem('userId', val);
       }
     } catch (err) {
       console.warn('Failed to save username to localStorage:', err);
+    }
+  },
+
+  /**
+   * Save user display name into localStorage
+   */
+  setStoredDisplayName: (name) => {
+    try {
+      if (name && typeof name === 'string') {
+        localStorage.setItem('name', name.trim());
+        localStorage.setItem('displayName', name.trim());
+      }
+    } catch (err) {
+      console.warn('Failed to save display name to localStorage:', err);
     }
   },
 

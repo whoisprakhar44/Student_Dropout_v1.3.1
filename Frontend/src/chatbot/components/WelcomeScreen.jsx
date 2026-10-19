@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sparkles, ArrowUpRight, Compass, Database, ShieldCheck, TableProperties, Network, Binary } from 'lucide-react';
-import { WELCOME_FAQ_QUESTIONS, WELCOME_SCHEMA_FAQ_QUESTIONS, CHAT_LAYERS } from '../constants/chatbotConstants';
+import { WELCOME_FAQ_QUESTIONS, WELCOME_SCHEMA_FAQ_QUESTIONS, WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS, CHAT_LAYERS } from '../constants/chatbotConstants';
 import { useChatbot } from '../hooks/useChatbot';
 
 /**
@@ -11,7 +11,7 @@ import { useChatbot } from '../hooks/useChatbot';
  * Adapts dynamically based on active conversation layer (Curated vs Schema).
  */
 export const WelcomeScreen = ({ onSend, onSelect }) => {
-  const { activeLayer, userDisplayName } = useChatbot();
+  const { activeLayer, activeDepartment, userDisplayName } = useChatbot();
   const isSchemaMode = activeLayer === CHAT_LAYERS.SCHEMA;
 
   const handleQueryClick = (question) => {
@@ -22,7 +22,10 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
     }
   };
 
-  const currentQuestions = isSchemaMode ? WELCOME_SCHEMA_FAQ_QUESTIONS : WELCOME_FAQ_QUESTIONS;
+  const isPensionMode = isSchemaMode && activeDepartment === 'pension';
+  const currentQuestions = isPensionMode
+    ? WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS
+    : (isSchemaMode ? WELCOME_SCHEMA_FAQ_QUESTIONS : WELCOME_FAQ_QUESTIONS);
   // Duplicate list to create a seamless infinite marquee loop
   const marqueeItems = [...currentQuestions, ...currentQuestions];
 
@@ -100,7 +103,12 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
         {/* Text Greeting */}
         <div className="cb-welcome-text-wrap">
           <div className="cb-welcome-pill-tag">
-            {isSchemaMode ? (
+            {isPensionMode ? (
+              <>
+                <Database size={14} className="cb-welcome-sparkle-icon" color="#38bdf8" />
+                <span>NTR Pension Schema Layer</span>
+              </>
+            ) : isSchemaMode ? (
               <>
                 <Database size={14} className="cb-welcome-sparkle-icon" color="#c084fc" />
                 <span>Schema Chat Layer (Beta)</span>
@@ -113,16 +121,20 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
             )}
           </div>
           <h2 className="cb-welcome-title">
-            {isSchemaMode
-              ? 'Explore Database Schemas & Relations'
-              : (userDisplayName && userDisplayName !== 'User'
-                ? `Hello ${userDisplayName}, how can I assist you today?`
-                : 'How can I assist you today?')}
+            {isPensionMode
+              ? 'Query NTR Pension Data & Beneficiaries'
+              : isSchemaMode
+                ? 'Explore Database Schemas & Relations'
+                : (userDisplayName && userDisplayName !== 'User'
+                  ? `Hello ${userDisplayName}, how can I assist you today?`
+                  : 'How can I assist you today?')}
           </h2>
           <p className="cb-welcome-desc">
-            {isSchemaMode
-              ? 'Query database entities, table definitions, foreign keys, and underlying schema models in natural language.'
-              : 'Ask queries regarding citizen demographics, welfare scheme disbursements, and policy intelligence in Andhra Pradesh.'}
+            {isPensionMode
+              ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
+              : isSchemaMode
+                ? 'Query database entities, table definitions, foreign keys, and underlying schema models in natural language.'
+                : 'Ask queries regarding citizen demographics, welfare scheme disbursements, and policy intelligence in Andhra Pradesh.'}
           </p>
         </div>
 
