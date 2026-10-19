@@ -1143,6 +1143,50 @@ body {
   letter-spacing: 0.3px;
 }
 
+
+/* Sub-department Schema Switcher */
+.cb-dept-switcher-wrap {
+  display: flex;
+  background: var(--input-bg, rgba(0, 0, 0, 0.2));
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  gap: 3px;
+  box-sizing: border-box;
+  margin-top: 6px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.cb-dept-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.cb-dept-pill:hover {
+  color: var(--text-color);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cb-dept-pill.active {
+  background: rgba(139, 92, 246, 0.22);
+  color: #c084fc;
+  font-weight: 600;
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
 .cb-new-chat-btn {
   width: 100%;
   padding: 10px 14px;

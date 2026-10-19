@@ -561,16 +561,31 @@ def build_schema_records(
 #  MAIN PIPELINE
 # ─────────────────────────────────────────────────────────────────────────────
 
-def run_pipeline(config_path: str, yaml_dir_override: str | None = None):
+def run_pipeline(config_path: str, yaml_dir_override: str | None = None, department: str | None = None):
     cfg    = load_config(config_path)
     logger = get_logger(cfg.get("logging", {}).get("level", "INFO"))
 
-    yaml_dir = yaml_dir_override or cfg.get("yaml_dir", "./schema_yamls")
+    if department and not yaml_dir_override:
+        candidates = [
+            f"./schema/{department}/tables",
+            f"./schema/{department}",
+            f"./schema/curated_datamodels/tables/{department}",
+        ]
+        yaml_dir = next((c for c in candidates if os.path.isdir(c)), f"./schema/{department}")
+    else:
+        yaml_dir = yaml_dir_override or cfg.get("yaml_dir", "./schema_yamls")
 
     # Step 1 — Load YAMLs
     logger.info(f"Loading YAML schemas from: {yaml_dir}")
-    yaml_records = load_yaml_schemas(yaml_dir)
+    try:
+        yaml_records = load_yaml_schemas(yaml_dir)
+    except FileNotFoundError as e:
+        logger.warning(f"No YAML schemas found in {yaml_dir}: {e}")
+        return []
+
     logger.info(f"Loaded {len(yaml_records)} schema YAML(s)")
+    if not yaml_records:
+        return []
 
     # Step 2 — Generate embeddings
     logger.info(
@@ -586,6 +601,19 @@ def run_pipeline(config_path: str, yaml_dir_override: str | None = None):
     logger.info(f"Connecting to vector DB: {cfg['vector_db']['provider']}")
     vdb = VectorDBClient(cfg["vector_db"])
 
+    # If department is specified, clear only that department's prior records from schema_store
+    if vdb.provider == "milvus" and department:
+        try:
+            if vdb._client.has_partition(collection_name=vdb._collection_name, partition_name=PARTITION_SCHEMA):
+                vdb._client.delete(
+                    collection_name=vdb._collection_name,
+                    partition_name=PARTITION_SCHEMA,
+                    filter=f'database_name == "{department}"',
+                )
+                logger.info(f"Cleared existing '{department}' records from partition '{PARTITION_SCHEMA}'")
+        except Exception as e:
+            logger.warning(f"Could not clear prior department records: {e}")
+
     # Step 4 — Build and insert into schema_store partition
     records = build_schema_records(yaml_records, embeddings)
     vdb.insert(records, partition=PARTITION_SCHEMA)
@@ -595,6 +623,7 @@ def run_pipeline(config_path: str, yaml_dir_override: str | None = None):
     )
 
     return records
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -653,11 +682,12 @@ def load_fewshot_records(jsonl_path: str) -> list[dict]:
 
             raw_ddl = "\n".join(payload_lines)
 
+            dept = row.get("department") or department or row.get("use_case", "") or "ap_citizen360"
             records.append({
                 "source_id":      row.get("id", ""),
                 "embedding_text": embedding_text,
                 "raw_ddl":        raw_ddl,
-                "database_name":  row.get("use_case", ""),
+                "database_name":  dept,
                 "table_name":     row.get("intent", ""),
                 "source_file":    jsonl_path,
             })
@@ -702,7 +732,7 @@ def build_fewshot_records(
     return records
 
 
-def run_fewshot_pipeline(config_path: str, jsonl_path: str):
+def run_fewshot_pipeline(config_path: str, jsonl_path: str, department: str | None = None):
     """
     Injects few-shot NL→SQL pairs from a JSONL file into the
     few_shot_store partition of the same Milvus collection.
@@ -710,13 +740,23 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str):
     Args:
         config_path: Path to config.yaml (same file used for schema pipeline).
         jsonl_path:  Path to the .jsonl few-shot file.
+        department:  Optional department name to tag/scope few-shot records (e.g. 'pension').
     """
     cfg    = load_config(config_path)
     logger = get_logger(cfg.get("logging", {}).get("level", "INFO"))
 
+    # Infer department if not explicitly given
+    target_dept = department
+    if not target_dept:
+        base_name = Path(jsonl_path).stem.lower()
+        if "pension" in base_name:
+            target_dept = "pension"
+        elif "citizen" in base_name or base_name in ("new_fewshots", "fewshots"):
+            target_dept = "ap_citizen360"
+
     # Step 1 — Load JSONL
-    logger.info(f"Loading few-shots from: {jsonl_path}")
-    raw_records = load_fewshot_records(jsonl_path)
+    logger.info(f"Loading few-shots from: {jsonl_path} (department={target_dept or 'all'})")
+    raw_records = load_fewshot_records(jsonl_path, department=target_dept)
     logger.info(f"Loaded {len(raw_records)} few-shot record(s)")
 
     # Step 2 — Embed the NL questions
@@ -733,20 +773,24 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str):
     logger.info(f"Connecting to vector DB: {cfg['vector_db']['provider']}")
     vdb = VectorDBClient(cfg["vector_db"])
 
-    # Clear old few-shot records — use delete-by-filter instead of drop+recreate.
-    # MilvusLite bug: dropping and recreating a partition causes the COSINE index
-    # to stop working (all search scores return 0.0). Deleting records preserves
-    # the partition and its index structure.
+    # Clear old few-shot records — if department given, clear only that department's records
     if vdb.provider == "milvus":
         try:
             if vdb._client.has_partition(collection_name=vdb._collection_name, partition_name=PARTITION_FEW_SHOT):
-                # Delete all existing records in the partition
-                vdb._client.delete(
-                    collection_name=vdb._collection_name,
-                    partition_name=PARTITION_FEW_SHOT,
-                    filter='id != ""',
-                )
-                logger.info(f"Cleared existing records from partition '{PARTITION_FEW_SHOT}'")
+                if target_dept:
+                    vdb._client.delete(
+                        collection_name=vdb._collection_name,
+                        partition_name=PARTITION_FEW_SHOT,
+                        filter=f'database_name == "{target_dept}"',
+                    )
+                    logger.info(f"Cleared existing '{target_dept}' records from partition '{PARTITION_FEW_SHOT}'")
+                else:
+                    vdb._client.delete(
+                        collection_name=vdb._collection_name,
+                        partition_name=PARTITION_FEW_SHOT,
+                        filter='id != ""',
+                    )
+                    logger.info(f"Cleared all existing records from partition '{PARTITION_FEW_SHOT}'")
             else:
                 vdb._client.create_partition(collection_name=vdb._collection_name, partition_name=PARTITION_FEW_SHOT)
                 logger.info(f"Created partition '{PARTITION_FEW_SHOT}'")
@@ -777,9 +821,12 @@ if __name__ == "__main__":
                         help="Override yaml_dir from config (schema pipeline)")
     parser.add_argument("--fewshots", default=None,
                         help="Path to .jsonl few-shot file — runs the few-shot pipeline instead")
+    parser.add_argument("--department", default=None,
+                        help="Department name (e.g. 'ap_citizen360', 'pension') to scope schema or fewshots")
     args = parser.parse_args()
 
     if args.fewshots:
-        run_fewshot_pipeline(args.config, args.fewshots)
+        run_fewshot_pipeline(args.config, args.fewshots, department=args.department)
     else:
-        run_pipeline(args.config, args.yaml_dir)
+        run_pipeline(args.config, args.yaml_dir, department=args.department)
+

@@ -180,7 +180,7 @@ python create_schema.py
 python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
 
 # 5. Inject few-shot NL→SQL exemplars into Milvus few_shot_store partition
-python pipeline.py --config config.yaml --fewshots new_fewshots.json
+python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.json
 
 # 6. (Optional) Ingest unstructured documents (PDF, DOCX, TXT)
 python MCP/ingest_documents.py
@@ -190,6 +190,11 @@ python MCP/ingest_documents.py --doc_dir /path/to/docs
 
 # 7. Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
+
+# 8. Start the Frontend (separate terminal)
+cd ../Frontend
+npm install
+npm run dev
 ```
 
 ### Environment Configuration (`.env`)
@@ -237,7 +242,7 @@ HIVE_MCP_ENABLED=true
 ```bash
 # Ensure uvicorn is stopped, then build the index
 python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
-python pipeline.py --config config.yaml --fewshots new_fewshots.json
+python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.json
 
 # Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
@@ -306,6 +311,48 @@ Supported embedding providers and their dimensions:
 | OpenAI | `text-embedding-3-small` | 1536 |
 | Sentence Transformers | `all-MiniLM-L6-v2` | 384 |
 | Sentence Transformers | `BAAI/bge-base-en-v1.5` | 768 |
+
+---
+
+## Multi-Department Schema Layers
+
+The platform supports multiple schema layers (such as **AP Citizen 360** and **Pension**) without collection sprawl by using a single Milvus collection (`schema_chunks`) with query-time scalar filtering on `database_name == "{department}"`.
+
+### Directory Layout
+
+YAML files are organized at the `schema/` root level (separated from `curated_datamodels`):
+
+```text
+ap_citizen360_v1.5.2/
+├── schema/
+│   ├── curated_datamodels/          # AP Citizen 360 curated data model
+│   │   ├── database.yaml
+│   │   ├── joins/
+│   │   └── tables/ap_citizen360/
+│   │       ├── dim_person.yaml
+│   │       └── ...
+│   └── pension/                     # Pension department table YAMLs
+│       ├── dim_pension_beneficiary.yaml (user-provided)
+│       └── ...
+├── fewshots/
+│   ├── new_fewshots.json            # AP Citizen 360 NL→SQL exemplars
+│   └── pension.jsonl                # Pension NL→SQL exemplars (user-provided)
+```
+
+### Ingestion Commands
+
+```bash
+# Standard AP Citizen 360 Ingestion:
+python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
+python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.json
+
+# Pension Department Ingestion (when adding the Pension layer):
+# 1. Place your Pension table YAMLs in ./schema/pension/
+python pipeline.py --department pension
+
+# 2. Ingest your Pension few-shots file:
+python pipeline.py --fewshots fewshots/pension.jsonl --department pension
+```
 
 ---
 

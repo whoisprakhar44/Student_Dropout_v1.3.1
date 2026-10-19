@@ -37,6 +37,8 @@ function PortalDashboard({ activeTab, setActiveTab }) {
   const {
     activeLayer,
     setActiveLayer,
+    activeDepartment,
+    setActiveDepartment,
     isSchemaEnabled,
     setIsSchemaEnabled,
     sduiPrivileges,
@@ -255,13 +257,14 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               }
               if (!isSchemaEnabled) setIsSchemaEnabled(true);
               setActiveLayer(CHAT_LAYERS.SCHEMA);
+              if (setActiveDepartment) setActiveDepartment('ap_citizen360');
               openChat(VIEW_MODES.FULLSCREEN);
             }}
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: activeLayer === CHAT_LAYERS.SCHEMA ? 'linear-gradient(135deg, #7c3aed, #9333ea)' : '#f5f3ff',
-              color: activeLayer === CHAT_LAYERS.SCHEMA ? '#ffffff' : '#6d28d9',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'ap_citizen360') ? 'linear-gradient(135deg, #7c3aed, #9333ea)' : '#f5f3ff',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'ap_citizen360') ? '#ffffff' : '#6d28d9',
               border: '1px solid #8b5cf6',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
@@ -270,13 +273,50 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: activeLayer === CHAT_LAYERS.SCHEMA ? '0 2px 8px rgba(124, 58, 237, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'ap_citizen360') ? '0 2px 8px rgba(124, 58, 237, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}
           >
             <Database size={15} />
-            {canAccessChatbot === false ? 'Schema Chat (Revoked)' : (isChatDisabledBySecurity ? 'Schema Chat (Locked)' : 'Open Schema Chat')}
+            Schema (Citizen 360)
+          </button>
+
+          <button
+            onClick={() => {
+              if (canAccessChatbot === false) {
+                showSecurityToast('🔒 Chatbot access privilege is revoked.');
+                return;
+              }
+              if (isChatDisabledBySecurity) {
+                showSecurityToast('🔒 Chat option is disabled due to DevTools security violation.');
+                return;
+              }
+              if (!isSchemaEnabled) setIsSchemaEnabled(true);
+              setActiveLayer(CHAT_LAYERS.SCHEMA);
+              if (setActiveDepartment) setActiveDepartment('pension');
+              openChat(VIEW_MODES.FULLSCREEN);
+            }}
+            disabled={canAccessChatbot === false || isChatDisabledBySecurity}
+            style={{
+              padding: '10px 18px',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'pension') ? 'linear-gradient(135deg, #0284c7, #0369a1)' : '#f0f9ff',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'pension') ? '#ffffff' : '#0369a1',
+              border: '1px solid #38bdf8',
+              borderRadius: '10px',
+              cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
+              fontWeight: 600,
+              fontSize: '13px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'pension') ? '0 2px 8px rgba(2, 132, 199, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <Database size={15} />
+            Schema (Pension)
           </button>
         </div>
       </div>

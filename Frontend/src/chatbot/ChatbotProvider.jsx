@@ -7,7 +7,9 @@ import {
   SUGGESTION_LAYOUTS,
   WS_CONNECTION_STATUS,
   CHAT_LAYERS,
-  DEFAULT_LAYER
+  DEFAULT_LAYER,
+  DEFAULT_DEPARTMENT,
+  SCHEMA_DEPARTMENTS
 } from './constants/chatbotConstants';
 import { chatStorage } from './services/chatStorage';
 import { chatbotApi } from './services/chatbotApi';
@@ -23,6 +25,16 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   const [activeLayer, setActiveLayerState] = useState(() => {
     return initialLayer || chatStorage.getActiveLayer() || DEFAULT_LAYER;
   });
+
+  const [activeDepartment, setActiveDepartmentState] = useState(() => {
+    return chatStorage.getActiveDepartment() || DEFAULT_DEPARTMENT;
+  });
+
+  const setActiveDepartment = useCallback((dept) => {
+    if (!dept) return;
+    setActiveDepartmentState(dept);
+    chatStorage.saveActiveDepartment(dept);
+  }, []);
 
   // SDUI Privileges state (includes table export, copy permissions, copy protection, devtools protection)
   const [sduiPrivileges, setSduiPrivilegesState] = useState(() => {
@@ -143,26 +155,37 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   }, [isChatDisabledBySecurity, viewMode]);
 
   // Helper to construct a new session object
-  const createSessionObject = useCallback((initialMessages = [], layer = activeLayer) => {
+  const createSessionObject = useCallback((initialMessages = [], layer = activeLayer, department = activeDepartment) => {
     const newId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     const now = new Date().toISOString();
-    const isSchema = layer === CHAT_LAYERS.SCHEMA;
+    const isSchema = layer === CHAT_LAYERS.SCHEMA || (typeof layer === 'string' && layer.startsWith('schema'));
     const defaultWelcome = isSchema ? INITIAL_SCHEMA_WELCOME_MESSAGE : INITIAL_WELCOME_MESSAGE;
+    const effectiveDept = department || (layer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
 
     return {
       id: newId,
-      title: isSchema ? 'New Schema Query' : 'New Conversation',
+      title: isSchema ? (effectiveDept === 'pension' ? 'New Pension Schema Query' : 'New Schema Query') : 'New Conversation',
       layer: layer || CHAT_LAYERS.CURATED,
+      department: effectiveDept,
       createdAt: now,
       updatedAt: now,
-      messages: initialMessages.length > 0 ? initialMessages : [{ ...defaultWelcome, sessionId: newId, layer: layer || CHAT_LAYERS.CURATED }],
+      messages: initialMessages.length > 0 ? initialMessages : [{ ...defaultWelcome, sessionId: newId, layer: layer || CHAT_LAYERS.CURATED, department: effectiveDept }],
     };
-  }, [activeLayer]);
+  }, [activeLayer, activeDepartment]);
 
-  // Derived sessions for current layer
+  // Derived sessions for current layer and department
   const currentLayerSessions = useMemo(() => {
-    return sessions.filter(s => (s.layer || CHAT_LAYERS.CURATED) === activeLayer);
-  }, [sessions, activeLayer]);
+    return sessions.filter(s => {
+      const sLayer = s.layer || CHAT_LAYERS.CURATED;
+      if (activeLayer === CHAT_LAYERS.CURATED) {
+        return sLayer === CHAT_LAYERS.CURATED;
+      }
+      const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
+      if (!isSchema) return false;
+      const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+      return sDept === activeDepartment;
+    });
+  }, [sessions, activeLayer, activeDepartment]);
 
   // 2. Initialize WebSocket Connection and Listen to Connection Status
   useEffect(() => {
@@ -240,7 +263,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
     const syncWithBackend = async () => {
       try {
-        const backendSessions = await chatbotApi.getChatSessions(activeLayer);
+        const backendSessions = await chatbotApi.getChatSessions(activeLayer, activeDepartment);
 
         if (!isMounted) return;
 
@@ -260,7 +283,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
             setActiveSessionId(targetId);
 
             // Fetch full message thread for the active session
-            const sessionDetails = await chatbotApi.getSessionHistory(targetId, activeLayer);
+            const sessionDetails = await chatbotApi.getSessionHistory(targetId, activeLayer, activeDepartment);
             if (isMounted && sessionDetails && Array.isArray(sessionDetails.messages)) {
               setSessions(prev =>
                 prev.map(s => (s.id === targetId ? { ...s, messages: sessionDetails.messages } : s))
@@ -626,9 +649,10 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   }, []);
 
   // Session Handlers
-  const createNewSession = useCallback((layerOverride) => {
+  const createNewSession = useCallback((layerOverride, departmentOverride) => {
     const targetLayer = layerOverride || activeLayer;
-    const newSession = createSessionObject([], targetLayer);
+    const targetDept = departmentOverride || activeDepartment;
+    const newSession = createSessionObject([], targetLayer, targetDept);
     setSessions(prev => [newSession, ...prev]);
     setActiveSessionId(newSession.id);
     chatStorage.saveActiveSessionId(newSession.id, targetLayer);
@@ -947,6 +971,9 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     // Layer & SDUI Privileges State
     activeLayer,
     setActiveLayer,
+    activeDepartment,
+    setActiveDepartment,
+    SCHEMA_DEPARTMENTS,
     isSchemaEnabled,
     setIsSchemaEnabled,
     currentLayerSessions,
@@ -1020,6 +1047,9 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     viewMode,
     activeLayer,
     setActiveLayer,
+    activeDepartment,
+    setActiveDepartment,
+    SCHEMA_DEPARTMENTS,
     isSchemaEnabled,
     setIsSchemaEnabled,
     currentLayerSessions,

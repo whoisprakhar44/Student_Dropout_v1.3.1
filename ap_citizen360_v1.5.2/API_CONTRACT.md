@@ -48,7 +48,9 @@ All interactions (executing NL-to-SQL queries, canceling queries, listing histor
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `username` | `string` | **Required.** Scopes all operations. |
-| `action` | `string` | **Optional.** One of: `"ask"` (default), `"cancel"`, `"history"`, `"history_session"`, `"delete_session"`, `"clear_history"`, `"chart"`, `"sdui_config"`. |
+| `action` | `string` | **Optional.** One of: `"ask"` (default), `"cancel"`, `"history"`, `"history_session"`, `"delete_session"`, `"clear_history"`, `"chart"`, `"sdui_config"`, `"schema_meta"`, `"canonical_schema"`. |
+| `layer` | `string` | **Optional.** Conversation layer mode: `"curated"` (default), `"schema"`, `"schema_citizen360"`, or `"schema_pension"`. Scopes memory, prompt instructions, and session isolation. |
+| `department` | `string` | **Optional.** Target department schema scope: `"ap_citizen360"` (default) or `"pension"`. Scopes schema RAG retrieval, few-shot retrieval, and conversation history memory. |
 | `question` | `string` | **Required only for `"ask"` action.** The natural-language database question. |
 | `request_id` | `string` | **Optional.** Custom identifier to track/cancel a running request. |
 | `session_id` | `string` | **Optional.** Chat session ID for conversation memory (used in `"ask"`, `"history_session"`, and `"delete_session"`). |
@@ -60,14 +62,16 @@ All interactions (executing NL-to-SQL queries, canceling queries, listing histor
 
 ### 1. Action: `"ask"` (Default)
 
-Executes a natural-language SQL query and returns a streaming response.
+Executes a natural-language SQL query and returns a streaming response. Supports department scoping (`ap_citizen360` vs `pension`) and conversation layers (`curated` vs `schema`).
 
 Request:
 ```json
 {
   "action": "ask",
-  "question": "How many students are in the database?",
+  "question": "How many active pension beneficiaries are in district Guntur?",
   "username": "test_user",
+  "layer": "schema_pension",
+  "department": "pension",
   "request_id": "req_12345",
   "session_id": "session_abc"
 }
@@ -76,10 +80,10 @@ Request:
 Response:
 ```json
 {
-  "sql": "SELECT COUNT(*) AS total_students FROM citizen_student",
+  "sql": "SELECT COUNT(*) AS total_beneficiaries FROM dim_pension_beneficiary WHERE district_name = 'Guntur' AND status = 'Active'",
   "result": [
     {
-      "total_students": 1000
+      "total_beneficiaries": 24500
     }
   ],
   "username": "test_user"
@@ -136,13 +140,15 @@ Response (if not found or completed):
 
 ### 3. Action: `"history"`
 
-Retrieves all session summaries (titles and creation/update times only) scoped to the provided username.
+Retrieves session summaries scoped to the provided username, optionally filtered by `layer` and `department`.
 
 Request:
 ```json
 {
   "action": "history",
-  "username": "test_user"
+  "username": "test_user",
+  "layer": "schema_pension",
+  "department": "pension"
 }
 ```
 
@@ -151,7 +157,9 @@ Response:
 [
   {
     "id": "session_abc",
-    "title": "How many students are in the database?",
+    "title": "How many active pension beneficiaries in Guntur?",
+    "layer": "schema_pension",
+    "department": "pension",
     "created_at": "2026-06-13T03:40:00.123456",
     "updated_at": "2026-06-13T03:41:30.987654"
   }
@@ -177,14 +185,16 @@ Response:
 ```json
 {
   "id": "session_abc",
-  "title": "How many students are in the database?",
+  "title": "How many active pension beneficiaries in Guntur?",
+  "layer": "schema_pension",
+  "department": "pension",
   "created_at": "2026-06-13T03:40:00.123456",
   "updated_at": "2026-06-13T03:41:30.987654",
   "messages": [
     {
       "id": "msg_001",
       "role": "user",
-      "content": "How many students are in the database?",
+      "content": "How many active pension beneficiaries in Guntur?",
       "sql": null,
       "result": null,
       "created_at": "2026-06-13T03:40:00.123456"
@@ -232,13 +242,23 @@ Response:
 
 ### 5. Action: `"clear_history"`
 
-Clears all session histories associated with a username.
+Clears session histories associated with a username. Supports optionally scoping deletion to a specific `layer` and/or `department`.
 
-Request:
+Request (clear all):
 ```json
 {
   "action": "clear_history",
   "username": "test_user"
+}
+```
+
+Request (clear specific department/layer):
+```json
+{
+  "action": "clear_history",
+  "username": "test_user",
+  "layer": "schema_pension",
+  "department": "pension"
 }
 ```
 
@@ -424,6 +444,73 @@ A dedicated administrative interface and REST API for system administrators to m
 - `POST /api/admin/users/sync`: Discover and register users from `database/chat_history.db`.
 - `GET /api/admin/audit-logs`: Paginated administrative audit logs.
 - `POST /api/admin/change-password`: Update admin credentials.
+
+---
+
+## 11. WebSocket Protocol (`/ws/chat` & `/ws`)
+
+In addition to the multiplexed HTTP POST `/ask` endpoint, the backend provides a persistent, full-duplex WebSocket connection for real-time status streaming, live planner updates, and conversation memory.
+
+### Connection Endpoints
+- Local development: `ws://localhost:8000/ws/chat` (or `ws://localhost:8000/ws`)
+- Production (SSL): `wss://<host>:8000/ws/chat`
+
+### Client Action Payloads
+
+#### `ws_ask`
+Executes an NL-to-SQL query with live planner progress frames and session memory:
+```json
+{
+  "action": "ws_ask",
+  "question": "How many active pension beneficiaries are in district Guntur?",
+  "username": "test_user",
+  "layer": "schema_pension",
+  "department": "pension",
+  "session_id": "session_abc",
+  "request_id": "req_12345"
+}
+```
+
+Server Streams:
+1. Status frames (`type: "status"`):
+   - `step: "generating_sql"` (analyzing schema, intent, synthesizing SQL)
+   - `step: "formatting"` (formatting result rows, summary)
+2. Result frame (`type: "result"`):
+   - Contains `sql`, `result`, `summary`, `timings`, and `username`.
+
+#### `ws_history`
+Lists user session summaries, filtered by `layer` and `department`:
+```json
+{
+  "action": "ws_history",
+  "username": "test_user",
+  "layer": "schema_pension",
+  "department": "pension"
+}
+```
+
+#### `ws_history_session`
+Retrieves complete message thread history for a session:
+```json
+{
+  "action": "ws_history_session",
+  "username": "test_user",
+  "session_id": "session_abc"
+}
+```
+
+#### `ws_clear_history`
+Clears chat sessions, optionally scoped to a `layer` and `department`:
+```json
+{
+  "action": "ws_clear_history",
+  "username": "test_user",
+  "layer": "schema_pension",
+  "department": "pension"
+}
+```
+
+---
 
 ## CORS
 

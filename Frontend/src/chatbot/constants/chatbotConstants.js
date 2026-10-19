@@ -1,14 +1,41 @@
 export const CHAT_LAYERS = {
   CURATED: 'curated',
   SCHEMA: 'schema',
+  SCHEMA_CITIZEN360: 'schema_citizen360',
+  SCHEMA_PENSION: 'schema_pension',
 };
 
+export const SCHEMA_DEPARTMENTS = [
+  {
+    id: 'ap_citizen360',
+    key: 'schema_citizen360',
+    layer: 'schema_citizen360',
+    name: 'Citizen 360',
+    shortName: 'Citizen 360',
+    description: 'AP Citizen 360 schema models, demographics and welfare tables',
+    badge: 'Citizen',
+    color: '#7c3aed'
+  },
+  {
+    id: 'pension',
+    key: 'schema_pension',
+    layer: 'schema_pension',
+    name: 'Pension',
+    shortName: 'Pension',
+    description: 'Pension beneficiaries, disbursement records and scheme registry',
+    badge: 'Pension',
+    color: '#0284c7'
+  }
+];
+
 export const DEFAULT_LAYER = CHAT_LAYERS.CURATED;
+export const DEFAULT_DEPARTMENT = 'ap_citizen360';
 
 export const STORAGE_KEYS = {
   SESSIONS: 'chatbot_widget_sessions',
   ACTIVE_SESSION_ID: 'chatbot_widget_active_session_id',
   ACTIVE_LAYER: 'chatbot_widget_active_layer',
+  ACTIVE_DEPARTMENT: 'chatbot_widget_active_department',
   SDUI_SCHEMA_ENABLED: 'chatbot_sdui_schema_enabled',
   SDUI_PRIVILEGES: 'chatbot_sdui_privileges',
   VIEW_MODE: 'chatbot_widget_view_mode', // 'closed' | 'mini' | 'fullscreen'

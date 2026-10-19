@@ -244,7 +244,8 @@ class AskRequest(BaseModel):
     data: list[dict[str, Any]] | None = Field(default=None, description="Data to be plotted for 'chart' action.")
     username: str = Field(default="user", description="Required username to scope the chat history.")
     limit: int | None = Field(default=-1, description="Optional limit for suggestion count (-1 returns all).")
-    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated' or 'schema'")
+    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_citizen360', 'schema_pension'")
+    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', etc.")
 
 
 class AskResponse(BaseModel):
@@ -257,6 +258,8 @@ class AskResponse(BaseModel):
 class SessionSummary(BaseModel):
     id: str
     title: str
+    layer: str | None = None
+    department: str | None = None
     created_at: str
     updated_at: str
 
@@ -273,6 +276,8 @@ class MessageDetail(BaseModel):
 class SessionDetail(BaseModel):
     id: str
     title: str
+    layer: str | None = None
+    department: str | None = None
     created_at: str
     updated_at: str
     messages: list[MessageDetail]
@@ -309,6 +314,8 @@ def init_history_database() -> None:
                 id TEXT PRIMARY KEY,
                 title TEXT NOT NULL,
                 username TEXT,
+                layer TEXT,
+                department TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -321,6 +328,8 @@ def init_history_database() -> None:
                 content TEXT NOT NULL,
                 sql TEXT,
                 result TEXT,
+                layer TEXT,
+                department TEXT,
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
             );
@@ -329,12 +338,33 @@ def init_history_database() -> None:
             conn.execute("ALTER TABLE sessions ADD COLUMN username TEXT;")
         except sqlite3.OperationalError:
             pass
+        try:
+            conn.execute("ALTER TABLE sessions ADD COLUMN layer TEXT DEFAULT 'curated';")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE sessions ADD COLUMN department TEXT DEFAULT 'ap_citizen360';")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE messages ADD COLUMN layer TEXT;")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("ALTER TABLE messages ADD COLUMN department TEXT;")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_user_layer_dept ON sessions(username, layer, department);")
+        except sqlite3.OperationalError:
+            pass
         conn.commit()
         print(f"Chat history database initialized at {HISTORY_DB_PATH}")
     except sqlite3.Error as e:
         print(f"Error initializing chat history database: {e}")
     finally:
         conn.close()
+
 
 
 def get_session_messages(session_id: str) -> list[Any]:
@@ -380,7 +410,16 @@ def get_session_messages(session_id: str) -> list[Any]:
 
 
 
-def save_chat_turn(session_id: str, question: str, response_text: str, sql: str | None, result: list[dict[str, Any]] | None, username: str | None = None) -> str:
+def save_chat_turn(
+    session_id: str,
+    question: str,
+    response_text: str,
+    sql: str | None,
+    result: list[dict[str, Any]] | None,
+    username: str | None = None,
+    layer: str | None = "curated",
+    department: str | None = "ap_citizen360",
+) -> str:
     """Save user and assistant messages, update session updated_at, return session_id."""
     conn = sqlite3.connect(HISTORY_DB_PATH)
     now = datetime.now().isoformat()
@@ -395,14 +434,14 @@ def save_chat_turn(session_id: str, question: str, response_text: str, sql: str 
             # Generate a title from the first question (first 60 chars)
             title = question[:60] + ("..." if len(question) > 60 else "")
             cursor.execute(
-                "INSERT INTO sessions (id, title, username, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-                (session_id, title, username, now, now)
+                "INSERT INTO sessions (id, title, username, layer, department, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (session_id, title, username, layer or "curated", department or "ap_citizen360", now, now)
             )
         else:
-            # Update updated_at
+            # Update updated_at, layer, department
             cursor.execute(
-                "UPDATE sessions SET updated_at = ? WHERE id = ?",
-                (now, session_id)
+                "UPDATE sessions SET updated_at = ?, layer = COALESCE(layer, ?), department = COALESCE(department, ?) WHERE id = ?",
+                (now, layer or "curated", department or "ap_citizen360", session_id)
             )
             if username:
                 cursor.execute(
@@ -413,8 +452,8 @@ def save_chat_turn(session_id: str, question: str, response_text: str, sql: str 
         # Save user message
         user_msg_id = str(uuid.uuid4())
         cursor.execute(
-            "INSERT INTO messages (id, session_id, role, content, created_at) VALUES (?, ?, ?, ?, ?)",
-            (user_msg_id, session_id, "user", question, now)
+            "INSERT INTO messages (id, session_id, role, content, layer, department, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (user_msg_id, session_id, "user", question, layer, department, now)
         )
         
         # Save assistant message
@@ -424,8 +463,8 @@ def save_chat_turn(session_id: str, question: str, response_text: str, sql: str 
         except Exception:
             result_json = None
         cursor.execute(
-            "INSERT INTO messages (id, session_id, role, content, sql, result, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, now)
+            "INSERT INTO messages (id, session_id, role, content, sql, result, layer, department, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, layer, department, now)
         )
         
         conn.commit()
@@ -435,6 +474,7 @@ def save_chat_turn(session_id: str, question: str, response_text: str, sql: str 
         return session_id
     finally:
         conn.close()
+
 
 
 def _http_error_from_exc(exc: Exception) -> HTTPException:
@@ -1364,15 +1404,31 @@ async def ask(payload: AskRequest, request: Request):
         conn.row_factory = sqlite3.Row
         try:
             cursor = conn.cursor()
-            cursor.execute(
-                "SELECT id, title, created_at, updated_at FROM sessions WHERE username = ? ORDER BY updated_at DESC",
-                (username,)
-            )
+            req_layer = payload.layer
+            req_dept = payload.department
+            if req_layer == "schema_pension" and not req_dept:
+                req_dept = "pension"
+            elif req_layer in ("schema_citizen360", "schema") and not req_dept:
+                req_dept = "ap_citizen360"
+
+            query_sql = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = ?"
+            params = [username]
+            if req_layer:
+                query_sql += " AND (layer = ? OR (layer IS NULL AND ? = 'curated'))"
+                params.extend([req_layer, req_layer])
+            if req_dept:
+                query_sql += " AND (department = ? OR (department IS NULL AND ? = 'ap_citizen360'))"
+                params.extend([req_dept, req_dept])
+            query_sql += " ORDER BY updated_at DESC"
+
+            cursor.execute(query_sql, params)
             session_rows = cursor.fetchall()
             sessions = [
                 SessionSummary(
                     id=row["id"],
                     title=row["title"],
+                    layer=row["layer"] if "layer" in row.keys() else "curated",
+                    department=row["department"] if "department" in row.keys() else "ap_citizen360",
                     created_at=row["created_at"],
                     updated_at=row["updated_at"],
                 )
@@ -1394,7 +1450,7 @@ async def ask(payload: AskRequest, request: Request):
         try:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT id, title, username, created_at, updated_at FROM sessions WHERE id = ? AND username = ?",
+                "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = ? AND username = ?",
                 (session_id, username)
             )
             s_row = cursor.fetchone()
@@ -1427,6 +1483,8 @@ async def ask(payload: AskRequest, request: Request):
             return SessionDetail(
                 id=s_row["id"],
                 title=s_row["title"],
+                layer=s_row["layer"] if "layer" in s_row.keys() else "curated",
+                department=s_row["department"] if "department" in s_row.keys() else "ap_citizen360",
                 created_at=s_row["created_at"],
                 updated_at=s_row["updated_at"],
                 messages=messages,
@@ -1467,14 +1525,33 @@ async def ask(payload: AskRequest, request: Request):
         conn = sqlite3.connect(HISTORY_DB_PATH)
         try:
             cursor = conn.cursor()
-            cursor.execute("DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?)", (username,))
-            cursor.execute("DELETE FROM sessions WHERE username = ?", (username,))
+            req_layer = payload.layer
+            req_dept = payload.department
+            if req_layer or req_dept:
+                del_sess = "DELETE FROM sessions WHERE username = ?"
+                del_msg = "DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?"
+                params = [username]
+                if req_layer:
+                    del_sess += " AND (layer = ? OR (layer IS NULL AND ? = 'curated'))"
+                    del_msg += " AND (layer = ? OR (layer IS NULL AND ? = 'curated'))"
+                    params.extend([req_layer, req_layer])
+                if req_dept:
+                    del_sess += " AND (department = ? OR (department IS NULL AND ? = 'ap_citizen360'))"
+                    del_msg += " AND (department = ? OR (department IS NULL AND ? = 'ap_citizen360'))"
+                    params.extend([req_dept, req_dept])
+                del_msg += ")"
+                cursor.execute(del_msg, params)
+                cursor.execute(del_sess, params)
+            else:
+                cursor.execute("DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?)", (username,))
+                cursor.execute("DELETE FROM sessions WHERE username = ?", (username,))
             conn.commit()
-            return {"status": "success", "message": "All sessions deleted successfully"}
+            return {"status": "success", "message": "Sessions deleted successfully"}
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Failed to clear sessions: {e}")
         finally:
             conn.close()
+
 
     # 4b. Action: Chart (generate Vega-Lite SVG)
     elif action == "chart":
@@ -1577,6 +1654,9 @@ async def ask(payload: AskRequest, request: Request):
 
                 graph = await _get_graph()
 
+                effective_layer = payload.layer or "curated"
+                effective_dept = payload.department or ("pension" if effective_layer == "schema_pension" else "ap_citizen360")
+
                 # Run the graph inside the request lock in a background task so we
                 # can send periodic keepalive bytes while it works.  IIS (and any
                 # reverse proxy) resets its idle-connection timer on every byte
@@ -1588,6 +1668,8 @@ async def ask(payload: AskRequest, request: Request):
                             {
                                 "user_query": payload.question,
                                 "username": username,
+                                "layer": effective_layer,
+                                "department": effective_dept,
                                 "pii_access": rbac_manager.check_user_privilege(username, "pii_access"),
                                 "messages": history_messages + [HumanMessage(content=payload.question)],
                                 "retrieved_context": [],
@@ -1598,7 +1680,7 @@ async def ask(payload: AskRequest, request: Request):
                                 "guardrail_verified": True,
                                 # intent_node will populate these during the run
                                 "intent": None,
-                                "department_scope": None,
+                                "department_scope": [effective_dept] if effective_dept else None,
                                 "entities": None,
                             }
                         )
@@ -1673,7 +1755,9 @@ async def ask(payload: AskRequest, request: Request):
                         response_text=response_text,
                         sql=response_obj.sql,
                         result=response_obj.result,
-                        username=username
+                        username=username,
+                        layer=effective_layer,
+                        department=effective_dept
                     )
     
                     # Determine status and error for Excel log
@@ -1937,15 +2021,27 @@ class WebSocketSessionHandler:
                 conn.row_factory = sqlite3.Row
                 try:
                     cursor = conn.cursor()
-                    cursor.execute(
-                        "SELECT id, title, created_at, updated_at FROM sessions WHERE username = ? ORDER BY updated_at DESC",
-                        (username,)
-                    )
+                    req_layer = payload.get("layer")
+                    req_dept = payload.get("department")
+
+                    query_sql = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = ?"
+                    params = [username]
+                    if req_layer:
+                        query_sql += " AND (layer = ? OR (layer IS NULL AND ? = 'curated'))"
+                        params.extend([req_layer, req_layer])
+                    if req_dept:
+                        query_sql += " AND (department = ? OR (department IS NULL AND ? = 'ap_citizen360'))"
+                        params.extend([req_dept, req_dept])
+                    query_sql += " ORDER BY updated_at DESC"
+
+                    cursor.execute(query_sql, params)
                     rows = cursor.fetchall()
                     sessions = [
                         {
                             "id": row["id"],
                             "title": row["title"],
+                            "layer": row["layer"] if "layer" in row.keys() else "curated",
+                            "department": row["department"] if "department" in row.keys() else "ap_citizen360",
                             "created_at": row["created_at"],
                             "updated_at": row["updated_at"],
                         }
@@ -1978,7 +2074,7 @@ class WebSocketSessionHandler:
                 try:
                     cursor = conn.cursor()
                     cursor.execute(
-                        "SELECT id, title, username, created_at, updated_at FROM sessions WHERE id = ? AND username = ?",
+                        "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = ? AND username = ?",
                         (session_id, username)
                     )
                     s_row = cursor.fetchone()
@@ -2024,6 +2120,8 @@ class WebSocketSessionHandler:
                         "data": {
                             "id": s_row["id"],
                             "title": s_row["title"],
+                            "layer": s_row["layer"] if "layer" in s_row.keys() else "curated",
+                            "department": s_row["department"] if "department" in s_row.keys() else "ap_citizen360",
                             "created_at": s_row["created_at"],
                             "updated_at": s_row["updated_at"],
                             "messages": messages,
@@ -2079,11 +2177,29 @@ class WebSocketSessionHandler:
                 conn = sqlite3.connect(HISTORY_DB_PATH)
                 try:
                     cursor = conn.cursor()
-                    cursor.execute(
-                        "DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?)",
-                        (username,)
-                    )
-                    cursor.execute("DELETE FROM sessions WHERE username = ?", (username,))
+                    req_layer = payload.get("layer")
+                    req_dept = payload.get("department")
+                    if req_layer or req_dept:
+                        del_sess = "DELETE FROM sessions WHERE username = ?"
+                        del_msg = "DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?"
+                        params = [username]
+                        if req_layer:
+                            del_sess += " AND (layer = ? OR (layer IS NULL AND ? = 'curated'))"
+                            del_msg += " AND (layer = ? OR (layer IS NULL AND ? = 'curated'))"
+                            params.extend([req_layer, req_layer])
+                        if req_dept:
+                            del_sess += " AND (department = ? OR (department IS NULL AND ? = 'ap_citizen360'))"
+                            del_msg += " AND (department = ? OR (department IS NULL AND ? = 'ap_citizen360'))"
+                            params.extend([req_dept, req_dept])
+                        del_msg += ")"
+                        cursor.execute(del_msg, params)
+                        cursor.execute(del_sess, params)
+                    else:
+                        cursor.execute(
+                            "DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?)",
+                            (username,)
+                        )
+                        cursor.execute("DELETE FROM sessions WHERE username = ?", (username,))
                     conn.commit()
                     await self.send_json({
                         "type": "result",
@@ -2310,11 +2426,16 @@ class WebSocketSessionHandler:
                 graph = await _get_graph()
                 history_messages = get_session_messages(session_id)
 
+                effective_layer = payload.get("layer") or "curated"
+                effective_dept = payload.get("department") or ("pension" if effective_layer == "schema_pension" else "ap_citizen360")
+
                 async def _run_graph():
                     async with request_lock:
                         return await graph.ainvoke({
                             "user_query": question,
                             "username": username,
+                            "layer": effective_layer,
+                            "department": effective_dept,
                             "pii_access": rbac_manager.check_user_privilege(username, "pii_access"),
                             "messages": history_messages + [HumanMessage(content=question)],
                             "retrieved_context": [],
@@ -2324,7 +2445,7 @@ class WebSocketSessionHandler:
                             "verified": False,
                             "guardrail_verified": True,
                             "intent": None,
-                            "department_scope": None,
+                            "department_scope": [effective_dept] if effective_dept else None,
                             "entities": None,
                         })
 
@@ -2401,7 +2522,9 @@ class WebSocketSessionHandler:
                             response_text=response_text,
                             sql=response_obj.sql,
                             result=response_obj.result,
-                            username=username
+                            username=username,
+                            layer=effective_layer,
+                            department=effective_dept
                         )
                         is_error = (
                             response_obj.result

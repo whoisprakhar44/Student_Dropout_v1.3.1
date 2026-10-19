@@ -1266,7 +1266,8 @@ def intent_node(state: AgentState) -> dict:
         intent      = "general_query"
         query_type  = "data_query"
 
-    department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360"])
+    explicit_dept = state.get("department")
+    department_scope = [explicit_dept] if explicit_dept else INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360"])
 
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info(
@@ -1291,13 +1292,14 @@ def initialize_node(state: AgentState) -> dict:
     raw_query    = state["user_query"]
     intent       = state.get("intent")
     dept_scope   = state.get("department_scope") or []
+    target_dept  = state.get("department") or (dept_scope[0] if dept_scope else "ap_citizen360")
 
     # Use the RAW user query for vector search — not enriched.
     rag_query = raw_query
 
     logger.info(
-        "🚀 [PIPELINE INITIALIZED] Query: '%s' | Intent: '%s' | Scoped Departments: %s",
-        rag_query, intent, dept_scope,
+        "🚀 [PIPELINE INITIALIZED] Query: '%s' | Intent: '%s' | Scoped Departments: %s | Target Dept: '%s'",
+        rag_query, intent, dept_scope, target_dept,
     )
 
     forced_tool_call_msg = AIMessage(
@@ -1308,6 +1310,7 @@ def initialize_node(state: AgentState) -> dict:
             "args": {
                 "query": rag_query,
                 "top_k": _RAG_TOP_K,
+                "department": target_dept,
             }
         }]
     )
@@ -1355,8 +1358,9 @@ def deterministic_search_node(state: AgentState) -> dict:
     """Force-calls the search_exact_fewshot MCP tool to check for a 0.95+ cosine match."""
     import uuid
     tool_call_id = f"call_{uuid.uuid4().hex}"
+    target_dept = state.get("department") or "ap_citizen360"
     
-    logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s'", state["user_query"])
+    logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept)
     forced_tool_call_msg = AIMessage(
         content="",
         tool_calls=[{
@@ -1364,7 +1368,8 @@ def deterministic_search_node(state: AgentState) -> dict:
             "name": "search_exact_fewshot",
             "args": {
                 "query": state["user_query"],
-                "threshold": 0.99
+                "threshold": 0.99,
+                "department": target_dept,
             }
         }]
     )
@@ -1373,6 +1378,7 @@ def deterministic_search_node(state: AgentState) -> dict:
         "messages": [forced_tool_call_msg],
         "llm_calls": 0,
     }
+
 
 def eval_fast_path_node(state: AgentState) -> dict:
     """

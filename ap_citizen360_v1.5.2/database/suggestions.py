@@ -59,6 +59,8 @@ def get_fewshots_jsonl_path(custom_path: str | Path | None = None) -> Path | Non
             return (APP_ROOT / env_path).resolve()
 
     candidates = [
+        APP_ROOT / "fewshots" / "new_fewshots.json",
+        APP_ROOT / "fewshots" / "new_fewshots.jsonl",
         APP_ROOT / "new_fewshots.jsonl",
         APP_ROOT / "new_fewshots.json",
         APP_ROOT / "fewshots_combined.jsonl",

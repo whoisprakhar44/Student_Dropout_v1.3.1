@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 import { useChatbot } from '../hooks/useChatbot';
-import { SUGGESTION_LAYOUTS, CHAT_LAYERS } from '../constants/chatbotConstants';
+import { SUGGESTION_LAYOUTS, CHAT_LAYERS, SCHEMA_DEPARTMENTS } from '../constants/chatbotConstants';
 import { speechService } from '../services/speechService';
 
 export const ChatHistorySidebar = () => {
@@ -32,6 +32,8 @@ export const ChatHistorySidebar = () => {
     activeSessionId,
     activeLayer,
     setActiveLayer,
+    activeDepartment,
+    setActiveDepartment,
     isSchemaEnabled,
     currentLayerSessions,
     loadSession,
@@ -178,8 +180,8 @@ export const ChatHistorySidebar = () => {
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeLayer === CHAT_LAYERS.SCHEMA}
-                className={`cb-layer-tab ${activeLayer === CHAT_LAYERS.SCHEMA ? 'active' : ''}`}
+                aria-selected={isSchemaMode}
+                className={`cb-layer-tab ${isSchemaMode ? 'active' : ''}`}
                 onClick={() => setActiveLayer(CHAT_LAYERS.SCHEMA)}
                 title="Schema Mode: Direct relational schema, table structures & metadata query"
               >
@@ -188,6 +190,23 @@ export const ChatHistorySidebar = () => {
                 <span className="cb-layer-tab-badge">Beta</span>
               </button>
             </div>
+
+            {/* Department Schema Selector */}
+            {isSchemaMode && SCHEMA_DEPARTMENTS && SCHEMA_DEPARTMENTS.length > 0 && (
+              <div className="cb-dept-switcher-wrap" role="group" aria-label="Department Schema Switcher">
+                {SCHEMA_DEPARTMENTS.map((dept) => (
+                  <button
+                    key={dept.id}
+                    type="button"
+                    className={`cb-dept-pill ${activeDepartment === dept.id ? 'active' : ''}`}
+                    onClick={() => setActiveDepartment(dept.id)}
+                    title={dept.description}
+                  >
+                    <span>{dept.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

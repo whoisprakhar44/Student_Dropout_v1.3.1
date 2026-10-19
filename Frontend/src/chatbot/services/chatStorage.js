@@ -1,4 +1,4 @@
-import { STORAGE_KEYS, VIEW_MODES, CHAT_LAYERS, DEFAULT_LAYER } from '../constants/chatbotConstants';
+import { STORAGE_KEYS, VIEW_MODES, CHAT_LAYERS, DEFAULT_LAYER, DEFAULT_DEPARTMENT } from '../constants/chatbotConstants';
 
 /**
  * Storage Service for persisting chatbot state in localStorage.
@@ -36,7 +36,7 @@ export const chatStorage = {
   getActiveLayer: () => {
     try {
       const layer = localStorage.getItem(STORAGE_KEYS.ACTIVE_LAYER);
-      if (layer === CHAT_LAYERS.SCHEMA || layer === CHAT_LAYERS.CURATED) {
+      if (layer && Object.values(CHAT_LAYERS).includes(layer)) {
         return layer;
       }
       return DEFAULT_LAYER;
@@ -55,6 +55,32 @@ export const chatStorage = {
       }
     } catch (error) {
       console.warn('Failed to save active layer to localStorage:', error);
+    }
+  },
+
+  /**
+   * Get active schema department ('ap_citizen360' | 'pension')
+   */
+  getActiveDepartment: () => {
+    try {
+      const dept = localStorage.getItem(STORAGE_KEYS.ACTIVE_DEPARTMENT);
+      if (dept) return dept;
+      return DEFAULT_DEPARTMENT;
+    } catch (error) {
+      return DEFAULT_DEPARTMENT;
+    }
+  },
+
+  /**
+   * Save active department
+   */
+  saveActiveDepartment: (dept) => {
+    try {
+      if (dept) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_DEPARTMENT, dept);
+      }
+    } catch (error) {
+      console.warn('Failed to save active department to localStorage:', error);
     }
   },
 

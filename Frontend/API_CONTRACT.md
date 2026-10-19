@@ -29,6 +29,8 @@ Every client frame is a JSON object with an `action` property:
   "action": "ws_ask",
   "question": "Show top 5 districts by total student dropouts",
   "username": "user",
+  "layer": "schema_pension",
+  "department": "pension",
   "session_id": "session_abc",
   "request_id": "req_12345"
 }
@@ -79,6 +81,8 @@ The server streams progress events as the query passes through the pipeline:
 {
   "action": "ws_history",
   "username": "user",
+  "layer": "schema_pension",
+  "department": "pension",
   "request_id": "req_hist_01"
 }
 ```
@@ -108,6 +112,8 @@ The server streams progress events as the query passes through the pipeline:
 {
   "action": "ws_clear_history",
   "username": "user",
+  "layer": "schema_pension",
+  "department": "pension",
   "request_id": "req_clr_01"
 }
 ```
@@ -157,12 +163,12 @@ Content-Type: application/json
 ### Action Dispatch Summary
 | Action | Purpose | Required Fields |
 |---|---|---|
-| `ask` | Execute NL2SQL Query | `question`, `session_id`, `username` |
+| `ask` | Execute NL2SQL Query (scoped by `layer` & `department`) | `question`, `session_id`, `username` (optional: `layer`, `department`) |
 | `cancel` | Cancel in-flight request | `request_id` or `target_request_id` |
-| `history` | List session summaries | `username` |
+| `history` | List session summaries (filtered by `layer` & `department`) | `username` (optional: `layer`, `department`) |
 | `history_session` | Fetch message turns for session | `session_id`, `username` |
 | `delete_session` | Delete a single session | `session_id`, `username` |
-| `clear_history` | Delete all user sessions | `username` |
+| `clear_history` | Delete user sessions (optional `layer` & `department` filter) | `username` (optional: `layer`, `department`) |
 | `suggestions_meta` | Suggestions cache metadata | - |
 | `suggestions` | Exemplar questions & vectors | `limit` |
 | `schema_meta` | Canonical schema version & table counts | - |

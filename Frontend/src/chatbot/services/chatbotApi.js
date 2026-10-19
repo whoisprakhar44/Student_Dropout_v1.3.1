@@ -117,7 +117,7 @@ export const chatbotApi = {
    * @param {string} [params.layer='curated'] - Target conversation layer ('curated' | 'schema')
    * @returns {Promise<Object>} Formatted assistant response message
    */
-  sendChatMessage: async ({ question, sessionId, requestId, signal, onProgress, layer = 'curated' }) => {
+  sendChatMessage: async ({ question, sessionId, requestId, signal, onProgress, layer = 'curated', department = null }) => {
     const transport = getTransportMode();
     const reqId = requestId || `req_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
     const username = chatStorage.getStoredUsername();
@@ -133,6 +133,7 @@ export const chatbotApi = {
           onProgress,
           signal,
           layer,
+          department,
         });
 
         const payloadData = wsResponse.data || {};
@@ -180,6 +181,7 @@ export const chatbotApi = {
       request_id: reqId,
       session_id: sessionId,
       layer: layer,
+      department: department,
     };
 
     try {
@@ -292,13 +294,13 @@ export const chatbotApi = {
    * @param {string} [layer='curated'] - Target layer ('curated' | 'schema')
    * @returns {Promise<Array>} List of session summaries: [{ id, title, layer, created_at, updated_at }]
    */
-  getChatSessions: async (layer = 'curated') => {
+  getChatSessions: async (layer = 'curated', department = null) => {
     const username = chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
     if (chatWebSocketService.isConnected()) {
       try {
-        const wsRes = await chatWebSocketService.getHistory(username, layer);
+        const wsRes = await chatWebSocketService.getHistory(username, layer, department);
         const sessionsData = wsRes.data;
         if (Array.isArray(sessionsData)) {
           return sessionsData.map((s) => ({
@@ -329,6 +331,7 @@ export const chatbotApi = {
           userId: username,
           user_id: username,
           layer: layer,
+          department: department,
         }),
       });
 
@@ -362,14 +365,14 @@ export const chatbotApi = {
    * @param {string} [layer='curated']
    * @returns {Promise<Object>} Session object with complete messages array
    */
-  getSessionHistory: async (sessionId, layer = 'curated') => {
+  getSessionHistory: async (sessionId, layer = 'curated', department = null) => {
     if (!sessionId) return null;
     const username = chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
     if (chatWebSocketService.isConnected()) {
       try {
-        const wsRes = await chatWebSocketService.getSessionHistory(sessionId, username, layer);
+        const wsRes = await chatWebSocketService.getSessionHistory(sessionId, username, layer, department);
         const data = wsRes.data;
         if (data) {
           const rawMessages = Array.isArray(data.messages) ? data.messages : [];
@@ -404,6 +407,7 @@ export const chatbotApi = {
           user_id: username,
           session_id: sessionId,
           layer: layer,
+          department: department,
         }),
       });
 
@@ -436,14 +440,14 @@ export const chatbotApi = {
    * @param {string} [layer='curated']
    * @returns {Promise<boolean>} Success indicator
    */
-  deleteChatSession: async (sessionId, layer = 'curated') => {
+  deleteChatSession: async (sessionId, layer = 'curated', department = null) => {
     if (!sessionId) return false;
     const username = chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     if (chatWebSocketService.isConnected()) {
       try {
-        const res = await chatWebSocketService.deleteSession(sessionId, username, layer);
+        const res = await chatWebSocketService.deleteSession(sessionId, username, layer, department);
         if (res.status === 'success') return true;
       } catch (wsErr) {
         console.warn('[WS] deleteChatSession failed, falling back to HTTP:', wsErr.message);
@@ -481,13 +485,13 @@ export const chatbotApi = {
    * @param {string} [layer='curated']
    * @returns {Promise<boolean>} Success indicator
    */
-  clearAllHistory: async (layer = 'curated') => {
+  clearAllHistory: async (layer = 'curated', department = null) => {
     const username = chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     if (chatWebSocketService.isConnected()) {
       try {
-        const res = await chatWebSocketService.clearAllHistory(username, layer);
+        const res = await chatWebSocketService.clearAllHistory(username, layer, department);
         if (res.status === 'success') return true;
       } catch (wsErr) {
         console.warn('[WS] clearAllHistory failed, falling back to HTTP:', wsErr.message);
@@ -508,6 +512,7 @@ export const chatbotApi = {
           userId: username,
           user_id: username,
           layer: layer,
+          department: department,
         }),
       });
 

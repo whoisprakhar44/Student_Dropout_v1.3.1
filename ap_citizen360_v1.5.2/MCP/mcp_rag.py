@@ -131,7 +131,7 @@ class VectorDB:
         else:
             raise ValueError(f"Unsupported vector_db provider: {self.provider}")
 
-    def search(self, embedding, top_k: int):
+    def search(self, embedding, top_k: int, department: str | None = None):
         if self.provider == "chromadb":
             res = self.col.query(
                 query_embeddings=[embedding],
@@ -160,36 +160,48 @@ class VectorDB:
             n_schema  = max(1, top_k - n_fewshot)
 
             # ── Search schema_store (actual DDL) ─────────────────────────────
-            schema_res = self.client.search(
-                collection_name=self.collection,
-                data=[embedding],
-                limit=n_schema,
-                output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
-                search_params={"metric_type": "COSINE"},
-                partition_names=["schema_store"],
-            )
-            schema_hits = [
-                {
-                    "database_name": hit["entity"]["database_name"],
-                    "table_name":    hit["entity"]["table_name"],
-                    "raw_ddl":       hit["entity"]["raw_ddl"],
-                    "embedding_text":hit["entity"]["embedding_text"],
-                    "score":         hit["distance"],
-                    "chunk_type":    "schema_ddl",
-                }
-                for hit in schema_res[0]
-            ]
+            schema_kwargs = {
+                "collection_name": self.collection,
+                "data": [embedding],
+                "limit": n_schema,
+                "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
+                "search_params": {"metric_type": "COSINE"},
+                "partition_names": ["schema_store"],
+            }
+            if department and department != "all":
+                schema_kwargs["filter"] = f'database_name == "{department}"'
+
+            try:
+                schema_res = self.client.search(**schema_kwargs)
+                schema_hits = [
+                    {
+                        "database_name": hit["entity"]["database_name"],
+                        "table_name":    hit["entity"]["table_name"],
+                        "raw_ddl":       hit["entity"]["raw_ddl"],
+                        "embedding_text":hit["entity"]["embedding_text"],
+                        "score":         hit["distance"],
+                        "chunk_type":    "schema_ddl",
+                    }
+                    for hit in (schema_res[0] if schema_res else [])
+                ]
+            except Exception as e:
+                logger.error(f"Error searching schema_store (dept={department}): {e}")
+                schema_hits = []
 
             # ── Search few_shot_store (SQL examples) ─────────────────────────
             try:
-                fewshot_res = self.client.search(
-                    collection_name=self.collection,
-                    data=[embedding],
-                    limit=n_fewshot,
-                    output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
-                    search_params={"metric_type": "COSINE"},
-                    partition_names=["few_shot_store"],
-                )
+                fewshot_kwargs = {
+                    "collection_name": self.collection,
+                    "data": [embedding],
+                    "limit": n_fewshot,
+                    "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
+                    "search_params": {"metric_type": "COSINE"},
+                    "partition_names": ["few_shot_store"],
+                }
+                if department and department != "all":
+                    fewshot_kwargs["filter"] = f'database_name == "{department}"'
+
+                fewshot_res = self.client.search(**fewshot_kwargs)
                 fewshot_hits = [
                     {
                         "database_name": hit["entity"]["database_name"],
@@ -199,11 +211,11 @@ class VectorDB:
                         "score":         hit["distance"],
                         "chunk_type":    "few_shot_example",
                     }
-                    for hit in fewshot_res[0]
+                    for hit in (fewshot_res[0] if fewshot_res else [])
                 ]
             except Exception as e:
                 import traceback
-                logger.error(f"Error searching few_shot_store: {e}")
+                logger.error(f"Error searching few_shot_store (dept={department}): {e}")
                 logger.error(traceback.format_exc())
                 fewshot_hits = []
 
@@ -219,6 +231,7 @@ class VectorDB:
 
         else:
             raise ValueError(f"Unsupported vector_db provider: {self.provider}")
+
 
 # =========================
 # POST PROCESSING
@@ -353,13 +366,14 @@ mcp = FastMCP("schema-retrieval")
 # MCP TOOL
 # =========================
 @mcp.tool()
-def retrive_schema_rag(query: str, top_k: int = 15):
-    logger.info(f"Query: {query}")
+def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = None):
+    logger.info(f"Query: {query} (department={department})")
     emb = embedder.embed(query)
-    results = vector_db.search(emb, top_k)
+    results = vector_db.search(emb, top_k, department=department)
     results = dedupe(results)
     results = threshold(results)
     results = exclude_facts(results)
+
     
     logger.info(f"RAG retrieved {len(results)} chunks for query '{query}':")
     for idx, hit in enumerate(results):
@@ -561,7 +575,7 @@ def search_documents(query: str, top_k: int = 5) -> str:
 
 
 @mcp.tool()
-def search_exact_fewshot(query: str, threshold: float = 0.95) -> str:
+def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | None = None) -> str:
     """
     ALWAYS call this tool FIRST before retrive_schema_rag or any other retrieval.
 
@@ -579,7 +593,7 @@ def search_exact_fewshot(query: str, threshold: float = 0.95) -> str:
     2. If "matched" is false:
        - Proceed to call retrive_schema_rag to retrieve schema context, then generate SQL.
     """
-    logger.info(f"search_exact_fewshot query: '{query}' (threshold={threshold})")
+    logger.info(f"search_exact_fewshot query: '{query}' (threshold={threshold}, department={department})")
     
     if vector_db.provider != "milvus":
         return json.dumps({"matched": False, "error": "Only Milvus supports partitioned few-shot fast path."})
@@ -591,14 +605,19 @@ def search_exact_fewshot(query: str, threshold: float = 0.95) -> str:
         _norm = _math.sqrt(sum(x * x for x in emb))
         if _norm > 0:
             emb = [x / _norm for x in emb]
-        res = vector_db.client.search(
-            collection_name=vector_db.collection,
-            data=[emb],
-            limit=1,
-            output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
-            partition_names=["few_shot_store"],
-        )
+        search_kwargs = {
+            "collection_name": vector_db.collection,
+            "data": [emb],
+            "limit": 1,
+            "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
+            "partition_names": ["few_shot_store"],
+        }
+        if department and department != "all":
+            search_kwargs["filter"] = f'database_name == "{department}"'
+
+        res = vector_db.client.search(**search_kwargs)
         logger.info(f"DEBUG: search_exact_fewshot result: {res}")
+
         
         if res and res[0]:
             hit = res[0][0]

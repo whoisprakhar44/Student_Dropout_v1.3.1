@@ -383,7 +383,7 @@ class ChatWebSocketService {
   /**
    * Action Shorthand Helpers
    */
-  ask({ question, sessionId, username, requestId, onProgress, signal, layer = 'curated' }) {
+  ask({ question, sessionId, username, requestId, onProgress, signal, layer = 'curated', department = null }) {
     const user = username || chatStorage.getStoredUsername();
     return this.sendAction('ws_ask', {
       question,
@@ -393,6 +393,7 @@ class ChatWebSocketService {
       user_id: user,
       request_id: requestId,
       layer,
+      department,
     }, { onProgress, signal });
   }
 
@@ -402,24 +403,24 @@ class ChatWebSocketService {
     });
   }
 
-  getHistory(username, layer = 'curated') {
+  getHistory(username, layer = 'curated', department = null) {
     const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_history', { username: user, userId: user, user_id: user, layer });
+    return this.sendAction('ws_history', { username: user, userId: user, user_id: user, layer, department });
   }
 
-  getSessionHistory(sessionId, username, layer = 'curated') {
+  getSessionHistory(sessionId, username, layer = 'curated', department = null) {
     const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_history_session', { session_id: sessionId, username: user, userId: user, user_id: user, layer });
+    return this.sendAction('ws_history_session', { session_id: sessionId, username: user, userId: user, user_id: user, layer, department });
   }
 
-  deleteSession(sessionId, username, layer = 'curated') {
+  deleteSession(sessionId, username, layer = 'curated', department = null) {
     const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_delete_session', { session_id: sessionId, username: user, userId: user, user_id: user, layer });
+    return this.sendAction('ws_delete_session', { session_id: sessionId, username: user, userId: user, user_id: user, layer, department });
   }
 
-  clearAllHistory(username, layer = 'curated') {
+  clearAllHistory(username, layer = 'curated', department = null) {
     const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_clear_history', { username: user, userId: user, user_id: user, layer });
+    return this.sendAction('ws_clear_history', { username: user, userId: user, user_id: user, layer, department });
   }
 
   getSuggestions(limit = 50) {
