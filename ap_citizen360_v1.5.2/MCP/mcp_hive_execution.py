@@ -103,6 +103,21 @@ _AS_RESERVED_RE = re.compile(
 # Pattern: bare `current_date` NOT followed by `(` — must become `current_date()`.
 _CURRENT_DATE_RE = re.compile(r"\bcurrent_date\b(?!\s*\()", re.IGNORECASE)
 
+# Pattern: bare or dbo-prefixed pension table names that must be prefixed with pensionap_mdf_schema.
+_PENSION_TABLE_NAMES = [
+    "monthly_additions",
+    "monthly_deletions",
+    "payorder_info_gsws",
+    "ssp_realtime_transactions",
+    "unpaid_pensioners_details",
+]
+_PENSION_TABLE_RE = re.compile(
+    r"\b(FROM|JOIN)\s+(?!pensionap_mdf_schema\.)(?:dbo\.)?("
+    + "|".join(_PENSION_TABLE_NAMES)
+    + r")\b",
+    re.IGNORECASE,
+)
+
 
 def _sanitize_impala_sql(sql: str) -> str:
     """
@@ -115,12 +130,18 @@ def _sanitize_impala_sql(sql: str) -> str:
     2. ``AS element``, ``AS value``, ``AS date``, etc. (reserved keywords
        used as aliases) → ``AS `element```, ``AS `value```, …
        These cause ParseException because Impala reserves these tokens.
+
+    3. Pension tables must always be qualified with ``pensionap_mdf_schema.``
     """
     # Fix 1: current_date → current_date()
     sql = _CURRENT_DATE_RE.sub("current_date()", sql)
 
     # Fix 2: AS <reserved_keyword> → AS `<reserved_keyword>`
     sql = _AS_RESERVED_RE.sub(lambda m: f"AS `{m.group(1).lower()}`", sql)
+
+    # Fix 3: Prefix pension tables with pensionap_mdf_schema. if missing or using dbo.
+    sql = _PENSION_TABLE_RE.sub(r"\1 pensionap_mdf_schema.\2", sql)
+    sql = re.sub(r"\bdbo\.", "pensionap_mdf_schema.", sql, flags=re.IGNORECASE)
 
     return sql
 

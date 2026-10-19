@@ -394,6 +394,7 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
             ddl = hit.get("raw_ddl", "")
             if ddl:
                 ddl = ddl.replace("ap_citizen360.", "")
+                ddl = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", ddl, flags=re.IGNORECASE)
                 ddl = ddl.replace("CREATE EXTERNAL TABLE", "CREATE TABLE")
                 for term in ["USING ICEBERG", "PARTITIONED BY", "LOCATION", "TBLPROPERTIES"]:
                     idx = ddl.find(term)
@@ -416,7 +417,9 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
             emb_text = hit.get("embedding_text", "")
             if emb_text:
                 emb_text = emb_text.replace("Database: ap_citizen360", "Database: SQLite")
+                emb_text = emb_text.replace("Database: pensionap_mdf_schema", "Database: SQLite")
                 emb_text = emb_text.replace("ap_citizen360.", "")
+                emb_text = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", emb_text, flags=re.IGNORECASE)
                 emb_text = re.sub(r"\bSTRING\b", "TEXT", emb_text)
                 emb_text = re.sub(r"\bBIGINT\b", "INTEGER", emb_text)
                 emb_text = re.sub(r"\bDECIMAL\(\d+,\s*\d+\)", "REAL", emb_text)
@@ -653,10 +656,11 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
                     # Fallback: use raw_ddl as-is (shouldn't happen for well-formed records)
                     sql = raw_ddl
 
-                # Strip ap_citizen360. prefix when not in Hive/Iceberg mode
+                # Strip schema prefixes when not in Hive/Impala mode (for local SQLite dev)
                 hive_enabled = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
                 if not hive_enabled and sql:
                     sql = sql.replace("ap_citizen360.", "")
+                    sql = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", sql, flags=re.IGNORECASE)
 
                 logger.info(f"Exact match found! Score: {score:.4f} >= {threshold}")
                 logger.info(f"Extracted SQL: {sql[:120]}...")

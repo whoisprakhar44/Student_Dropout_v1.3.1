@@ -189,7 +189,17 @@ if not _REASONING:
 def _get_system_prompt(department: str | None = None) -> str:
     dept = (department or "").lower()
     if dept == "pension":
-        dialect_hint = "The database is Impala/Hive/pensionap_mdf_schema - prefix table names as specified in the retrieved DDLs (e.g. `pensionap_mdf_schema.MONTHLY_ADDITIONS`)." if _HIVE_ENABLED else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
+        dialect_hint = (
+            "The database is Impala, and the database name is `pensionap_mdf_schema`. "
+            "You MUST prefix every pension table name with `pensionap_mdf_schema.` (for example: "
+            "`pensionap_mdf_schema.MONTHLY_ADDITIONS`, "
+            "`pensionap_mdf_schema.MONTHLY_DELETIONS`, "
+            "`pensionap_mdf_schema.PAYORDER_INFO_GSWS`, "
+            "`pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS`, "
+            "`pensionap_mdf_schema.UNPAID_PENSIONERS_DETAILS`). Never use `dbo.` or bare table names."
+            if _HIVE_ENABLED
+            else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
+        )
         prompt = f"""You are a data assistant for the Andhra Pradesh NTR Pension (pensionap_mdf_schema) data model.
 
 Available tools:
