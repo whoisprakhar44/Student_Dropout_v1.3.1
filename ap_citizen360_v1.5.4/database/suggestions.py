@@ -151,9 +151,25 @@ def build_suggestions_from_file(
 
                 emb = parquet_embeddings.get(normalize_key(q), [])
 
+                dept = row.get("department") or row.get("database_name")
+                tables = str(row.get("tables", ""))
+                row_id = str(row.get("id", ""))
+                if not dept:
+                    if "ap_community360" in tables or "community360" in tables or (row_id.isdigit() and int(row_id) > 200):
+                        dept = "ap_community360"
+                    elif "pension" in tables or "pensionap_mdf_schema" in tables:
+                        dept = "pensionap_mdf_schema"
+                    else:
+                        dept = "ap_citizen360"
+                elif dept in ("community", "community360"):
+                    dept = "ap_community360"
+                elif dept in ("citizen", "citizen360"):
+                    dept = "ap_citizen360"
+
                 item: dict[str, Any] = {
                     "id": str(row.get("id", f"fewshot_{idx:03d}")),
                     "question": q,
+                    "department": dept,
                     "intent": row.get("intent", ""),
                     "topic": row.get("topic", ""),
                     "difficulty": row.get("difficulty", ""),
@@ -251,12 +267,28 @@ def load_or_build_suggestions(
         logger.warning(f"Failed to persist suggestions cache to disk: {e}")
         _CACHE_UPDATED_AT = datetime.now(timezone.utc).isoformat()
 
+    # 6. Sync to Valkey cache
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        ValkeyCacheManager().cache_fewshot_suggestions(suggestions, updated_at=_CACHE_UPDATED_AT)
+    except Exception as e:
+        logger.debug(f"Could not sync suggestions to Valkey: {e}")
+
     _SUGGESTIONS_CACHE = suggestions
     return _SUGGESTIONS_CACHE
 
 
 def get_cache_metadata(cache_path: Path | None = None) -> dict[str, Any]:
-    """Returns metadata about the cache (timestamp, total count, status)."""
+    """Returns metadata about the cache (timestamp, total count, status). Reads from Valkey first."""
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        vm = ValkeyCacheManager()
+        meta = vm.get_suggestions_meta_from_valkey()
+        if meta and meta.get("count", 0) > 0:
+            return meta
+    except Exception as e:
+        logger.warning(f"Valkey suggestions metadata fetch failed: {e}")
+
     target_cache = cache_path or CACHE_FILE
     items = load_or_build_suggestions(cache_path=target_cache)
     global _CACHE_UPDATED_AT
@@ -267,16 +299,34 @@ def get_cache_metadata(cache_path: Path | None = None) -> dict[str, Any]:
         "count": len(items),
         "updated_at": _CACHE_UPDATED_AT,
         "cache_file": str(target_cache.name),
+        "source": "disk",
     }
 
 
-def get_fewshot_suggestions(limit: int | None = None) -> list[dict[str, Any]]:
+def get_fewshot_suggestions(limit: int | None = None, department: str | None = None) -> list[dict[str, Any]]:
     """
-    Returns raw fewshot suggestions list.
-    If limit is -1, None, or <= 0, returns ALL items.
-    If limit > 0, returns the first `limit` items.
+    Returns fewshot suggestions.
+    PRIMARY SOURCE: Valkey cache (redis key suggestions:fewshots).
+    FALLBACK SOURCE: in-memory / disk cache.
     """
+    # 1. Primary: Valkey cache
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        vm = ValkeyCacheManager()
+        valkey_items = vm.get_fewshot_suggestions_from_valkey(department=department, limit=limit)
+        if valkey_items:
+            logger.info("Serving %d fewshot suggestions directly from Valkey cache", len(valkey_items))
+            return valkey_items
+    except Exception as e:
+        logger.warning(f"Valkey suggestions fetch failed, falling back to local: {e}")
+
+    # 2. Fallback: local memory / disk cache
     suggestions = load_or_build_suggestions()
+    if department and department not in ("all", "combined", "*"):
+        dept_norm = "ap_community360" if department in ("community", "community360", "ap_community360") else (
+            "ap_citizen360" if department in ("citizen", "citizen360", "ap_citizen360") else department
+        )
+        suggestions = [s for s in suggestions if s.get("department") == dept_norm]
     if limit is not None and limit > 0:
         return suggestions[:limit]
     return suggestions

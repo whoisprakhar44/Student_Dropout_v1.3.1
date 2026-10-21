@@ -550,7 +550,7 @@ def search_documents(query: str, top_k: int = 5) -> str:
 
 
 @mcp.tool()
-def search_exact_fewshot(query: str, threshold: float = 0.95) -> str:
+def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | None = None) -> str:
     """
     ALWAYS call this tool FIRST before retrive_schema_rag or any other retrieval.
 
@@ -568,7 +568,7 @@ def search_exact_fewshot(query: str, threshold: float = 0.95) -> str:
     2. If "matched" is false:
        - Proceed to call retrive_schema_rag to retrieve schema context, then generate SQL.
     """
-    logger.info(f"search_exact_fewshot query: '{query}' (threshold={threshold})")
+    logger.info(f"search_exact_fewshot query: '{query}' (threshold={threshold}, department={department})")
     
     if vector_db.provider != "milvus":
         return json.dumps({"matched": False, "error": "Only Milvus supports partitioned few-shot fast path."})
@@ -580,22 +580,46 @@ def search_exact_fewshot(query: str, threshold: float = 0.95) -> str:
         _norm = _math.sqrt(sum(x * x for x in emb))
         if _norm > 0:
             emb = [x / _norm for x in emb]
-        res = vector_db.client.search(
-            collection_name=vector_db.collection,
-            data=[emb],
-            limit=1,
-            output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
-            partition_names=["few_shot_store"],
-        )
+            
+        search_kwargs: dict[str, Any] = {
+            "collection_name": vector_db.collection,
+            "data": [emb],
+            "limit": 1,
+            "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
+            "partition_names": ["few_shot_store"],
+        }
+        dept_norm = None
+        if department:
+            d = department.lower().strip()
+            if d in ("ap_community360", "community360", "community"):
+                dept_norm = "ap_community360"
+            elif d in ("ap_citizen360", "citizen360", "citizen"):
+                dept_norm = "ap_citizen360"
+            elif d in ("pension", "pensionap_mdf_schema"):
+                dept_norm = "pensionap_mdf_schema"
+            elif d not in ("all", "combined", "*"):
+                dept_norm = department
+
+        if dept_norm:
+            search_kwargs["filter"] = f'database_name == "{dept_norm}"'
+        else:
+            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "pensionap_mdf_schema"]'
+
+        res = vector_db.client.search(**search_kwargs)
         logger.info(f"DEBUG: search_exact_fewshot result: {res}")
         
         if res and res[0]:
             hit = res[0][0]
             dist = float(hit["distance"])
-            # Milvus with COSINE metric returns exact cosine similarity in [-1.0, 1.0].
-            # Normalize to [0.0, 1.0] range.
-            score = (dist + 1.0) / 2.0
-            logger.info(f"search_exact_fewshot top match score: {score:.4f} (distance: {dist:.4f})")
+            # Handle both Milvus cosine representations:
+            # - Cosine distance: 1 - cos(theta) where exact match is near 0.0 (<= 0.15)
+            # - Cosine similarity: cos(theta) where exact match is near 1.0 (>= 0.85)
+            if dist <= 0.15:
+                score = 1.0 - dist
+            else:
+                score = dist
+            score = max(0.0, min(1.0, score))
+            logger.info(f"search_exact_fewshot top match score: {score:.4f} (distance: {dist:.6f})")
             
             if score >= threshold:
 
@@ -616,10 +640,10 @@ def search_exact_fewshot(query: str, threshold: float = 0.95) -> str:
                     # Fallback: use raw_ddl as-is (shouldn't happen for well-formed records)
                     sql = raw_ddl
 
-                # Strip ap_citizen360. prefix when not in Hive/Iceberg mode
+                # Strip schema prefixes when not in Hive/Iceberg mode
                 hive_enabled = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
                 if not hive_enabled and sql:
-                    sql = sql.replace("ap_citizen360.", "")
+                    sql = re.sub(r"\b(ap_community360|ap_citizen360|community360|pensionap_mdf_schema|dbo)\.", "", sql, flags=re.IGNORECASE)
 
                 logger.info(f"Exact match found! Score: {score:.4f} >= {threshold}")
                 logger.info(f"Extracted SQL: {sql[:120]}...")

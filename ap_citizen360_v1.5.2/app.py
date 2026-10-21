@@ -1937,9 +1937,10 @@ async def get_suggestions_meta_endpoint():
 @app.get("/fewshots")
 async def get_suggestions_endpoint(
     limit: int = Query(default=-1, description="Maximum suggestions to return (-1 for all)"),
+    department: Optional[str] = Query(default=None, description="Filter by department ('ap_community360' or 'ap_citizen360')"),
 ):
     """Retrieve raw few-shot questions and vector embeddings (all ranking handled client-side in UI)."""
-    items = get_fewshot_suggestions(limit=limit)
+    items = get_fewshot_suggestions(limit=limit, department=department)
     meta = get_cache_metadata()
     return {
         "status": "success",
@@ -1957,7 +1958,8 @@ async def post_suggestions_endpoint(payload: AskRequest, request: Request):
         return get_suggestions_meta()
     elif action in ("suggestions", "fewshots", "get_suggestions", "ws_suggestions"):
         limit = payload.limit or -1
-        items = get_fewshot_suggestions(limit=limit)
+        dept = payload.department or None
+        items = get_fewshot_suggestions(limit=limit, department=dept)
         meta = get_suggestions_meta()
         return {
             "status": "success",
@@ -2066,7 +2068,8 @@ class WebSocketSessionHandler:
             # 2. Suggestions / Few-shots
             elif action in ("ws_suggestions", "suggestions", "fewshots", "get_suggestions"):
                 limit = payload.get("limit", -1)
-                items = get_fewshot_suggestions(limit=limit)
+                dept = payload.get("department") or None
+                items = get_fewshot_suggestions(limit=limit, department=dept)
                 meta = get_cache_metadata()
                 await self.send_json({
                     "type": "result",

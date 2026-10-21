@@ -151,9 +151,25 @@ def build_suggestions_from_file(
 
                 emb = parquet_embeddings.get(normalize_key(q), [])
 
+                dept = row.get("department") or row.get("database_name")
+                tables = str(row.get("tables", ""))
+                row_id = str(row.get("id", ""))
+                if not dept:
+                    if "ap_community360" in tables or "community360" in tables or (row_id.isdigit() and int(row_id) > 200):
+                        dept = "ap_community360"
+                    elif "pension" in tables or "pensionap_mdf_schema" in tables:
+                        dept = "pensionap_mdf_schema"
+                    else:
+                        dept = "ap_citizen360"
+                elif dept in ("community", "community360"):
+                    dept = "ap_community360"
+                elif dept in ("citizen", "citizen360"):
+                    dept = "ap_citizen360"
+
                 item: dict[str, Any] = {
                     "id": str(row.get("id", f"fewshot_{idx:03d}")),
                     "question": q,
+                    "department": dept,
                     "intent": row.get("intent", ""),
                     "topic": row.get("topic", ""),
                     "difficulty": row.get("difficulty", ""),
@@ -270,13 +286,19 @@ def get_cache_metadata(cache_path: Path | None = None) -> dict[str, Any]:
     }
 
 
-def get_fewshot_suggestions(limit: int | None = None) -> list[dict[str, Any]]:
+def get_fewshot_suggestions(limit: int | None = None, department: str | None = None) -> list[dict[str, Any]]:
     """
     Returns raw fewshot suggestions list.
-    If limit is -1, None, or <= 0, returns ALL items.
+    If department is provided, filters by department (e.g. 'ap_community360' or 'ap_citizen360').
+    If limit is -1, None, or <= 0, returns ALL matching items.
     If limit > 0, returns the first `limit` items.
     """
     suggestions = load_or_build_suggestions()
+    if department and department not in ("all", "combined", "*"):
+        dept_norm = "ap_community360" if department in ("community", "community360", "ap_community360") else (
+            "ap_citizen360" if department in ("citizen", "citizen360", "ap_citizen360") else department
+        )
+        suggestions = [s for s in suggestions if s.get("department") == dept_norm]
     if limit is not None and limit > 0:
         return suggestions[:limit]
     return suggestions

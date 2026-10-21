@@ -711,9 +711,15 @@ async def lifespan(app: FastAPI):
             print("LangGraph agent built successfully during startup.")
         except Exception as e:
             app.state.graph = None
-            print(f"Failed to build LangGraph agent during startup: {e}")
     # Start Valkey parallel consumer workers
     queue_manager.start_workers()
+
+    # Seed / ensure suggestions are populated in Valkey
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        ValkeyCacheManager().ensure_suggestions_cached()
+    except Exception as e:
+        print(f"Notice: Valkey suggestions seeding deferred: {e}")
 
     yield
 
@@ -1755,14 +1761,15 @@ async def get_suggestions_meta_endpoint():
 @app.get("/fewshots")
 async def get_suggestions_endpoint(
     limit: int = Query(default=-1, description="Maximum suggestions to return (-1 for all)"),
+    department: Optional[str] = Query(default=None, description="Filter by department ('ap_community360' or 'ap_citizen360')"),
 ):
     """Retrieve raw few-shot questions and vector embeddings (all ranking handled client-side in UI)."""
-    items = get_fewshot_suggestions(limit=limit)
+    items = get_fewshot_suggestions(limit=limit, department=department)
     
     # Append dynamic queried caches from Valkey
     try:
         from database.valkey_cache import ValkeyCacheManager
-        valkey_queries = ValkeyCacheManager().get_all_cached_queries()
+        valkey_queries = ValkeyCacheManager().get_all_cached_queries(department=department)
         if valkey_queries:
             # We insert valkey queries at the beginning so they show up prominently
             items = valkey_queries + items
@@ -1786,10 +1793,11 @@ async def post_suggestions_endpoint(payload: AskRequest, request: Request):
         return get_suggestions_meta()
     elif action in ("suggestions", "fewshots", "get_suggestions", "ws_suggestions"):
         limit = payload.limit or -1
-        items = get_fewshot_suggestions(limit=limit)
+        dept = payload.department or None
+        items = get_fewshot_suggestions(limit=limit, department=dept)
         try:
             from database.valkey_cache import ValkeyCacheManager
-            valkey_queries = ValkeyCacheManager().get_all_cached_queries()
+            valkey_queries = ValkeyCacheManager().get_all_cached_queries(department=dept)
             if valkey_queries:
                 items = valkey_queries + items
         except Exception as e:
@@ -1867,10 +1875,11 @@ class WebSocketSessionHandler:
             # 2. Suggestions / Few-shots
             elif action in ("ws_suggestions", "suggestions", "fewshots", "get_suggestions"):
                 limit = payload.get("limit", -1)
-                items = get_fewshot_suggestions(limit=limit)
+                dept = payload.get("department") or None
+                items = get_fewshot_suggestions(limit=limit, department=dept)
                 try:
                     from database.valkey_cache import ValkeyCacheManager
-                    valkey_queries = ValkeyCacheManager().get_all_cached_queries()
+                    valkey_queries = ValkeyCacheManager().get_all_cached_queries(department=dept)
                     if valkey_queries:
                         items = valkey_queries + items
                 except Exception as e:

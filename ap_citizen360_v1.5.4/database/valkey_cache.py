@@ -21,9 +21,26 @@ class ValkeyCacheManager:
         return cls._instance
         
     def _init(self):
-        # 1. Init Valkey
-        valkey_url = os.environ.get("VALKEY_URL", "redis://localhost:6379/0")
-        self.valkey = Valkey.from_url(valkey_url, decode_responses=True)
+        # 1. Init Valkey with fallback
+        valkey_urls = [
+            os.environ.get("VALKEY_URL", "redis://localhost:6379/0"),
+            "redis://localhost:6379/0",
+            "redis://127.0.0.1:6379/0",
+        ]
+        self.valkey = None
+        self.valkey_url = valkey_urls[0]
+        for v_url in valkey_urls:
+            try:
+                v = Valkey.from_url(v_url, decode_responses=True, socket_connect_timeout=1.0, socket_timeout=1.0)
+                v.ping()
+                self.valkey = v
+                self.valkey_url = v_url
+                logger.info(f"Connected to Valkey at {v_url}")
+                break
+            except Exception:
+                continue
+        if self.valkey is None:
+            self.valkey = Valkey.from_url(self.valkey_url, decode_responses=True)
         
         self.threshold = int(os.environ.get("CACHE_HIT_THRESHOLD", "1"))
         self.max_queries = int(os.environ.get("CACHE_MAX_QUERIES", "300"))
@@ -198,7 +215,7 @@ class ValkeyCacheManager:
         except Exception as e:
             logger.error(f"Failed to record/cache query: {e}")
 
-    def get_all_cached_queries(self) -> list[Dict[str, Any]]:
+    def get_all_cached_queries(self, department: Optional[str] = None) -> list[Dict[str, Any]]:
         """Fetch all dynamically cached queries from Valkey to show in suggestions."""
         queries = []
         try:
@@ -210,10 +227,18 @@ class ValkeyCacheManager:
                 if payload_str:
                     payload = json.loads(payload_str)
                     original_query = payload.get("original_query")
+                    q_dept = payload.get("department_scope") or "ap_citizen360"
+                    if department and department not in ("all", "combined", "*"):
+                        dept_norm = "ap_community360" if department in ("community", "community360", "ap_community360") else (
+                            "ap_citizen360" if department in ("citizen", "citizen360", "ap_citizen360") else department
+                        )
+                        if q_dept != dept_norm:
+                            continue
                     if original_query:
                         queries.append({
                             "id": f"valkey_{idx}_{q_hash[:8]}",
                             "question": original_query,
+                            "department": q_dept,
                             "intent": payload.get("intent", "Cached Query"),
                             "topic": "Trending",
                             "is_history": True,
@@ -222,3 +247,112 @@ class ValkeyCacheManager:
             logger.error(f"Failed to fetch cached queries from Valkey: {e}")
             
         return queries
+
+    # ── Few-shot suggestions in Valkey ──────────────────────────────────────────
+    def cache_fewshot_suggestions(self, suggestions: list[Dict[str, Any]], updated_at: Optional[str] = None) -> bool:
+        """Stores precomputed fewshot suggestions and metadata directly in Valkey."""
+        if not self.valkey:
+            return False
+        try:
+            from datetime import datetime, timezone
+            updated_at = updated_at or datetime.now(timezone.utc).isoformat()
+            
+            # 1. Main suggestions key
+            self.valkey.set("suggestions:fewshots", json.dumps(suggestions, ensure_ascii=False))
+            
+            # 2. Metadata key
+            meta = {
+                "status": "success",
+                "count": len(suggestions),
+                "updated_at": updated_at,
+                "source": "valkey",
+            }
+            self.valkey.set("suggestions:meta", json.dumps(meta, ensure_ascii=False))
+            
+            # 3. Partitioned department keys
+            comm_items = [s for s in suggestions if s.get("department") == "ap_community360"]
+            cit_items = [s for s in suggestions if s.get("department") != "ap_community360"]
+            
+            self.valkey.set("suggestions:fewshots:ap_community360", json.dumps(comm_items, ensure_ascii=False))
+            self.valkey.set("suggestions:fewshots:ap_citizen360", json.dumps(cit_items, ensure_ascii=False))
+            
+            logger.info("Successfully cached %d fewshots (%d community, %d citizen) in Valkey", len(suggestions), len(comm_items), len(cit_items))
+            return True
+        except Exception as e:
+            logger.error(f"Failed to cache fewshot suggestions in Valkey: {e}")
+            return False
+
+    def get_fewshot_suggestions_from_valkey(self, department: Optional[str] = None, limit: Optional[int] = None) -> list[Dict[str, Any]]:
+        """
+        Retrieves fewshot suggestions directly from Valkey.
+        If department is specified ('ap_community360' or 'ap_citizen360'), reads scoped key.
+        If cache is not in Valkey, auto-populates from fewshot_suggestions_cache.json.
+        """
+        if not self.valkey:
+            return []
+        try:
+            # Check if Valkey has the data, if not auto-seed
+            if not self.valkey.exists("suggestions:fewshots"):
+                self.ensure_suggestions_cached()
+                
+            key = "suggestions:fewshots"
+            if department:
+                d = department.lower().strip()
+                if d in ("ap_community360", "community360", "community"):
+                    key = "suggestions:fewshots:ap_community360"
+                elif d in ("ap_citizen360", "citizen360", "citizen"):
+                    key = "suggestions:fewshots:ap_citizen360"
+                elif d in ("all", "combined", "*"):
+                    key = "suggestions:fewshots"
+                else:
+                    key = f"suggestions:fewshots:{department}"
+
+            data_str = self.valkey.get(key)
+            if not data_str and key != "suggestions:fewshots":
+                # Fallback to main key and filter
+                data_str = self.valkey.get("suggestions:fewshots")
+                if data_str:
+                    items = json.loads(data_str)
+                    items = [s for s in items if s.get("department") == department]
+                    return items[:limit] if (limit and limit > 0) else items
+
+            if data_str:
+                items = json.loads(data_str)
+                return items[:limit] if (limit and limit > 0) else items
+        except Exception as e:
+            logger.error(f"Failed to fetch suggestions from Valkey: {e}")
+            
+        return []
+
+    def get_suggestions_meta_from_valkey(self) -> Dict[str, Any]:
+        """Returns suggestions metadata from Valkey."""
+        if not self.valkey:
+            from datetime import datetime, timezone
+            return {"status": "error", "count": 0, "updated_at": datetime.now(timezone.utc).isoformat(), "source": "unavailable"}
+        try:
+            if not self.valkey.exists("suggestions:meta"):
+                self.ensure_suggestions_cached()
+            meta_str = self.valkey.get("suggestions:meta")
+            if meta_str:
+                return json.loads(meta_str)
+        except Exception as e:
+            logger.error(f"Failed to fetch suggestions meta from Valkey: {e}")
+            
+        from datetime import datetime, timezone
+        return {"status": "success", "count": 0, "updated_at": datetime.now(timezone.utc).isoformat(), "source": "valkey"}
+
+    def ensure_suggestions_cached(self, force: bool = False):
+        """Ensures Valkey contains suggestions cache; if missing or forced, loads and stores it."""
+        if not self.valkey:
+            return
+        try:
+            if not force and self.valkey.exists("suggestions:fewshots") and self.valkey.exists("suggestions:meta"):
+                return
+            
+            # Load from suggestions cache or build
+            from database.suggestions import load_or_build_suggestions, get_cache_file_mtime, CACHE_FILE
+            suggestions = load_or_build_suggestions(force_refresh=force)
+            mtime = get_cache_file_mtime(CACHE_FILE)
+            self.cache_fewshot_suggestions(suggestions, updated_at=mtime)
+        except Exception as e:
+            logger.error(f"Failed to ensure suggestions cached in Valkey: {e}")

@@ -1414,19 +1414,32 @@ def deterministic_search_node(state: AgentState) -> dict:
     """Force-calls the search_exact_fewshot MCP tool to check for a 0.95+ cosine match."""
     import uuid
     tool_call_id = f"call_{uuid.uuid4().hex}"
-    target_dept = state.get("department") or "ap_citizen360"
     
-    logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept)
+    target_dept = state.get("department")
+    if not target_dept:
+        intent = state.get("intent", "")
+        dept_scope = state.get("department_scope") or []
+        if intent == "community_infrastructure" or (dept_scope and dept_scope[0] == "ap_community360"):
+            target_dept = "ap_community360"
+        elif dept_scope and len(dept_scope) == 1:
+            target_dept = dept_scope[0]
+        else:
+            target_dept = None
+    
+    logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept or "ALL")
+    args: dict[str, Any] = {
+        "query": state["user_query"],
+        "threshold": 0.99,
+    }
+    if target_dept:
+        args["department"] = target_dept
+
     forced_tool_call_msg = AIMessage(
         content="",
         tool_calls=[{
             "id": tool_call_id,
             "name": "search_exact_fewshot",
-            "args": {
-                "query": state["user_query"],
-                "threshold": 0.99,
-                "department": target_dept,
-            }
+            "args": args,
         }]
     )
     

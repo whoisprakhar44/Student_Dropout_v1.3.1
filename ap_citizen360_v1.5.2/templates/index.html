@@ -332,12 +332,46 @@
             background: rgba(15, 23, 42, 0.85);
             backdrop-filter: blur(12px);
         }
+        .quick-suggestions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .quick-category-tabs {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .cat-pill {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .cat-pill:hover {
+            color: #f8fafc;
+            border-color: #6366f1;
+        }
+        .cat-pill.active {
+            background: rgba(99, 102, 241, 0.25);
+            border-color: #6366f1;
+            color: #a5b4fc;
+            font-weight: 600;
+        }
         .quick-suggestions-bar {
             display: flex;
             gap: 8px;
             overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
+            padding-bottom: 4px;
             scrollbar-width: none;
         }
         .quick-suggestions-bar::-webkit-scrollbar {
@@ -362,6 +396,39 @@
             border-color: #6366f1;
             color: #f1f5f9;
             transform: translateY(-1px);
+        }
+        .chip-dept-badge {
+            font-size: 9px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .chip-dept-badge.comm {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .chip-dept-badge.citizen {
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+        .suggestion-dept-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
+        .suggestion-dept-badge.comm {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .suggestion-dept-badge.citizen {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
         }
         .suggestions-dropdown {
             position: absolute;
@@ -529,10 +596,16 @@
             </div>
         </div>
         
-        <div class="input-panel">
-            <!-- Quick Suggestion Chips -->
-            <div class="quick-suggestions-bar" id="quickSuggestionsBar">
-                <!-- Dynamically populated chips -->
+            <!-- Quick Suggestions Container with Category Tabs -->
+            <div class="quick-suggestions-container">
+                <div class="quick-category-tabs">
+                    <button type="button" class="cat-pill active" id="catPillAll" onclick="setCategoryFilter('all')">✨ All</button>
+                    <button type="button" class="cat-pill" id="catPillCommunity" onclick="setCategoryFilter('ap_community360')">🏢 Community 360</button>
+                    <button type="button" class="cat-pill" id="catPillCitizen" onclick="setCategoryFilter('ap_citizen360')">👤 Citizen 360</button>
+                </div>
+                <div class="quick-suggestions-bar" id="quickSuggestionsBar">
+                    <!-- Dynamically populated chips -->
+                </div>
             </div>
 
             <!-- Autocomplete Suggestions Dropdown -->
@@ -655,18 +728,57 @@
             }
         }
 
+        let activeCategoryFilter = 'all';
+
+        function setCategoryFilter(category) {
+            activeCategoryFilter = category;
+            document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.remove('active'));
+            if (category === 'ap_community360') {
+                const el = document.getElementById('catPillCommunity');
+                if (el) el.classList.add('active');
+            } else if (category === 'ap_citizen360') {
+                const el = document.getElementById('catPillCitizen');
+                if (el) el.classList.add('active');
+            } else {
+                const el = document.getElementById('catPillAll');
+                if (el) el.classList.add('active');
+            }
+            renderQuickChips(cachedSuggestions);
+        }
+
         function renderQuickChips(suggestions) {
             const bar = document.getElementById('quickSuggestionsBar');
             if (!bar || !suggestions || suggestions.length === 0) return;
             bar.innerHTML = '';
             
-            // Pick a diverse set of 6 sample questions for the quick chips
-            const sample = suggestions.slice(0, 6);
+            let sample = [];
+            const commItems = suggestions.filter(s => s.department === 'ap_community360');
+            const citizenItems = suggestions.filter(s => s.department !== 'ap_community360');
+
+            if (activeCategoryFilter === 'ap_community360') {
+                sample = commItems.slice(0, 8);
+            } else if (activeCategoryFilter === 'ap_citizen360') {
+                sample = citizenItems.slice(0, 8);
+            } else {
+                // Interleave 3 Community questions and 3 Citizen questions so both appear prominently
+                const cCount = Math.min(3, commItems.length);
+                const citCount = Math.min(3, citizenItems.length);
+                const maxLen = Math.max(cCount, citCount);
+                for (let i = 0; i < maxLen; i++) {
+                    if (i < cCount) sample.push(commItems[i]);
+                    if (i < citCount) sample.push(citizenItems[i]);
+                }
+            }
+
             sample.forEach(item => {
+                const isComm = item.department === 'ap_community360';
                 const chip = document.createElement('div');
                 chip.className = 'quick-chip';
-                chip.innerHTML = `<span>✨</span> <span>${escapeHtml(item.question.length > 55 ? item.question.substring(0, 52) + '...' : item.question)}</span>`;
-                chip.title = item.question;
+                chip.innerHTML = `
+                    <span class="chip-dept-badge ${isComm ? 'comm' : 'citizen'}">${isComm ? 'Community' : 'Citizen'}</span>
+                    <span>${escapeHtml(item.question.length > 55 ? item.question.substring(0, 52) + '...' : item.question)}</span>
+                `;
+                chip.title = `[${isComm ? 'Community 360' : 'Citizen 360'}] ${item.question}`;
                 chip.onclick = () => applySuggestion(item.question, false);
                 bar.appendChild(chip);
             });
@@ -756,6 +868,7 @@
             for (let i = 0; i < cachedSuggestions.length; i++) {
                 const s = cachedSuggestions[i];
                 const qText = s.question.toLowerCase();
+                const isComm = s.department === 'ap_community360';
                 let score = 0;
 
                 // 1. Prefix match boost
@@ -771,6 +884,18 @@
                         if (qText.includes(tok)) matches++;
                     }
                     score += (matches / qTokens.length) * 1.2;
+                }
+
+                // Boost for community terms when query relates to community keywords
+                if (isComm && /(community|epdcl|facility|phc|hospital|anganwadi|fps|feeder|substation|electricity|ration|school)/i.test(qLower)) {
+                    score += 1.8;
+                }
+
+                // If a category filter is active, boost that category
+                if (activeCategoryFilter === 'ap_community360' && isComm) {
+                    score += 2.0;
+                } else if (activeCategoryFilter === 'ap_citizen360' && !isComm) {
+                    score += 2.0;
                 }
 
                 if (score > 0.3) {
@@ -805,13 +930,20 @@
 
                 // Highlight matched query in text
                 const highlighted = highlightQueryInText(item.question, query);
+                const isComm = item.department === 'ap_community360' || (item.tables && (item.tables.includes('facility') || item.tables.includes('community')));
+                const deptBadge = isComm 
+                    ? '<span class="suggestion-dept-badge comm">🏢 Community 360</span>' 
+                    : '<span class="suggestion-dept-badge citizen">👤 Citizen 360</span>';
                 const tag = item.intent || item.topic || (item.difficulty ? `${item.difficulty}` : 'few-shot');
 
                 row.innerHTML = `
                     <div class="suggestion-text">
                         <span>💬</span> ${highlighted}
                     </div>
-                    <div class="suggestion-badge">${escapeHtml(tag)}</div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        ${deptBadge}
+                        <div class="suggestion-badge">${escapeHtml(tag)}</div>
+                    </div>
                 `;
                 listContainer.appendChild(row);
             });
