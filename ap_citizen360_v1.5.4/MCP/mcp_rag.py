@@ -596,14 +596,16 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
             elif d in ("ap_citizen360", "citizen360", "citizen"):
                 dept_norm = "ap_citizen360"
             elif d in ("pension", "pensionap_mdf_schema"):
-                dept_norm = "pensionap_mdf_schema"
+                dept_norm = "pension"
             elif d not in ("all", "combined", "*"):
                 dept_norm = department
 
-        if dept_norm:
+        if dept_norm == "pension":
+            search_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
+        elif dept_norm:
             search_kwargs["filter"] = f'database_name == "{dept_norm}"'
         else:
-            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "pensionap_mdf_schema"]'
+            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360", "pension", "pensionap_mdf_schema"]'
 
         res = vector_db.client.search(**search_kwargs)
         logger.info(f"DEBUG: search_exact_fewshot result: {res}")
