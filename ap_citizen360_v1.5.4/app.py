@@ -101,6 +101,8 @@ try:
         get_current_user,
         get_current_client_ip,
     )
+    # Initialize enterprise production logging system (console, rotating files, log streamer)
+    setup_production_logging()
 except ImportError:
     def extract_client_ip(req):
         return "127.0.0.1"
@@ -182,7 +184,11 @@ ALLOWED_ISSUERS = {
 
 def _init_excel_log() -> None:
     """Create the Excel log file with headers if it does not exist yet."""
-    import openpyxl
+    try:
+        import openpyxl
+    except ImportError:
+        logger.warning("openpyxl not installed, skipping Excel query log initialization.")
+        return
     os.makedirs(os.path.dirname(EXCEL_LOG_PATH), exist_ok=True)
     if not os.path.exists(EXCEL_LOG_PATH):
         wb = openpyxl.Workbook()
@@ -212,7 +218,10 @@ def _append_excel_log(
     total_time: float = 0.0,
 ) -> None:
     """Append one row to the Excel query log (thread-safe)."""
-    import openpyxl
+    try:
+        import openpyxl
+    except ImportError:
+        return
     row = [
         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         username,
@@ -916,6 +925,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allow_headers=["*"],
 )
+
+# Full network routing audit: logs incoming/outgoing client IP:port, routing paths, latencies, and sizes (skips /litellm)
+app.add_middleware(NetworkRoutingMiddleware)
 
 
 def _get_litellm_target_url() -> str:

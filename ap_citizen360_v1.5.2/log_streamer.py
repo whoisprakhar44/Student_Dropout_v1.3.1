@@ -130,13 +130,27 @@ def is_litellm_log(record: logging.LogRecord) -> bool:
                 a_str = str(a).lower()
                 if "/litellm" in a_str or "litellm" in a_str:
                     return True
+        else:
+            a_str = str(args).lower()
+            if "/litellm" in a_str or "litellm" in a_str:
+                return True
 
-    # Check logger name (e.g. httpx / httpcore calling LiteLLM backend)
-    rec_name = getattr(record, "name", "").lower()
-    if rec_name in ("httpx", "httpcore"):
-        litellm_url = os.getenv("LITELLM_URL", "")
-        if litellm_url and litellm_url.lower() in msg_lower:
+    # Check against LITELLM_URL and host/port (e.g. localhost:8000)
+    litellm_url = os.getenv("LITELLM_URL", "").strip().rstrip("/").lower()
+    if litellm_url:
+        if litellm_url in msg_lower:
             return True
+        rec_name = getattr(record, "name", "").lower()
+        if rec_name in ("httpx", "httpcore") or rec_name.startswith("httpx") or rec_name.startswith("httpcore"):
+            if litellm_url in msg_lower:
+                return True
+        from urllib.parse import urlparse
+        try:
+            parsed = urlparse(litellm_url)
+            if parsed.netloc and parsed.netloc in msg_lower:
+                return True
+        except Exception:
+            pass
 
     return False
 
@@ -247,6 +261,7 @@ def install_litellm_log_filter():
         "fastapi",
         "starlette",
         "production_logger",
+        "auth_check",
     ]
     for name in target_loggers:
         lg = logging.getLogger(name)

@@ -3,6 +3,7 @@ test_logs_streamer.py
 Test suite for TOTP verification, log buffering, and log streaming endpoints.
 """
 
+import os
 import hmac
 import hashlib
 import struct
@@ -113,6 +114,15 @@ def test_litellm_log_suppression():
     # Uvicorn formatted tuple args with /litellm
     rec3 = logging.LogRecord("uvicorn.access", logging.INFO, "path", 1, '%s - "%s %s HTTP/%s" %d', ('127.0.0.1:51234', 'GET', '/litellm', '1.1', 200), None)
     assert not flt.filter(rec3), "LogRecord with uvicorn tuple args containing /litellm should be filtered out"
+
+    # Scalar arg with /litellm
+    rec_scalar = logging.LogRecord("uvicorn.access", logging.INFO, "path", 1, "path=%s", "/litellm/v1/chat", None)
+    assert not flt.filter(rec_scalar), "LogRecord with scalar /litellm arg should be filtered out"
+
+    # LITELLM_URL backend logging check
+    os.environ["LITELLM_URL"] = "http://localhost:8000"
+    rec_backend = logging.LogRecord("httpx", logging.INFO, "path", 1, "HTTP Request: POST http://localhost:8000/v1/models 200 OK", (), None)
+    assert not flt.filter(rec_backend), "Backend LITELLM_URL log should be filtered out"
 
     # Standard app log that is NOT litellm
     rec_ok = logging.LogRecord("app", logging.INFO, "path", 1, "User queried enrollment count", (), None)

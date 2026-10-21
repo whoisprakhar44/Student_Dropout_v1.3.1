@@ -459,6 +459,11 @@ def setup_production_logging(
     root_logger.handlers.clear()
 
     # 1. Console Stream Handler
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(root_level)
     console_handler.setFormatter(console_formatter)
@@ -492,7 +497,18 @@ def setup_production_logging(
         u_logger.handlers.clear()
         u_logger.propagate = True
 
-    # 4. Install outbound HTTP request logger for requests calls (Ollama, vLLM, APIs)
+    # 4. Attach LiteLLM suppression filter to all handlers and loggers
+    try:
+        from log_streamer import LiteLLMLogFilter, install_litellm_log_filter
+        _flt = LiteLLMLogFilter()
+        console_handler.addFilter(_flt)
+        time_file_handler.addFilter(_flt)
+        root_logger.addFilter(_flt)
+        install_litellm_log_filter()
+    except Exception:
+        pass
+
+    # 5. Install outbound HTTP request logger for requests calls (Ollama, vLLM, APIs)
     install_outbound_network_logger()
 
     _logging_initialized = True
@@ -512,6 +528,7 @@ def install_outbound_network_logger() -> None:
     """
     Instruments requests.Session.send to log all outbound HTTP network requests
     and incoming responses with exact latency, destination, and status code.
+    Completely skips any request targeting LiteLLM or /litellm.
     """
     global _requests_hooked
     if _requests_hooked:
@@ -524,6 +541,13 @@ def install_outbound_network_logger() -> None:
         def _instrumented_send(self: Any, request: Any, **kwargs: Any) -> Any:
             method = getattr(request, "method", "GET")
             url = getattr(request, "url", "unknown")
+            url_str = str(url).lower()
+
+            # Skip all outbound logging for LiteLLM endpoints or LiteLLM target backend
+            litellm_target = os.getenv("LITELLM_URL", "").strip().rstrip("/").lower()
+            if "litellm" in url_str or "/litellm" in url_str or (litellm_target and litellm_target in url_str):
+                return _orig_send(self, request, **kwargs)
+
             start_time = time.perf_counter()
 
             network_logger.info(f"-> OUTBOUND HTTP [Local -> {url}] {method}")
@@ -664,7 +688,10 @@ class NetworkRoutingMiddleware:
 
     async def _handle_http(self, scope: Dict[str, Any], receive: Callable, send: Callable) -> None:
         path = scope.get("path", "")
-        if "/litellm" in path or path.endswith("/litellm") or "litellm" in path.lower():
+        raw_path = scope.get("raw_path", b"").decode("latin-1", "ignore")
+        root_path = scope.get("root_path", "")
+        full_req_path = f"{root_path}{path}".lower()
+        if "/litellm" in path or "litellm" in path.lower() or "litellm" in raw_path.lower() or "litellm" in full_req_path:
             await self.app(scope, receive, send)
             return
 
@@ -756,7 +783,10 @@ class NetworkRoutingMiddleware:
 
     async def _handle_websocket(self, scope: Dict[str, Any], receive: Callable, send: Callable) -> None:
         path = scope.get("path", "")
-        if "/litellm" in path or path.endswith("/litellm") or "litellm" in path.lower():
+        raw_path = scope.get("raw_path", b"").decode("latin-1", "ignore")
+        root_path = scope.get("root_path", "")
+        full_req_path = f"{root_path}{path}".lower()
+        if "/litellm" in path or "litellm" in path.lower() or "litellm" in raw_path.lower() or "litellm" in full_req_path:
             await self.app(scope, receive, send)
             return
 
