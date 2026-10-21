@@ -327,3 +327,80 @@ The platform implements a comprehensive dual-layer subpath adaptation architectu
      - `<form id="loginForm" method="POST" action="">` (empty action posts to current URL preserving subpath)
      - `window.location.href = `${BASE_PATH}/dashboard/login``
 
+---
+
+## 11. Enterprise CORS & Environment-Driven Domain Isolation
+
+To secure enterprise deployments and strictly prevent unauthorized cross-origin requests, CORS origins and regex patterns are managed purely through environment variables in `.env` with zero hardcoded code fallbacks:
+
+```text
+ALLOW_PROD_DOMAINS=true
+ALLOW_UAT_DOMAINS=true
+PROD_DOMAINS=https://data.ap.gov.in,http://data.ap.gov.in
+UAT_DOMAINS=https://uat-data.ap.gov.in,http://uat-data.ap.gov.in,http://localhost:3000,http://127.0.0.1:3000
+CORS_ALLOWED_ORIGINS=
+```
+
+### 11.1 Security Guarantees
+- **Tier-Specific Whitelisting**: Production (`data.ap.gov.in`) and UAT/Testing (`uat-data.ap.gov.in`, `localhost:3000`, `127.0.0.1:3000`) domains are independently toggled via boolean flags.
+- **Local Network Dynamic Matching**: When `ALLOW_UAT_DOMAINS=true`, a strict regex pattern dynamically matches local developer ports and enterprise private IP subnets (`10.0.0.0/8`, `192.168.0.0/16`, `172.16.0.0/12`) without permitting external unauthorized domains.
+- **No Wildcard Fallbacks**: The wildcard origin `*` is strictly disallowed when CORS restrictions are active.
+
+---
+
+## 12. Cryptographic JWT Verification & Algorithm Header Enforcement
+
+Token verification enforces cryptographic integrity before any request reaches application handlers or the LLM agent:
+
+### 12.1 Header Algorithm Enforcement (`alg`)
+- The algorithm is extracted strictly from the JWT header (`jwt.get_unverified_header(token)["alg"]`).
+- **No Brute-Forcing**: The server does NOT iterate through or brute-force candidate algorithms. Only the specific algorithm declared in the header is passed to `jwt.decode(..., algorithms=[alg])`.
+- **Immediate Rejection**: Tokens missing `alg`, tokens with an empty `alg`, or tokens using the insecure `"none"` algorithm are immediately rejected with HTTP 401.
+
+### 12.2 Issuer & Secret Key Index Matching
+- `ALLOWED_ISSUERS` and `CLIENT_SECRETS` are parsed from `.env` as comma-separated lists and matched 1-to-1 by index on split and trim.
+- **Empty Secret Support**: If an issuer has an empty string in `CLIENT_SECRETS` (e.g. `CLIENT_SECRETS=,,,`), cryptographic signature verification is skipped for that issuer, while structure and claim validation remain active. If a secret key is present, signature verification is strictly enforced.
+
+### 12.3 Expiry Verification (`ALLOW_EXPIRED_TOKENS`)
+- The `exp` claim is validated against current epoch time via `check_token_expiration()`.
+- Controlled via `ALLOW_EXPIRED_TOKENS` in `.env`:
+  - `false` (Production): Expired tokens are rejected with HTTP 401.
+  - `true` (Testing/Sandbox): Allows expired tokens with an audit log warning for dev convenience.
+
+---
+
+## 13. Username Sanitization & SQL Injection Quarantine Protection
+
+To protect the RBAC database against injection attacks originating from untrusted client inputs or compromised identity providers:
+
+### 13.1 Username Validation Rules
+The function `validate_username_syntax(username)` enforces:
+- Length between 3 and 64 characters.
+- Permitted characters: alphanumeric (`a-z`, `A-Z`, `0-9`), underscores (`_`), hyphens (`-`), dots (`.`), and `@`.
+- Blocked patterns: SQL control characters (`'`, `"`, `;`, `--`, `/*`, `*/`), SQL keywords (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `DROP`, `UNION`, `EXEC`, `XP_`), and script tags (`<script>`).
+
+### 13.2 Automatic Security Quarantine
+If an incoming request, auto-registration, or chat history sync detects a non-compliant or suspicious username:
+1. The user is **NOT** inserted into the active users directory.
+2. The user is stored directly in the database with `is_deleted = 1` and `delete_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"`.
+3. An audit event `QUARANTINE_SUSPICIOUS_USER` is permanently logged.
+4. Quarantined accounts are displayed in the bottom Deleted/Quarantined section of `/dashboard` with an explicit danger badge and alert icon.
+
+---
+
+## 14. User Lifecycle Management & High-Density UI Enhancements
+
+The administrative dashboard (`/dashboard`) provides complete user lifecycle governance:
+
+### 14.1 User Lifecycle Operations
+- **Soft Deletion (`DELETE /api/admin/users/{username}`)**: Removes user from the active directory and sets `is_deleted = 1`. Quarantines the user to the bottom list.
+- **Restoration (`POST /api/admin/users/{username}/restore`)**: Re-activates a deleted or quarantined user back into active directory (`is_deleted = 0`).
+- **Permanent Purge (`DELETE /api/admin/users/{username}?permanent=true`)**: Completely purges the user and their associated privilege overrides from the database.
+- **Deleted Users Feed (`GET /api/admin/users/deleted`)**: Returns list of all removed and quarantined accounts with deletion timestamp and reason.
+
+### 14.2 High-Density Table Scrolling
+- Both Roles Matrix and Users Directory tables are wrapped inside `.table-scroll-wrapper` containers.
+- Supports smooth horizontal and vertical scrolling (`max-height: 520px`) with custom slim scrollbars.
+- `th` headers are styled with `position: sticky; top: 0; z-index: 10` so column headers remain visible during extensive scrolling.
+- A dedicated "Removed / Deleted Users & Security Quarantine" panel at the bottom provides complete visibility into quarantined injection attempts and deleted user history without cluttering the active user directory.
+

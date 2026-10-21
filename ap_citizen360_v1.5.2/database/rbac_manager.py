@@ -7,6 +7,7 @@ universal master kill-switches, audit logging, and privilege resolution.
 from __future__ import annotations
 
 import os
+import re
 import json
 import sqlite3
 import threading
@@ -25,6 +26,39 @@ JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 
 _lock = threading.Lock()
+
+# SQL injection patterns and common safe username regex:
+# Must start with alphanumeric, followed by alphanumeric, ., _, -, @ (2 to 64 chars)
+SAFE_USERNAME_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._@-]{1,63}$")
+SUSPICIOUS_SQLI_PATTERN = re.compile(
+    r"(\b(SELECT|UNION|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE)\b"
+    r"|--|/\*|\*/|;|\||`|'|\"|\bOR\s+\d+=\d+|\bAND\s+\d+=\d+"
+    r"|\bINFORMATION_SCHEMA\b|\bBENCHMARK\b|\bSLEEP\b|\bWAITFOR\b"
+    r"|\bCHAR\s*\(|\bHEX\s*\(|\bCONCAT\s*\()",
+    re.IGNORECASE,
+)
+
+
+def validate_username_syntax(username: str) -> Tuple[bool, Optional[str]]:
+    """
+    Validate username against standard rules and check for suspicious SQL injection syntax.
+    Returns (True, None) if valid, or (False, reason_message) if suspicious/invalid.
+    """
+    if not username or not isinstance(username, str):
+        return False, "Username cannot be empty."
+
+    trimmed = username.strip()
+    if len(trimmed) < 2 or len(trimmed) > 64:
+        return False, "Suspicious username syntax not following common rules (potential SQL injection attempt)"
+
+    if not SAFE_USERNAME_PATTERN.match(trimmed):
+        return False, "Suspicious username syntax not following common rules (potential SQL injection attempt)"
+
+    if SUSPICIOUS_SQLI_PATTERN.search(trimmed):
+        return False, "Suspicious username syntax not following common rules (potential SQL injection attempt)"
+
+    return True, None
+
 
 # Standard Privileges Specification
 CORE_PRIVILEGES = [
@@ -261,11 +295,36 @@ class RBACManager:
                     );
                 """)
 
-                # Check and run migration for token_data if users table already existed
+                # Check and run migration for token_data, is_deleted, deleted_at, delete_reason
                 cursor.execute("PRAGMA table_info(users)")
                 u_cols = [r["name"] for r in cursor.fetchall()]
                 if "token_data" not in u_cols:
                     cursor.execute("ALTER TABLE users ADD COLUMN token_data TEXT")
+                if "is_deleted" not in u_cols:
+                    cursor.execute("ALTER TABLE users ADD COLUMN is_deleted INTEGER DEFAULT 0")
+                if "deleted_at" not in u_cols:
+                    cursor.execute("ALTER TABLE users ADD COLUMN deleted_at TEXT")
+                if "delete_reason" not in u_cols:
+                    cursor.execute("ALTER TABLE users ADD COLUMN delete_reason TEXT")
+
+                # Scan existing users and quarantine any suspicious SQL injection usernames
+                cursor.execute("SELECT username FROM users WHERE is_deleted = 0 OR is_deleted IS NULL")
+                for u_row in cursor.fetchall():
+                    u_nm = u_row["username"]
+                    is_valid, _ = validate_username_syntax(u_nm)
+                    if not is_valid:
+                        now_iso = datetime.now(timezone.utc).isoformat()
+                        cursor.execute(
+                            """
+                            UPDATE users SET 
+                                is_deleted = 1,
+                                deleted_at = ?,
+                                delete_reason = 'Suspicious username syntax not following common rules (potential SQL injection attempt)'
+                            WHERE username = ?
+                            """,
+                            (now_iso, u_nm),
+                        )
+
 
                 # 6. User Privileges Table (Per-user privilege overrides)
                 cursor.execute("""
@@ -777,19 +836,21 @@ class RBACManager:
     # =========================================================================
 
     def get_users(self, search: Optional[str] = None) -> List[Dict[str, Any]]:
-        """Return list of managed users with their assigned role, decoded SSO properties, and effective privileges."""
+        """Return list of active managed users with their assigned role, decoded SSO properties, and effective privileges."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
             query = """
                 SELECT 
                     u.username, u.display_name, u.email, u.is_active, u.token_data, u.created_at, u.updated_at,
+                    u.is_deleted, u.deleted_at, u.delete_reason,
                     r.id AS role_id, r.name AS role_name, r.is_active AS role_active
                 FROM users u
                 JOIN roles r ON r.id = u.role_id
+                WHERE (u.is_deleted = 0 OR u.is_deleted IS NULL)
             """
             params: List[Any] = []
             if search:
-                query += " WHERE u.username LIKE ? OR u.display_name LIKE ? OR u.email LIKE ? OR u.token_data LIKE ?"
+                query += " AND (u.username LIKE ? OR u.display_name LIKE ? OR u.email LIKE ? OR u.token_data LIKE ?)"
                 like_term = f"%{search.strip()}%"
                 params = [like_term, like_term, like_term, like_term]
 
@@ -834,14 +895,71 @@ class RBACManager:
                 users_list.append(user_dict)
             return users_list
 
+    def get_deleted_users(self, search: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Return list of removed/deleted and quarantined users with their reason and deletion timestamp."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            query = """
+                SELECT 
+                    u.username, u.display_name, u.email, u.is_active, u.token_data, u.created_at, u.updated_at,
+                    u.is_deleted, u.deleted_at, u.delete_reason,
+                    r.id AS role_id, r.name AS role_name, r.is_active AS role_active
+                FROM users u
+                JOIN roles r ON r.id = u.role_id
+                WHERE u.is_deleted = 1
+            """
+            params: List[Any] = []
+            if search:
+                query += " AND (u.username LIKE ? OR u.display_name LIKE ? OR u.email LIKE ? OR u.delete_reason LIKE ?)"
+                like_term = f"%{search.strip()}%"
+                params = [like_term, like_term, like_term, like_term]
+
+            query += " ORDER BY u.deleted_at DESC, u.updated_at DESC"
+            cursor.execute(query, params)
+
+            deleted_list = []
+            for row in cursor.fetchall():
+                user_dict = dict(row)
+                raw_td = user_dict.get("token_data")
+                if raw_td:
+                    try:
+                        user_dict["token_props"] = json.loads(raw_td)
+                    except Exception:
+                        user_dict["token_props"] = {}
+                else:
+                    user_dict["token_props"] = {}
+
+                tp = user_dict["token_props"]
+                cfms_val = (
+                    tp.get("cfmsId")
+                    or tp.get("cfms_id")
+                    or tp.get("cmfs_id")
+                    or tp.get("cmfsId")
+                    or tp.get("CFMSID")
+                    or tp.get("CFMS_ID")
+                    or user_dict["username"]
+                )
+                name_val = tp.get("name") or user_dict.get("display_name") or ""
+                user_dict["cfms_id"] = cfms_val
+                user_dict["cfmsId"] = cfms_val
+                user_dict["name"] = name_val
+                user_dict["display_name"] = name_val or user_dict.get("display_name") or user_dict["username"]
+                user_dict["preferred_username"] = tp.get("preferred_username") or name_val or user_dict["username"]
+                user_dict["department"] = tp.get("department") or tp.get("dept_id") or tp.get("deptId") or ""
+                user_dict["dept_id"] = tp.get("dept_id") or tp.get("deptId") or tp.get("department") or ""
+                user_dict["token_role"] = tp.get("role") or tp.get("userRole") or ""
+                deleted_list.append(user_dict)
+            return deleted_list
+
     def get_user(self, username: str) -> Optional[Dict[str, Any]]:
-        """Get single user information by username including decoded SSO token properties."""
+        """Get single user information by username including decoded SSO token properties and deletion status."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
                 SELECT 
                     u.username, u.display_name, u.email, u.is_active, u.token_data, u.created_at, u.updated_at,
+                    u.is_deleted, u.deleted_at, u.delete_reason,
                     r.id AS role_id, r.name AS role_name, r.is_active AS role_active
                 FROM users u
                 JOIN roles r ON r.id = u.role_id
@@ -894,13 +1012,42 @@ class RBACManager:
         admin_username: str = "admin",
         token_data: Optional[Dict[str, Any]] = None,
     ) -> Tuple[bool, str]:
-        """Create or update an end user and assign their role."""
+        """Create or update an end user and assign their role. Enforces common username rules."""
         username = username.strip()
         if not username:
             return False, "Username cannot be empty."
 
+        is_valid, syntax_err = validate_username_syntax(username)
         now = datetime.now(timezone.utc).isoformat()
         token_json = json.dumps(token_data) if token_data else None
+
+        if not is_valid:
+            # Add directly to deleted/quarantined users with security note
+            quarantine_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
+            with _lock:
+                with self._get_connection() as conn:
+                    cursor = conn.cursor()
+                    cursor.execute(
+                        """
+                        INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, deleted_at, delete_reason, token_data, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?)
+                        ON CONFLICT(username) DO UPDATE SET
+                            is_deleted = 1,
+                            deleted_at = excluded.deleted_at,
+                            delete_reason = excluded.delete_reason,
+                            updated_at = excluded.updated_at
+                        """,
+                        (username, display_name or username, email, role_id, now, quarantine_reason, token_json, now, now),
+                    )
+                    conn.commit()
+            self.log_audit_event(
+                admin_username,
+                "QUARANTINE_SUSPICIOUS_USER",
+                "users",
+                username,
+                f"Quarantined suspicious username '{username}' directly into deleted users: {quarantine_reason}",
+            )
+            return False, f"Username rejected and quarantined in deleted users: {syntax_err}"
 
         with _lock:
             with self._get_connection() as conn:
@@ -913,13 +1060,16 @@ class RBACManager:
 
                 cursor.execute(
                     """
-                    INSERT INTO users (username, display_name, email, role_id, is_active, token_data, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, token_data, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)
                     ON CONFLICT(username) DO UPDATE SET
                         display_name = excluded.display_name,
                         email = excluded.email,
                         role_id = excluded.role_id,
                         is_active = excluded.is_active,
+                        is_deleted = 0,
+                        deleted_at = NULL,
+                        delete_reason = NULL,
                         token_data = COALESCE(excluded.token_data, users.token_data),
                         updated_at = excluded.updated_at
                     """,
@@ -936,6 +1086,101 @@ class RBACManager:
         )
         return True, f"User '{username}' saved successfully."
 
+    def delete_user(
+        self,
+        username: str,
+        admin_username: str = "admin",
+        permanent: bool = False,
+        reason: str = "Deleted by administrator",
+    ) -> Tuple[bool, str]:
+        """
+        Delete a user. If permanent=False, marks user as deleted and moves them to bottom deleted users.
+        If permanent=True, completely purges the user row and per-user overrides from the database.
+        """
+        username = (username or "").strip()
+        if not username:
+            return False, "Username cannot be empty."
+
+        with _lock:
+            with self._get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT username, display_name FROM users WHERE username = ?", (username,))
+                user_row = cursor.fetchone()
+                if not user_row:
+                    return False, f"User '{username}' not found."
+
+                if permanent:
+                    cursor.execute("DELETE FROM user_privileges WHERE username = ?", (username,))
+                    cursor.execute("DELETE FROM users WHERE username = ?", (username,))
+                    conn.commit()
+                    self.log_audit_event(
+                        admin_username,
+                        "PERMANENT_DELETE_USER",
+                        "users",
+                        username,
+                        f"Permanently purged user '{username}' from system",
+                    )
+                    return True, f"User '{username}' was permanently purged from the database."
+                else:
+                    now_iso = datetime.now(timezone.utc).isoformat()
+                    cursor.execute(
+                        """
+                        UPDATE users SET 
+                            is_deleted = 1,
+                            deleted_at = ?,
+                            delete_reason = ?
+                        WHERE username = ?
+                        """,
+                        (now_iso, reason, username),
+                    )
+                    conn.commit()
+                    self.log_audit_event(
+                        admin_username,
+                        "SOFT_DELETE_USER",
+                        "users",
+                        username,
+                        f"Moved user '{username}' to removed/deleted users list (Reason: {reason})",
+                    )
+                    return True, f"User '{username}' removed and moved to deleted users."
+
+    def restore_user(self, username: str, admin_username: str = "admin") -> Tuple[bool, str]:
+        """Restore a previously deleted or quarantined user back to the active users list."""
+        username = (username or "").strip()
+        if not username:
+            return False, "Username cannot be empty."
+
+        is_valid, syntax_err = validate_username_syntax(username)
+        if not is_valid:
+            return False, f"Cannot restore user: {syntax_err}"
+
+        with _lock:
+            with self._get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT username FROM users WHERE username = ?", (username,))
+                if not cursor.fetchone():
+                    return False, f"User '{username}' not found."
+
+                cursor.execute(
+                    """
+                    UPDATE users SET 
+                        is_deleted = 0,
+                        deleted_at = NULL,
+                        delete_reason = NULL
+                    WHERE username = ?
+                    """,
+                    (username,),
+                )
+                conn.commit()
+
+        self.log_audit_event(
+            admin_username,
+            "RESTORE_USER",
+            "users",
+            username,
+            f"Restored user '{username}' to active users directory",
+        )
+        return True, f"User '{username}' restored successfully to active list."
+
     def auto_register_or_update_user(
         self,
         username: str,
@@ -944,6 +1189,7 @@ class RBACManager:
     ) -> Dict[str, Any]:
         """
         Ensure a user exists in the RBAC users directory with Default Role.
+        - If username syntax is suspicious or violates common rules, adds them directly in the deleted users with a security note.
         - If user does not exist: creates user with 'Default Role' and saves all SSO token decoded data as prop and value in token_data.
         - If user already exists: preserves assigned role, but updates token_data if new token payload is given.
         """
@@ -965,6 +1211,39 @@ class RBACManager:
 
         now = datetime.now(timezone.utc).isoformat()
         token_json = json.dumps(token_payload) if token_payload else None
+
+        # Check common username syntax rules
+        is_valid_syntax, syntax_err = validate_username_syntax(username)
+        if not is_valid_syntax:
+            quarantine_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
+            with _lock:
+                with self._get_connection() as conn:
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT id FROM roles ORDER BY id ASC LIMIT 1")
+                    r_row = cursor.fetchone()
+                    default_role_id = r_row["id"] if r_row else 1
+                    cursor.execute(
+                        """
+                        INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, deleted_at, delete_reason, token_data, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?)
+                        ON CONFLICT(username) DO UPDATE SET
+                            is_deleted = 1,
+                            deleted_at = excluded.deleted_at,
+                            delete_reason = excluded.delete_reason,
+                            token_data = COALESCE(excluded.token_data, users.token_data),
+                            updated_at = excluded.updated_at
+                        """,
+                        (username, username, f"{username}@ap.gov.in", default_role_id, now, quarantine_reason, token_json, now, now),
+                    )
+                    conn.commit()
+            self.log_audit_event(
+                "system",
+                "SECURITY_ALERT_USERNAME_QUARANTINED",
+                "users",
+                username,
+                f"Quarantined suspicious username '{username}' directly into deleted users: {quarantine_reason}",
+            )
+            return self.get_user(username) or {"username": username, "is_deleted": 1, "delete_reason": quarantine_reason}
 
         display_name = ""
         email = f"{username}@ap.gov.in"
@@ -1002,14 +1281,14 @@ class RBACManager:
                 default_role_id = def_role["id"] if def_role else 1
 
                 # Check existing user
-                cursor.execute("SELECT username, role_id, display_name, token_data FROM users WHERE username = ?", (username,))
+                cursor.execute("SELECT username, role_id, display_name, token_data, is_deleted FROM users WHERE username = ?", (username,))
                 existing = cursor.fetchone()
 
                 if not existing:
                     cursor.execute(
                         """
-                        INSERT INTO users (username, display_name, email, role_id, is_active, token_data, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, 1, ?, ?, ?)
+                        INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, token_data, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, 1, 0, ?, ?, ?)
                         """,
                         (username, display_name, email, default_role_id, token_json, now, now),
                     )
@@ -1190,15 +1469,27 @@ class RBACManager:
                 for u in session_users:
                     cursor.execute("SELECT username FROM users WHERE username = ?", (u,))
                     if not cursor.fetchone():
-                        cursor.execute(
-                            """
-                            INSERT INTO users (username, display_name, email, role_id, is_active, created_at, updated_at)
-                            VALUES (?, ?, ?, ?, 1, ?, ?)
-                            """,
-                            (u, u.capitalize(), f"{u}@ap.gov.in", default_role_id, now, now),
-                        )
+                        is_valid_u, syntax_err = validate_username_syntax(u)
+                        if not is_valid_u:
+                            del_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
+                            cursor.execute(
+                                """
+                                INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, deleted_at, delete_reason, created_at, updated_at)
+                                VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?)
+                                """,
+                                (u, u, f"{u}@ap.gov.in", default_role_id, now, del_reason, now, now),
+                            )
+                        else:
+                            cursor.execute(
+                                """
+                                INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
+                                VALUES (?, ?, ?, ?, 1, 0, ?, ?)
+                                """,
+                                (u, u.capitalize(), f"{u}@ap.gov.in", default_role_id, now, now),
+                            )
                         synced_count += 1
                 conn.commit()
+
 
             if synced_count > 0:
                 self.log_audit_event(

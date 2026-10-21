@@ -30,7 +30,7 @@ except Exception:
 
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Optional, Dict, List, Union
+from typing import Any, Optional, Dict, List, Union, Tuple
 import asyncio
 import json
 import os
@@ -861,10 +861,59 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+def get_cors_origins_and_regex() -> Tuple[List[str], Optional[str]]:
+    allow_prod = os.getenv("ALLOW_PROD_DOMAINS", "").lower() in ("true", "1", "yes")
+    allow_uat = os.getenv("ALLOW_UAT_DOMAINS", "").lower() in ("true", "1", "yes")
+
+    origins: List[str] = []
+
+    # Optional explicit origins override
+    explicit = os.getenv("CORS_ALLOWED_ORIGINS", "").strip()
+    if explicit:
+        for orig in explicit.split(","):
+            orig = orig.strip()
+            if orig and orig not in origins:
+                origins.append(orig)
+
+    if allow_prod:
+        prod_env = os.getenv("PROD_DOMAINS", "").strip()
+        if prod_env:
+            for orig in prod_env.split(","):
+                orig = orig.strip()
+                if orig and orig not in origins:
+                    origins.append(orig)
+
+    if allow_uat:
+        uat_env = os.getenv("UAT_DOMAINS", "").strip()
+        if uat_env:
+            for orig in uat_env.split(","):
+                orig = orig.strip()
+                if orig and orig not in origins:
+                    origins.append(orig)
+
+    # Allow local IP and port 3000 / dev server via regex if UAT is enabled
+    origin_regex: Optional[str] = None
+    if allow_uat:
+        # Matches http(s)://localhost(:port), 127.0.0.1(:port), and private LAN IPs (10.x, 192.168.x, 172.16-31.x)
+        origin_regex = (
+            r"^https?:\/\/(localhost|127\.0\.0\.1"
+            r"|10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
+            r"|192\.168\.\d{1,3}\.\d{1,3}"
+            r"|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})"
+            r"(:\d+)?$"
+        )
+
+    logger.info(f"[CORS] Configured CORS origins: {origins}, regex: {origin_regex}")
+    return origins, origin_regex
+
+
+cors_origins, cors_origin_regex = get_cors_origins_and_regex()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
+    allow_origins=cors_origins,
+    allow_origin_regex=cors_origin_regex,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allow_headers=["*"],
 )
 
@@ -1269,6 +1318,31 @@ async def admin_delete_role(role_id: int, request: Request):
 async def admin_get_users(request: Request, search: Optional[str] = Query(default=None)):
     require_admin(request)
     return rbac_manager.get_users(search)
+
+
+@app.get("/api/admin/users/deleted")
+async def admin_get_deleted_users(request: Request, search: Optional[str] = Query(default=None)):
+    require_admin(request)
+    return rbac_manager.get_deleted_users(search)
+
+
+@app.delete("/api/admin/users/{username}")
+async def admin_delete_user(username: str, request: Request, permanent: bool = Query(default=False)):
+    admin = require_admin(request)
+    success, msg = rbac_manager.delete_user(username, admin_username=admin["sub"], permanent=permanent)
+    if not success:
+        raise HTTPException(status_code=400, detail=msg)
+    return {"status": "success", "message": msg}
+
+
+@app.post("/api/admin/users/{username}/restore")
+async def admin_restore_user(username: str, request: Request):
+    admin = require_admin(request)
+    success, msg = rbac_manager.restore_user(username, admin_username=admin["sub"])
+    if not success:
+        raise HTTPException(status_code=400, detail=msg)
+    return {"status": "success", "message": msg}
+
 
 
 @app.post("/api/admin/users")

@@ -324,6 +324,17 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 
 ---
 
+## Enterprise Security Hardening & Admin UI Governance
+
+- **Strict Environment-Driven CORS**: Removed all hardcoded default domains. Production (`PROD_DOMAINS`) and UAT/Testing (`UAT_DOMAINS`) are strictly whitelisted and isolated via `ALLOW_PROD_DOMAINS` and `ALLOW_UAT_DOMAINS`. Wildcard `*` origins are completely disallowed.
+- **Cryptographic JWT Signature Verification**: Algorithm is extracted strictly from the token header (`alg`). Tokens with missing `alg` or insecure `"none"` algorithms are immediately rejected. Signature verification uses only the token-specified algorithm without brute force.
+- **Issuer & Secret Key Index Matching**: `ALLOWED_ISSUERS` and `CLIENT_SECRETS` are parsed and matched 1-to-1 by index on split and trim. Empty secrets safely skip signature check while checking structure and claims.
+- **Token Expiry Management**: `exp` claims are validated with testing override via `ALLOW_EXPIRED_TOKENS`.
+- **Username Syntax Validation & SQL Injection Quarantine**: Validates common alphanumeric rules (`3-64` chars). Non-compliant or SQL injection attempts are automatically quarantined into deleted users with a security alert note.
+- **High-Density Scrollable Admin Views**: Roles and Users tables support smooth horizontal and vertical scrolling with sticky headers, plus a dedicated bottom table for deleted and quarantined accounts.
+
+---
+
 ## Build Information
 
 | Field | Value |

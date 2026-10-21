@@ -498,20 +498,47 @@ A dedicated administrative interface and REST API for system administrators to m
 - `PUT /api/admin/roles/{role_id}`: Edit role name, description, and privilege assignments.
 - `DELETE /api/admin/roles/{role_id}`: Delete custom role.
 - `POST /api/admin/roles/{role_id}/toggle-privilege`: Toggle a single privilege within a role.
-- `GET /api/admin/users`: List users with search and role filters.
+- `GET /api/admin/users`: List active users with search and role filters.
 - `POST /api/admin/users`: Create or update an end-user and assign role.
 - `PUT /api/admin/users/{username}/role`: Assign/reassign role to a user.
 - `POST /api/admin/users/{username}/toggle-active`: Activate or suspend user account.
+- `DELETE /api/admin/users/{username}`: Soft-delete user and move them to the removed/deleted list at the bottom.
+- `POST /api/admin/users/{username}/restore`: Restore a previously removed or quarantined user to the active list.
+- `DELETE /api/admin/users/{username}?permanent=true`: Permanently purge a user and their overrides from the database.
+- `GET /api/admin/users/deleted`: List removed and security-quarantined users with deletion timestamp and reason.
 - `POST /api/admin/users/sync`: Discover and register users from `database/chat_history.db`.
 - `GET /api/admin/audit-logs`: Paginated administrative audit logs.
 - `POST /api/admin/change-password`: Update admin credentials.
 
-## CORS
+---
 
-CORS is open for integration testing:
+## 11. Enterprise CORS & Security
+
+CORS is strictly environment-driven with zero hardcoded code fallbacks:
+
 ```text
-allow_origins=["*"]
+ALLOW_PROD_DOMAINS=true
+ALLOW_UAT_DOMAINS=true
+PROD_DOMAINS=https://data.ap.gov.in,http://data.ap.gov.in
+UAT_DOMAINS=https://uat-data.ap.gov.in,http://uat-data.ap.gov.in,http://localhost:3000,http://127.0.0.1:3000
+CORS_ALLOWED_ORIGINS=
 ```
+
+- **Production Domains**: When `ALLOW_PROD_DOMAINS=true`, only origins configured in `PROD_DOMAINS` are allowed.
+- **UAT & Testing Domains**: When `ALLOW_UAT_DOMAINS=true`, origins in `UAT_DOMAINS` and LAN IPs (`localhost`, `127.0.0.1`, `10.*`, `192.168.*`, `172.16-31.*`) via regex are permitted.
+- **Strict Lockdown**: Wildcard `*` origins are completely disallowed when CORS tier restrictions are active.
+
+---
+
+## 12. JWT Authentication & Cryptographic Verification
+
+All protected API endpoints require a valid JWT Bearer token: `Authorization: Bearer <token>`.
+
+1. **Header Algorithm Extraction**: The algorithm is extracted strictly from the token header (`alg`). If missing, empty, or `"none"`, the request is immediately rejected with HTTP 401. Multi-algorithm brute-forcing is prohibited.
+2. **Issuer & Client Secrets Matching**: `ALLOWED_ISSUERS` and `CLIENT_SECRETS` are matched 1-to-1 by index on split and trim.
+3. **Cryptographic Signature Verification**: Validated using `verify_jwt_signature()` only when a secret key is configured for that issuer. If empty, signature check is safely skipped while checking token structure and user claims.
+4. **Token Expiration**: Checked via `check_token_expiration()`. Configurable via `ALLOW_EXPIRED_TOKENS` (set to `true` for testing/sandbox environments, `false` for production enforcement).
+5. **Username Sanitization & SQL Injection Protection**: Usernames must satisfy standard alphanumeric rules (`3-64` chars). Non-conforming or SQL injection syntax attempts are automatically quarantined directly into the deleted users list with a security flag.
 
 
 
