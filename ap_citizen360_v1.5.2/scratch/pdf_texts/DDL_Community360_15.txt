@@ -1,0 +1,41 @@
+dim_facility_worship 
+ 
+ 
+spark.sql(""" 
+CREATE TABLE ap_community360.dim_facility_worship 
+( 
+​
+canonical_facility_id STRING, 
+​
+temple_id BIGINT, 
+​
+geography_id BIGINT, 
+​
+religion STRING, 
+​
+worship_place_type STRING, 
+​
+temple_classification STRING, 
+​
+managing_trust STRING, 
+​
+under_endowments STRING, 
+​
+entry_pass_enabled STRING, 
+​
+protocol_officer_name STRING, 
+​
+protocol_officer_mobile STRING, 
+​
+source_system STRING, 
+​
+batch_id STRING, 
+​
+load_ts TIMESTAMP, 
+​
+updated_ts TIMESTAMP, 
+​
+record_status STRING 
+) 
+USING ICEBERG 
+ 

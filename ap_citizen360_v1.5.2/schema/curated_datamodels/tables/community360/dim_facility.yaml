@@ -1,0 +1,275 @@
+database: community360
+table: dim_facility
+department: community360
+description: Central conformed supertype spine representing every physical community facility in Andhra Pradesh with canonical
+  persistent ID, category, location, and operational attributes.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility`(\n    `canonical_facility_id` STRING,\n    `facility_type_id`\
+  \ INT,\n    `facility_category` STRING,\n    `facility_name` STRING,\n    `facility_short_name` STRING,\n    `ownership_type`\
+  \ STRING,\n    `managing_authority` STRING,\n    `operational_status` STRING,\n    `established_date` DATE,\n    `geography_id`\
+  \ BIGINT,\n    `address_line` STRING,\n    `locality` STRING,\n    `pincode` STRING,\n    `latitude` DOUBLE,\n    `longitude`\
+  \ DOUBLE,\n    `geohash` STRING,\n    `h3_index` STRING,\n    `boundary_wkt` STRING,\n    `contact_phone` STRING,\n    `contact_email`\
+  \ STRING,\n    `website` STRING,\n    `verification_status` STRING,\n    `golden_source` STRING,\n    `valid_from` TIMESTAMP,\n\
+  \    `valid_to` TIMESTAMP,\n    `is_current` BOOLEAN,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts`\
+  \ TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n    `record_status` STRING,\n    `condition_grade` STRING,\n    `construction_year`\
+  \ INT,\n    `last_inspection_date` DATE,\n    `estimated_replacement_cost_inr` DECIMAL(18,2)\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK — persistent non-reversible surrogate minted once (e.g. FAC-01H...)
+  sample_values:
+  - FAC-00101
+  - FAC-00102
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type.facility_type_id
+  sample_values:
+  - 1
+  - 2
+  - 3
+- name: facility_category
+  type: STRING
+  nullable: true
+  description: 'Denormalised category from type: EDUCATION, HEALTH, WELFARE, COMMERCE, RECREATION'
+  sample_values:
+  - EDUCATION
+  - HEALTH
+- name: facility_name
+  type: STRING
+  nullable: true
+  description: Official name of the facility
+  sample_values:
+  - Zilla Parishad High School
+  - Primary Health Centre Anandapuram
+- name: facility_short_name
+  type: STRING
+  nullable: true
+  description: Abbreviated name
+  sample_values:
+  - ZPHS Anandapuram
+  - PHC Anandapuram
+- name: ownership_type
+  type: STRING
+  nullable: true
+  description: GOVERNMENT / PRIVATE / AIDED / TRUST / PPP / COMMUNITY
+  sample_values:
+  - GOVERNMENT
+  - AIDED
+- name: managing_authority
+  type: STRING
+  nullable: true
+  description: Department / ULB / Panchayat / Trust operating the facility
+  sample_values:
+  - School Education Dept
+  - HM&FW Dept
+- name: operational_status
+  type: STRING
+  nullable: true
+  description: OPERATIONAL / NON_OPERATIONAL / UNDER_CONSTRUCTION / CLOSED
+  sample_values:
+  - OPERATIONAL
+  - CLOSED
+- name: established_date
+  type: DATE
+  nullable: true
+  description: Date facility was established
+  sample_values:
+  - '1985-06-15'
+  - '2010-08-20'
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography.geography_id (location bridge)
+  sample_values:
+  - 101001
+  - 101002
+- name: address_line
+  type: STRING
+  nullable: true
+  description: Street address
+  sample_values:
+  - Main Road, Anandapuram
+- name: locality
+  type: STRING
+  nullable: true
+  description: Locality or landmark
+  sample_values:
+  - Near Bus Stand
+- name: pincode
+  type: STRING
+  nullable: true
+  description: Postal pincode
+  sample_values:
+  - '530001'
+  - '531163'
+- name: latitude
+  type: DOUBLE
+  nullable: true
+  description: GPS latitude coordinate
+  sample_values:
+  - 17.7231
+  - 17.8921
+- name: longitude
+  type: DOUBLE
+  nullable: true
+  description: GPS longitude coordinate
+  sample_values:
+  - 83.3012
+  - 83.412
+- name: geohash
+  type: STRING
+  nullable: true
+  description: Geohash for proximity joins
+  sample_values:
+  - tg4v5b
+- name: h3_index
+  type: STRING
+  nullable: true
+  description: Uber H3 spatial cell index
+  sample_values:
+  - 8860b1341ffffff
+- name: boundary_wkt
+  type: STRING
+  nullable: true
+  description: Footprint polygon as WKT
+  sample_values:
+  - POLYGON((...))
+- name: contact_phone
+  type: STRING
+  nullable: true
+  description: Phone number
+  sample_values:
+  - 0891-252525
+- name: contact_email
+  type: STRING
+  nullable: true
+  description: Email address
+  sample_values:
+  - phc.anandapuram@ap.gov.in
+- name: website
+  type: STRING
+  nullable: true
+  description: Official website
+  sample_values:
+  - https://school.ap.gov.in
+- name: verification_status
+  type: STRING
+  nullable: true
+  description: VERIFIED / UNVERIFIED (eKYC parallel for facilities)
+  sample_values:
+  - VERIFIED
+  - UNVERIFIED
+- name: golden_source
+  type: STRING
+  nullable: true
+  description: Authoritative source that supplied survived record
+  sample_values:
+  - UDISE_PLUS
+  - HMIS
+- name: valid_from
+  type: TIMESTAMP
+  nullable: true
+  description: SCD2 effective start timestamp
+  sample_values:
+  - '2020-01-01 00:00:00'
+- name: valid_to
+  type: TIMESTAMP
+  nullable: true
+  description: SCD2 effective end timestamp (NULL if current)
+  sample_values:
+  - null
+- name: is_current
+  type: BOOLEAN
+  nullable: true
+  description: SCD2 current row flag
+  sample_values:
+  - true
+  - false
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - COMMUNITY_SPINE
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / MERGED / QUARANTINED
+  sample_values:
+  - ACTIVE
+- name: condition_grade
+  type: STRING
+  nullable: true
+  description: Facility condition assessment grade (A/B/C/D)
+  sample_values:
+  - A
+  - B
+- name: construction_year
+  type: INT
+  nullable: true
+  description: Year of construction
+  sample_values:
+  - 1995
+  - 2012
+- name: last_inspection_date
+  type: DATE
+  nullable: true
+  description: Date of most recent inspection
+  sample_values:
+  - '2025-11-10'
+- name: estimated_replacement_cost_inr
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Estimated replacement/reconstruction cost in INR
+  sample_values:
+  - 25000000.0
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility canonical_facility_id is the primary key and 1:1 parent for all dim_facility_<subtype> tables.
+- community360.dim_facility joins to dim_facility_type via facility_type_id.
+- community360.dim_facility joins to dim_geography via geography_id.
+- community360.dim_facility joins to all fact_facility_* tables via canonical_facility_id.
+business_terms:
+- facility
+- spine
+- supertype
+- canonical_facility_id
+- condition
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility with subtype tables on canonical_facility_id
+- join dim_facility with dim_geography on geography_id to group by district and mandal
+- filter facilities by operational_status, verification_status, or ownership_type

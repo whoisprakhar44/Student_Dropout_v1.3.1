@@ -1,0 +1,133 @@
+database: community360
+table: fact_facility_access_phc
+department: community360
+description: Accessibility catchment fact table for Primary Health Centres (PHC) evaluating travel distance, travel time,
+  and population served.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/fact_facility_access_phc
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_access_phc`(\n    `facility_access_id` BIGINT,\n    `geography_id`\
+  \ BIGINT,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `distance_km` DECIMAL(7,3),\n    `travel_time_min`\
+  \ DECIMAL(7,2),\n    `is_nearest_phc` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n    `population_served` BIGINT,\n \
+  \   `households_served` BIGINT,\n    `computed_date` DATE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts`\
+  \ TIMESTAMP\n  )"
+columns:
+- name: facility_access_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate key
+  sample_values:
+  - 101001
+  - 101002
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography (Village served)
+  sample_values:
+  - 101001
+  - 101002
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility
+  sample_values:
+  - FAC-PHC-001
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type
+  sample_values:
+  - 2
+  - 3
+- name: distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance from household/village centroid to nearest PHC
+  sample_values:
+  - 2.5
+  - 6.2
+- name: travel_time_min
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Estimated travel time in minutes
+  sample_values:
+  - 18.0
+  - 42.0
+- name: is_nearest_phc
+  type: BOOLEAN
+  nullable: true
+  description: Nearest PHC/UPHC indicator for habitation
+  sample_values:
+  - true
+  - false
+- name: within_norm_distance
+  type: BOOLEAN
+  nullable: true
+  description: Within healthcare service radius threshold (5 KM)
+  sample_values:
+  - true
+  - false
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Population mapped to this PHC
+  sample_values:
+  - 15000
+  - 28000
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Households mapped to this PHC
+  sample_values:
+  - 3800
+  - 7200
+- name: computed_date
+  type: DATE
+  nullable: true
+  description: Access computation date
+  sample_values:
+  - '2026-01-01'
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - PHC_GIS_ENGINE
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_access_id
+relationships:
+- community360.fact_facility_access_phc joins to dim_facility via canonical_facility_id.
+- community360.fact_facility_access_phc joins to dim_geography via geography_id.
+business_terms:
+- phc_access
+- travel_distance
+- travel_time
+- population_served
+- norm_distance
+- fact
+- Iceberg
+common_operations:
+- join fact_facility_access_phc with dim_facility on canonical_facility_id
+- calculate percentage of villages with a PHC within 5 km
+- sum population_served by PHC

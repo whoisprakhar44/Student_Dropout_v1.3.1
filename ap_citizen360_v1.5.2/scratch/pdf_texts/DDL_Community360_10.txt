@@ -1,0 +1,84 @@
+fact_facility_service_rbk 
+ 
+facility_service_id    ​ bigint                      ​
+PK – surrogate 
+canonical_facility_id  ​string                      ​
+FK -> dim_facility.canonical_facility_id 
+facility_type_id       ​
+int                         ​
+FK -> dim_facility_type (denormalised for slicing) 
+geography_id          ​ bigint                      ​
+FK -> dim_geography 
+period_date           ​
+date                        ​
+Period start (day or first-of-month) 
+period_grain          ​
+string                      ​
+DAILY / MONTHLY 
+footfall              ​
+bigint                      ​
+Visitors / patients / students / customers in period 
+beneficiaries_served  ​bigint                      ​
+from deserializer 
+throughput_units      ​ bigint                      ​
+Type-specific volume (services delivered, txns, 
+admissions) 
+occupancy_pct         ​ decimal(5,2)                ​
+from deserializer 
+revenue_amount        ​decimal(16,2)               ​
+from deserializer 
+utilization_index     ​
+decimal(6,3)                ​
+Actual vs capacity (0–1+) 
+source_system         ​ string                      ​
+from deserializer 
+batch_id              ​
+string                      ​
+from deserializer 
+load_ts               ​
+timestamp with local time zone  from deserializer 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+fact_facility_access_rbk  
+ 
+ 
+facility_access_id    ​ bigint                      ​
+PK – surrogate 
+geography_id         ​
+bigint                      ​
+FK -> dim_geography (habitation/ward served) – 
+SHARED with Citizen 360 
+canonical_facility_id​ string                      ​
+FK -> dim_facility.canonical_facility_id 
+facility_type_id     ​
+int                         ​
+FK -> dim_facility_type 
+distance_km          ​
+decimal(7,3)                ​
+Habitation centroid to facility 
+travel_time_min      ​
+decimal(7,2)                ​
+from deserializer 
+is_nearest_of_type   ​ boolean                     ​ Nearest facility of this type to the habitation 
+within_norm_distance ​
+boolean                     ​ Meets the type service_norm_radius_km 
+population_served    ​ bigint                      ​
+from deserializer 
+households_served    ​bigint                      ​
+from deserializer 
+computed_date        ​ date                        ​
+from deserializer 
+source_system        ​ string                      ​
+from deserializer 
+batch_id             ​
+string                      ​
+from deserializer 
+load_ts              ​
+timestamp with local time zone  from deserializer 
+
+ 

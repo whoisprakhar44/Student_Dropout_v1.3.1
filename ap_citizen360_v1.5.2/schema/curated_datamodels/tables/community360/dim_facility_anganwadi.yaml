@@ -1,0 +1,278 @@
+database: community360
+table: dim_facility_anganwadi
+department: community360
+description: Subtype dimension (1:1 with dim_facility) for Anganwadi Centres (AWC) providing integrated child development
+  services (ICDS), preschool, and nutrition.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_anganwadi
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_anganwadi`(\n    `facility_id` BIGINT,\n    `canonical_facility_id`\
+  \ STRING,\n    `awc_code` STRING,\n    `project_code` STRING,\n    `project_name` STRING,\n    `sector_code` STRING,\n \
+  \   `sector_name` STRING,\n    `center_type` STRING,\n    `building_type` STRING,\n    `total_registered_beneficiaries`\
+  \ BIGINT,\n    `registered_children` BIGINT,\n    `registered_pregnant_women` BIGINT,\n    `registered_lactating_mothers`\
+  \ BIGINT,\n    `worker_present` STRING,\n    `helper_present` STRING,\n    `serves_hot_meal` STRING,\n    `has_toilet` STRING,\n\
+  \    `has_drinking_water` STRING,\n    `has_electricity` STRING,\n    `has_kitchen` STRING,\n    `has_preschool_kit` STRING,\n\
+  \    `has_milk_supply` STRING,\n    `has_egg_supply` STRING,\n    `has_supplementary_nutrition` STRING,\n    `aww_employee_id`\
+  \ STRING,\n    `aww_employee_name` STRING,\n    `aww_position` STRING,\n    `aww_mobile` STRING,\n    `aww_experience` STRING,\n\
+  \    `aww_qualification` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts`\
+  \ TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: facility_id
+  type: BIGINT
+  nullable: true
+  description: Source internal facility numeric identifier
+  sample_values:
+  - 80101
+  - 80102
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-AWC-001
+- name: awc_code
+  type: STRING
+  nullable: true
+  description: Anganwadi centre code
+  sample_values:
+  - AWC280101
+- name: project_code
+  type: STRING
+  nullable: true
+  description: ICDS Project code
+  sample_values:
+  - ICDS-01
+- name: project_name
+  type: STRING
+  nullable: true
+  description: ICDS Project name
+  sample_values:
+  - Anandapuram Urban
+- name: sector_code
+  type: STRING
+  nullable: true
+  description: ICDS Sector code
+  sample_values:
+  - SEC-04
+- name: sector_name
+  type: STRING
+  nullable: true
+  description: ICDS Sector name
+  sample_values:
+  - Bheemili Sector
+- name: center_type
+  type: STRING
+  nullable: true
+  description: MAIN / MINI
+  sample_values:
+  - MAIN
+  - MINI
+- name: building_type
+  type: STRING
+  nullable: true
+  description: GOVT_OWNED / RENTED / COMMUNITY_BUILDING / SCHOOL
+  sample_values:
+  - GOVT_OWNED
+  - RENTED
+- name: total_registered_beneficiaries
+  type: BIGINT
+  nullable: true
+  description: Total registered children, pregnant and lactating mothers
+  sample_values:
+  - 85
+  - 120
+- name: registered_children
+  type: BIGINT
+  nullable: true
+  description: Registered preschool and infant children
+  sample_values:
+  - 50
+  - 75
+- name: registered_pregnant_women
+  type: BIGINT
+  nullable: true
+  description: Registered pregnant women
+  sample_values:
+  - 18
+  - 22
+- name: registered_lactating_mothers
+  type: BIGINT
+  nullable: true
+  description: Registered lactating mothers
+  sample_values:
+  - 17
+  - 23
+- name: worker_present
+  type: STRING
+  nullable: true
+  description: Anganwadi worker availability (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: helper_present
+  type: STRING
+  nullable: true
+  description: Anganwadi helper availability (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: serves_hot_meal
+  type: STRING
+  nullable: true
+  description: Serves hot cooked meal flag (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_toilet
+  type: STRING
+  nullable: true
+  description: Toilet facility available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_drinking_water
+  type: STRING
+  nullable: true
+  description: Drinking water facility available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_electricity
+  type: STRING
+  nullable: true
+  description: Electricity connection available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_kitchen
+  type: STRING
+  nullable: true
+  description: Dedicated kitchen available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_preschool_kit
+  type: STRING
+  nullable: true
+  description: Preschool learning kit available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_milk_supply
+  type: STRING
+  nullable: true
+  description: Milk supply regular (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_egg_supply
+  type: STRING
+  nullable: true
+  description: Egg supply regular (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_supplementary_nutrition
+  type: STRING
+  nullable: true
+  description: Supplementary nutrition provided (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: aww_employee_id
+  type: STRING
+  nullable: true
+  description: Anganwadi worker employee ID
+  sample_values:
+  - AWW-9812
+- name: aww_employee_name
+  type: STRING
+  nullable: true
+  description: Anganwadi worker name
+  sample_values:
+  - Lakshmi Devi
+- name: aww_position
+  type: STRING
+  nullable: true
+  description: Worker position designation
+  sample_values:
+  - Anganwadi Worker
+- name: aww_mobile
+  type: STRING
+  nullable: true
+  description: Worker contact mobile
+  sample_values:
+  - '9876543210'
+- name: aww_experience
+  type: STRING
+  nullable: true
+  description: Worker years of experience
+  sample_values:
+  - 8 Years
+- name: aww_qualification
+  type: STRING
+  nullable: true
+  description: Worker educational qualification
+  sample_values:
+  - Intermediate
+  - Graduate
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - POSHAN_TRACKER
+  - WDCW_PORTAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility_anganwadi canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- community360.dim_facility_anganwadi joins to fact_facility_anganwadi_service via canonical_facility_id.
+- community360.dim_facility_anganwadi joins to fact_facility_angwanwadi_access via canonical_facility_id.
+business_terms:
+- anganwadi
+- awc
+- icds
+- poshan
+- nutrition
+- preschool
+- pregnant_women
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_anganwadi with dim_facility on canonical_facility_id
+- join dim_facility_anganwadi with fact_facility_anganwadi_service on canonical_facility_id
+- count registered beneficiaries and children by project_name and building_type

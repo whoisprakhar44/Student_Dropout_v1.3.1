@@ -1,0 +1,156 @@
+dim_facility_fps  
+ 
+canonical_facility_id         ​
+string 
+fps_id                        ​            bigint 
+shop_no                       ​
+string 
+shop_type                     ​
+string 
+fps_type                      ​
+string 
+trade_license_no              ​
+string 
+owner_name                    ​
+string 
+ownership                     ​
+string 
+depot_id                      ​
+string 
+reservation_category          ​ string 
+license_valid_from            ​
+date 
+license_valid_upto            ​
+date 
+operating_since               ​
+date 
+fps_status                    ​
+string 
+is_registered                 ​
+boolean 
+is_license_active             ​
+boolean 
+is_operational                ​
+boolean 
+electronic_pos_available      ​ boolean 
+biometric_authentication_available boolean 
+mobile_fps_indicator          ​
+boolean 
+source_system                 ​
+string 
+batch_id                      ​
+string 
+load_ts                       ​timestamp with local time zone 
+updated_ts                    ​
+timestamp with local time zone 
+record_status                 ​
+string 
+ 
+ 
+ 
+ 
+ 
+fact_facility_access_fps  
+ 
+facility_access_id     ​ bigint 
+household_id           ​ string 
+canonical_facility_id  ​string 
+facility_type_id       ​
+int 
+geography_id           ​ bigint 
+distance_km            ​ decimal(7,3) 
+travel_time_min        ​ decimal(7,2) 
+is_nearest_of_type     ​
+boolean 
+within_norm_distance   ​
+boolean 
+
+computed_date          ​date 
+source_system          ​string 
+batch_id               ​
+string 
+load_ts                ​
+timestamp with local time zone 
+ 
+ 
+ 
+ 
+ 
+ 
+fact_facility_service_fps  
+ 
+ 
+facility_service_id    ​ bigint 
+canonical_facility_id  ​string 
+service_date           ​
+date 
+scheme_id              ​
+string 
+beneficiary_id         ​
+string 
+commodity_code         ​
+string 
+commodity_quantity     ​
+decimal(12,2) 
+transaction_amount     ​
+decimal(16,2) 
+subsidy_amount         ​decimal(16,2) 
+household_units        ​int 
+carry_forward_quantity ​
+decimal(12,2) 
+commodity_value        ​
+decimal(16,2) 
+transaction_count      ​int 
+service_status         ​ string 
+distribution_mode      ​string 
+authentication_type    ​string 
+source_system          ​string 
+batch_id               ​
+string 
+load_ts                ​
+timestamp with local time zone 
+updated_ts             ​
+timestamp with local time zone 
+record_status          ​ string 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+fact_facility_coverage_fps  
+ 
+ 
+facility_coverage_id            ​ bigint 
+canonical_facility_id          ​
+string 
+facility_type_id               ​
+int 
+geography_id                   ​
+bigint 
+snapshot_date                  ​
+date 
+households_served              ​ bigint 
+population_served              ​ bigint 
+fps_beneficiaries_served       ​bigint 
+population_within_travel_threshold bigint 
+population_outside_travel_threshold bigint 
+average_delivery_distance_km   ​
+decimal(8,3) 
+average_delivery_time_minutes  ​
+decimal(8,2) 
+max_distance_km                ​ decimal(8,3) 
+fps_service_coverage_percentage​
+decimal(6,2) 
+source_system                  ​
+string 
+batch_id                       ​
+string 
+load_ts                        ​
+timestamp with local time zone 
+ 

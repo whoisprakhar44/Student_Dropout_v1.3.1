@@ -1,0 +1,124 @@
+database: community360
+table: fact_facility_angwanwadi_access
+department: community360
+description: Accessibility catchment fact table linking households directly to nearest Anganwadi Centres, calculating distance
+  and travel time.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/fact_facility_angwanwadi_access
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_angwanwadi_access`(\n    `facility_access_id` BIGINT,\n  \
+  \  `household_id` STRING,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n\
+  \    `distance_km` DECIMAL(7,3),\n    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance`\
+  \ BOOLEAN,\n    `computed_date` DATE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_access_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate key
+  sample_values:
+  - 401001
+  - 401002
+- name: household_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_household.household_id in ap_citizen360
+  sample_values:
+  - HH-AP-00101
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-AWC-001
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type.facility_type_id
+  sample_values:
+  - 3
+  - 4
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography.geography_id
+  sample_values:
+  - 101001
+  - 101002
+- name: distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance from household to nearest Anganwadi Centre
+  sample_values:
+  - 0.45
+  - 1.2
+- name: travel_time_min
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Estimated walking travel time in minutes
+  sample_values:
+  - 6.0
+  - 15.0
+- name: is_nearest_of_type
+  type: BOOLEAN
+  nullable: true
+  description: Nearest Anganwadi Centre indicator
+  sample_values:
+  - true
+  - false
+- name: within_norm_distance
+  type: BOOLEAN
+  nullable: true
+  description: TRUE when distance <= 2 KM norm
+  sample_values:
+  - true
+  - false
+- name: computed_date
+  type: DATE
+  nullable: true
+  description: Accessibility computation date
+  sample_values:
+  - '2026-01-01'
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - AWC_GIS_ENGINE
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_access_id
+relationships:
+- community360.fact_facility_angwanwadi_access household_id joins to ap_citizen360.dim_household.household_id.
+- community360.fact_facility_angwanwadi_access joins to dim_facility via canonical_facility_id.
+- community360.fact_facility_angwanwadi_access joins to dim_geography via geography_id.
+business_terms:
+- awc_access
+- household_bridge
+- catchment
+- within_norm
+- fact
+- Iceberg
+common_operations:
+- join fact_facility_angwanwadi_access with ap_citizen360.dim_household on household_id
+- calculate percentage of households within 2 km of an Anganwadi centre
+- find households where within_norm_distance = False

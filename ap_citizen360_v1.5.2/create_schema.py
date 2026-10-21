@@ -35,7 +35,12 @@ def create_database(db_path=None, replace=True) -> None:
     cursor = conn.cursor()
 
     count = 0
-    for file_path in sorted(TABLES_DIR.rglob("*.yaml")):
+    yaml_files = sorted(TABLES_DIR.rglob("*.yaml"))
+    pension_dir = ROOT_DIR / "schema" / "pension"
+    if pension_dir.is_dir():
+        yaml_files.extend(sorted(pension_dir.rglob("*.yaml")))
+
+    for file_path in yaml_files:
         content = file_path.read_text(encoding="utf-8")
         doc = yaml.safe_load(content)
         if doc and doc.get("table"):

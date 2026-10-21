@@ -168,7 +168,9 @@ class VectorDB:
                 "search_params": {"metric_type": "COSINE"},
                 "partition_names": ["schema_store"],
             }
-            if department and department != "all":
+            if department in ("ap_citizen360", "community360", "curated_datamodels", "combined", None):
+                schema_kwargs["filter"] = 'database_name in ["ap_citizen360", "community360"]'
+            elif department and department != "all":
                 schema_kwargs["filter"] = f'database_name == "{department}"'
 
             try:
@@ -198,7 +200,9 @@ class VectorDB:
                     "search_params": {"metric_type": "COSINE"},
                     "partition_names": ["few_shot_store"],
                 }
-                if department and department != "all":
+                if department in ("ap_citizen360", "community360", "curated_datamodels", "combined", None):
+                    fewshot_kwargs["filter"] = 'database_name in ["ap_citizen360", "community360"]'
+                elif department and department != "all":
                     fewshot_kwargs["filter"] = f'database_name == "{department}"'
 
                 fewshot_res = self.client.search(**fewshot_kwargs)
@@ -304,7 +308,7 @@ def _ensure_fewshot_tables_in_schema(
     for fs in fewshot_hits:
         sql = fs.get("raw_ddl", "")
         for match in re.findall(
-            r'(?:ap_citizen360|pensionap_mdf_schema|pension)\.(\w+)', sql, re.IGNORECASE
+            r'(?:ap_citizen360|community360|pensionap_mdf_schema|pension)\.(\w+)', sql, re.IGNORECASE
         ):
             mentioned_tables.add(match.lower())
 
@@ -320,7 +324,9 @@ def _ensure_fewshot_tables_in_schema(
         table_filter = "table_name in [{}]".format(
             ", ".join(f'"{t}"' for t in missing_tables)
         )
-        if department and department != "all":
+        if department in ("ap_citizen360", "community360", "curated_datamodels", "combined", None):
+            filter_expr = f'database_name in ["ap_citizen360", "community360"] and {table_filter}'
+        elif department and department != "all":
             filter_expr = f'database_name == "{department}" and {table_filter}'
         else:
             filter_expr = table_filter
@@ -394,7 +400,8 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
             ddl = hit.get("raw_ddl", "")
             if ddl:
                 ddl = ddl.replace("ap_citizen360.", "")
-                ddl = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", ddl, flags=re.IGNORECASE)
+                ddl = ddl.replace("community360.", "")
+                ddl = re.sub(r"\b(community360|ap_citizen360|pensionap_mdf_schema|dbo)\.", "", ddl, flags=re.IGNORECASE)
                 ddl = ddl.replace("CREATE EXTERNAL TABLE", "CREATE TABLE")
                 for term in ["USING ICEBERG", "PARTITIONED BY", "LOCATION", "TBLPROPERTIES"]:
                     idx = ddl.find(term)
@@ -417,9 +424,11 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
             emb_text = hit.get("embedding_text", "")
             if emb_text:
                 emb_text = emb_text.replace("Database: ap_citizen360", "Database: SQLite")
+                emb_text = emb_text.replace("Database: community360", "Database: SQLite")
                 emb_text = emb_text.replace("Database: pensionap_mdf_schema", "Database: SQLite")
                 emb_text = emb_text.replace("ap_citizen360.", "")
-                emb_text = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", emb_text, flags=re.IGNORECASE)
+                emb_text = emb_text.replace("community360.", "")
+                emb_text = re.sub(r"\b(community360|ap_citizen360|pensionap_mdf_schema|dbo)\.", "", emb_text, flags=re.IGNORECASE)
                 emb_text = re.sub(r"\bSTRING\b", "TEXT", emb_text)
                 emb_text = re.sub(r"\bBIGINT\b", "INTEGER", emb_text)
                 emb_text = re.sub(r"\bDECIMAL\(\d+,\s*\d+\)", "REAL", emb_text)
@@ -622,7 +631,9 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
             "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
             "partition_names": ["few_shot_store"],
         }
-        if department and department != "all":
+        if department in ("ap_citizen360", "community360", "curated_datamodels", "combined", None):
+            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "community360"]'
+        elif department and department != "all":
             search_kwargs["filter"] = f'database_name == "{department}"'
 
         res = vector_db.client.search(**search_kwargs)
@@ -660,7 +671,8 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
                 hive_enabled = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
                 if not hive_enabled and sql:
                     sql = sql.replace("ap_citizen360.", "")
-                    sql = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", sql, flags=re.IGNORECASE)
+                    sql = sql.replace("community360.", "")
+                    sql = re.sub(r"\b(community360|ap_citizen360|pensionap_mdf_schema|dbo)\.", "", sql, flags=re.IGNORECASE)
 
                 logger.info(f"Exact match found! Score: {score:.4f} >= {threshold}")
                 logger.info(f"Extracted SQL: {sql[:120]}...")

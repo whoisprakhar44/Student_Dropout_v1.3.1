@@ -1,0 +1,140 @@
+database: community360
+table: fact_facility_service_rbk
+department: community360
+description: Service utilization fact table for Rythu Bharosa Kendrams (RBK) capturing farmer footfall, agricultural inputs
+  dispensed, and advisory throughput.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/fact_facility_service_rbk
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_service_rbk`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
+  \ STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `period_date` DATE,\n    `period_grain` STRING,\n\
+  \    `footfall` BIGINT,\n    `beneficiaries_served` BIGINT,\n    `throughput_units` BIGINT,\n    `occupancy_pct` DECIMAL(5,2),\n\
+  \    `revenue_amount` DECIMAL(16,2),\n    `utilization_index` DECIMAL(6,3),\n    `source_system` STRING,\n    `batch_id`\
+  \ STRING,\n    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_service_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate
+  sample_values:
+  - 601001
+  - 601002
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-RBK-001
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type (denormalised for slicing)
+  sample_values:
+  - 5
+  - 6
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography
+  sample_values:
+  - 101001
+  - 101002
+- name: period_date
+  type: DATE
+  nullable: true
+  description: Period start date
+  sample_values:
+  - '2026-01-01'
+- name: period_grain
+  type: STRING
+  nullable: true
+  description: DAILY / MONTHLY
+  sample_values:
+  - MONTHLY
+- name: footfall
+  type: BIGINT
+  nullable: true
+  description: Farmer footfall count in period
+  sample_values:
+  - 420
+  - 950
+- name: beneficiaries_served
+  type: BIGINT
+  nullable: true
+  description: Distinct farmers receiving services
+  sample_values:
+  - 380
+  - 890
+- name: throughput_units
+  type: BIGINT
+  nullable: true
+  description: Input transactions (seeds, fertilizers, soil testing) completed
+  sample_values:
+  - 510
+  - 1150
+- name: occupancy_pct
+  type: DECIMAL(5,2)
+  nullable: true
+  description: Capacity utilization percentage
+  sample_values:
+  - 78.2
+  - 89.5
+- name: revenue_amount
+  type: DECIMAL(16,2)
+  nullable: true
+  description: Input procurement and service turnover in INR
+  sample_values:
+  - 850000.0
+  - 1920000.0
+- name: utilization_index
+  type: DECIMAL(6,3)
+  nullable: true
+  description: Actual vs target utilization ratio (0-1+)
+  sample_values:
+  - 0.92
+  - 1.15
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - RBK_PORTAL_AP
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_service_id
+relationships:
+- community360.fact_facility_service_rbk joins to dim_facility via canonical_facility_id.
+- community360.fact_facility_service_rbk joins to dim_geography via geography_id.
+- community360.fact_facility_service_rbk relates to ap_citizen360.dim_agriculture_profile for farmer beneficiaries.
+business_terms:
+- rbk
+- rythu_bharosa
+- farmer
+- agriculture
+- seeds
+- fertilizer
+- fact
+- Iceberg
+common_operations:
+- sum beneficiaries_served and revenue_amount across RBKs by district
+- join fact_facility_service_rbk with dim_facility on canonical_facility_id

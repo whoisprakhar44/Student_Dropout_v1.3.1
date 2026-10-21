@@ -31,7 +31,11 @@ def list_table_yaml_files(department: str | None = None) -> list[Path]:
         return []
     if not TABLES_DIR.is_dir():
         return []
-    return sorted(TABLES_DIR.rglob("*.yaml"))
+    files = sorted(TABLES_DIR.rglob("*.yaml"))
+    pension_dir = SCHEMA_ROOT / "pension"
+    if pension_dir.is_dir():
+        files.extend(sorted(pension_dir.rglob("*.yaml")))
+    return files
 
 
 def ensure_table_yaml_files(department: str | None = None) -> list[Path]:

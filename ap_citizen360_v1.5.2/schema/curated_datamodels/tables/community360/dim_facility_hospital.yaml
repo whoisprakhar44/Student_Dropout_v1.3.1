@@ -1,0 +1,240 @@
+database: community360
+table: dim_facility_hospital
+department: community360
+description: Subtype dimension (1:1 with dim_facility) containing healthcare-specific attributes aligned with HMIS and Aarogyasri
+  empaneled facilities.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_hospital
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_hospital`(\n    `canonical_facility_id` STRING,\n    `hmis_facility_code`\
+  \ STRING,\n    `nin` STRING,\n    `facility_level` STRING,\n    `ownership` STRING,\n    `total_beds` INT,\n    `icu_beds`\
+  \ INT,\n    `maternity_beds` INT,\n    `emergency_beds` INT,\n    `specialties` STRING,\n    `doctors_count` INT,\n    `nurses_count`\
+  \ INT,\n    `paramedic_count` INT,\n    `has_pharmacy` BOOLEAN,\n    `has_diagnostic_lab` BOOLEAN,\n    `has_blood_bank`\
+  \ BOOLEAN,\n    `has_operation_theatre` BOOLEAN,\n    `has_ambulance` BOOLEAN,\n    `has_emergency_services` BOOLEAN,\n\
+  \    `is_24x7` BOOLEAN,\n    `operating_hours` STRING,\n    `is_aarogyasri_empanelled` BOOLEAN,\n    `aarogyasri_id` STRING,\n\
+  \    `is_pmjay_empanelled` BOOLEAN,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n   \
+  \ `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-HOS-001
+- name: hmis_facility_code
+  type: STRING
+  nullable: true
+  description: HMIS facility code
+  sample_values:
+  - HMIS-AP-1002
+- name: nin
+  type: STRING
+  nullable: true
+  description: National Identification Number (facility registry)
+  sample_values:
+  - NIN-280012
+- name: facility_level
+  type: STRING
+  nullable: true
+  description: SUB_CENTER / PHC / UPHC / CHC / AREA_HOSPITAL / DISTRICT_HOSPITAL / TEACHING / PRIVATE
+  sample_values:
+  - AREA_HOSPITAL
+  - DISTRICT_HOSPITAL
+- name: ownership
+  type: STRING
+  nullable: true
+  description: GOVERNMENT / PRIVATE / TRUST / PPP
+  sample_values:
+  - GOVERNMENT
+  - TRUST
+- name: total_beds
+  type: INT
+  nullable: true
+  description: Total bed capacity
+  sample_values:
+  - 150
+  - 350
+- name: icu_beds
+  type: INT
+  nullable: true
+  description: ICU bed capacity
+  sample_values:
+  - 12
+  - 30
+- name: maternity_beds
+  type: INT
+  nullable: true
+  description: Maternity bed capacity
+  sample_values:
+  - 30
+  - 60
+- name: emergency_beds
+  type: INT
+  nullable: true
+  description: Emergency bed capacity
+  sample_values:
+  - 10
+  - 25
+- name: specialties
+  type: STRING
+  nullable: true
+  description: Supported medical specialties array/text (e.g. GENERAL_MEDICINE, PEDIATRICS, OBG)
+  sample_values:
+  - GENERAL_MEDICINE,PEDIATRICS,OBG
+- name: doctors_count
+  type: INT
+  nullable: true
+  description: Number of doctors
+  sample_values:
+  - 25
+  - 60
+- name: nurses_count
+  type: INT
+  nullable: true
+  description: Number of nurses
+  sample_values:
+  - 45
+  - 110
+- name: paramedic_count
+  type: INT
+  nullable: true
+  description: Paramedic staff count
+  sample_values:
+  - 15
+  - 30
+- name: has_pharmacy
+  type: BOOLEAN
+  nullable: true
+  description: Pharmacy available flag
+  sample_values:
+  - true
+  - false
+- name: has_diagnostic_lab
+  type: BOOLEAN
+  nullable: true
+  description: Diagnostic lab available flag
+  sample_values:
+  - true
+  - false
+- name: has_blood_bank
+  type: BOOLEAN
+  nullable: true
+  description: Blood bank available flag
+  sample_values:
+  - true
+  - false
+- name: has_operation_theatre
+  type: BOOLEAN
+  nullable: true
+  description: Operation theatre available flag
+  sample_values:
+  - true
+  - false
+- name: has_ambulance
+  type: BOOLEAN
+  nullable: true
+  description: Ambulance facility available flag
+  sample_values:
+  - true
+  - false
+- name: has_emergency_services
+  type: BOOLEAN
+  nullable: true
+  description: Emergency care available flag
+  sample_values:
+  - true
+  - false
+- name: is_24x7
+  type: BOOLEAN
+  nullable: true
+  description: Round the clock operation flag
+  sample_values:
+  - true
+  - false
+- name: operating_hours
+  type: STRING
+  nullable: true
+  description: Operating hours description
+  sample_values:
+  - 24 Hours
+  - 8 AM - 8 PM
+- name: is_aarogyasri_empanelled
+  type: BOOLEAN
+  nullable: true
+  description: Dr. YSR Aarogyasri empanelled flag
+  sample_values:
+  - true
+  - false
+- name: aarogyasri_id
+  type: STRING
+  nullable: true
+  description: Aarogyasri empanelment ID
+  sample_values:
+  - AAR-VSP-001
+- name: is_pmjay_empanelled
+  type: BOOLEAN
+  nullable: true
+  description: Ayushman Bharat PMJAY empanelled flag
+  sample_values:
+  - true
+  - false
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - HMIS
+  - AAROGYASRI_PORTAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility_hospital canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- community360.dim_facility_hospital joins with ap_citizen360.dim_health_profile via aarogyasri_id or facility location.
+- community360.dim_facility_hospital connects to dim_facility_blood_bank via parent_hospital_key.
+business_terms:
+- hospital
+- healthcare
+- beds
+- icu
+- aarogyasri
+- hmis
+- doctors
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_hospital with dim_facility on canonical_facility_id
+- filter hospitals by is_aarogyasri_empanelled, total_beds, or has_icu_beds
+- aggregate bed capacity by district and ownership type

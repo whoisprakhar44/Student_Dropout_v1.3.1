@@ -1,0 +1,110 @@
+ 
+ 
+========================================================================
+============= 
+-- 4. SUBTYPE DIMENSIONS  (1:1 with dim_facility on canonical_facility_id) 
+-- 
+========================================================================
+============= 
+ 
+-- 4.1 Schools --------------------------------------------------------------------------- 
+CREATE TABLE IF NOT EXISTS ap_community360.dim_facility_school ( 
+  canonical_facility_id STRING    COMMENT 'PK / FK -> dim_facility (1:1)', 
+  udise_plus_code       STRING    COMMENT 'UDISE+ school code (natural key)', 
+  school_management     STRING    COMMENT 'GOVERNMENT / AIDED / 
+PRIVATE_UNAIDED / CENTRAL / MODEL / RESIDENTIAL', 
+  school_category       STRING    COMMENT 'PRIMARY / UPPER_PRIMARY / SECONDARY / 
+HIGHER_SECONDARY / COMPOSITE', 
+  lowest_class          INT, 
+  highest_class         INT, 
+  board_affiliation     STRING    COMMENT 'SSC / CBSE / ICSE / STATE_OPEN', 
+  medium_of_instruction STRING    COMMENT 'TELUGU / ENGLISH / URDU / BILINGUAL', 
+  gender_type           STRING    COMMENT 'BOYS / GIRLS / CO_ED', 
+  total_students        INT, 
+  total_boys            INT, 
+  total_girls           INT, 
+  total_teachers        INT, 
+  sanctioned_teachers   INT, 
+  student_teacher_ratio DECIMAL(6,2), 
+  total_classrooms      INT, 
+  classrooms_good_condition INT, 
+  building_status       STRING    COMMENT 'PUCCA / SEMI_PUCCA / KUTCHA / 
+NO_BUILDING', 
+  has_electricity       BOOLEAN, 
+  has_drinking_water    BOOLEAN, 
+  has_boys_toilet       BOOLEAN, 
+  has_girls_toilet      BOOLEAN, 
+  has_cwsn_toilet       BOOLEAN   COMMENT 'Toilet for children with special needs', 
+  has_ramp              BOOLEAN, 
+  has_library           BOOLEAN, 
+  has_computer_lab      BOOLEAN, 
+  has_smart_classroom   BOOLEAN, 
+  has_playground        BOOLEAN, 
+  has_boundary_wall     BOOLEAN, 
+  has_midday_meal       BOOLEAN, 
+
+  internet_available    BOOLEAN, 
+  academic_session      STRING    COMMENT 'e.g. 2025-26', 
+  source_system         STRING, 
+  batch_id              STRING, 
+  load_ts               TIMESTAMP, 
+  updated_ts            TIMESTAMP, 
+  record_status         STRING 
+) 
+USING iceberg 
+COMMENT 'School-specific attributes (UDISE+ aligned)' 
+ 
+ 
+ 
+ 
+============================================================== 
+ 
+ 
+-- 5.1 Service / utilisation (facility x period) ----------------------------------------- 
+CREATE TABLE IF NOT EXISTS ap_community360.fact_facility_service ( 
+  facility_service_id   BIGINT    COMMENT 'PK — surrogate', 
+  canonical_facility_id STRING    COMMENT 'FK -> dim_facility.canonical_facility_id', 
+  facility_type_id      INT       COMMENT 'FK -> dim_facility_type (denormalised for slicing)', 
+  geography_id          BIGINT    COMMENT 'FK -> dim_geography', 
+  period_date           DATE      COMMENT 'Period start (day or first-of-month)', 
+  period_grain          STRING    COMMENT 'DAILY / MONTHLY', 
+  footfall              BIGINT    COMMENT 'Visitors / patients / students / customers in period', 
+  beneficiaries_served  BIGINT, 
+  throughput_units      BIGINT    COMMENT 'Type-specific volume (services delivered, txns, 
+admissions)', 
+  occupancy_pct         DECIMAL(5,2), 
+  revenue_amount        DECIMAL(16,2), 
+  utilization_index     DECIMAL(6,3) COMMENT 'Actual vs capacity (0–1+)', 
+  source_system         STRING, 
+  batch_id              STRING, 
+  load_ts               TIMESTAMP 
+) 
+USING iceberg 
+ 
+ 
+=============================================================== 
+ 
+ 
+ 
+ 
+
+-- 5.3 Access / catchment bridge (geography x facility) — links Community <-> Citizen ---- 
+CREATE TABLE IF NOT EXISTS ap_community360.fact_facility_access ( 
+  facility_access_id    BIGINT    COMMENT 'PK — surrogate', 
+  geography_id          BIGINT    COMMENT 'FK -> dim_geography (habitation/ward served) — 
+SHARED with Citizen 360', 
+  canonical_facility_id STRING    COMMENT 'FK -> dim_facility.canonical_facility_id', 
+  facility_type_id      INT       COMMENT 'FK -> dim_facility_type', 
+  distance_km           DECIMAL(7,3) COMMENT 'Habitation centroid to facility', 
+  travel_time_min       DECIMAL(7,2), 
+  is_nearest_of_type    BOOLEAN   COMMENT 'Nearest facility of this type to the habitation', 
+  within_norm_distance  BOOLEAN   COMMENT 'Meets the type service_norm_radius_km', 
+  population_served      BIGINT, 
+  households_served      BIGINT, 
+  computed_date         DATE, 
+  source_system         STRING, 
+  batch_id              STRING, 
+  load_ts               TIMESTAMP 
+) 
+USING iceberg 
+ 

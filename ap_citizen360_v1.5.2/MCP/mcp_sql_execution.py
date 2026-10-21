@@ -72,7 +72,9 @@ def _resolve_sqlite_path(path: str) -> str:
 
 def _build_engine():
     sqlite_path = os.getenv("SQLITE_DATABASE_PATH")
-    if sqlite_path:
+    if sqlite_path or not os.getenv("MYSQL_DATABASE"):
+        if not sqlite_path:
+            sqlite_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "database", "schema.db")
         sqlite_path = _resolve_sqlite_path(sqlite_path)
         url = f"sqlite:///{sqlite_path}"
         logger.info("SQLAlchemy engine created → SQLite %s", sqlite_path)
@@ -189,7 +191,8 @@ def execute_sql(query: str) -> str:
 
     # Strip schema prefixes for local SQLite mock execution
     query = query.replace("ap_citizen360.", "")
-    query = re.sub(r"\b(pensionap_mdf_schema|dbo)\.", "", query, flags=re.IGNORECASE)
+    query = query.replace("community360.", "")
+    query = re.sub(r"\b(community360|ap_citizen360|pensionap_mdf_schema|dbo)\.", "", query, flags=re.IGNORECASE)
 
     # Validate query first
     is_valid, message = _validate_query(query)

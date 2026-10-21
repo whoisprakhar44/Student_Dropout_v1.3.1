@@ -1,0 +1,46 @@
+-- 1.2 Conformed geography (SHARED with Citizen 360) -------------------------------------- 
+CREATE TABLE IF NOT EXISTS ap_community360.dim_geography ( 
+  geography_id          BIGINT    COMMENT 'PK — surrogate, SHARED conformed key across 
+Citizen & Community', 
+  geo_level             STRING    COMMENT 'STATE / DISTRICT / REVENUE_DIVISION / 
+MANDAL / GP_WARD / VILLAGE / HABITATION', 
+  state_name            STRING, 
+  district_name         STRING, 
+  revenue_division      STRING, 
+  mandal_name           STRING, 
+  gram_panchayat        STRING, 
+  ward_name             STRING, 
+  village_habitation    STRING, 
+  ulb_name              STRING    COMMENT 'Urban local body name (if urban)', 
+  ulb_type              STRING    COMMENT 'MUNICIPAL_CORPORATION / MUNICIPALITY / 
+NAGAR_PANCHAYAT / GRAM_PANCHAYAT', 
+  pincode               STRING, 
+  lgd_state_code        STRING    COMMENT 'LGD (Local Government Directory) codes for 
+interoperability', 
+  lgd_district_code     STRING, 
+  lgd_mandal_code       STRING, 
+  lgd_village_code      STRING, 
+  assembly_constituency STRING, 
+  parliament_constituency STRING, 
+  latitude              DOUBLE, 
+  longitude             DOUBLE, 
+  boundary_wkt          STRING    COMMENT 'Polygon boundary as WKT (store 
+WKB/GeoParquet for heavy geo ops)', 
+  population            BIGINT, 
+  households            BIGINT, 
+  area_sqkm             DECIMAL(12,3), 
+  source_system         STRING, 
+  batch_id              STRING, 
+  load_ts               TIMESTAMP, 
+  updated_ts            TIMESTAMP, 
+  record_status         STRING, 
+ geo_business_key  STRING 
+) 
+USING iceberg 
+COMMENT 'Conformed geography spine shared by Citizen 360 and Community 360' 
+TBLPROPERTIES ('format-version'='2'); 
+ 
+ 
+ 
+
+ 

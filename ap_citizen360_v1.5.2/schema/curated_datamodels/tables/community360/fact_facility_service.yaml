@@ -1,0 +1,142 @@
+database: community360
+table: fact_facility_service
+department: community360
+description: Generic facility service utilization fact table capturing period-grain footfall, throughput, occupancy, and revenue
+  across all community facilities.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/fact_facility_service
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_service`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
+  \ STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `period_date` DATE,\n    `period_grain` STRING,\n\
+  \    `footfall` BIGINT,\n    `beneficiaries_served` BIGINT,\n    `throughput_units` BIGINT,\n    `occupancy_pct` DECIMAL(5,2),\n\
+  \    `revenue_amount` DECIMAL(16,2),\n    `utilization_index` DECIMAL(6,3),\n    `source_system` STRING,\n    `batch_id`\
+  \ STRING,\n    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_service_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate
+  sample_values:
+  - 901001
+  - 901002
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-00101
+  - FAC-00102
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type.facility_type_id
+  sample_values:
+  - 1
+  - 2
+  - 3
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography.geography_id
+  sample_values:
+  - 101001
+  - 101002
+- name: period_date
+  type: DATE
+  nullable: true
+  description: Period start date (first-of-month or day)
+  sample_values:
+  - '2026-01-01'
+- name: period_grain
+  type: STRING
+  nullable: true
+  description: DAILY / MONTHLY / ANNUAL
+  sample_values:
+  - MONTHLY
+- name: footfall
+  type: BIGINT
+  nullable: true
+  description: Visitors / patients / students / citizens in period
+  sample_values:
+  - 1250
+  - 4800
+- name: beneficiaries_served
+  type: BIGINT
+  nullable: true
+  description: Distinct beneficiaries served count
+  sample_values:
+  - 980
+  - 3950
+- name: throughput_units
+  type: BIGINT
+  nullable: true
+  description: Type-specific transaction/service volume delivered
+  sample_values:
+  - 1500
+  - 5200
+- name: occupancy_pct
+  type: DECIMAL(5,2)
+  nullable: true
+  description: Occupancy or capacity utilization percentage
+  sample_values:
+  - 82.5
+  - 94.1
+- name: revenue_amount
+  type: DECIMAL(16,2)
+  nullable: true
+  description: Revenue or tariff collected in INR
+  sample_values:
+  - 0.0
+  - 150000.0
+- name: utilization_index
+  type: DECIMAL(6,3)
+  nullable: true
+  description: Ratio of actual throughput to design capacity (0-1+)
+  sample_values:
+  - 0.85
+  - 1.05
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - FACILITY_SERVICE_DWH
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_service_id
+relationships:
+- community360.fact_facility_service joins to dim_facility via canonical_facility_id.
+- community360.fact_facility_service joins to dim_facility_type via facility_type_id.
+- community360.fact_facility_service joins to dim_geography via geography_id.
+business_terms:
+- service
+- utilization
+- footfall
+- occupancy
+- throughput
+- fact
+- Iceberg
+common_operations:
+- sum footfall and beneficiaries_served by facility_type_id and period_date
+- calculate average occupancy_pct across districts
+- join fact_facility_service with dim_facility to analyze top utilized facilities

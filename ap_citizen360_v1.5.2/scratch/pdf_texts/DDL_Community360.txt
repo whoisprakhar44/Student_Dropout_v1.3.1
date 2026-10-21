@@ -1,0 +1,65 @@
+========================================================================
+============= 
+-- AP COMMUNITY 360  —  CANONICAL COMMUNITY MODEL  (Apache Iceberg / Spark SQL 
+DDL) 
+-- 
+========================================================================
+============= 
+-- Companion to AP Citizen 360. Place / facility-centric canonical model. 
+-- 
+-- LAYER ARCHITECTURE 
+--   Reference   : dim_facility_type (taxonomy), dim_geography (conformed, SHARED with 
+Citizen 360) 
+--   Spine       : dim_facility  (conformed supertype; one facility = one canonical_facility_id) 
+--   Crosswalk   : dim_facility_identifier (all external IDs -> canonical_facility_id) 
+--   Subtypes    : dim_facility_school / _hospital / _community_center / _park / _shop / 
+--                 _worship / _govt_office / _anganwadi / _fair_price_shop  (1:1 with spine) 
+--   Facts       : fact_facility_service, fact_facility_infrastructure, fact_facility_access 
+-- 
+-- GRAIN 
+--   dim_facility            : one physical community facility 
+--   dim_facility_<subtype>  : one facility of that type (1:1 on canonical_facility_id) 
+--   fact_facility_service   : one facility x period (utilisation) 
+--   fact_facility_infra..   : one facility x snapshot_date (capacity / condition) 
+--   fact_facility_access    : one habitation/ward (geography) x facility (catchment bridge) 
+-- 
+-- KEY CONVENTIONS 
+--   * canonical_facility_id : persistent, non-reversible STRING surrogate (e.g. 'FAC-01H...'), 
+--                             minted once, never re-derived  (mirrors Citizen 360 canonical_id). 
+--   * geography_id          : BIGINT surrogate from the SHARED dim_geography — the bridge 
+that 
+--                             lets Community and Citizen models join (people <-> places). 
+--   * SCD2 on dim_facility and dim_facility_identifier via valid_from / valid_to / is_current. 
+--   * PII / sensitive identifiers held as salted SHA-256 in the crosswalk (never raw). 
+--   * Audit columns on every table: source_system, batch_id, load_ts, updated_ts, 
+record_status. 
+-- 
+-- RELATIONSHIPS (logical — Iceberg does NOT enforce PK/FK; documented here + in 
+column comments) 
+--   dim_facility.facility_type_id            -> dim_facility_type.facility_type_id 
+--   dim_facility.geography_id                -> dim_geography.geography_id 
+--   dim_facility_type.parent_type_id         -> dim_facility_type.facility_type_id   (self / hierarchy) 
+--   dim_facility_identifier.canonical_facility_id -> dim_facility.canonical_facility_id 
+--   dim_facility_<subtype>.canonical_facility_id  -> dim_facility.canonical_facility_id  (1:1) 
+--   fact_*.canonical_facility_id             -> dim_facility.canonical_facility_id 
+
+--   fact_*.geography_id                      -> dim_geography.geography_id 
+--   dim_facility_govt_office.jurisdiction_geography_id -> dim_geography.geography_id 
+-- 
+-- ICEBERG NOTES 
+--   * No native geometry type: latitude/longitude as DOUBLE, boundary as WKT STRING 
+--     (store WKB/GeoParquet or a companion spatial layer for heavy geo ops). 
+--   * ARRAY<STRING> used for genuine multi-value attributes (specialties, amenities, 
+services). 
+--   * Facts partitioned by month; dimensions unpartitioned (small, join-heavy). 
+-- 
+========================================================================
+============= 
+ 
+CREATE DATABASE IF NOT EXISTS ap_community360 
+  COMMENT 'AP Community 360 — canonical facility / place model'; 
+ 
+ 
+ 
+ 
+ 

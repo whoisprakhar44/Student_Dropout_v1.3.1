@@ -1,0 +1,92 @@
+spark.sql(""" 
+CREATE TABLE ap_community360.dim_facility_reservoir 
+( 
+​
+canonical_facility_id STRING, 
+​
+reservoir_code STRING, 
+​
+source_type_code BIGINT, 
+​
+subsource_type_code BIGINT, 
+​
+source_type_name STRING, 
+​
+sub_source_type_name STRING, 
+​
+habitation_code STRING, 
+​
+population_benefited BIGINT, 
+​
+water_quality STRING, 
+​
+yield_lpd STRING, 
+​
+source_condition STRING, 
+​
+source_status STRING, 
+​
+safe_lpd BIGINT, 
+​
+unsafe_lpd BIGINT, 
+​
+latitude DOUBLE, 
+​
+longitude DOUBLE, 
+​
+source_system STRING, 
+​
+batch_id STRING, 
+​
+load_ts TIMESTAMP, 
+​
+updated_ts TIMESTAMP, 
+​
+record_status STRING 
+) 
+USING ICEBERG 
+ 
+ 
+ 
+ 
+ 
+fact_facility_service_reservoir 
+ 
+ 
+spark.sql(""" 
+CREATE TABLE ap_community360.fact_facility_service_reservoir 
+( 
+​
+facility_service_id BIGINT, 
+​
+service_date STRING, 
+​
+scheme_name STRING, 
+​
+scheme_type STRING, 
+​
+scheme_category STRING, 
+​
+sanction_year STRING, 
+​
+estimated_cost DECIMAL(18,2), 
+
+​
+expenditure DECIMAL(18,2), 
+​
+cost_utilization_percentage DECIMAL(10,2), 
+​
+completion_date STRING, 
+​
+source_system STRING, 
+​
+batch_id STRING, 
+​
+load_ts TIMESTAMP, 
+​
+updated_ts TIMESTAMP, 
+​
+record_status STRING 
+) 
+USING ICEBERG 
+ 

@@ -1,0 +1,138 @@
+CREATE TABLE ap_community360.dim_facility_blood_bank 
+( 
+canonical_facility_id STRING COMMENT 'FK -> dim_facility.canonical_facility_id', 
+ 
+blood_bank_id STRING COMMENT 'Blood Bank Identifier', 
+ 
+blood_bank_license_number STRING COMMENT 'Blood Bank License Number', 
+ 
+blood_bank_type STRING COMMENT 'Blood Bank Type', 
+ 
+parent_hospital_key STRING COMMENT 'Associated Parent Hospital', 
+ 
+storage_capacity_units DECIMAL(12,2) COMMENT 'Blood Storage Capacity in Units', 
+ 
+component_separation_available BOOLEAN COMMENT 'Whether Component Separation 
+Facility is Available', 
+ 
+blood_component_types STRING COMMENT 'Supported Blood Components', 
+ 
+cold_storage_available BOOLEAN COMMENT 'Whether Cold Storage Facility is Available', 
+ 
+cold_storage_capacity_units DECIMAL(12,2) COMMENT 'Cold Storage Capacity in Units', 
+ 
+testing_lab_available BOOLEAN COMMENT 'Whether Testing Laboratory is Available', 
+ 
+mobile_collection_unit_available BOOLEAN COMMENT 'Whether Mobile Collection Unit is 
+Available', 
+ 
+apheresis_available BOOLEAN COMMENT 'Whether Apheresis Facility is Available', 
+ 
+accreditation_code STRING COMMENT 'Accreditation Code', 
+ 
+emergency_service_available BOOLEAN COMMENT 'Whether Emergency Service is 
+Available', 
+ 
+operating_24x7_indicator BOOLEAN COMMENT 'Whether Blood Bank Operates 24x7', 
+ 
+source_system STRING, 
+ 
+batch_id STRING, 
+ 
+load_ts TIMESTAMP, 
+ 
+updated_ts TIMESTAMP, 
+
+ 
+record_status STRING COMMENT 'Record Status' 
+); 
+ 
+ 
+ 
+=================================================================== 
+ 
+CREATE TABLE ap_community360.fact_facility_access_blood_bank 
+( 
+facility_access_id BIGINT 
+COMMENT 'PK - surrogate key', 
+ 
+household_id STRING 
+COMMENT 'FK -> dim_household.household_id', 
+ 
+canonical_facility_id STRING 
+COMMENT 'FK -> dim_facility.canonical_facility_id', 
+ 
+facility_type_id INT 
+COMMENT 'FK -> dim_facility_type', 
+ 
+geography_id BIGINT 
+COMMENT 'FK -> dim_geography', 
+ 
+distance_km DECIMAL(7,3) 
+COMMENT 'Distance from household to nearest RBK', 
+ 
+travel_time_min DECIMAL(7,2) 
+COMMENT 'Estimated travel time at 5 km/hr', 
+ 
+is_nearest_of_type BOOLEAN 
+COMMENT 'Nearest RBK indicator', 
+ 
+within_norm_distance BOOLEAN 
+COMMENT 'TRUE when distance <= 3 KM', 
+ 
+computed_date DATE 
+COMMENT 'Accessibility computation date', 
+ 
+source_system STRING, 
+ 
+batch_id STRING, 
+ 
+
+load_ts TIMESTAMP 
+) 
+USING ICEBERG 
+PARTITIONED BY 
+ 
+ 
+==================================================================== 
+ 
+CREATE TABLE ap_community360.fact_facility_coverage_blood_bank 
+( 
+facility_coverage_id BIGINT, 
+ 
+canonical_facility_id STRING, 
+ 
+facility_type_id INT, 
+ 
+geography_id BIGINT, 
+ 
+snapshot_date DATE, 
+ 
+households_served BIGINT, 
+ 
+population_served BIGINT, 
+ 
+hospitals_in_catchment_count BIGINT, 
+ 
+population_within_travel_threshold BIGINT, 
+ 
+population_outside_travel_threshold BIGINT, 
+ 
+average_delivery_distance_km DECIMAL(8,3), 
+ 
+average_delivery_time_minutes DECIMAL(8,2), 
+ 
+max_distance_km DECIMAL(8,3), 
+ 
+blood_service_coverage_percentage DECIMAL(6,2), 
+ 
+source_system STRING, 
+ 
+batch_id STRING, 
+ 
+load_ts TIMESTAMP 
+) 
+
+USING ICEBERG 
+ 
+ 

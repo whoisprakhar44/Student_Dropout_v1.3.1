@@ -1,0 +1,40 @@
+ 
+-- 
+========================================================================
+============= 
+-- 1. REFERENCE & CONFORMED DIMENSIONS 
+-- 
+========================================================================
+============= 
+ 
+-- 1.1 Facility type taxonomy (governs which subtype table holds detail) ------------------- 
+CREATE TABLE IF NOT EXISTS ap_community360.dim_facility_type ( 
+  facility_type_id      INT       COMMENT 'PK — surrogate type key', 
+  type_code             STRING    COMMENT 'SCHOOL, HOSPITAL, PARK, SHOP, WORSHIP, 
+GOVT_OFFICE, ...', 
+  type_name             STRING    COMMENT 'Human-readable type name', 
+  type_category         STRING    COMMENT 'EDUCATION / HEALTH / RECREATION / 
+COMMERCE / RELIGIOUS / ADMIN / WELFARE', 
+  sector                STRING    COMMENT 'PUBLIC / PRIVATE / MIXED', 
+  parent_type_id        INT       COMMENT 'FK self -> dim_facility_type (type hierarchy) — NULL 
+if top level', 
+  subtype_table         STRING    COMMENT 'Name of the 1:1 subtype dimension holding 
+type-specific attributes', 
+  governing_department  STRING    COMMENT 'Owning department (School Education, 
+HM&FW, MA&UD, Endowments, ...)', 
+  service_norm_radius_km DECIMAL(6,2) COMMENT 'Planning norm: max distance a citizen 
+should travel to this type', 
+  description           STRING, 
+  is_active             BOOLEAN, 
+  source_system         STRING, 
+  batch_id              STRING, 
+  load_ts               TIMESTAMP, 
+  updated_ts            TIMESTAMP, 
+  record_status         STRING    COMMENT 'ACTIVE / RETIRED' 
+) 
+USING iceberg 
+COMMENT 'Reference taxonomy of community facility types' 
+TBLPROPERTIES ('format-version'='2'); 
+ 
+ 
+ 

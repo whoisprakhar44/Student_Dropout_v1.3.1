@@ -1,0 +1,101 @@
+-- 
+========================================================================
+============= 
+-- 2. SPINE — dim_facility (conformed supertype) 
+-- 
+========================================================================
+============= 
+CREATE TABLE IF NOT EXISTS ap_community360.dim_facility ( 
+  canonical_facility_id      ​
+STRING​
+COMMENT 'PK — persistent non-reversible 
+surrogate (e.g. FAC-01H...), minted once', 
+  facility_type_id           ​
+INT   ​ COMMENT 'FK -> dim_facility_type.facility_type_id', 
+  facility_category          ​
+STRING​
+COMMENT 'Denormalised category from type 
+(EDUCATION/HEALTH/...) for fast filtering', 
+  facility_name              ​
+STRING​
+COMMENT 'Official facility name', 
+  facility_short_name        ​
+STRING, 
+  ownership_type             ​
+STRING​
+COMMENT 'GOVERNMENT / PRIVATE / AIDED / 
+TRUST / PPP / COMMUNITY', 
+  managing_authority         ​
+STRING​
+COMMENT 'Department / ULB / Panchayat / Trust 
+operating the facility', 
+  operational_status         ​
+STRING​
+COMMENT 'OPERATIONAL / 
+NON_OPERATIONAL / UNDER_CONSTRUCTION / CLOSED', 
+  established_date           ​
+DATE, 
+  geography_id               ​
+BIGINT​
+COMMENT 'FK -> dim_geography.geography_id 
+(location — the citizen<->place bridge)', 
+  address_line               ​
+STRING, 
+  locality                   ​ STRING, 
+  pincode                    ​STRING, 
+  latitude                   ​ DOUBLE​
+COMMENT 'Point location', 
+  longitude                  ​DOUBLE, 
+  geohash                    ​
+STRING​
+COMMENT 'Geohash for spatial bucketing / 
+proximity joins', 
+  h3_index                   ​
+STRING​
+COMMENT 'Uber H3 cell index (resolution per 
+loading standard)', 
+  boundary_wkt               ​
+STRING​
+COMMENT 'Optional footprint polygon as WKT', 
+  contact_phone              ​
+STRING, 
+  contact_email              ​
+STRING, 
+  website                    ​STRING, 
+  verification_status        ​
+STRING​
+COMMENT 'VERIFIED / UNVERIFIED — parallels 
+Citizen eKYC status for facilities', 
+  golden_source              ​
+STRING​
+COMMENT 'Authoritative source that supplied the 
+survived record', 
+  valid_from                 ​
+TIMESTAMP COMMENT 'SCD2 effective-from', 
+  valid_to                   ​ TIMESTAMP COMMENT 'SCD2 effective-to (NULL = current)', 
+  is_current                 ​BOOLEAN   COMMENT 'SCD2 current-row flag', 
+
+  source_system              ​
+STRING, 
+  batch_id                   ​STRING, 
+  load_ts                    ​ TIMESTAMP, 
+  updated_ts                 ​
+TIMESTAMP, 
+  record_status              ​
+STRING​
+COMMENT 'ACTIVE / MERGED / 
+QUARANTINED', 
+  condition_grade            ​
+STRING   ​
+COMMENT 'Facility condition assessment grade', 
+  construction_year          ​
+INT      ​
+COMMENT 'Year of facility construction', 
+  last_inspection_date       ​
+DATE     ​
+COMMENT 'Date of most recent facility inspection', 
+  estimated_replacement_cost_inr DECIMAL(18,2) COMMENT 'Estimated 
+replacement/reconstruction cost in INR' 
+) 
+USING iceberg 
+ 

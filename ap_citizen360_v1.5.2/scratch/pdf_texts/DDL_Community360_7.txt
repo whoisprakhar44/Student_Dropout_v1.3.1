@@ -1,0 +1,138 @@
+CREATE TABLE IF NOT EXISTS ap_community360.dim_facility_phc 
+( 
+canonical_facility_id STRING, 
+phc_code STRING, 
+phc_type STRING, 
+ 
+ambulance_available STRING, 
+pharmacy_available STRING, 
+delivery_services_available STRING, 
+emergency_services_available STRING, 
+inpatient_services_available STRING, 
+outpatient_services_available STRING, 
+has_doctor_facility  STRING, 
+has_diagnostic_service STRING, 
+has_bed_facility STRING, 
+has_ward_facility STRING, 
+has_block_facility STRING, 
+has_multifloor_facility STRING, 
+ 
+operational_status STRING, 
+ 
+source_system STRING, 
+batch_id STRING, 
+load_ts TIMESTAMP, 
+updated_ts TIMESTAMP, 
+record_status STRING 
+) 
+USING iceberg 
+ 
+ 
+===================================================================== 
+ 
+ 
+CREATE TABLE IF NOT EXISTS ap_community360.fact_facility_service_phc 
+( 
+facility_service_id BIGINT, 
+ 
+canonical_facility_id STRING, 
+facility_type_id BIGINT, 
+geography_id BIGINT, 
+ 
+doctor_count BIGINT, 
+total_beds BIGINT, 
+ward_count BIGINT, 
+
+block_count BIGINT, 
+floor_count BIGINT, 
+ 
+bed_per_doctor_ratio DECIMAL(18,2), 
+ 
+source_system STRING, 
+batch_id STRING, 
+load_ts TIMESTAMP 
+) 
+USING iceberg 
+ 
+ 
+======================================================================== 
+ 
+spark.sql(""" 
+CREATE TABLE IF NOT EXISTS ap_community360.fact_facility_access_phc 
+( 
+    facility_access_id      BIGINT COMMENT 'PK - Surrogate Key', 
+ 
+    geography_id           BIGINT COMMENT 'FK -> dim_geography (Village served)', 
+ 
+    canonical_facility_id  STRING COMMENT 'FK -> dim_facility', 
+ 
+    facility_type_id       INT COMMENT 'FK -> Facility Type', 
+ 
+    distance_km            DECIMAL(7,3) 
+        COMMENT 'Distance from household centroid to nearest PHC/UPHC', 
+ 
+    travel_time_min        DECIMAL(7,2) 
+        COMMENT 'Estimated travel time', 
+ 
+    is_nearest_phc         BOOLEAN 
+        COMMENT 'Nearest PHC/UPHC for household', 
+ 
+    within_norm_distance   BOOLEAN 
+        COMMENT 'Within service radius threshold', 
+ 
+    population_served      BIGINT 
+        COMMENT 'Population mapped to facility', 
+ 
+    households_served      BIGINT 
+        COMMENT 'Households mapped to facility', 
+ 
+    computed_date          DATE 
+
+        COMMENT 'Access computation date', 
+ 
+    source_system          STRING, 
+ 
+    batch_id              STRING, 
+ 
+    load_ts               TIMESTAMP 
+) 
+USING iceberg 
+ 
+======================================================================== 
+ 
+CREATE TABLE ap_community360.fact_facility_coverage_phc 
+( 
+​
+facility_coverage_id BIGINT, 
+​
+canonical_facility_id STRING, 
+​
+facility_type_id INT, 
+​
+geography_id BIGINT, 
+​
+snapshot_date DATE, 
+​
+households_served BIGINT, 
+​
+population_served BIGINT, 
+​
+population_within_travel_threshold BIGINT, 
+​
+population_outside_travel_threshold BIGINT, 
+​
+average_delivery_distance_km DECIMAL(8,3), 
+​
+average_delivery_time_minutes DECIMAL(8,2), 
+​
+max_distance_km DECIMAL(8,3), 
+​
+phc_service_coverage_percentage DECIMAL(6,2), 
+​
+source_system STRING, 
+​
+batch_id STRING, 
+​
+load_ts TIMESTAMP 
+) 
+USING ICEBERG 

@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS ap_community360.dim_facility_hospital ( 
+  canonical_facility_id STRING    COMMENT 'PK / FK -> dim_facility (1:1)', 
+  hmis_facility_code    STRING    COMMENT 'HMIS facility code', 
+  nin                   STRING    COMMENT 'National Identification Number (facility registry)', 
+  facility_level        STRING    COMMENT 'SUB_CENTER / PHC / UPHC / CHC / 
+AREA_HOSPITAL / DISTRICT_HOSPITAL / TEACHING / PRIVATE', 
+  ownership             STRING    COMMENT 'GOVERNMENT / PRIVATE / TRUST / PPP', 
+  total_beds            INT, 
+  icu_beds              INT, 
+  maternity_beds        INT, 
+  emergency_beds        INT, 
+  specialties           ARRAY<STRING> COMMENT 'e.g. [GENERAL_MEDICINE, PEDIATRICS, 
+OBG, ORTHO]', 
+  doctors_count         INT, 
+  nurses_count          INT, 
+  paramedic_count       INT, 
+  has_pharmacy          BOOLEAN, 
+  has_diagnostic_lab    BOOLEAN, 
+  has_blood_bank        BOOLEAN, 
+  has_operation_theatre BOOLEAN, 
+  has_ambulance         BOOLEAN, 
+  has_emergency_services BOOLEAN, 
+  is_24x7               BOOLEAN, 
+  operating_hours       STRING, 
+  is_aarogyasri_empanelled BOOLEAN, 
+  aarogyasri_id         STRING, 
+  is_pmjay_empanelled   BOOLEAN, 
+  source_system         STRING, 
+  batch_id              STRING, 
+  load_ts               TIMESTAMP, 
+  updated_ts            TIMESTAMP, 
+  record_status         STRING 
+) 
+USING iceberg 
+COMMENT 'Hospital / health facility attributes' 
+ 
+ 
+============================================================= 
+ 

@@ -1,0 +1,127 @@
+database: community360
+table: fact_facility_service_phc
+department: community360
+description: Clinical and infrastructure capacity utilization fact table for Primary Health Centres (PHC), tracking doctor
+  staffing, bed availability, and ward occupancy.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/fact_facility_service_phc
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_service_phc`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
+  \ STRING,\n    `facility_type_id` BIGINT,\n    `geography_id` BIGINT,\n    `doctor_count` BIGINT,\n    `total_beds` BIGINT,\n\
+  \    `ward_count` BIGINT,\n    `block_count` BIGINT,\n    `floor_count` BIGINT,\n    `bed_per_doctor_ratio` DECIMAL(18,2),\n\
+  \    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_service_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate
+  sample_values:
+  - 201001
+  - 201002
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-PHC-001
+- name: facility_type_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_facility_type
+  sample_values:
+  - 2
+  - 3
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography
+  sample_values:
+  - 101001
+  - 101002
+- name: doctor_count
+  type: BIGINT
+  nullable: true
+  description: Active duty doctors count
+  sample_values:
+  - 3
+  - 6
+- name: total_beds
+  type: BIGINT
+  nullable: true
+  description: Total inpatient beds
+  sample_values:
+  - 12
+  - 30
+- name: ward_count
+  type: BIGINT
+  nullable: true
+  description: Number of functional wards
+  sample_values:
+  - 2
+  - 5
+- name: block_count
+  type: BIGINT
+  nullable: true
+  description: Number of functional clinical blocks
+  sample_values:
+  - 1
+  - 3
+- name: floor_count
+  type: BIGINT
+  nullable: true
+  description: Number of building floors
+  sample_values:
+  - 1
+  - 2
+- name: bed_per_doctor_ratio
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Beds per doctor staffing ratio
+  sample_values:
+  - 4.0
+  - 5.0
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - HMIS_PHC_CLINICAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_service_id
+relationships:
+- community360.fact_facility_service_phc joins to dim_facility via canonical_facility_id.
+- community360.fact_facility_service_phc joins to dim_facility_phc via canonical_facility_id.
+- community360.fact_facility_service_phc joins to dim_geography via geography_id.
+business_terms:
+- phc_service
+- doctors
+- beds
+- bed_doctor_ratio
+- wards
+- fact
+- Iceberg
+common_operations:
+- join fact_facility_service_phc with dim_facility on canonical_facility_id
+- calculate average doctor_count and total_beds across mandals
+- filter PHCs where bed_per_doctor_ratio > 6.0

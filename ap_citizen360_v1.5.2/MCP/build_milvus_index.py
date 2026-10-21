@@ -32,7 +32,7 @@ def resolve_milvus_uri(cfg: dict) -> str:
     uri = cfg["vector_db"]["milvus"]["uri"]
     if uri.startswith(("http://", "https://")) or os.path.isabs(uri):
         return uri
-    return os.path.normpath(os.path.join(MCP_DIR, uri))
+    return os.path.normpath(os.path.join(PROJECT_ROOT, uri))
 
 
 def load_table_chunks(yaml_files: list) -> list[dict]:
@@ -204,6 +204,10 @@ def build_index():
     for i, chunk in enumerate(chunks):
         try:
             vector = embed_text(chunk["embedding_text"], cfg)
+            import math
+            norm = math.sqrt(sum(x * x for x in vector))
+            if norm > 0:
+                vector = [x / norm for x in vector]
         except Exception as exc:
             print(
                 f"  [SKIP] {chunk['table_name']}: embedding failed — {exc}",

@@ -1,0 +1,276 @@
+CREATE TABLE ap_community360.dim_facility_anganwadi 
+( 
+​
+facility_id BIGINT, 
+​
+canonical_facility_id STRING, 
+​
+awc_code STRING, 
+​
+project_code STRING, 
+​
+project_name STRING, 
+​
+sector_code STRING, 
+​
+sector_name STRING, 
+​
+center_type STRING, 
+​
+building_type STRING, 
+​
+total_registered_beneficiaries BIGINT, 
+​
+registered_children BIGINT, 
+​
+registered_pregnant_women BIGINT, 
+​
+registered_lactating_mothers BIGINT, 
+​
+worker_present STRING, 
+​
+helper_present STRING, 
+​
+serves_hot_meal STRING, 
+​
+has_toilet STRING, 
+​
+has_drinking_water STRING, 
+​
+has_electricity STRING, 
+​
+has_kitchen STRING, 
+​
+has_preschool_kit STRING, 
+​
+has_milk_supply STRING, 
+​
+has_egg_supply STRING, 
+​
+has_supplementary_nutrition STRING, 
+​
+aww_employee_id STRING, 
+​
+aww_employee_name STRING, 
+​
+aww_position STRING, 
+​
+aww_mobile STRING, 
+​
+aww_experience STRING, 
+​
+aww_qualification STRING, 
+​
+source_system STRING, 
+​
+batch_id STRING, 
+​
+load_ts TIMESTAMP, 
+​
+updated_ts TIMESTAMP, 
+​
+record_status STRING 
+) 
+USING ICEBERG 
+ 
+ 
+======================================================================== 
+ 
+ 
+
+CREATE TABLE ap_community360.fact_facility_anganwadi_service 
+( 
+​
+canonical_facility_id STRING, 
+​
+snapshot_date DATE, 
+​
+-- Nutrition quantities 
+​
+rice_qty DECIMAL(18,3), 
+​
+dal_qty DECIMAL(18,3), 
+​
+oil_qty DECIMAL(18,3), 
+​
+ragi_flour_qty DECIMAL(18,3), 
+​
+multigrain_atta_qty DECIMAL(18,3), 
+​
+jaggery_qty DECIMAL(18,3), 
+​
+groundnut_chikki_qty DECIMAL(18,3), 
+​
+dry_dates_qty DECIMAL(18,3), 
+​
+rice_flakes_qty DECIMAL(18,3), 
+​
+-- PSE / Supplementary Nutrition 
+​
+rice_pse_qty DECIMAL(18,3), 
+​
+dal_pse_qty DECIMAL(18,3), 
+​
+oil_pse_qty DECIMAL(18,3), 
+​
+egg_pse_qty DECIMAL(18,3), 
+​
+milk_pse_qty DECIMAL(18,3), 
+​
+-- Preschool beneficiaries 
+​
+pl_e1_count DECIMAL(18,3), 
+​
+pl_e3_count DECIMAL(18,3), 
+​
+pl_m_count DECIMAL(18,3), 
+​
+-- THR beneficiaries 
+​
+thr_e1_count DECIMAL(18,3), 
+​
+thr_e3_count DECIMAL(18,3), 
+​
+thr_m_count DECIMAL(18,3), 
+​
+-- PSE beneficiaries 
+​
+pse_e1_count DECIMAL(18,3), 
+​
+pse_e2_count DECIMAL(18,3), 
+​
+pse_e3_count DECIMAL(18,3), 
+​
+pse_e4_count DECIMAL(18,3), 
+​
+pse_m_count DECIMAL(18,3), 
+​
+------------------------------------------------------------------ 
+​
+-- Derived KPIs 
+​
+------------------------------------------------------------------ 
+​
+total_food_qty DECIMAL(18,3), 
+​
+total_thr_beneficiaries DECIMAL(18,3), 
+​
+total_pse_beneficiaries DECIMAL(18,3), 
+​
+total_preschool_beneficiaries DECIMAL(18,3), 
+​
+total_nutrition_beneficiaries DECIMAL(18,3), 
+​
+------------------------------------------------------------------ 
+​
+-- Audit Columns 
+
+​
+------------------------------------------------------------------ 
+​
+source_system STRING, 
+​
+load_ts TIMESTAMP, 
+​
+updated_ts TIMESTAMP, 
+​
+record_status STRING 
+)USING ICEBERG 
+ 
+ 
+====================================================================== 
+ 
+CREATE TABLE IF NOT EXISTS ap_community360.fact_facility_angwanwadi_access 
+( 
+​
+facility_access_id BIGINT 
+    ​
+COMMENT 'PK - surrogate key', 
+​
+household_id STRING 
+    ​
+COMMENT 'FK -> dim_household.household_id', 
+​
+canonical_facility_id STRING 
+    ​
+COMMENT 'FK -> dim_facility.canonical_facility_id', 
+​
+facility_type_id INT 
+    ​
+COMMENT 'FK -> dim_facility_type.facility_type_id', 
+​
+geography_id BIGINT 
+    ​
+COMMENT 'FK -> dim_geography.geography_id', 
+​
+distance_km DECIMAL(7,3) 
+    ​
+COMMENT 'Distance from household to nearest Anganwadi Centre', 
+​
+travel_time_min DECIMAL(7,2) 
+    ​
+COMMENT 'Estimated travel time in minutes', 
+​
+is_nearest_of_type BOOLEAN 
+    ​
+COMMENT 'Nearest Anganwadi Centre indicator', 
+​
+within_norm_distance BOOLEAN 
+    ​
+COMMENT 'TRUE when distance <= 2 KM', 
+​
+computed_date DATE 
+    ​
+COMMENT 'Accessibility computation date', 
+​
+source_system STRING, 
+​
+batch_id STRING, 
+​
+load_ts TIMESTAMP 
+) 
+USING iceberg 
+ 
+ 
+==================================== 
+ 
+CREATE TABLE ap_community360.fact_facility_coverage_angwanwadi 
+( 
+​
+facility_coverage_id BIGINT, 
+
+​
+canonical_facility_id STRING, 
+​
+facility_type_id INT, 
+​
+geography_id BIGINT, 
+​
+snapshot_date DATE, 
+​
+households_served BIGINT, 
+​
+population_served BIGINT, 
+​
+population_within_travel_threshold BIGINT, 
+​
+population_outside_travel_threshold BIGINT, 
+​
+average_delivery_distance_km DECIMAL(8,3), 
+​
+average_delivery_time_minutes DECIMAL(8,2), 
+​
+max_distance_km DECIMAL(8,3), 
+​
+phc_service_coverage_percentage DECIMAL(6,2), 
+​
+source_system STRING, 
+​
+batch_id STRING, 
+​
+load_ts TIMESTAMP 
+) 
+USING ICEBERG 
+ 
+ 
+ 

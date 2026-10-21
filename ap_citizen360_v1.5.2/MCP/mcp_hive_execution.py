@@ -118,6 +118,50 @@ _PENSION_TABLE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Pattern: bare community table names that must be prefixed with community360.
+_COMMUNITY_TABLE_NAMES = [
+    "dim_facility",
+    "dim_facility_anganwadi",
+    "dim_facility_blood_bank",
+    "dim_facility_community_center",
+    "dim_facility_community_hostel",
+    "dim_facility_electricity_epdcl",
+    "dim_facility_fps",
+    "dim_facility_hospital",
+    "dim_facility_park",
+    "dim_facility_phc",
+    "dim_facility_reservoir",
+    "dim_facility_school",
+    "dim_facility_type",
+    "dim_facility_worship",
+    "dim_geography",
+    "fact_facility_access",
+    "fact_facility_access_blood_bank",
+    "fact_facility_access_electricity_infra",
+    "fact_facility_access_fps",
+    "fact_facility_access_phc",
+    "fact_facility_access_rbk",
+    "fact_facility_anganwadi_service",
+    "fact_facility_angwanwadi_access",
+    "fact_facility_coverage_angwanwadi",
+    "fact_facility_coverage_blood_bank",
+    "fact_facility_coverage_fps",
+    "fact_facility_coverage_phc",
+    "fact_facility_service",
+    "fact_facility_service_electricity",
+    "fact_facility_service_fps",
+    "fact_facility_service_phc",
+    "fact_facility_service_rbk",
+    "fact_facility_service_reservoir",
+]
+_COMMUNITY_TABLE_RE = re.compile(
+    r"\b(FROM|JOIN)\s+(?!community360\.)("
+    + "|".join(_COMMUNITY_TABLE_NAMES)
+    + r")\b",
+    re.IGNORECASE,
+)
+
+
 
 def _sanitize_impala_sql(sql: str) -> str:
     """
@@ -132,6 +176,7 @@ def _sanitize_impala_sql(sql: str) -> str:
        These cause ParseException because Impala reserves these tokens.
 
     3. Pension tables must always be qualified with ``pensionap_mdf_schema.``
+    4. Community tables must always be qualified with ``community360.``
     """
     # Fix 1: current_date → current_date()
     sql = _CURRENT_DATE_RE.sub("current_date()", sql)
@@ -142,6 +187,9 @@ def _sanitize_impala_sql(sql: str) -> str:
     # Fix 3: Prefix pension tables with pensionap_mdf_schema. if missing or using dbo.
     sql = _PENSION_TABLE_RE.sub(r"\1 pensionap_mdf_schema.\2", sql)
     sql = re.sub(r"\bdbo\.", "pensionap_mdf_schema.", sql, flags=re.IGNORECASE)
+
+    # Fix 4: Prefix community tables with community360. if missing
+    sql = _COMMUNITY_TABLE_RE.sub(r"\1 community360.\2", sql)
 
     return sql
 
