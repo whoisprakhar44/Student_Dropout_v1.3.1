@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: fact_facility_service
-department: community360
+department: ap_community360
 description: Generic facility service utilization fact table capturing period-grain footfall, throughput, occupancy, and revenue
   across all community facilities.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_service
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_service`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
   \ STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `period_date` DATE,\n    `period_grain` STRING,\n\
   \    `footfall` BIGINT,\n    `beneficiaries_served` BIGINT,\n    `throughput_units` BIGINT,\n    `occupancy_pct` DECIMAL(5,2),\n\
   \    `revenue_amount` DECIMAL(16,2),\n    `utilization_index` DECIMAL(6,3),\n    `source_system` STRING,\n    `batch_id`\
@@ -125,9 +125,9 @@ columns:
 primary_key:
 - facility_service_id
 relationships:
-- community360.fact_facility_service joins to dim_facility via canonical_facility_id.
-- community360.fact_facility_service joins to dim_facility_type via facility_type_id.
-- community360.fact_facility_service joins to dim_geography via geography_id.
+- ap_community360.fact_facility_service joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_service joins to dim_facility_type via facility_type_id.
+- ap_community360.fact_facility_service joins to dim_geography via geography_id.
 business_terms:
 - service
 - utilization

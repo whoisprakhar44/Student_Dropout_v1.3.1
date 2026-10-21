@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: fact_facility_angwanwadi_access
-department: community360
+department: ap_community360
 description: Accessibility catchment fact table linking households directly to nearest Anganwadi Centres, calculating distance
   and travel time.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_angwanwadi_access
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_angwanwadi_access
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_angwanwadi_access`(\n    `facility_access_id` BIGINT,\n  \
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_angwanwadi_access`(\n    `facility_access_id` BIGINT,\n  \
   \  `household_id` STRING,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n\
   \    `distance_km` DECIMAL(7,3),\n    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance`\
   \ BOOLEAN,\n    `computed_date` DATE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n  )"
@@ -108,9 +108,9 @@ columns:
 primary_key:
 - facility_access_id
 relationships:
-- community360.fact_facility_angwanwadi_access household_id joins to ap_citizen360.dim_household.household_id.
-- community360.fact_facility_angwanwadi_access joins to dim_facility via canonical_facility_id.
-- community360.fact_facility_angwanwadi_access joins to dim_geography via geography_id.
+- ap_community360.fact_facility_angwanwadi_access household_id joins to ap_citizen360.dim_household.household_id.
+- ap_community360.fact_facility_angwanwadi_access joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_angwanwadi_access joins to dim_geography via geography_id.
 business_terms:
 - awc_access
 - household_bridge

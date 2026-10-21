@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: fact_facility_service_fps
-department: community360
+department: ap_community360
 description: Transaction-level public distribution service (PDS) fact table recording ration commodity disbursement to beneficiaries
   at Fair Price Shops.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_service_fps
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_fps
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_service_fps`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_fps`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
   \ STRING,\n    `service_date` DATE,\n    `scheme_id` STRING,\n    `beneficiary_id` STRING,\n    `commodity_code` STRING,\n\
   \    `commodity_quantity` DECIMAL(12,2),\n    `transaction_amount` DECIMAL(16,2),\n    `subsidy_amount` DECIMAL(16,2),\n\
   \    `household_units` INT,\n    `carry_forward_quantity` DECIMAL(12,2),\n    `commodity_value` DECIMAL(16,2),\n    `transaction_count`\
@@ -161,9 +161,9 @@ columns:
 primary_key:
 - facility_service_id
 relationships:
-- community360.fact_facility_service_fps canonical_facility_id joins to dim_facility.canonical_facility_id.
-- community360.fact_facility_service_fps beneficiary_id joins to ap_citizen360.dim_person.person_id.
-- community360.fact_facility_service_fps scheme_id joins to ap_citizen360.dim_scheme.scheme_id.
+- ap_community360.fact_facility_service_fps canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_service_fps beneficiary_id joins to ap_citizen360.dim_person.person_id.
+- ap_community360.fact_facility_service_fps scheme_id joins to ap_citizen360.dim_scheme.scheme_id.
 business_terms:
 - pds_transaction
 - ration_disbursement

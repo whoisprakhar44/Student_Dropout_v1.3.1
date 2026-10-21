@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_blood_bank
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) for blood banks and component separation facilities providing life-saving
   blood supply across Andhra Pradesh.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_blood_bank
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_blood_bank
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_blood_bank`(\n    `canonical_facility_id` STRING,\n    `blood_bank_id`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_blood_bank`(\n    `canonical_facility_id` STRING,\n    `blood_bank_id`\
   \ STRING,\n    `blood_bank_license_number` STRING,\n    `blood_bank_type` STRING,\n    `parent_hospital_key` STRING,\n \
   \   `storage_capacity_units` DECIMAL(12,2),\n    `component_separation_available` BOOLEAN,\n    `blood_component_types`\
   \ STRING,\n    `cold_storage_available` BOOLEAN,\n    `cold_storage_capacity_units` DECIMAL(12,2),\n    `testing_lab_available`\
@@ -162,9 +162,9 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_blood_bank canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_blood_bank parent_hospital_key relates to dim_facility_hospital.canonical_facility_id.
-- community360.dim_facility_blood_bank connects to fact_facility_access_blood_bank via canonical_facility_id.
+- ap_community360.dim_facility_blood_bank canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_blood_bank parent_hospital_key relates to dim_facility_hospital.canonical_facility_id.
+- ap_community360.dim_facility_blood_bank connects to fact_facility_access_blood_bank via canonical_facility_id.
 business_terms:
 - blood_bank
 - apheresis

@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_worship
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) representing temples, mosques, churches, and pilgrimage places managed
   under the Endowments department or registered trusts.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_worship
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_worship
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_worship`(\n    `canonical_facility_id` STRING,\n    `temple_id`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_worship`(\n    `canonical_facility_id` STRING,\n    `temple_id`\
   \ BIGINT,\n    `geography_id` BIGINT,\n    `religion` STRING,\n    `worship_place_type` STRING,\n    `temple_classification`\
   \ STRING,\n    `managing_trust` STRING,\n    `under_endowments` STRING,\n    `entry_pass_enabled` STRING,\n    `protocol_officer_name`\
   \ STRING,\n    `protocol_officer_mobile` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n\
@@ -128,8 +128,8 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_worship canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_worship joins to dim_geography via geography_id.
+- ap_community360.dim_facility_worship canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_worship joins to dim_geography via geography_id.
 business_terms:
 - worship
 - temple

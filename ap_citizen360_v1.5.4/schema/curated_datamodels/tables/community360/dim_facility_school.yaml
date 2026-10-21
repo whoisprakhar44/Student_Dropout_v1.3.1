@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_school
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) containing education-specific attributes aligned with UDISE+ for all
   schools in Andhra Pradesh.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_school
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_school
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_school`(\n    `canonical_facility_id` STRING,\n    `udise_plus_code`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_school`(\n    `canonical_facility_id` STRING,\n    `udise_plus_code`\
   \ STRING,\n    `school_management` STRING,\n    `school_category` STRING,\n    `lowest_class` INT,\n    `highest_class`\
   \ INT,\n    `board_affiliation` STRING,\n    `medium_of_instruction` STRING,\n    `gender_type` STRING,\n    `total_students`\
   \ INT,\n    `total_boys` INT,\n    `total_girls` INT,\n    `total_teachers` INT,\n    `sanctioned_teachers` INT,\n    `student_teacher_ratio`\
@@ -279,9 +279,9 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_school canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_school relates to ap_citizen360.dim_student via udise_plus_code or school_name.
-- community360.dim_facility_school joins with dim_facility and dim_geography to analyze education infrastructure by district
+- ap_community360.dim_facility_school canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_school relates to ap_citizen360.dim_student via udise_plus_code or school_name.
+- ap_community360.dim_facility_school joins with dim_facility and dim_geography to analyze education infrastructure by district
   and mandal.
 business_terms:
 - school

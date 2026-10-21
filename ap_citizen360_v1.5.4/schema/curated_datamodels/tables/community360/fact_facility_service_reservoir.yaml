@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: fact_facility_service_reservoir
-department: community360
+department: ap_community360
 description: Drinking water supply scheme and reservoir expenditure fact table recording sanctions, estimated costs, expenditure,
   and project completion status.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_service_reservoir
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_reservoir
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_service_reservoir`(\n    `facility_service_id` BIGINT,\n \
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_reservoir`(\n    `facility_service_id` BIGINT,\n \
   \   `service_date` STRING,\n    `scheme_name` STRING,\n    `scheme_type` STRING,\n    `scheme_category` STRING,\n    `sanction_year`\
   \ STRING,\n    `estimated_cost` DECIMAL(18,2),\n    `expenditure` DECIMAL(18,2),\n    `cost_utilization_percentage` DECIMAL(10,2),\n\
   \    `completion_date` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts`\
@@ -121,8 +121,8 @@ columns:
 primary_key:
 - facility_service_id
 relationships:
-- community360.fact_facility_service_reservoir joins with dim_facility_reservoir via water supply scheme mappings.
-- community360.fact_facility_service_reservoir connects to ap_citizen360.fact_scheme_disbursement for state water infrastructure
+- ap_community360.fact_facility_service_reservoir joins with dim_facility_reservoir via water supply scheme mappings.
+- ap_community360.fact_facility_service_reservoir connects to ap_citizen360.fact_scheme_disbursement for state water infrastructure
   expenditure.
 business_terms:
 - water_scheme

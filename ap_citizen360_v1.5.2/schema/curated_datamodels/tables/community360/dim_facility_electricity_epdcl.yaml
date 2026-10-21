@@ -1,9 +1,9 @@
-database: community360
+database: ap_community360
 table: dim_facility_electricity_epdcl
-department: community360
+department: ap_community360
 description: Dimension table representing electricity facilities, distribution infrastructure, substations, and feeders managed by EPDCL (Eastern Power Distribution Company of AP Limited). Carries feeder technical characteristics, SCADA capabilities, metering flags, DISCOM administrative hierarchy (circle, division, subdivision, section, ERO), and geographic location (district and mandal).
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_electricity_epdcl
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_electricity_epdcl
 partitioned_by: district_name
 tblproperties:
   engine.hive.enabled: 'true'
@@ -16,7 +16,7 @@ tblproperties:
   write.update.mode: merge-on-read
 source_file: DDL Community360.docx
 raw_ddl: |
-  CREATE EXTERNAL TABLE `community360`.`dim_facility_electricity_epdcl`(
+  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_electricity_epdcl`(
     `canonical_facility_id` STRING,
     `electricity_asset_code` STRING,
     `electricity_asset_type` STRING,
@@ -244,10 +244,10 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_electricity_epdcl is the primary dimension for fact_facility_access_electricity_infra and fact_facility_service_electricity via canonical_facility_id.
-- community360.dim_facility_electricity_epdcl joins to ap_citizen360.dim_district via district_name.
-- community360.dim_facility_electricity_epdcl joins to ap_citizen360.dim_mandal via mandal_name.
-- community360.dim_facility_electricity_epdcl relates to ap_citizen360.dim_utility_connection via discom_name.
+- ap_community360.dim_facility_electricity_epdcl is the primary dimension for fact_facility_access_electricity_infra and fact_facility_service_electricity via canonical_facility_id.
+- ap_community360.dim_facility_electricity_epdcl joins to ap_citizen360.dim_district via district_name.
+- ap_community360.dim_facility_electricity_epdcl joins to ap_citizen360.dim_mandal via mandal_name.
+- ap_community360.dim_facility_electricity_epdcl relates to ap_citizen360.dim_utility_connection via discom_name.
 business_terms:
 - community360
 - electricity

@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_community_center
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) for community halls, kalyana mandapams, and village public meeting
   venues.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_community_center
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_community_center
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_community_center`(\n    `canonical_facility_id` STRING,\n \
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_community_center`(\n    `canonical_facility_id` STRING,\n \
   \   `center_type` STRING,\n    `managing_authority` STRING,\n    `seating_capacity` INT,\n    `hall_area_sqft` DECIMAL(10,2),\n\
   \    `has_stage` BOOLEAN,\n    `has_kitchen` BOOLEAN,\n    `has_ac` BOOLEAN,\n    `has_power_backup` BOOLEAN,\n    `has_parking`\
   \ BOOLEAN,\n    `has_toilets` BOOLEAN,\n    `is_disabled_friendly` BOOLEAN,\n    `amenities` STRING,\n    `rental_available`\
@@ -158,8 +158,8 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_community_center canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_community_center joins with dim_facility and dim_geography to evaluate public meeting infrastructure.
+- ap_community360.dim_facility_community_center canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_community_center joins with dim_facility and dim_geography to evaluate public meeting infrastructure.
 business_terms:
 - community_center
 - kalyana_mandapam

@@ -478,7 +478,7 @@ joins:
   to_table: dim_district
   to_column: district_name
   cardinality: many_to_one
-  usage: Join community360.dim_facility_electricity_epdcl to ap_citizen360.dim_district via district_name to correlate electricity
+  usage: Join ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_district via district_name to correlate electricity
     infrastructure with district administrative profiles.
 - name: dim_facility_electricity_epdcl_to_dim_mandal
   from_table: dim_facility_electricity_epdcl
@@ -486,7 +486,7 @@ joins:
   to_table: dim_mandal
   to_column: mandal_name
   cardinality: many_to_one
-  usage: Join community360.dim_facility_electricity_epdcl to ap_citizen360.dim_mandal via mandal_name to analyze sub-district
+  usage: Join ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_mandal via mandal_name to analyze sub-district
     electricity coverage.
 - name: fact_facility_access_electricity_infra_to_dim_village
   from_table: fact_facility_access_electricity_infra
@@ -494,7 +494,7 @@ joins:
   to_table: dim_village
   to_column: village_id
   cardinality: many_to_one
-  usage: Join community360.fact_facility_access_electricity_infra to ap_citizen360.dim_village via geography_id/village_id
+  usage: Join ap_community360.fact_facility_access_electricity_infra to ap_citizen360.dim_village via geography_id/village_id
     to connect community electrification metrics with village demographics.
 - name: dim_facility_electricity_epdcl_to_dim_utility_connection
   from_table: dim_facility_electricity_epdcl
@@ -502,7 +502,7 @@ joins:
   to_table: dim_utility_connection
   to_column: discom_name
   cardinality: one_to_many
-  usage: Relate community360.dim_facility_electricity_epdcl to ap_citizen360.dim_utility_connection via discom_name to trace
+  usage: Relate ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_utility_connection via discom_name to trace
     distribution company utility service connections to citizen meters.
 - name: dim_facility_to_dim_facility_type
   from_table: dim_facility
@@ -804,7 +804,7 @@ joins:
   to_table: dim_district
   to_column: district_name
   cardinality: many_to_one
-  usage: Join community360.dim_geography to ap_citizen360.dim_district via district_name to bridge community places to citizen
+  usage: Join ap_community360.dim_geography to ap_citizen360.dim_district via district_name to bridge community places to citizen
     administrative districts.
 - name: dim_geography_to_dim_mandal
   from_table: dim_geography
@@ -812,7 +812,7 @@ joins:
   to_table: dim_mandal
   to_column: mandal_name
   cardinality: many_to_one
-  usage: Join community360.dim_geography to ap_citizen360.dim_mandal via mandal_name to bridge community places to citizen
+  usage: Join ap_community360.dim_geography to ap_citizen360.dim_mandal via mandal_name to bridge community places to citizen
     administrative mandals.
 - name: dim_geography_to_dim_village
   from_table: dim_geography
@@ -820,7 +820,7 @@ joins:
   to_table: dim_village
   to_column: village_id
   cardinality: one_to_one
-  usage: Join community360.dim_geography to ap_citizen360.dim_village via geography_id / village_id to establish the shared
+  usage: Join ap_community360.dim_geography to ap_citizen360.dim_village via geography_id / village_id to establish the shared
     conformed place bridge.
 - name: fact_facility_angwanwadi_access_to_dim_household
   from_table: fact_facility_angwanwadi_access
@@ -828,7 +828,7 @@ joins:
   to_table: dim_household
   to_column: household_id
   cardinality: many_to_one
-  usage: Join community360.fact_facility_angwanwadi_access to ap_citizen360.dim_household via household_id to connect citizen
+  usage: Join ap_community360.fact_facility_angwanwadi_access to ap_citizen360.dim_household via household_id to connect citizen
     families with their assigned Anganwadi centre.
 - name: fact_facility_access_fps_to_dim_household
   from_table: fact_facility_access_fps
@@ -836,7 +836,7 @@ joins:
   to_table: dim_household
   to_column: household_id
   cardinality: many_to_one
-  usage: Join community360.fact_facility_access_fps to ap_citizen360.dim_household via household_id to link citizen households
+  usage: Join ap_community360.fact_facility_access_fps to ap_citizen360.dim_household via household_id to link citizen households
     to their Fair Price Shop.
 - name: fact_facility_access_blood_bank_to_dim_household
   from_table: fact_facility_access_blood_bank
@@ -844,7 +844,7 @@ joins:
   to_table: dim_household
   to_column: household_id
   cardinality: many_to_one
-  usage: Join community360.fact_facility_access_blood_bank to ap_citizen360.dim_household via household_id to evaluate household
+  usage: Join ap_community360.fact_facility_access_blood_bank to ap_citizen360.dim_household via household_id to evaluate household
     transit time to emergency blood banks.
 - name: fact_facility_service_fps_to_dim_person
   from_table: fact_facility_service_fps
@@ -852,7 +852,7 @@ joins:
   to_table: dim_person
   to_column: person_id
   cardinality: many_to_one
-  usage: Join community360.fact_facility_service_fps to ap_citizen360.dim_person via beneficiary_id / person_id to connect
+  usage: Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_person via beneficiary_id / person_id to connect
     PDS ration disbursements with citizen demographics.
 - name: fact_facility_service_fps_to_dim_scheme
   from_table: fact_facility_service_fps
@@ -860,5 +860,5 @@ joins:
   to_table: dim_scheme
   to_column: scheme_id
   cardinality: many_to_one
-  usage: Join community360.fact_facility_service_fps to ap_citizen360.dim_scheme via scheme_id to resolve welfare scheme details
+  usage: Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_scheme via scheme_id to resolve welfare scheme details
     for subsidized commodities.

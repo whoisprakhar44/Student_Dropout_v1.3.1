@@ -303,7 +303,7 @@ class AskRequest(BaseModel):
     token: str | None = Field(default=None, description="Optional SSO JWT token.")
     limit: int | None = Field(default=-1, description="Optional limit for suggestion count (-1 returns all).")
     layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_citizen360', 'schema_pension'")
-    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', 'community360', etc.")
+    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', 'ap_community360', etc.")
 
 
 class AskResponse(BaseModel):

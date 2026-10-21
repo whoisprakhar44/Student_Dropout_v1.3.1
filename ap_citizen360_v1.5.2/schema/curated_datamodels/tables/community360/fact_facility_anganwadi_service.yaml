@@ -1,9 +1,9 @@
-database: community360
+database: ap_community360
 table: fact_facility_anganwadi_service
-department: community360
+department: ap_community360
 description: Daily and monthly nutritional supplementation and preschool education delivery fact table for Anganwadi centres.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_anganwadi_service
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_anganwadi_service
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -13,8 +13,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_anganwadi_service`(\n    `canonical_facility_id` STRING,\n\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_anganwadi_service`(\n    `canonical_facility_id` STRING,\n\
   \    `snapshot_date` DATE,\n    `rice_qty` DECIMAL(18,3),\n    `dal_qty` DECIMAL(18,3),\n    `oil_qty` DECIMAL(18,3),\n\
   \    `ragi_flour_qty` DECIMAL(18,3),\n    `multigrain_atta_qty` DECIMAL(18,3),\n    `jaggery_qty` DECIMAL(18,3),\n    `groundnut_chikki_qty`\
   \ DECIMAL(18,3),\n    `dry_dates_qty` DECIMAL(18,3),\n    `rice_flakes_qty` DECIMAL(18,3),\n    `rice_pse_qty` DECIMAL(18,3),\n\
@@ -277,8 +277,8 @@ primary_key:
 - canonical_facility_id
 - snapshot_date
 relationships:
-- community360.fact_facility_anganwadi_service joins to dim_facility via canonical_facility_id.
-- community360.fact_facility_anganwadi_service joins to dim_facility_anganwadi via canonical_facility_id.
+- ap_community360.fact_facility_anganwadi_service joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_anganwadi_service joins to dim_facility_anganwadi via canonical_facility_id.
 business_terms:
 - anganwadi_service
 - nutrition

@@ -398,7 +398,7 @@ new_joins = [
         "to_table": "dim_district",
         "to_column": "district_name",
         "cardinality": "many_to_one",
-        "usage": "Join community360.dim_geography to ap_citizen360.dim_district via district_name to bridge community places to citizen administrative districts."
+        "usage": "Join ap_community360.dim_geography to ap_citizen360.dim_district via district_name to bridge community places to citizen administrative districts."
     },
     {
         "name": "dim_geography_to_dim_mandal",
@@ -407,7 +407,7 @@ new_joins = [
         "to_table": "dim_mandal",
         "to_column": "mandal_name",
         "cardinality": "many_to_one",
-        "usage": "Join community360.dim_geography to ap_citizen360.dim_mandal via mandal_name to bridge community places to citizen administrative mandals."
+        "usage": "Join ap_community360.dim_geography to ap_citizen360.dim_mandal via mandal_name to bridge community places to citizen administrative mandals."
     },
     {
         "name": "dim_geography_to_dim_village",
@@ -416,7 +416,7 @@ new_joins = [
         "to_table": "dim_village",
         "to_column": "village_id",
         "cardinality": "one_to_one",
-        "usage": "Join community360.dim_geography to ap_citizen360.dim_village via geography_id / village_id to establish the shared conformed place bridge."
+        "usage": "Join ap_community360.dim_geography to ap_citizen360.dim_village via geography_id / village_id to establish the shared conformed place bridge."
     },
     {
         "name": "fact_facility_angwanwadi_access_to_dim_household",
@@ -425,7 +425,7 @@ new_joins = [
         "to_table": "dim_household",
         "to_column": "household_id",
         "cardinality": "many_to_one",
-        "usage": "Join community360.fact_facility_angwanwadi_access to ap_citizen360.dim_household via household_id to connect citizen families with their assigned Anganwadi centre."
+        "usage": "Join ap_community360.fact_facility_angwanwadi_access to ap_citizen360.dim_household via household_id to connect citizen families with their assigned Anganwadi centre."
     },
     {
         "name": "fact_facility_access_fps_to_dim_household",
@@ -434,7 +434,7 @@ new_joins = [
         "to_table": "dim_household",
         "to_column": "household_id",
         "cardinality": "many_to_one",
-        "usage": "Join community360.fact_facility_access_fps to ap_citizen360.dim_household via household_id to link citizen households to their Fair Price Shop."
+        "usage": "Join ap_community360.fact_facility_access_fps to ap_citizen360.dim_household via household_id to link citizen households to their Fair Price Shop."
     },
     {
         "name": "fact_facility_access_blood_bank_to_dim_household",
@@ -443,7 +443,7 @@ new_joins = [
         "to_table": "dim_household",
         "to_column": "household_id",
         "cardinality": "many_to_one",
-        "usage": "Join community360.fact_facility_access_blood_bank to ap_citizen360.dim_household via household_id to evaluate household transit time to emergency blood banks."
+        "usage": "Join ap_community360.fact_facility_access_blood_bank to ap_citizen360.dim_household via household_id to evaluate household transit time to emergency blood banks."
     },
     {
         "name": "fact_facility_service_fps_to_dim_person",
@@ -452,7 +452,7 @@ new_joins = [
         "to_table": "dim_person",
         "to_column": "person_id",
         "cardinality": "many_to_one",
-        "usage": "Join community360.fact_facility_service_fps to ap_citizen360.dim_person via beneficiary_id / person_id to connect PDS ration disbursements with citizen demographics."
+        "usage": "Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_person via beneficiary_id / person_id to connect PDS ration disbursements with citizen demographics."
     },
     {
         "name": "fact_facility_service_fps_to_dim_scheme",
@@ -461,7 +461,7 @@ new_joins = [
         "to_table": "dim_scheme",
         "to_column": "scheme_id",
         "cardinality": "many_to_one",
-        "usage": "Join community360.fact_facility_service_fps to ap_citizen360.dim_scheme via scheme_id to resolve welfare scheme details for subsidized commodities."
+        "usage": "Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_scheme via scheme_id to resolve welfare scheme details for subsidized commodities."
     }
 ]
 

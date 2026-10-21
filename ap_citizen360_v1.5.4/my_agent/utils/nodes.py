@@ -155,7 +155,7 @@ STRICT RULES — follow every rule without exception:
 4. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 5. NEVER answer without calling execute_sql for data questions.
 6. After execute_sql returns rows, summarize the result in plain language.
-7. The database is Hive/Impala - use Hive/Spark-compatible SQL only. Always prefix citizen tables with `ap_citizen360.` (e.g. `ap_citizen360.dim_person`) and electricity/community infrastructure tables with `community360.` (e.g. `community360.dim_facility_electricity_epdcl`).
+7. The database is Hive/Impala - use Hive/Spark-compatible SQL only. Always prefix citizen tables with `ap_citizen360.` (e.g. `ap_citizen360.dim_person`) and electricity/community infrastructure tables with `ap_community360.` (e.g. `ap_community360.dim_facility_electricity_epdcl`).
 8. NEVER guess, invent, or assume any table names, column names, or join relations. If you lack the DDL context or column definitions for a table, you MUST call retrive_schema_rag to retrieve it. Do not attempt to guess or invent columns/tables under any circumstances.
 9. BEFORE using any filter value in a WHERE clause (like district name, status, or academic year), you MUST verify the exact spelling by calling get_column_values. Do NOT blindly trust the user's spelling and do NOT invent your own. Always use the closest matching valid value returned by the tool.
 10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
@@ -176,7 +176,7 @@ STRICT RULES — follow every rule without exception:
 3. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 4. NEVER answer without calling execute_sql for data questions.
 5. After execute_sql returns rows, summarize the result in plain language.
-6. The database is SQLite - use SQLite-compatible SQL only. All tables are in the main schema with no prefix (e.g. write `dim_person` instead of `ap_citizen360.dim_person`, or `dim_facility_electricity_epdcl` instead of `community360.dim_facility_electricity_epdcl`).
+6. The database is SQLite - use SQLite-compatible SQL only. All tables are in the main schema with no prefix (e.g. write `dim_person` instead of `ap_citizen360.dim_person`, or `dim_facility_electricity_epdcl` instead of `ap_community360.dim_facility_electricity_epdcl`).
 7. BEFORE using any filter value in a WHERE clause (like district name, status, or academic year), you MUST verify the exact spelling by calling get_column_values. Do NOT blindly trust the user's spelling and do NOT invent your own. Always use the closest matching valid value returned by the tool.
 8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
@@ -1150,19 +1150,19 @@ def _is_greeting_query(user_query: str) -> bool:
 
 
 INTENT_DEPARTMENT_MAP: dict[str, list[str]] = {
-    "student_risk_list":             ["ap_citizen360", "community360"],
-    "school_hotspot":                ["ap_citizen360", "community360"],
-    "equity_risk_slice":             ["ap_citizen360", "community360"],
-    "scheme_delivery_gap":           ["ap_citizen360", "community360"],
-    "eligibility_blocker":           ["ap_citizen360", "community360"],
-    "gsws_case_load":                ["ap_citizen360", "community360"],
-    "household_poverty_risk":        ["ap_citizen360", "community360"],
-    "citizen_socioeconomic_profile": ["ap_citizen360", "community360"],
-    "teacher_attendance":            ["ap_citizen360", "community360"],
-    "academic_performance":          ["ap_citizen360", "community360"],
-    "community_infrastructure":      ["community360", "ap_citizen360"],
+    "student_risk_list":             ["ap_citizen360", "ap_community360"],
+    "school_hotspot":                ["ap_citizen360", "ap_community360"],
+    "equity_risk_slice":             ["ap_citizen360", "ap_community360"],
+    "scheme_delivery_gap":           ["ap_citizen360", "ap_community360"],
+    "eligibility_blocker":           ["ap_citizen360", "ap_community360"],
+    "gsws_case_load":                ["ap_citizen360", "ap_community360"],
+    "household_poverty_risk":        ["ap_citizen360", "ap_community360"],
+    "citizen_socioeconomic_profile": ["ap_citizen360", "ap_community360"],
+    "teacher_attendance":            ["ap_citizen360", "ap_community360"],
+    "academic_performance":          ["ap_citizen360", "ap_community360"],
+    "community_infrastructure":      ["ap_community360", "ap_citizen360"],
     "greeting":                      [],
-    "general_query":                 ["ap_citizen360", "community360"],
+    "general_query":                 ["ap_citizen360", "ap_community360"],
 }
 
 

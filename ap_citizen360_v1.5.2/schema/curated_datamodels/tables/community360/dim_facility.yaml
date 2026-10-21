@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility
-department: community360
+department: ap_community360
 description: Central conformed supertype spine representing every physical community facility in Andhra Pradesh with canonical
   persistent ID, category, location, and operational attributes.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility`(\n    `canonical_facility_id` STRING,\n    `facility_type_id`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility`(\n    `canonical_facility_id` STRING,\n    `facility_type_id`\
   \ INT,\n    `facility_category` STRING,\n    `facility_name` STRING,\n    `facility_short_name` STRING,\n    `ownership_type`\
   \ STRING,\n    `managing_authority` STRING,\n    `operational_status` STRING,\n    `established_date` DATE,\n    `geography_id`\
   \ BIGINT,\n    `address_line` STRING,\n    `locality` STRING,\n    `pincode` STRING,\n    `latitude` DOUBLE,\n    `longitude`\
@@ -257,10 +257,10 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility canonical_facility_id is the primary key and 1:1 parent for all dim_facility_<subtype> tables.
-- community360.dim_facility joins to dim_facility_type via facility_type_id.
-- community360.dim_facility joins to dim_geography via geography_id.
-- community360.dim_facility joins to all fact_facility_* tables via canonical_facility_id.
+- ap_community360.dim_facility canonical_facility_id is the primary key and 1:1 parent for all dim_facility_<subtype> tables.
+- ap_community360.dim_facility joins to dim_facility_type via facility_type_id.
+- ap_community360.dim_facility joins to dim_geography via geography_id.
+- ap_community360.dim_facility joins to all fact_facility_* tables via canonical_facility_id.
 business_terms:
 - facility
 - spine

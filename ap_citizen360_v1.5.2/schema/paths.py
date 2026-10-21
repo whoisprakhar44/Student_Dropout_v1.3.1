@@ -17,11 +17,15 @@ DATABASE_META_YAML = DATABASE_DIR / "database.yaml"
 
 def list_table_yaml_files(department: str | None = None) -> list[Path]:
     if department:
-        # Check parallel directory up at schema/<department>/tables or schema/<department>
+        dept_norm = department.replace("ap_", "")
         dept_paths = [
             SCHEMA_ROOT / department / "tables",
             SCHEMA_ROOT / department,
             TABLES_DIR / department,
+            SCHEMA_ROOT / dept_norm / "tables",
+            SCHEMA_ROOT / dept_norm,
+            TABLES_DIR / dept_norm,
+            TABLES_DIR / f"ap_{dept_norm}",
         ]
         for d in dept_paths:
             if d.is_dir():

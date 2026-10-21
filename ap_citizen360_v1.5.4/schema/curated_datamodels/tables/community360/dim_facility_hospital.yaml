@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_hospital
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) containing healthcare-specific attributes aligned with HMIS and Aarogyasri
   empaneled facilities.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_hospital
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_hospital
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_hospital`(\n    `canonical_facility_id` STRING,\n    `hmis_facility_code`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_hospital`(\n    `canonical_facility_id` STRING,\n    `hmis_facility_code`\
   \ STRING,\n    `nin` STRING,\n    `facility_level` STRING,\n    `ownership` STRING,\n    `total_beds` INT,\n    `icu_beds`\
   \ INT,\n    `maternity_beds` INT,\n    `emergency_beds` INT,\n    `specialties` STRING,\n    `doctors_count` INT,\n    `nurses_count`\
   \ INT,\n    `paramedic_count` INT,\n    `has_pharmacy` BOOLEAN,\n    `has_diagnostic_lab` BOOLEAN,\n    `has_blood_bank`\
@@ -221,9 +221,9 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_hospital canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_hospital joins with ap_citizen360.dim_health_profile via aarogyasri_id or facility location.
-- community360.dim_facility_hospital connects to dim_facility_blood_bank via parent_hospital_key.
+- ap_community360.dim_facility_hospital canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_hospital joins with ap_citizen360.dim_health_profile via aarogyasri_id or facility location.
+- ap_community360.dim_facility_hospital connects to dim_facility_blood_bank via parent_hospital_key.
 business_terms:
 - hospital
 - healthcare

@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_fps
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) representing Fair Price Shops (Ration Shops) distributing PDS commodities
   across Andhra Pradesh.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_fps
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_fps
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_fps`(\n    `canonical_facility_id` STRING,\n    `fps_id` BIGINT,\n\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_fps`(\n    `canonical_facility_id` STRING,\n    `fps_id` BIGINT,\n\
   \    `shop_no` STRING,\n    `shop_type` STRING,\n    `fps_type` STRING,\n    `trade_license_no` STRING,\n    `owner_name`\
   \ STRING,\n    `ownership` STRING,\n    `depot_id` STRING,\n    `reservation_category` STRING,\n    `license_valid_from`\
   \ DATE,\n    `license_valid_upto` DATE,\n    `operating_since` DATE,\n    `fps_status` STRING,\n    `is_registered` BOOLEAN,\n\
@@ -187,10 +187,10 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_fps canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_fps connects to fact_facility_service_fps via canonical_facility_id.
-- community360.dim_facility_fps connects to fact_facility_access_fps via canonical_facility_id.
-- community360.dim_facility_fps connects to ap_citizen360.dim_household via ration distribution.
+- ap_community360.dim_facility_fps canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_fps connects to fact_facility_service_fps via canonical_facility_id.
+- ap_community360.dim_facility_fps connects to fact_facility_access_fps via canonical_facility_id.
+- ap_community360.dim_facility_fps connects to ap_citizen360.dim_household via ration distribution.
 business_terms:
 - fps
 - fair_price_shop

@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_geography
-department: community360
+department: ap_community360
 description: Conformed geography spine shared between Citizen 360 and Community 360, representing administrative hierarchy
   from State down to Village and Habitation.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_geography
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_geography
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_geography`(\n    `geography_id` BIGINT,\n    `geo_level` STRING,\n \
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_geography`(\n    `geography_id` BIGINT,\n    `geo_level` STRING,\n \
   \   `state_name` STRING,\n    `district_name` STRING,\n    `revenue_division` STRING,\n    `mandal_name` STRING,\n    `gram_panchayat`\
   \ STRING,\n    `ward_name` STRING,\n    `village_habitation` STRING,\n    `ulb_name` STRING,\n    `ulb_type` STRING,\n \
   \   `pincode` STRING,\n    `lgd_state_code` STRING,\n    `lgd_district_code` STRING,\n    `lgd_mandal_code` STRING,\n  \
@@ -225,8 +225,8 @@ columns:
 primary_key:
 - geography_id
 relationships:
-- community360.dim_geography geography_id bridges Community facilities to ap_citizen360.dim_village, dim_mandal, dim_district.
-- community360.dim_geography is referenced by dim_facility and all community fact tables via geography_id.
+- ap_community360.dim_geography geography_id bridges Community facilities to ap_citizen360.dim_village, dim_mandal, dim_district.
+- ap_community360.dim_geography is referenced by dim_facility and all community fact tables via geography_id.
 business_terms:
 - geography
 - district

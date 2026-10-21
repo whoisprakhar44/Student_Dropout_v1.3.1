@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_reservoir
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) representing drinking water reservoirs, surface water sources, overhead
   tanks, and piped water supply infrastructure.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_reservoir
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_reservoir
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_reservoir`(\n    `canonical_facility_id` STRING,\n    `reservoir_code`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_reservoir`(\n    `canonical_facility_id` STRING,\n    `reservoir_code`\
   \ STRING,\n    `source_type_code` BIGINT,\n    `subsource_type_code` BIGINT,\n    `source_type_name` STRING,\n    `sub_source_type_name`\
   \ STRING,\n    `habitation_code` STRING,\n    `population_benefited` BIGINT,\n    `water_quality` STRING,\n    `yield_lpd`\
   \ STRING,\n    `source_condition` STRING,\n    `source_status` STRING,\n    `safe_lpd` BIGINT,\n    `unsafe_lpd` BIGINT,\n\
@@ -160,8 +160,8 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_reservoir canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_reservoir connects to fact_facility_service_reservoir via scheme expenditure.
+- ap_community360.dim_facility_reservoir canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_reservoir connects to fact_facility_service_reservoir via scheme expenditure.
 business_terms:
 - reservoir
 - drinking_water

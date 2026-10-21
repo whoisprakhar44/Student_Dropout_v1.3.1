@@ -29,9 +29,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE", "RETIRED"]),
         ],
         "relationships": [
-            "community360.dim_facility_type is referenced by community360.dim_facility via facility_type_id.",
-            "community360.dim_facility_type parent_type_id references dim_facility_type.facility_type_id.",
-            "community360.dim_facility_type is referenced by fact tables via facility_type_id."
+            "ap_community360.dim_facility_type is referenced by ap_community360.dim_facility via facility_type_id.",
+            "ap_community360.dim_facility_type parent_type_id references dim_facility_type.facility_type_id.",
+            "ap_community360.dim_facility_type is referenced by fact tables via facility_type_id."
         ],
         "business_terms": ["facility_type", "taxonomy", "category", "service_norm", "dimension", "Iceberg"],
         "common_operations": [
@@ -75,8 +75,8 @@ tables = {
             ("geo_business_key", "STRING", "Natural business key for geography", ["GEO_AP_510_4890"]),
         ],
         "relationships": [
-            "community360.dim_geography geography_id bridges Community facilities to ap_citizen360.dim_village, dim_mandal, dim_district.",
-            "community360.dim_geography is referenced by dim_facility and all community fact tables via geography_id."
+            "ap_community360.dim_geography geography_id bridges Community facilities to ap_citizen360.dim_village, dim_mandal, dim_district.",
+            "ap_community360.dim_geography is referenced by dim_facility and all community fact tables via geography_id."
         ],
         "business_terms": ["geography", "district", "mandal", "village", "lgd", "conformed", "bridge", "dimension", "Iceberg"],
         "common_operations": [
@@ -126,10 +126,10 @@ tables = {
             ("estimated_replacement_cost_inr", "DECIMAL(18,2)", "Estimated replacement/reconstruction cost in INR", [25000000.00]),
         ],
         "relationships": [
-            "community360.dim_facility canonical_facility_id is the primary key and 1:1 parent for all dim_facility_<subtype> tables.",
-            "community360.dim_facility joins to dim_facility_type via facility_type_id.",
-            "community360.dim_facility joins to dim_geography via geography_id.",
-            "community360.dim_facility joins to all fact_facility_* tables via canonical_facility_id."
+            "ap_community360.dim_facility canonical_facility_id is the primary key and 1:1 parent for all dim_facility_<subtype> tables.",
+            "ap_community360.dim_facility joins to dim_facility_type via facility_type_id.",
+            "ap_community360.dim_facility joins to dim_geography via geography_id.",
+            "ap_community360.dim_facility joins to all fact_facility_* tables via canonical_facility_id."
         ],
         "business_terms": ["facility", "spine", "supertype", "canonical_facility_id", "condition", "dimension", "Iceberg"],
         "common_operations": [
@@ -181,9 +181,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_school canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_school relates to ap_citizen360.dim_student via udise_plus_code or school_name.",
-            "community360.dim_facility_school joins with dim_facility and dim_geography to analyze education infrastructure by district and mandal."
+            "ap_community360.dim_facility_school canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_school relates to ap_citizen360.dim_student via udise_plus_code or school_name.",
+            "ap_community360.dim_facility_school joins with dim_facility and dim_geography to analyze education infrastructure by district and mandal."
         ],
         "business_terms": ["school", "education", "udise", "classrooms", "teachers", "students", "str", "dimension", "Iceberg"],
         "common_operations": [
@@ -227,9 +227,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_hospital canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_hospital joins with ap_citizen360.dim_health_profile via aarogyasri_id or facility location.",
-            "community360.dim_facility_hospital connects to dim_facility_blood_bank via parent_hospital_key."
+            "ap_community360.dim_facility_hospital canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_hospital joins with ap_citizen360.dim_health_profile via aarogyasri_id or facility location.",
+            "ap_community360.dim_facility_hospital connects to dim_facility_blood_bank via parent_hospital_key."
         ],
         "business_terms": ["hospital", "healthcare", "beds", "icu", "aarogyasri", "hmis", "doctors", "dimension", "Iceberg"],
         "common_operations": [
@@ -279,9 +279,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_anganwadi canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_anganwadi joins to fact_facility_anganwadi_service via canonical_facility_id.",
-            "community360.dim_facility_anganwadi joins to fact_facility_angwanwadi_access via canonical_facility_id."
+            "ap_community360.dim_facility_anganwadi canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_anganwadi joins to fact_facility_anganwadi_service via canonical_facility_id.",
+            "ap_community360.dim_facility_anganwadi joins to fact_facility_angwanwadi_access via canonical_facility_id."
         ],
         "business_terms": ["anganwadi", "awc", "icds", "poshan", "nutrition", "preschool", "pregnant_women", "dimension", "Iceberg"],
         "common_operations": [
@@ -317,9 +317,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_phc canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_phc joins to fact_facility_service_phc via canonical_facility_id.",
-            "community360.dim_facility_phc joins to fact_facility_access_phc via canonical_facility_id."
+            "ap_community360.dim_facility_phc canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_phc joins to fact_facility_service_phc via canonical_facility_id.",
+            "ap_community360.dim_facility_phc joins to fact_facility_access_phc via canonical_facility_id."
         ],
         "business_terms": ["phc", "uphc", "primary_healthcare", "doctor", "ambulance", "pharmacy", "delivery", "dimension", "Iceberg"],
         "common_operations": [
@@ -356,8 +356,8 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_park canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_park joins with dim_facility and dim_geography to calculate recreational green cover."
+            "ap_community360.dim_facility_park canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_park joins with dim_facility and dim_geography to calculate recreational green cover."
         ],
         "business_terms": ["park", "recreation", "greenery", "open_gym", "walking_track", "dimension", "Iceberg"],
         "common_operations": [
@@ -392,8 +392,8 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_community_center canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_community_center joins with dim_facility and dim_geography to evaluate public meeting infrastructure."
+            "ap_community360.dim_facility_community_center canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_community_center joins with dim_facility and dim_geography to evaluate public meeting infrastructure."
         ],
         "business_terms": ["community_center", "kalyana_mandapam", "seating_capacity", "hall", "rental", "dimension", "Iceberg"],
         "common_operations": [
@@ -433,10 +433,10 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_fps canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_fps connects to fact_facility_service_fps via canonical_facility_id.",
-            "community360.dim_facility_fps connects to fact_facility_access_fps via canonical_facility_id.",
-            "community360.dim_facility_fps connects to ap_citizen360.dim_household via ration distribution."
+            "ap_community360.dim_facility_fps canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_fps connects to fact_facility_service_fps via canonical_facility_id.",
+            "ap_community360.dim_facility_fps connects to fact_facility_access_fps via canonical_facility_id.",
+            "ap_community360.dim_facility_fps connects to ap_citizen360.dim_household via ration distribution."
         ],
         "business_terms": ["fps", "fair_price_shop", "ration_shop", "pds", "epos", "civil_supplies", "dealer", "dimension", "Iceberg"],
         "common_operations": [
@@ -472,9 +472,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_blood_bank canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_blood_bank parent_hospital_key relates to dim_facility_hospital.canonical_facility_id.",
-            "community360.dim_facility_blood_bank connects to fact_facility_access_blood_bank via canonical_facility_id."
+            "ap_community360.dim_facility_blood_bank canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_blood_bank parent_hospital_key relates to dim_facility_hospital.canonical_facility_id.",
+            "ap_community360.dim_facility_blood_bank connects to fact_facility_access_blood_bank via canonical_facility_id."
         ],
         "business_terms": ["blood_bank", "apheresis", "components", "e_raktakosh", "platelets", "storage_capacity", "dimension", "Iceberg"],
         "common_operations": [
@@ -513,9 +513,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_community_hostel canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_community_hostel nearest_school_or_college_key relates to dim_facility_school.canonical_facility_id.",
-            "community360.dim_facility_community_hostel connects to ap_citizen360.dim_student who reside in welfare hostels."
+            "ap_community360.dim_facility_community_hostel canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_community_hostel nearest_school_or_college_key relates to dim_facility_school.canonical_facility_id.",
+            "ap_community360.dim_facility_community_hostel connects to ap_citizen360.dim_student who reside in welfare hostels."
         ],
         "business_terms": ["hostel", "welfare", "sc_welfare", "bc_welfare", "capacity", "dormitory", "dimension", "Iceberg"],
         "common_operations": [
@@ -546,8 +546,8 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_worship canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_worship joins to dim_geography via geography_id."
+            "ap_community360.dim_facility_worship canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_worship joins to dim_geography via geography_id."
         ],
         "business_terms": ["worship", "temple", "endowments", "religion", "darshan", "trust", "dimension", "Iceberg"],
         "common_operations": [
@@ -583,8 +583,8 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.dim_facility_reservoir canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
-            "community360.dim_facility_reservoir connects to fact_facility_service_reservoir via scheme expenditure."
+            "ap_community360.dim_facility_reservoir canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.",
+            "ap_community360.dim_facility_reservoir connects to fact_facility_service_reservoir via scheme expenditure."
         ],
         "business_terms": ["reservoir", "drinking_water", "rws", "yield_lpd", "water_quality", "safe_lpd", "dimension", "Iceberg"],
         "common_operations": [
@@ -614,9 +614,9 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_service joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_service joins to dim_facility_type via facility_type_id.",
-            "community360.fact_facility_service joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_service joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_service joins to dim_facility_type via facility_type_id.",
+            "ap_community360.fact_facility_service joins to dim_geography via geography_id."
         ],
         "business_terms": ["service", "utilization", "footfall", "occupancy", "throughput", "fact", "Iceberg"],
         "common_operations": [
@@ -645,9 +645,9 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_access joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_access joins to dim_geography via geography_id.",
-            "community360.fact_facility_access joins to dim_facility_type via facility_type_id."
+            "ap_community360.fact_facility_access joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_access joins to dim_geography via geography_id.",
+            "ap_community360.fact_facility_access joins to dim_facility_type via facility_type_id."
         ],
         "business_terms": ["access", "accessibility", "catchment", "travel_distance", "travel_time", "norm_distance", "fact", "Iceberg"],
         "common_operations": [
@@ -677,9 +677,9 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_service_rbk joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_service_rbk joins to dim_geography via geography_id.",
-            "community360.fact_facility_service_rbk relates to ap_citizen360.dim_agriculture_profile for farmer beneficiaries."
+            "ap_community360.fact_facility_service_rbk joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_service_rbk joins to dim_geography via geography_id.",
+            "ap_community360.fact_facility_service_rbk relates to ap_citizen360.dim_agriculture_profile for farmer beneficiaries."
         ],
         "business_terms": ["rbk", "rythu_bharosa", "farmer", "agriculture", "seeds", "fertilizer", "fact", "Iceberg"],
         "common_operations": [
@@ -707,8 +707,8 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_access_rbk joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_access_rbk joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_access_rbk joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_access_rbk joins to dim_geography via geography_id."
         ],
         "business_terms": ["rbk_access", "farmer_catchment", "accessibility", "norm_distance", "fact", "Iceberg"],
         "common_operations": [
@@ -758,8 +758,8 @@ tables = {
             ("record_status", "STRING", "ACTIVE / RETIRED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.fact_facility_anganwadi_service joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_anganwadi_service joins to dim_facility_anganwadi via canonical_facility_id."
+            "ap_community360.fact_facility_anganwadi_service joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_anganwadi_service joins to dim_facility_anganwadi via canonical_facility_id."
         ],
         "business_terms": ["anganwadi_service", "nutrition", "thr", "pse", "preschool", "food_qty", "fact", "Iceberg"],
         "common_operations": [
@@ -787,9 +787,9 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_angwanwadi_access household_id joins to ap_citizen360.dim_household.household_id.",
-            "community360.fact_facility_angwanwadi_access joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_angwanwadi_access joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_angwanwadi_access household_id joins to ap_citizen360.dim_household.household_id.",
+            "ap_community360.fact_facility_angwanwadi_access joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_angwanwadi_access joins to dim_geography via geography_id."
         ],
         "business_terms": ["awc_access", "household_bridge", "catchment", "within_norm", "fact", "Iceberg"],
         "common_operations": [
@@ -820,8 +820,8 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_coverage_angwanwadi joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_coverage_angwanwadi joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_coverage_angwanwadi joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_coverage_angwanwadi joins to dim_geography via geography_id."
         ],
         "business_terms": ["awc_coverage", "population_served", "households_served", "coverage_percentage", "fact", "Iceberg"],
         "common_operations": [
@@ -848,9 +848,9 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_service_phc joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_service_phc joins to dim_facility_phc via canonical_facility_id.",
-            "community360.fact_facility_service_phc joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_service_phc joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_service_phc joins to dim_facility_phc via canonical_facility_id.",
+            "ap_community360.fact_facility_service_phc joins to dim_geography via geography_id."
         ],
         "business_terms": ["phc_service", "doctors", "beds", "bed_doctor_ratio", "wards", "fact", "Iceberg"],
         "common_operations": [
@@ -879,8 +879,8 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_access_phc joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_access_phc joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_access_phc joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_access_phc joins to dim_geography via geography_id."
         ],
         "business_terms": ["phc_access", "travel_distance", "travel_time", "population_served", "norm_distance", "fact", "Iceberg"],
         "common_operations": [
@@ -911,8 +911,8 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_coverage_phc joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_coverage_phc joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_coverage_phc joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_coverage_phc joins to dim_geography via geography_id."
         ],
         "business_terms": ["phc_coverage", "population_served", "coverage_percentage", "travel_threshold", "fact", "Iceberg"],
         "common_operations": [
@@ -939,9 +939,9 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_access_fps household_id joins to ap_citizen360.dim_household.household_id.",
-            "community360.fact_facility_access_fps joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_access_fps joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_access_fps household_id joins to ap_citizen360.dim_household.household_id.",
+            "ap_community360.fact_facility_access_fps joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_access_fps joins to dim_geography via geography_id."
         ],
         "business_terms": ["fps_access", "ration_distance", "household_bridge", "norm_distance", "fact", "Iceberg"],
         "common_operations": [
@@ -977,9 +977,9 @@ tables = {
             ("record_status", "STRING", "ACTIVE / REVERSED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.fact_facility_service_fps canonical_facility_id joins to dim_facility.canonical_facility_id.",
-            "community360.fact_facility_service_fps beneficiary_id joins to ap_citizen360.dim_person.person_id.",
-            "community360.fact_facility_service_fps scheme_id joins to ap_citizen360.dim_scheme.scheme_id."
+            "ap_community360.fact_facility_service_fps canonical_facility_id joins to dim_facility.canonical_facility_id.",
+            "ap_community360.fact_facility_service_fps beneficiary_id joins to ap_citizen360.dim_person.person_id.",
+            "ap_community360.fact_facility_service_fps scheme_id joins to ap_citizen360.dim_scheme.scheme_id."
         ],
         "business_terms": ["pds_transaction", "ration_disbursement", "subsidy", "epos", "rice", "beneficiary", "fact", "Iceberg"],
         "common_operations": [
@@ -1011,8 +1011,8 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_coverage_fps joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_coverage_fps joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_coverage_fps joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_coverage_fps joins to dim_geography via geography_id."
         ],
         "business_terms": ["fps_coverage", "ration_cards", "pds_coverage", "population_served", "fact", "Iceberg"],
         "common_operations": [
@@ -1039,9 +1039,9 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_access_blood_bank household_id joins to ap_citizen360.dim_household.household_id.",
-            "community360.fact_facility_access_blood_bank joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_access_blood_bank joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_access_blood_bank household_id joins to ap_citizen360.dim_household.household_id.",
+            "ap_community360.fact_facility_access_blood_bank joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_access_blood_bank joins to dim_geography via geography_id."
         ],
         "business_terms": ["blood_bank_access", "emergency_transit", "catchment", "travel_time", "fact", "Iceberg"],
         "common_operations": [
@@ -1073,8 +1073,8 @@ tables = {
             ("load_ts", "TIMESTAMP", "Load timestamp", ["2026-01-01 00:00:00"]),
         ],
         "relationships": [
-            "community360.fact_facility_coverage_blood_bank joins to dim_facility via canonical_facility_id.",
-            "community360.fact_facility_coverage_blood_bank joins to dim_geography via geography_id."
+            "ap_community360.fact_facility_coverage_blood_bank joins to dim_facility via canonical_facility_id.",
+            "ap_community360.fact_facility_coverage_blood_bank joins to dim_geography via geography_id."
         ],
         "business_terms": ["blood_coverage", "hospitals_in_catchment", "emergency_coverage", "population_served", "fact", "Iceberg"],
         "common_operations": [
@@ -1103,8 +1103,8 @@ tables = {
             ("record_status", "STRING", "ACTIVE / COMPLETED", ["ACTIVE"]),
         ],
         "relationships": [
-            "community360.fact_facility_service_reservoir joins with dim_facility_reservoir via water supply scheme mappings.",
-            "community360.fact_facility_service_reservoir connects to ap_citizen360.fact_scheme_disbursement for state water infrastructure expenditure."
+            "ap_community360.fact_facility_service_reservoir joins with dim_facility_reservoir via water supply scheme mappings.",
+            "ap_community360.fact_facility_service_reservoir connects to ap_citizen360.fact_scheme_disbursement for state water infrastructure expenditure."
         ],
         "business_terms": ["water_scheme", "jal_jeevan_mission", "reservoir_expenditure", "sanction_cost", "fact", "Iceberg"],
         "common_operations": [
@@ -1121,7 +1121,7 @@ for tbl_name, info in tables.items():
     col_ddl_lines = []
     for col_name, ctype, cdesc, samples in info["columns"]:
         col_ddl_lines.append(f"    `{col_name}` {ctype}")
-    raw_ddl = f"  CREATE EXTERNAL TABLE `community360`.`{tbl_name}`(\n" + ",\n".join(col_ddl_lines) + "\n  )"
+    raw_ddl = f"  CREATE EXTERNAL TABLE `ap_community360`.`{tbl_name}`(\n" + ",\n".join(col_ddl_lines) + "\n  )"
     
     # Build columns list
     col_docs = []
@@ -1137,12 +1137,12 @@ for tbl_name, info in tables.items():
         col_docs.append(cdict)
         
     doc = {
-        "database": "community360",
+        "database": "ap_community360",
         "table": tbl_name,
-        "department": "community360",
+        "department": "ap_community360",
         "description": info["description"],
         "table_format": "ICEBERG",
-        "location": f"hdfs://ap-datalake/CURATED/community360/{tbl_name}",
+        "location": f"hdfs://ap-datalake/CURATED/ap_community360/{tbl_name}",
         "tblproperties": {
             "engine.hive.enabled": "true",
             "external": "true",

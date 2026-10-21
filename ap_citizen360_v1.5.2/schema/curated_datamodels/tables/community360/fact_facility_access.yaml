@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: fact_facility_access
-department: community360
+department: ap_community360
 description: Catchment bridge fact table linking habitations/geographies to facilities, measuring travel distance, travel
   time, and service catchment population.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_access
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_access`(\n    `facility_access_id` BIGINT,\n    `geography_id`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access`(\n    `facility_access_id` BIGINT,\n    `geography_id`\
   \ BIGINT,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `distance_km` DECIMAL(7,3),\n    `travel_time_min`\
   \ DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n    `population_served` BIGINT,\n\
   \    `households_served` BIGINT,\n    `computed_date` DATE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts`\
@@ -118,9 +118,9 @@ columns:
 primary_key:
 - facility_access_id
 relationships:
-- community360.fact_facility_access joins to dim_facility via canonical_facility_id.
-- community360.fact_facility_access joins to dim_geography via geography_id.
-- community360.fact_facility_access joins to dim_facility_type via facility_type_id.
+- ap_community360.fact_facility_access joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_access joins to dim_geography via geography_id.
+- ap_community360.fact_facility_access joins to dim_facility_type via facility_type_id.
 business_terms:
 - access
 - accessibility

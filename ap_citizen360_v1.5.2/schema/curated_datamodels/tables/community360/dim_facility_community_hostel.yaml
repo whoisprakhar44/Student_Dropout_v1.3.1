@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_community_hostel
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) for welfare hostels (SC/ST/BC/Minority/Social Welfare) housing students
   across Andhra Pradesh.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_community_hostel
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_community_hostel
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_community_hostel`(\n    `canonical_facility_id` STRING,\n \
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_community_hostel`(\n    `canonical_facility_id` STRING,\n \
   \   `hostel_code` STRING,\n    `hostel_name` STRING,\n    `hostel_category` STRING,\n    `hostel_type` STRING,\n    `gender_category`\
   \ STRING,\n    `managing_department` STRING,\n    `sanctioned_capacity` INT,\n    `building_ownership_type` STRING,\n  \
   \  `room_count` INT,\n    `bed_count` INT,\n    `dining_hall_available` BOOLEAN,\n    `kitchen_available` BOOLEAN,\n   \
@@ -184,9 +184,9 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_community_hostel canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_community_hostel nearest_school_or_college_key relates to dim_facility_school.canonical_facility_id.
-- community360.dim_facility_community_hostel connects to ap_citizen360.dim_student who reside in welfare hostels.
+- ap_community360.dim_facility_community_hostel canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_community_hostel nearest_school_or_college_key relates to dim_facility_school.canonical_facility_id.
+- ap_community360.dim_facility_community_hostel connects to ap_citizen360.dim_student who reside in welfare hostels.
 business_terms:
 - hostel
 - welfare

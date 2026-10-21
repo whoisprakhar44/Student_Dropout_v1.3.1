@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_type
-department: community360
+department: ap_community360
 description: Reference taxonomy of community facility types governing classification, ownership, service norms, and owning
   departments.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_type
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_type
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_type`(\n    `facility_type_id` INT,\n    `type_code` STRING,\n\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_type`(\n    `facility_type_id` INT,\n    `type_code` STRING,\n\
   \    `type_name` STRING,\n    `type_category` STRING,\n    `sector` STRING,\n    `parent_type_id` INT,\n    `subtype_table`\
   \ STRING,\n    `governing_department` STRING,\n    `service_norm_radius_km` DECIMAL(6,2),\n    `description` STRING,\n \
   \   `is_active` BOOLEAN,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts`\
@@ -139,9 +139,9 @@ columns:
 primary_key:
 - facility_type_id
 relationships:
-- community360.dim_facility_type is referenced by community360.dim_facility via facility_type_id.
-- community360.dim_facility_type parent_type_id references dim_facility_type.facility_type_id.
-- community360.dim_facility_type is referenced by fact tables via facility_type_id.
+- ap_community360.dim_facility_type is referenced by ap_community360.dim_facility via facility_type_id.
+- ap_community360.dim_facility_type parent_type_id references dim_facility_type.facility_type_id.
+- ap_community360.dim_facility_type is referenced by fact tables via facility_type_id.
 business_terms:
 - facility_type
 - taxonomy

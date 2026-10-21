@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_phc
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) for Primary Health Centres (PHC) and Urban Primary Health Centres (UPHC)
   covering outpatient, delivery, diagnostic, and emergency services.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_phc
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_phc
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_phc`(\n    `canonical_facility_id` STRING,\n    `phc_code`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_phc`(\n    `canonical_facility_id` STRING,\n    `phc_code`\
   \ STRING,\n    `phc_type` STRING,\n    `ambulance_available` STRING,\n    `pharmacy_available` STRING,\n    `delivery_services_available`\
   \ STRING,\n    `emergency_services_available` STRING,\n    `inpatient_services_available` STRING,\n    `outpatient_services_available`\
   \ STRING,\n    `has_doctor_facility` STRING,\n    `has_diagnostic_service` STRING,\n    `has_bed_facility` STRING,\n   \
@@ -165,9 +165,9 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_phc canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_phc joins to fact_facility_service_phc via canonical_facility_id.
-- community360.dim_facility_phc joins to fact_facility_access_phc via canonical_facility_id.
+- ap_community360.dim_facility_phc canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_phc joins to fact_facility_service_phc via canonical_facility_id.
+- ap_community360.dim_facility_phc joins to fact_facility_access_phc via canonical_facility_id.
 business_terms:
 - phc
 - uphc

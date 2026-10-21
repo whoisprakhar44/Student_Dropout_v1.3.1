@@ -1,10 +1,10 @@
-database: community360
+database: ap_community360
 table: dim_facility_park
-department: community360
+department: ap_community360
 description: Subtype dimension (1:1 with dim_facility) representing public parks, botanical gardens, and recreational open
   spaces in urban and rural habitations.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/dim_facility_park
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_park
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,8 +14,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_park`(\n    `canonical_facility_id` STRING,\n    `park_type`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_park`(\n    `canonical_facility_id` STRING,\n    `park_type`\
   \ STRING,\n    `area_acres` DECIMAL(10,2),\n    `maintained_by` STRING,\n    `has_walking_track` BOOLEAN,\n    `has_childrens_play_area`\
   \ BOOLEAN,\n    `has_open_gym` BOOLEAN,\n    `has_seating` BOOLEAN,\n    `has_lighting` BOOLEAN,\n    `has_toilets` BOOLEAN,\n\
   \    `has_drinking_water` BOOLEAN,\n    `has_parking` BOOLEAN,\n    `has_water_body` BOOLEAN,\n    `tree_count` INT,\n \
@@ -172,8 +172,8 @@ columns:
 primary_key:
 - canonical_facility_id
 relationships:
-- community360.dim_facility_park canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
-- community360.dim_facility_park joins with dim_facility and dim_geography to calculate recreational green cover.
+- ap_community360.dim_facility_park canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_park joins with dim_facility and dim_geography to calculate recreational green cover.
 business_terms:
 - park
 - recreation

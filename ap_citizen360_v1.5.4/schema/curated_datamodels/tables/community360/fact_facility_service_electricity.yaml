@@ -1,9 +1,9 @@
-database: community360
+database: ap_community360
 table: fact_facility_service_electricity
-department: community360
+department: ap_community360
 description: Fact table capturing periodic operational service performance, feeder line lengths, telemetry availability, SCADA monitoring flags, and smart metering enablement for electricity distribution facilities under EPDCL.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_service_electricity
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_electricity
 partitioned_by: months(service_date)
 tblproperties:
   engine.hive.enabled: 'true'
@@ -16,7 +16,7 @@ tblproperties:
   write.update.mode: merge-on-read
 source_file: DDL Community360.docx
 raw_ddl: |
-  CREATE EXTERNAL TABLE `community360`.`fact_facility_service_electricity`(
+  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_electricity`(
     `facility_service_id` BIGINT,
     `canonical_facility_id` STRING,
     `service_date` DATE,
@@ -40,7 +40,7 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: Foreign key referencing community360.dim_facility_electricity_epdcl.canonical_facility_id.
+  description: Foreign key referencing ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
 - name: service_date
   type: DATE
   nullable: true
@@ -92,7 +92,7 @@ columns:
 primary_key:
 - facility_service_id
 relationships:
-- community360.fact_facility_service_electricity.canonical_facility_id is a foreign key to community360.dim_facility_electricity_epdcl.canonical_facility_id.
+- ap_community360.fact_facility_service_electricity.canonical_facility_id is a foreign key to ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
 business_terms:
 - community360
 - feeder_length

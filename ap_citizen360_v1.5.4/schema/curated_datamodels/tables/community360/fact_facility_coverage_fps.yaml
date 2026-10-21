@@ -1,9 +1,9 @@
-database: community360
+database: ap_community360
 table: fact_facility_coverage_fps
-department: community360
+department: ap_community360
 description: Fair Price Shop catchment population and ration card holder coverage summary table.
 table_format: ICEBERG
-location: hdfs://ap-datalake/CURATED/community360/fact_facility_coverage_fps
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_coverage_fps
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -13,8 +13,8 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_coverage_fps`(\n    `facility_coverage_id` BIGINT,\n    `canonical_facility_id`\
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_coverage_fps`(\n    `facility_coverage_id` BIGINT,\n    `canonical_facility_id`\
   \ STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `snapshot_date` DATE,\n    `households_served` BIGINT,\n\
   \    `population_served` BIGINT,\n    `fps_beneficiaries_served` BIGINT,\n    `population_within_travel_threshold` BIGINT,\n\
   \    `population_outside_travel_threshold` BIGINT,\n    `average_delivery_distance_km` DECIMAL(8,3),\n    `average_delivery_time_minutes`\
@@ -138,8 +138,8 @@ columns:
 primary_key:
 - facility_coverage_id
 relationships:
-- community360.fact_facility_coverage_fps joins to dim_facility via canonical_facility_id.
-- community360.fact_facility_coverage_fps joins to dim_geography via geography_id.
+- ap_community360.fact_facility_coverage_fps joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_coverage_fps joins to dim_geography via geography_id.
 business_terms:
 - fps_coverage
 - ration_cards
