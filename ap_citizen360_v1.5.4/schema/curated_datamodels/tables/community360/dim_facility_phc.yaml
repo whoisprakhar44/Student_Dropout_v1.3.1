@@ -1,0 +1,184 @@
+database: community360
+table: dim_facility_phc
+department: community360
+description: Subtype dimension (1:1 with dim_facility) for Primary Health Centres (PHC) and Urban Primary Health Centres (UPHC)
+  covering outpatient, delivery, diagnostic, and emergency services.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_phc
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_phc`(\n    `canonical_facility_id` STRING,\n    `phc_code`\
+  \ STRING,\n    `phc_type` STRING,\n    `ambulance_available` STRING,\n    `pharmacy_available` STRING,\n    `delivery_services_available`\
+  \ STRING,\n    `emergency_services_available` STRING,\n    `inpatient_services_available` STRING,\n    `outpatient_services_available`\
+  \ STRING,\n    `has_doctor_facility` STRING,\n    `has_diagnostic_service` STRING,\n    `has_bed_facility` STRING,\n   \
+  \ `has_ward_facility` STRING,\n    `has_block_facility` STRING,\n    `has_multifloor_facility` STRING,\n    `operational_status`\
+  \ STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n\
+  \    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-PHC-001
+- name: phc_code
+  type: STRING
+  nullable: true
+  description: PHC facility code
+  sample_values:
+  - PHC-280101
+- name: phc_type
+  type: STRING
+  nullable: true
+  description: PHC / UPHC / CHC
+  sample_values:
+  - PHC
+  - UPHC
+- name: ambulance_available
+  type: STRING
+  nullable: true
+  description: Ambulance availability flag (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: pharmacy_available
+  type: STRING
+  nullable: true
+  description: Pharmacy availability flag (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: delivery_services_available
+  type: STRING
+  nullable: true
+  description: Maternal delivery services available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: emergency_services_available
+  type: STRING
+  nullable: true
+  description: Emergency services available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: inpatient_services_available
+  type: STRING
+  nullable: true
+  description: Inpatient bed facility available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: outpatient_services_available
+  type: STRING
+  nullable: true
+  description: Outpatient doctor consultation available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_doctor_facility
+  type: STRING
+  nullable: true
+  description: Doctor stationed at facility (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_diagnostic_service
+  type: STRING
+  nullable: true
+  description: Diagnostic/lab services available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_bed_facility
+  type: STRING
+  nullable: true
+  description: Inpatient beds present (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_ward_facility
+  type: STRING
+  nullable: true
+  description: Separate wards available (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_block_facility
+  type: STRING
+  nullable: true
+  description: Multiple clinical blocks present (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: has_multifloor_facility
+  type: STRING
+  nullable: true
+  description: Multi-floor building (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: operational_status
+  type: STRING
+  nullable: true
+  description: OPERATIONAL / NON_OPERATIONAL
+  sample_values:
+  - OPERATIONAL
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - HMIS_PHC_PORTAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility_phc canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- community360.dim_facility_phc joins to fact_facility_service_phc via canonical_facility_id.
+- community360.dim_facility_phc joins to fact_facility_access_phc via canonical_facility_id.
+business_terms:
+- phc
+- uphc
+- primary_healthcare
+- doctor
+- ambulance
+- pharmacy
+- delivery
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_phc with dim_facility on canonical_facility_id
+- join dim_facility_phc with fact_facility_service_phc on canonical_facility_id
+- filter PHCs with delivery_services_available = 'YES' and ambulance_available = 'YES'

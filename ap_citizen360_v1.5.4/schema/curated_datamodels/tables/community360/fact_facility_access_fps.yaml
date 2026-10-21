@@ -1,0 +1,124 @@
+database: community360
+table: fact_facility_access_fps
+department: community360
+description: Accessibility catchment fact table linking households to nearest Fair Price Shops (FPS / Ration Shops) for PDS
+  commodity collection.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/fact_facility_access_fps
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_access_fps`(\n    `facility_access_id` BIGINT,\n    `household_id`\
+  \ STRING,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `distance_km`\
+  \ DECIMAL(7,3),\n    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n\
+  \    `computed_date` DATE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_access_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate key
+  sample_values:
+  - 71001
+  - 71002
+- name: household_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_household.household_id in ap_citizen360
+  sample_values:
+  - HH-AP-00101
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-FPS-001
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type
+  sample_values:
+  - 7
+  - 8
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography.geography_id
+  sample_values:
+  - 101001
+  - 101002
+- name: distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance from household to nearest FPS
+  sample_values:
+  - 0.85
+  - 1.95
+- name: travel_time_min
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Estimated walking travel time in minutes
+  sample_values:
+  - 10.0
+  - 22.0
+- name: is_nearest_of_type
+  type: BOOLEAN
+  nullable: true
+  description: Nearest FPS indicator for household
+  sample_values:
+  - true
+  - false
+- name: within_norm_distance
+  type: BOOLEAN
+  nullable: true
+  description: Within norm distance (<= 2 KM) flag
+  sample_values:
+  - true
+  - false
+- name: computed_date
+  type: DATE
+  nullable: true
+  description: Accessibility computation date
+  sample_values:
+  - '2026-01-01'
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - FPS_GIS_ENGINE
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_access_id
+relationships:
+- community360.fact_facility_access_fps household_id joins to ap_citizen360.dim_household.household_id.
+- community360.fact_facility_access_fps joins to dim_facility via canonical_facility_id.
+- community360.fact_facility_access_fps joins to dim_geography via geography_id.
+business_terms:
+- fps_access
+- ration_distance
+- household_bridge
+- norm_distance
+- fact
+- Iceberg
+common_operations:
+- join fact_facility_access_fps with ap_citizen360.dim_household on household_id
+- calculate percentage of households having a ration shop within 1.5 km
+- find households assigned to mobile FPS units

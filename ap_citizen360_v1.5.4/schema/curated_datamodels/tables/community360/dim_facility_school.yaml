@@ -1,0 +1,299 @@
+database: community360
+table: dim_facility_school
+department: community360
+description: Subtype dimension (1:1 with dim_facility) containing education-specific attributes aligned with UDISE+ for all
+  schools in Andhra Pradesh.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_school
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_school`(\n    `canonical_facility_id` STRING,\n    `udise_plus_code`\
+  \ STRING,\n    `school_management` STRING,\n    `school_category` STRING,\n    `lowest_class` INT,\n    `highest_class`\
+  \ INT,\n    `board_affiliation` STRING,\n    `medium_of_instruction` STRING,\n    `gender_type` STRING,\n    `total_students`\
+  \ INT,\n    `total_boys` INT,\n    `total_girls` INT,\n    `total_teachers` INT,\n    `sanctioned_teachers` INT,\n    `student_teacher_ratio`\
+  \ DECIMAL(6,2),\n    `total_classrooms` INT,\n    `classrooms_good_condition` INT,\n    `building_status` STRING,\n    `has_electricity`\
+  \ BOOLEAN,\n    `has_drinking_water` BOOLEAN,\n    `has_boys_toilet` BOOLEAN,\n    `has_girls_toilet` BOOLEAN,\n    `has_cwsn_toilet`\
+  \ BOOLEAN,\n    `has_ramp` BOOLEAN,\n    `has_library` BOOLEAN,\n    `has_computer_lab` BOOLEAN,\n    `has_smart_classroom`\
+  \ BOOLEAN,\n    `has_playground` BOOLEAN,\n    `has_boundary_wall` BOOLEAN,\n    `has_midday_meal` BOOLEAN,\n    `internet_available`\
+  \ BOOLEAN,\n    `academic_session` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n\
+  \    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-SCH-001
+- name: udise_plus_code
+  type: STRING
+  nullable: true
+  description: UDISE+ school code (natural key)
+  sample_values:
+  - '28130100101'
+- name: school_management
+  type: STRING
+  nullable: true
+  description: GOVERNMENT / AIDED / PRIVATE_UNAIDED / CENTRAL / MODEL / RESIDENTIAL
+  sample_values:
+  - GOVERNMENT
+  - PRIVATE_UNAIDED
+- name: school_category
+  type: STRING
+  nullable: true
+  description: PRIMARY / UPPER_PRIMARY / SECONDARY / HIGHER_SECONDARY / COMPOSITE
+  sample_values:
+  - SECONDARY
+  - PRIMARY
+- name: lowest_class
+  type: INT
+  nullable: true
+  description: Lowest class taught (e.g. 1 or 6)
+  sample_values:
+  - 1
+  - 6
+- name: highest_class
+  type: INT
+  nullable: true
+  description: Highest class taught (e.g. 5, 10, 12)
+  sample_values:
+  - 10
+  - 12
+- name: board_affiliation
+  type: STRING
+  nullable: true
+  description: SSC / CBSE / ICSE / STATE_OPEN
+  sample_values:
+  - SSC
+  - CBSE
+- name: medium_of_instruction
+  type: STRING
+  nullable: true
+  description: TELUGU / ENGLISH / URDU / BILINGUAL
+  sample_values:
+  - ENGLISH
+  - TELUGU
+- name: gender_type
+  type: STRING
+  nullable: true
+  description: BOYS / GIRLS / CO_ED
+  sample_values:
+  - CO_ED
+  - GIRLS
+- name: total_students
+  type: INT
+  nullable: true
+  description: Total enrolled students count
+  sample_values:
+  - 450
+  - 820
+- name: total_boys
+  type: INT
+  nullable: true
+  description: Enrolled boys count
+  sample_values:
+  - 220
+  - 410
+- name: total_girls
+  type: INT
+  nullable: true
+  description: Enrolled girls count
+  sample_values:
+  - 230
+  - 410
+- name: total_teachers
+  type: INT
+  nullable: true
+  description: Total active teachers count
+  sample_values:
+  - 18
+  - 32
+- name: sanctioned_teachers
+  type: INT
+  nullable: true
+  description: Sanctioned teacher posts
+  sample_values:
+  - 20
+  - 35
+- name: student_teacher_ratio
+  type: DECIMAL(6,2)
+  nullable: true
+  description: Student to teacher ratio (STR)
+  sample_values:
+  - 25.0
+  - 23.4
+- name: total_classrooms
+  type: INT
+  nullable: true
+  description: Total classrooms count
+  sample_values:
+  - 15
+  - 25
+- name: classrooms_good_condition
+  type: INT
+  nullable: true
+  description: Classrooms in good condition
+  sample_values:
+  - 12
+  - 22
+- name: building_status
+  type: STRING
+  nullable: true
+  description: PUCCA / SEMI_PUCCA / KUTCHA / NO_BUILDING
+  sample_values:
+  - PUCCA
+- name: has_electricity
+  type: BOOLEAN
+  nullable: true
+  description: Electricity available flag
+  sample_values:
+  - true
+  - false
+- name: has_drinking_water
+  type: BOOLEAN
+  nullable: true
+  description: Drinking water available flag
+  sample_values:
+  - true
+  - false
+- name: has_boys_toilet
+  type: BOOLEAN
+  nullable: true
+  description: Boys toilet available flag
+  sample_values:
+  - true
+  - false
+- name: has_girls_toilet
+  type: BOOLEAN
+  nullable: true
+  description: Girls toilet available flag
+  sample_values:
+  - true
+  - false
+- name: has_cwsn_toilet
+  type: BOOLEAN
+  nullable: true
+  description: Toilet for children with special needs flag
+  sample_values:
+  - true
+  - false
+- name: has_ramp
+  type: BOOLEAN
+  nullable: true
+  description: Disability ramp available flag
+  sample_values:
+  - true
+  - false
+- name: has_library
+  type: BOOLEAN
+  nullable: true
+  description: Library available flag
+  sample_values:
+  - true
+  - false
+- name: has_computer_lab
+  type: BOOLEAN
+  nullable: true
+  description: Computer lab available flag
+  sample_values:
+  - true
+  - false
+- name: has_smart_classroom
+  type: BOOLEAN
+  nullable: true
+  description: Smart/digital classroom available flag
+  sample_values:
+  - true
+  - false
+- name: has_playground
+  type: BOOLEAN
+  nullable: true
+  description: Playground available flag
+  sample_values:
+  - true
+  - false
+- name: has_boundary_wall
+  type: BOOLEAN
+  nullable: true
+  description: Boundary wall available flag
+  sample_values:
+  - true
+  - false
+- name: has_midday_meal
+  type: BOOLEAN
+  nullable: true
+  description: Midday meal (Jagananna Gorumudha) served flag
+  sample_values:
+  - true
+  - false
+- name: internet_available
+  type: BOOLEAN
+  nullable: true
+  description: Internet connectivity available flag
+  sample_values:
+  - true
+  - false
+- name: academic_session
+  type: STRING
+  nullable: true
+  description: Academic session year (e.g. 2025-26)
+  sample_values:
+  - 2025-26
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - UDISE_PLUS
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility_school canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- community360.dim_facility_school relates to ap_citizen360.dim_student via udise_plus_code or school_name.
+- community360.dim_facility_school joins with dim_facility and dim_geography to analyze education infrastructure by district
+  and mandal.
+business_terms:
+- school
+- education
+- udise
+- classrooms
+- teachers
+- students
+- str
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_school with dim_facility on canonical_facility_id
+- join dim_facility_school with ap_citizen360.dim_student to analyze student enrolments and infrastructure
+- filter schools by medium_of_instruction, has_computer_lab, or student_teacher_ratio

@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-#  Pipeline Config
+#  Pipeline Config (ap_citizen360_v1.5.4 - Production)
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Directory containing per-table YAML schema files (recursive scan)
@@ -10,30 +10,14 @@ logging:
   level: INFO
 
 # ── Embedding ─────────────────────────────────────────────────────────────────
-# Choose ONE provider block and set provider accordingly.
-#
-# provider: vllm
-#   requires: vLLM or OpenAI-compatible server running on port 8005
-#   recommended model: nomic-embed-text-v1.5 (768-d)
-#
-# provider: openai
-#   requires: OPENAI_API_KEY env var
-#   recommended model: text-embedding-3-small (1536-d) or text-embedding-3-large (3072-d)
-#
-# provider: sentence_transformers
-#   runs locally, no API key needed
-#   recommended model: all-MiniLM-L6-v2 (384-d), BAAI/bge-base-en-v1.5 (768-d)
-
+# Embedding provider: ollama running locally on Server 103 (nomic-embed-text)
 embedding:
-  provider: vllm
-  model: nomic-embed-text-v1.5      # dim must match vector_db.milvus.dim below
+  provider: ollama
+  model: nomic-embed-text      # 768-dim, matches vector_db.milvus.dim below
   batch_size: 32
-  # vLLM embedding URL is controlled globally by VLLM_EMBEDDING_BASE_URL in .env (port 8005)
 
 # ── Vector DB ─────────────────────────────────────────────────────────────────
-# provider: chromadb  →  local persistent store (no server needed)
-# provider: milvus    →  Milvus Lite (.db file) or Milvus Standalone (http://)
-
+# Vector DB: Milvus Standalone on Server 30 via Port 8000 multiplexer proxy
 vector_db:
   provider: milvus
 
@@ -43,18 +27,13 @@ vector_db:
     collection: schema_chunks
 
   milvus:
-    # Milvus Lite  → uri: ./milvus_schemas.db
-    # Standalone   → uri: http://localhost:19530
-    uri: ./milvus_schemas.db
+    # Milvus Standalone on Server 30 routed through Port 8000 proxy
+    # (Can also be overridden dynamically by MILVUS_URI env variable)
+    uri: http://10.0.0.30:8000/milvus
     collection: schema_chunks
 
-    # Must match your embedding model output dimension:
+    # Must match embedding model output dimension:
     #   nomic-embed-text          → 768
-    #   all-MiniLM-L6-v2          → 384
-    #   BAAI/bge-base-en-v1.5     → 768
-    #   text-embedding-3-small    → 1536
-    #   mxbai-embed-large         → 1024
     dim: 768
 
     metric_type: COSINE            # COSINE | IP | L2
-

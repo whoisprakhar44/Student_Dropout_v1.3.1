@@ -41,15 +41,52 @@ import uuid
 import logging
 from datetime import datetime
 import time
+import re
 import httpx
 from fastapi import Request
 from auth_check import validate_issuer, safe_decode_jwt
 
 
-def extract_jwt_payload_from_request(request: Request) -> Optional[dict]:
+def extract_cfms_id_from_payload(payload: Optional[dict]) -> Optional[str]:
+    """
+    Extract unique user identifier strictly from CFMS ID claims.
+    Supported variations: cfmsId, cfms_id, cmfs_id, cmfsId, CFMSID, CFMS_ID.
+    DO NOT fall back to other claims (preferred_username, userId, sub, etc.) as the unique id.
+    """
+    if not payload or not isinstance(payload, dict):
+        return None
+    for key in ("cfmsId", "cfms_id", "cmfs_id", "cmfsId", "CFMSID", "CFMS_ID", "cfmsID"):
+        val = payload.get(key)
+        if val is not None and str(val).strip():
+            return str(val).strip()
+    return None
+
+
+def extract_display_name_from_payload(payload: Optional[dict], fallback: str = "User") -> str:
+    """
+    Extract user display name strictly prioritizing 'name' (e.g. "name": "Kishore").
+    """
+    if not payload or not isinstance(payload, dict):
+        return fallback
+    val = payload.get("name")
+    if val is not None and str(val).strip():
+        return str(val).strip()
+    for key in ("displayName", "fullName", "full_name", "preferred_username", "userName"):
+        val = payload.get(key)
+        if val is not None and str(val).strip():
+            return str(val).strip()
+    return fallback
+
+
+def extract_jwt_payload_from_request(request: Request, body_token: Optional[str] = None) -> Optional[dict]:
     """Extract and decode SSO JWT token claims without enforcing issuer verification."""
     if hasattr(request.state, "token_payload") and request.state.token_payload:
         return request.state.token_payload
+
+    if body_token:
+        payload = safe_decode_jwt(body_token)
+        if payload:
+            return payload
 
     auth = request.headers.get("Authorization")
     if auth and auth.startswith("Bearer "):
@@ -57,7 +94,12 @@ def extract_jwt_payload_from_request(request: Request) -> Optional[dict]:
         if payload:
             return payload
 
-    tok = request.query_params.get("token") or request.query_params.get("jwt") or request.query_params.get("authToken")
+    tok = (
+        request.query_params.get("token")
+        or request.query_params.get("jwt")
+        or request.query_params.get("authToken")
+        or request.headers.get("X-Auth-Token")
+    )
     if tok:
         payload = safe_decode_jwt(tok)
         if payload:
@@ -65,11 +107,23 @@ def extract_jwt_payload_from_request(request: Request) -> Optional[dict]:
 
     return None
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    force=True
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+from production_logger import (
+    setup_production_logging,
+    NetworkRoutingMiddleware,
+    network_logger,
+    extract_client_ip,
+    set_current_user,
+    set_current_client_ip,
+    get_current_user,
+    get_current_client_ip,
 )
+
+# Initialize enterprise production logging system (console, rotating files, log streamer)
+setup_production_logging()
 logger = logging.getLogger("app")
 
 from log_streamer import (
@@ -85,35 +139,6 @@ from log_streamer import (
 
 # Attach real-time log stream handler and LiteLLM log suppression filters
 setup_log_streamer()
-
-from dotenv import load_dotenv
-
-load_dotenv(Path(__file__).resolve().parent / ".env")
-
-try:
-    from production_logger import (
-        setup_production_logging,
-        NetworkRoutingMiddleware,
-        network_logger,
-        extract_client_ip,
-        set_current_user,
-        set_current_client_ip,
-        get_current_user,
-        get_current_client_ip,
-    )
-    # Initialize enterprise production logging system (console, rotating files, log streamer)
-    setup_production_logging()
-except ImportError:
-    def extract_client_ip(req):
-        return "127.0.0.1"
-    def set_current_client_ip(ip):
-        pass
-    def set_current_user(u):
-        pass
-    def get_current_user():
-        return ""
-    def get_current_client_ip():
-        return ""
 
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
@@ -151,7 +176,6 @@ def _get_guardrail_manager() -> ContentGuardrailManager:
 
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "database", "schema.db")
-HISTORY_DB_PATH = os.path.join(os.path.dirname(__file__), "database", "chat_history.db")
 EXCEL_LOG_PATH = os.path.join(os.path.dirname(__file__), "database", "query_log.xlsx")
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 INDEX_HTML_PATH = TEMPLATES_DIR / "index.html"
@@ -159,11 +183,17 @@ DASHBOARD_HTML_PATH = TEMPLATES_DIR / "dashboard.html"
 DASHBOARD_LOGIN_HTML_PATH = TEMPLATES_DIR / "dashboard_login.html"
 
 from database.rbac_manager import RBACManager
+from database.chat_history_pg import (
+    init_history_database,
+    get_session_messages,
+    save_chat_turn,
+    list_user_sessions,
+    get_session_detail,
+    delete_user_session,
+    clear_user_history,
+)
+
 rbac_manager = RBACManager()
-try:
-    rbac_manager.sync_users_from_chat_history(Path(HISTORY_DB_PATH))
-except Exception:
-    pass
 
 # Thread lock for Excel file writes (openpyxl is not thread-safe)
 _excel_lock = threading.Lock()
@@ -177,7 +207,7 @@ _EXCEL_HEADERS = [
 
 ALLOWED_ISSUERS = {
     issuer.strip()
-    for issuer in os.getenv("ALLOWED_ISSUERS", "sso-platform,YourIssuer").split(",")
+    for issuer in os.getenv("ALLOWED_ISSUERS", "sso-platform,YourIssuer,ap-citizen360-web,data.ap.gov.in").split(",")
     if issuer.strip()
 }
 
@@ -268,8 +298,12 @@ class AskRequest(BaseModel):
     chart_type: str | None = Field(default=None, description="Type of chart (e.g., 'bar', 'line', 'pie', 'scatter') for 'chart' action.")
     data: list[dict[str, Any]] | None = Field(default=None, description="Data to be plotted for 'chart' action.")
     username: str = Field(default="user", description="Required username to scope the chat history.")
+    cfmsId: str | None = Field(default=None, description="CFMS ID unique identifier.")
+    cfms_id: str | None = Field(default=None, description="CFMS ID unique identifier.")
+    token: str | None = Field(default=None, description="Optional SSO JWT token.")
     limit: int | None = Field(default=-1, description="Optional limit for suggestion count (-1 returns all).")
-    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated' or 'schema'")
+    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_citizen360', 'schema_pension'")
+    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', 'community360', etc.")
 
 
 class AskResponse(BaseModel):
@@ -282,6 +316,8 @@ class AskResponse(BaseModel):
 class SessionSummary(BaseModel):
     id: str
     title: str
+    layer: str | None = None
+    department: str | None = None
     created_at: str
     updated_at: str
 
@@ -292,12 +328,16 @@ class MessageDetail(BaseModel):
     content: str
     sql: str | None = None
     result: list[dict[str, Any]] | None = None
+    layer: str | None = None
+    department: str | None = None
     created_at: str
 
 
 class SessionDetail(BaseModel):
     id: str
     title: str
+    layer: str | None = None
+    department: str | None = None
     created_at: str
     updated_at: str
     messages: list[MessageDetail]
@@ -322,133 +362,6 @@ def init_database() -> None:
         create_database(DB_PATH, replace=True)
         print(f"Curated database initialized at {DB_PATH}")
 
-
-def init_history_database() -> None:
-    """Initialize SQLite database for chat history and sessions."""
-    os.makedirs(os.path.dirname(HISTORY_DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(HISTORY_DB_PATH)
-    try:
-        conn.execute("PRAGMA foreign_keys = ON;")
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS sessions (
-                id TEXT PRIMARY KEY,
-                title TEXT NOT NULL,
-                username TEXT,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            );
-        """)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS messages (
-                id TEXT PRIMARY KEY,
-                session_id TEXT NOT NULL,
-                role TEXT NOT NULL,
-                content TEXT NOT NULL,
-                sql TEXT,
-                result TEXT,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
-            );
-        """)
-        try:
-            conn.execute("ALTER TABLE sessions ADD COLUMN username TEXT;")
-        except sqlite3.OperationalError:
-            pass
-        conn.commit()
-        print(f"Chat history database initialized at {HISTORY_DB_PATH}")
-    except sqlite3.Error as e:
-        print(f"Error initializing chat history database: {e}")
-    finally:
-        conn.close()
-
-
-def get_session_messages(session_id: str) -> list[Any]:
-    """Load messages from db and convert them to LangGraph message list."""
-    conn = sqlite3.connect(HISTORY_DB_PATH)
-    conn.row_factory = sqlite3.Row
-    try:
-        cursor = conn.cursor()
-        cursor.execute(
-            "SELECT role, content, sql FROM messages WHERE session_id = ? ORDER BY created_at DESC LIMIT 10",
-            (session_id,)
-        )
-        rows = cursor.fetchall()
-        rows.reverse()
-        messages = []
-        for row in rows:
-            if row["role"] == "user":
-                messages.append(HumanMessage(content=row["content"]))
-            elif row["role"] == "assistant":
-                # Include SQL in the assistant message so the LLM can reference
-                # it for follow-up questions (e.g. "now filter by female students")
-                content = row["content"] or ""
-                if row["sql"]:
-                    content = f"{content}\n\n[SQL used: `{row['sql']}`]"
-                messages.append(AIMessage(content=content))
-        return messages
-    except sqlite3.Error as e:
-        print(f"Database error while reading session messages: {e}")
-        return []
-    finally:
-        conn.close()
-
-
-
-def save_chat_turn(session_id: str, question: str, response_text: str, sql: str | None, result: list[dict[str, Any]] | None, username: str | None = None) -> str:
-    """Save user and assistant messages, update session updated_at, return session_id."""
-    conn = sqlite3.connect(HISTORY_DB_PATH)
-    now = datetime.now().isoformat()
-    try:
-        cursor = conn.cursor()
-        
-        # Check if session exists
-        cursor.execute("SELECT id FROM sessions WHERE id = ?", (session_id,))
-        session_exists = cursor.fetchone() is not None
-        
-        if not session_exists:
-            # Generate a title from the first question (first 60 chars)
-            title = question[:60] + ("..." if len(question) > 60 else "")
-            cursor.execute(
-                "INSERT INTO sessions (id, title, username, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-                (session_id, title, username, now, now)
-            )
-        else:
-            # Update updated_at
-            cursor.execute(
-                "UPDATE sessions SET updated_at = ? WHERE id = ?",
-                (now, session_id)
-            )
-            if username:
-                cursor.execute(
-                    "UPDATE sessions SET username = ? WHERE id = ? AND username IS NULL",
-                    (username, session_id)
-                )
-            
-        # Save user message
-        user_msg_id = str(uuid.uuid4())
-        cursor.execute(
-            "INSERT INTO messages (id, session_id, role, content, created_at) VALUES (?, ?, ?, ?, ?)",
-            (user_msg_id, session_id, "user", question, now)
-        )
-        
-        # Save assistant message
-        assistant_msg_id = str(uuid.uuid4())
-        try:
-            result_json = json.dumps(result, default=str) if result is not None else None
-        except Exception:
-            result_json = None
-        cursor.execute(
-            "INSERT INTO messages (id, session_id, role, content, sql, result, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, now)
-        )
-        
-        conn.commit()
-        return session_id
-    except Exception as e:
-        logger.warning(f"Error while saving chat turn: {e}")
-        return session_id
-    finally:
-        conn.close()
 
 
 def _http_error_from_exc(exc: Exception) -> HTTPException:
@@ -730,13 +643,17 @@ async def _execute_graph_query(job: dict) -> dict:
 
     is_greeting = state.get("intent") == "greeting"
     if not is_greeting:
+        layer = job.get("layer", "curated")
+        department = job.get("department", "ap_citizen360")
         save_chat_turn(
             session_id=session_id,
             question=question,
             response_text=response_text,
             sql=response_obj.sql,
             result=response_obj.result,
-            username=username
+            username=username,
+            layer=layer,
+            department=department,
         )
         is_error = (
             response_obj.result
@@ -1414,7 +1331,7 @@ async def admin_override_user_privilege(username: str, request: Request):
 @app.post("/api/admin/users/sync")
 async def admin_sync_users(request: Request):
     require_admin(request)
-    count = rbac_manager.sync_users_from_chat_history(Path(HISTORY_DB_PATH))
+    count = rbac_manager.sync_users_from_postgres()
     return {"status": "success", "synced_count": count}
 
 
@@ -1490,16 +1407,18 @@ async def ask(payload: AskRequest, request: Request):
 
     action = payload.action or "ask"
     username = payload.username
-    token_payload = extract_jwt_payload_from_request(request)
-    if token_payload and (not username or username.lower() in ("user", "undefined", "null")):
-        token_uid = str(
-            token_payload.get("preferred_username")
-            or token_payload.get("userId")
-            or token_payload.get("sub")
-            or token_payload.get("cfms_id")
-            or "user"
-        ).strip()
-        username = token_uid
+    token_payload = extract_jwt_payload_from_request(request, body_token=payload.token)
+
+    # Strictly extract unique username: cfmsId / cfms_id only
+    cfms_id = (
+        payload.cfmsId
+        or payload.cfms_id
+        or extract_cfms_id_from_payload(token_payload)
+    )
+    if cfms_id:
+        username = str(cfms_id).strip()
+    elif token_payload and (not username or username.lower() in ("user", "undefined", "null")):
+        username = "user"
 
     # Auto-register user with Default Role and save decoded SSO token properties
     rbac_manager.auto_register_or_update_user(username, token_payload=token_payload)
@@ -1631,121 +1550,64 @@ async def ask(payload: AskRequest, request: Request):
 
     # 2. Action: History (list all sessions — returns titles and dates only)
     elif action == "history":
-        conn = sqlite3.connect(HISTORY_DB_PATH)
-        conn.row_factory = sqlite3.Row
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT id, title, created_at, updated_at FROM sessions WHERE username = ? ORDER BY updated_at DESC",
-                (username,)
+        sessions_data = list_user_sessions(username, layer=payload.layer, department=payload.department)
+        return [
+            SessionSummary(
+                id=s["id"],
+                title=s["title"],
+                layer=s.get("layer"),
+                department=s.get("department"),
+                created_at=s["created_at"],
+                updated_at=s["updated_at"],
             )
-            session_rows = cursor.fetchall()
-            sessions = [
-                SessionSummary(
-                    id=row["id"],
-                    title=row["title"],
-                    created_at=row["created_at"],
-                    updated_at=row["updated_at"],
-                )
-                for row in session_rows
-            ]
-            return sessions
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to fetch chat history: {e}")
-        finally:
-            conn.close()
+            for s in sessions_data
+        ]
 
     # 2b. Action: History Session (fetch full message context for a given session_id)
     elif action == "history_session":
         session_id = payload.session_id or payload.thread_id
         if not session_id:
             raise HTTPException(status_code=400, detail="session_id is required for history_session action")
-        conn = sqlite3.connect(HISTORY_DB_PATH)
-        conn.row_factory = sqlite3.Row
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT id, title, username, created_at, updated_at FROM sessions WHERE id = ? AND username = ?",
-                (session_id, username)
+        detail = get_session_detail(session_id, username)
+        if not detail:
+            raise HTTPException(status_code=404, detail="Session not found")
+        messages = [
+            MessageDetail(
+                id=m["id"],
+                role=m["role"],
+                content=m["content"],
+                sql=m.get("sql"),
+                result=m.get("result"),
+                layer=m.get("layer"),
+                department=m.get("department"),
+                created_at=m["created_at"],
             )
-            s_row = cursor.fetchone()
-            if not s_row:
-                raise HTTPException(status_code=404, detail="Session not found")
-
-            cursor.execute(
-                "SELECT id, role, content, sql, result, created_at FROM messages WHERE session_id = ? ORDER BY created_at ASC",
-                (session_id,)
-            )
-            msg_rows = cursor.fetchall()
-            messages = []
-            for r in msg_rows:
-                res_val = None
-                if r["result"]:
-                    try:
-                        res_val = json.loads(r["result"])
-                    except Exception:
-                        res_val = []
-                messages.append(
-                    MessageDetail(
-                        id=r["id"],
-                        role=r["role"],
-                        content=r["content"],
-                        sql=r["sql"],
-                        result=res_val,
-                        created_at=r["created_at"],
-                    )
-                )
-            return SessionDetail(
-                id=s_row["id"],
-                title=s_row["title"],
-                created_at=s_row["created_at"],
-                updated_at=s_row["updated_at"],
-                messages=messages,
-            )
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to fetch session context: {e}")
-        finally:
-            conn.close()
+            for m in detail["messages"]
+        ]
+        return SessionDetail(
+            id=detail["id"],
+            title=detail["title"],
+            layer=detail.get("layer"),
+            department=detail.get("department"),
+            created_at=detail["created_at"],
+            updated_at=detail["updated_at"],
+            messages=messages,
+        )
 
     # 3. Action: Delete Session
     elif action == "delete_session":
         session_id = payload.session_id or payload.thread_id
         if not session_id:
             raise HTTPException(status_code=400, detail="session_id is required for delete_session action")
-        conn = sqlite3.connect(HISTORY_DB_PATH)
-        try:
-            cursor = conn.cursor()
-            cursor.execute("SELECT username FROM sessions WHERE id = ?", (session_id,))
-            row = cursor.fetchone()
-            if not row or row[0] != username:
-                raise HTTPException(status_code=404, detail="Chat session not found")
-
-            cursor.execute("DELETE FROM messages WHERE session_id = ?", (session_id,))
-            cursor.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
-            conn.commit()
-            return {"status": "success", "message": "Session deleted successfully"}
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to delete session: {e}")
-        finally:
-            conn.close()
+        deleted = delete_user_session(session_id, username)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Chat session not found")
+        return {"status": "success", "message": "Session deleted successfully"}
 
     # 4. Action: Clear History
     elif action == "clear_history":
-        conn = sqlite3.connect(HISTORY_DB_PATH)
-        try:
-            cursor = conn.cursor()
-            cursor.execute("DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?)", (username,))
-            cursor.execute("DELETE FROM sessions WHERE username = ?", (username,))
-            conn.commit()
-            return {"status": "success", "message": "All sessions deleted successfully"}
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to clear sessions: {e}")
-        finally:
-            conn.close()
+        clear_user_history(username)
+        return {"status": "success", "message": "All sessions deleted successfully"}
 
     # 4b. Action: Chart (generate Vega-Lite SVG)
     elif action == "chart":
@@ -2104,33 +1966,14 @@ class WebSocketSessionHandler:
 
             # 3. History (list sessions)
             elif action in ("ws_history", "history"):
-                conn = sqlite3.connect(HISTORY_DB_PATH)
-                conn.row_factory = sqlite3.Row
-                try:
-                    cursor = conn.cursor()
-                    cursor.execute(
-                        "SELECT id, title, created_at, updated_at FROM sessions WHERE username = ? ORDER BY updated_at DESC",
-                        (username,)
-                    )
-                    rows = cursor.fetchall()
-                    sessions = [
-                        {
-                            "id": row["id"],
-                            "title": row["title"],
-                            "created_at": row["created_at"],
-                            "updated_at": row["updated_at"],
-                        }
-                        for row in rows
-                    ]
-                    await self.send_json({
-                        "type": "result",
-                        "action": action,
-                        "request_id": request_id,
-                        "status": "success",
-                        "data": sessions
-                    })
-                finally:
-                    conn.close()
+                sessions = list_user_sessions(username, layer=payload.get("layer"), department=payload.get("department"))
+                await self.send_json({
+                    "type": "result",
+                    "action": action,
+                    "request_id": request_id,
+                    "status": "success",
+                    "data": sessions
+                })
 
             # 3b. History Session (messages context)
             elif action in ("ws_history_session", "history_session"):
@@ -2143,65 +1986,24 @@ class WebSocketSessionHandler:
                         "detail": "session_id is required for history_session"
                     })
                     return
-
-                conn = sqlite3.connect(HISTORY_DB_PATH)
-                conn.row_factory = sqlite3.Row
-                try:
-                    cursor = conn.cursor()
-                    cursor.execute(
-                        "SELECT id, title, username, created_at, updated_at FROM sessions WHERE id = ? AND username = ?",
-                        (session_id, username)
-                    )
-                    s_row = cursor.fetchone()
-                    if not s_row:
-                        await self.send_json({
-                            "type": "error",
-                            "action": action,
-                            "request_id": request_id,
-                            "session_id": session_id,
-                            "status": "not_found",
-                            "detail": "Session not found"
-                        })
-                        return
-
-                    cursor.execute(
-                        "SELECT id, role, content, sql, result, created_at FROM messages WHERE session_id = ? ORDER BY created_at ASC",
-                        (session_id,)
-                    )
-                    msg_rows = cursor.fetchall()
-                    messages = []
-                    for r in msg_rows:
-                        res_val = None
-                        if r["result"]:
-                            try:
-                                res_val = json.loads(r["result"])
-                            except Exception:
-                                res_val = []
-                        messages.append({
-                            "id": r["id"],
-                            "role": r["role"],
-                            "content": r["content"],
-                            "sql": r["sql"],
-                            "result": res_val,
-                            "created_at": r["created_at"],
-                        })
-
+                detail = get_session_detail(session_id, username)
+                if not detail:
                     await self.send_json({
-                        "type": "result",
+                        "type": "error",
                         "action": action,
                         "request_id": request_id,
-                        "session_id": session_id,
-                        "status": "success",
-                        "data": {
-                            "id": s_row["id"],
-                            "title": s_row["title"],
-                            "created_at": s_row["created_at"],
-                            "updated_at": s_row["updated_at"],
-                            "messages": messages,
-                        }
+                        "status": "not_found",
+                        "detail": "Session not found"
                     })
-                finally:
-                    conn.close()
+                    return
+                await self.send_json({
+                    "type": "result",
+                    "action": action,
+                    "request_id": request_id,
+                    "session_id": session_id,
+                    "status": "success",
+                    "data": detail
+                })
 
             # 4. Delete Session
             elif action in ("ws_delete_session", "delete_session"):
@@ -2214,57 +2016,36 @@ class WebSocketSessionHandler:
                         "detail": "session_id is required for delete_session"
                     })
                     return
-
-                conn = sqlite3.connect(HISTORY_DB_PATH)
-                try:
-                    cursor = conn.cursor()
-                    cursor.execute("SELECT username FROM sessions WHERE id = ?", (session_id,))
-                    row = cursor.fetchone()
-                    if not row or row[0] != username:
-                        await self.send_json({
-                            "type": "error",
-                            "action": action,
-                            "request_id": request_id,
-                            "session_id": session_id,
-                            "status": "not_found",
-                            "detail": "Chat session not found"
-                        })
-                        return
-
-                    cursor.execute("DELETE FROM messages WHERE session_id = ?", (session_id,))
-                    cursor.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
-                    conn.commit()
+                deleted = delete_user_session(session_id, username)
+                if not deleted:
                     await self.send_json({
-                        "type": "result",
+                        "type": "error",
                         "action": action,
                         "request_id": request_id,
                         "session_id": session_id,
-                        "status": "success",
-                        "message": "Session deleted successfully"
+                        "status": "not_found",
+                        "detail": "Chat session not found"
                     })
-                finally:
-                    conn.close()
+                    return
+                await self.send_json({
+                    "type": "result",
+                    "action": action,
+                    "request_id": request_id,
+                    "session_id": session_id,
+                    "status": "success",
+                    "message": "Session deleted successfully"
+                })
 
             # 4b. Clear History
             elif action in ("ws_clear_history", "clear_history"):
-                conn = sqlite3.connect(HISTORY_DB_PATH)
-                try:
-                    cursor = conn.cursor()
-                    cursor.execute(
-                        "DELETE FROM messages WHERE session_id IN (SELECT id FROM sessions WHERE username = ?)",
-                        (username,)
-                    )
-                    cursor.execute("DELETE FROM sessions WHERE username = ?", (username,))
-                    conn.commit()
-                    await self.send_json({
-                        "type": "result",
-                        "action": action,
-                        "request_id": request_id,
-                        "status": "success",
-                        "message": "All sessions deleted successfully"
-                    })
-                finally:
-                    conn.close()
+                clear_user_history(username)
+                await self.send_json({
+                    "type": "result",
+                    "action": action,
+                    "request_id": request_id,
+                    "status": "success",
+                    "message": "All sessions deleted successfully"
+                })
 
             # 5. Chart (Vega-Lite SVG)
             elif action in ("ws_chart", "chart"):

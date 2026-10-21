@@ -1,0 +1,174 @@
+database: community360
+table: dim_facility_community_center
+department: community360
+description: Subtype dimension (1:1 with dim_facility) for community halls, kalyana mandapams, and village public meeting
+  venues.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_community_center
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_community_center`(\n    `canonical_facility_id` STRING,\n \
+  \   `center_type` STRING,\n    `managing_authority` STRING,\n    `seating_capacity` INT,\n    `hall_area_sqft` DECIMAL(10,2),\n\
+  \    `has_stage` BOOLEAN,\n    `has_kitchen` BOOLEAN,\n    `has_ac` BOOLEAN,\n    `has_power_backup` BOOLEAN,\n    `has_parking`\
+  \ BOOLEAN,\n    `has_toilets` BOOLEAN,\n    `is_disabled_friendly` BOOLEAN,\n    `amenities` STRING,\n    `rental_available`\
+  \ BOOLEAN,\n    `rental_rate_per_day` DECIMAL(10,2),\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts`\
+  \ TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-CC-001
+- name: center_type
+  type: STRING
+  nullable: true
+  description: COMMUNITY_HALL / KALYANA_MANDAPAM / YOUTH_CENTER / VILLAGE_CHAVADI
+  sample_values:
+  - COMMUNITY_HALL
+  - KALYANA_MANDAPAM
+- name: managing_authority
+  type: STRING
+  nullable: true
+  description: Gram Panchayat / Municipal Corporation / Trust
+  sample_values:
+  - Gram Panchayat
+  - GVMC
+- name: seating_capacity
+  type: INT
+  nullable: true
+  description: Auditorium seating capacity
+  sample_values:
+  - 250
+  - 600
+- name: hall_area_sqft
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Total indoor hall area in square feet
+  sample_values:
+  - 3500.0
+  - 7500.0
+- name: has_stage
+  type: BOOLEAN
+  nullable: true
+  description: Stage/dais present flag
+  sample_values:
+  - true
+  - false
+- name: has_kitchen
+  type: BOOLEAN
+  nullable: true
+  description: Community cooking kitchen present flag
+  sample_values:
+  - true
+  - false
+- name: has_ac
+  type: BOOLEAN
+  nullable: true
+  description: Air conditioning present flag
+  sample_values:
+  - true
+  - false
+- name: has_power_backup
+  type: BOOLEAN
+  nullable: true
+  description: Generator/inverter backup available flag
+  sample_values:
+  - true
+  - false
+- name: has_parking
+  type: BOOLEAN
+  nullable: true
+  description: Vehicle parking available flag
+  sample_values:
+  - true
+  - false
+- name: has_toilets
+  type: BOOLEAN
+  nullable: true
+  description: Restroom facility present flag
+  sample_values:
+  - true
+  - false
+- name: is_disabled_friendly
+  type: BOOLEAN
+  nullable: true
+  description: Wheelchair ramp and accessible restrooms present flag
+  sample_values:
+  - true
+  - false
+- name: amenities
+  type: STRING
+  nullable: true
+  description: Array/comma-separated list of amenities
+  sample_values:
+  - STAGE,KITCHEN,POWER_BACKUP
+- name: rental_available
+  type: BOOLEAN
+  nullable: true
+  description: Public reservation and renting allowed flag
+  sample_values:
+  - true
+  - false
+- name: rental_rate_per_day
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Daily rental rate in INR
+  sample_values:
+  - 5000.0
+  - 15000.0
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - PRRD_ASSET_REGISTRY
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility_community_center canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- community360.dim_facility_community_center joins with dim_facility and dim_geography to evaluate public meeting infrastructure.
+business_terms:
+- community_center
+- kalyana_mandapam
+- seating_capacity
+- hall
+- rental
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_community_center with dim_facility on canonical_facility_id
+- filter community centers by seating_capacity >= 500 and has_ac = True
+- aggregate available halls by managing_authority

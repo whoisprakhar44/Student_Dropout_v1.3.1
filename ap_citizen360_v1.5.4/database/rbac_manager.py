@@ -623,10 +623,23 @@ class RBACManager:
                     else:
                         u_dict["token_props"] = {}
                     tp = u_dict["token_props"]
-                    u_dict["preferred_username"] = tp.get("preferred_username") or u_dict["username"]
+                    cfms_val = (
+                        tp.get("cfmsId")
+                        or tp.get("cfms_id")
+                        or tp.get("cmfs_id")
+                        or tp.get("cmfsId")
+                        or tp.get("CFMSID")
+                        or tp.get("CFMS_ID")
+                        or u_dict["username"]
+                    )
+                    name_val = tp.get("name") or u_dict.get("display_name") or ""
+                    u_dict["cfms_id"] = cfms_val
+                    u_dict["cfmsId"] = cfms_val
+                    u_dict["name"] = name_val
+                    u_dict["display_name"] = name_val or u_dict.get("display_name") or u_dict["username"]
+                    u_dict["preferred_username"] = tp.get("preferred_username") or name_val or u_dict["username"]
                     u_dict["department"] = tp.get("department") or tp.get("dept_id") or tp.get("deptId") or ""
                     u_dict["token_role"] = tp.get("role") or tp.get("userRole") or ""
-                    u_dict["cfms_id"] = tp.get("cfms_id") or ""
                     assigned_users.append(u_dict)
                 role_dict["assigned_users"] = assigned_users
                 roles_list.append(role_dict)
@@ -1181,17 +1194,20 @@ class RBACManager:
         - If user already exists: preserves assigned role, but updates token_data if new token payload is given.
         """
         username = (username or "").strip()
+        # Strictly verify/decode token and extract unique username: cfmsId / cfms_id only (do not take others)
+        if token_payload:
+            token_cfms = (
+                token_payload.get("cfmsId")
+                or token_payload.get("cfms_id")
+                or token_payload.get("cmfs_id")
+                or token_payload.get("cmfsId")
+                or token_payload.get("CFMSID")
+                or token_payload.get("CFMS_ID")
+            )
+            if token_cfms and str(token_cfms).strip():
+                username = str(token_cfms).strip()
         if not username or username.lower() in ("user", "undefined", "null"):
-            if token_payload:
-                username = str(
-                    token_payload.get("preferred_username")
-                    or token_payload.get("userId")
-                    or token_payload.get("sub")
-                    or token_payload.get("cfms_id")
-                    or "user"
-                ).strip()
-            else:
-                username = "user"
+            username = "user"
 
         now = datetime.now(timezone.utc).isoformat()
         token_json = json.dumps(token_payload) if token_payload else None
@@ -1232,12 +1248,13 @@ class RBACManager:
         display_name = ""
         email = f"{username}@ap.gov.in"
         if token_payload:
+            # Display name is strictly 'name' (e.g. "name": "Kishore")
             display_name = (
-                token_payload.get("preferred_username")
-                or token_payload.get("userName")
-                or token_payload.get("name")
-                or token_payload.get("userId")
-                or token_payload.get("cfms_id")
+                token_payload.get("name")
+                or token_payload.get("displayName")
+                or token_payload.get("fullName")
+                or token_payload.get("full_name")
+                or token_payload.get("preferred_username")
                 or username
             )
             dept = token_payload.get("department") or token_payload.get("dept_id") or token_payload.get("deptId")
@@ -1289,11 +1306,11 @@ class RBACManager:
                             """
                             UPDATE users 
                             SET token_data = ?,
-                                display_name = CASE WHEN display_name IS NULL OR display_name = '' OR display_name = username THEN ? ELSE display_name END,
+                                display_name = CASE WHEN ? != '' AND ? IS NOT NULL THEN ? ELSE display_name END,
                                 updated_at = ?
                             WHERE username = ?
                             """,
-                            (token_json, display_name, now, username),
+                            (token_json, display_name, display_name, display_name, now, username),
                         )
                         conn.commit()
 
@@ -1423,6 +1440,55 @@ class RBACManager:
     ) -> Tuple[bool, str]:
         """Alias for set_user_privilege_override."""
         return self.set_user_privilege_override(username, privilege_key, is_enabled, admin_username)
+
+    def sync_users_from_postgres(self, default_role_name: str = "Department Officer") -> int:
+        """Scan sessions table in PostgreSQL and automatically register any new users into RBAC."""
+        synced_count = 0
+        try:
+            from database.chat_history_pg import get_connection
+            pg_conn = get_connection()
+            with pg_conn.cursor() as cur:
+                cur.execute("SELECT DISTINCT username FROM sessions WHERE username IS NOT NULL AND TRIM(username) != ''")
+                session_users = [r[0].strip() for r in cur.fetchall() if r[0]]
+            pg_conn.close()
+
+            if not session_users:
+                return 0
+
+            with self._get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT id FROM roles WHERE name = ?", (default_role_name,))
+                role_row = cursor.fetchone()
+                default_role_id = role_row["id"] if role_row else 3
+
+                now = datetime.now(timezone.utc).isoformat()
+                for u in session_users:
+                    cursor.execute("SELECT username FROM users WHERE username = ?", (u,))
+                    if not cursor.fetchone():
+                        is_valid_u, syntax_err = validate_username_syntax(u)
+                        if not is_valid_u:
+                            del_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
+                            cursor.execute(
+                                """
+                                INSERT INTO deleted_users (username, deleted_by, reason, snapshot, deleted_at)
+                                VALUES (?, 'system_sync', ?, ?, ?)
+                                """,
+                                (u, del_reason, json.dumps({"username": u, "source": "postgres_sync_quarantine"}), now)
+                            )
+                            continue
+
+                        cursor.execute(
+                            """
+                            INSERT INTO users (username, display_name, email, role_id, is_active, created_at, updated_at)
+                            VALUES (?, ?, ?, ?, 1, ?, ?)
+                            """,
+                            (u, u, f"{u}@ap.gov.in", default_role_id, now, now),
+                        )
+                        synced_count += 1
+                conn.commit()
+            return synced_count
+        except Exception:
+            return 0
 
     def sync_users_from_chat_history(
         self, chat_history_db_path: Path, default_role_name: str = "Department Officer"
@@ -1567,14 +1633,20 @@ class RBACManager:
         If the user does not exist yet, auto-registers them with Default Role and stores token_payload.
         """
         username = (username or "").strip()
-        if token_payload and (not username or username.lower() in ("user", "undefined", "null")):
-            username = str(
-                token_payload.get("preferred_username")
-                or token_payload.get("userId")
-                or token_payload.get("sub")
+        # Strictly verify/decode token and extract unique username: cfmsId / cfms_id only (do not take others)
+        if token_payload:
+            token_cfms = (
+                token_payload.get("cfmsId")
                 or token_payload.get("cfms_id")
-                or username
-            ).strip()
+                or token_payload.get("cmfs_id")
+                or token_payload.get("cmfsId")
+                or token_payload.get("CFMSID")
+                or token_payload.get("CFMS_ID")
+            )
+            if token_cfms and str(token_cfms).strip():
+                username = str(token_cfms).strip()
+        if not username or username.lower() in ("user", "undefined", "null"):
+            username = "user"
 
         # Auto register or update user with Default Role and store SSO claims
         self.auto_register_or_update_user(username, token_payload=token_payload)
@@ -1588,14 +1660,33 @@ class RBACManager:
         role_name = user_info["role_name"] if user_info else "Default Role"
         is_active = user_info["is_active"] if user_info else 1
         token_data_dict = user_info.get("token_props", {}) if user_info else {}
+        cfms_val = (
+            token_data_dict.get("cfmsId")
+            or token_data_dict.get("cfms_id")
+            or token_data_dict.get("cmfs_id")
+            or token_data_dict.get("cmfsId")
+            or token_data_dict.get("CFMSID")
+            or (username if username != "user" else "")
+        )
+        display_name_val = (
+            token_data_dict.get("name")
+            or (user_info.get("display_name") if user_info else "")
+            or token_data_dict.get("displayName")
+            or token_data_dict.get("fullName")
+            or token_data_dict.get("preferred_username")
+            or username
+        )
 
         return {
             "status": "success",
             "username": username,
-            "preferred_username": token_data_dict.get("preferred_username") or username,
+            "cfmsId": cfms_val,
+            "cfms_id": cfms_val,
+            "name": display_name_val,
+            "display_name": display_name_val,
+            "preferred_username": token_data_dict.get("preferred_username") or display_name_val or username,
             "department": token_data_dict.get("department") or token_data_dict.get("dept_id") or token_data_dict.get("deptId") or "",
             "dept_id": token_data_dict.get("dept_id") or token_data_dict.get("deptId") or "",
-            "cfms_id": token_data_dict.get("cfms_id") or "",
             "token_role": token_data_dict.get("role") or token_data_dict.get("userRole") or "",
             "role": role_name,
             "is_active": 1 if is_active else 0,

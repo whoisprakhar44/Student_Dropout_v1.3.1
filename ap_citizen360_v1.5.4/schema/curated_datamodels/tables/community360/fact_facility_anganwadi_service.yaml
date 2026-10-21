@@ -1,0 +1,294 @@
+database: community360
+table: fact_facility_anganwadi_service
+department: community360
+description: Daily and monthly nutritional supplementation and preschool education delivery fact table for Anganwadi centres.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/fact_facility_anganwadi_service
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`fact_facility_anganwadi_service`(\n    `canonical_facility_id` STRING,\n\
+  \    `snapshot_date` DATE,\n    `rice_qty` DECIMAL(18,3),\n    `dal_qty` DECIMAL(18,3),\n    `oil_qty` DECIMAL(18,3),\n\
+  \    `ragi_flour_qty` DECIMAL(18,3),\n    `multigrain_atta_qty` DECIMAL(18,3),\n    `jaggery_qty` DECIMAL(18,3),\n    `groundnut_chikki_qty`\
+  \ DECIMAL(18,3),\n    `dry_dates_qty` DECIMAL(18,3),\n    `rice_flakes_qty` DECIMAL(18,3),\n    `rice_pse_qty` DECIMAL(18,3),\n\
+  \    `dal_pse_qty` DECIMAL(18,3),\n    `oil_pse_qty` DECIMAL(18,3),\n    `egg_pse_qty` DECIMAL(18,3),\n    `milk_pse_qty`\
+  \ DECIMAL(18,3),\n    `pl_e1_count` DECIMAL(18,3),\n    `pl_e3_count` DECIMAL(18,3),\n    `pl_m_count` DECIMAL(18,3),\n\
+  \    `thr_e1_count` DECIMAL(18,3),\n    `thr_e3_count` DECIMAL(18,3),\n    `thr_m_count` DECIMAL(18,3),\n    `pse_e1_count`\
+  \ DECIMAL(18,3),\n    `pse_e2_count` DECIMAL(18,3),\n    `pse_e3_count` DECIMAL(18,3),\n    `pse_e4_count` DECIMAL(18,3),\n\
+  \    `pse_m_count` DECIMAL(18,3),\n    `total_food_qty` DECIMAL(18,3),\n    `total_thr_beneficiaries` DECIMAL(18,3),\n \
+  \   `total_pse_beneficiaries` DECIMAL(18,3),\n    `total_preschool_beneficiaries` DECIMAL(18,3),\n    `total_nutrition_beneficiaries`\
+  \ DECIMAL(18,3),\n    `source_system` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n    `record_status`\
+  \ STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-AWC-001
+- name: snapshot_date
+  type: DATE
+  nullable: false
+  description: Service reporting date
+  sample_values:
+  - '2026-01-01'
+- name: rice_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Raw rice distributed in kilograms
+  sample_values:
+  - 120.5
+  - 240.0
+- name: dal_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Dal distributed in kilograms
+  sample_values:
+  - 35.2
+  - 68.0
+- name: oil_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Cooking oil distributed in litres
+  sample_values:
+  - 15.0
+  - 30.0
+- name: ragi_flour_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Ragi flour distributed in kilograms
+  sample_values:
+  - 25.0
+  - 50.0
+- name: multigrain_atta_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Multigrain flour distributed in kilograms
+  sample_values:
+  - 20.0
+  - 40.0
+- name: jaggery_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Jaggery distributed in kilograms
+  sample_values:
+  - 12.0
+  - 25.0
+- name: groundnut_chikki_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Chikki distributed in kilograms
+  sample_values:
+  - 18.5
+  - 36.0
+- name: dry_dates_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Dry dates distributed in kilograms
+  sample_values:
+  - 10.0
+  - 20.0
+- name: rice_flakes_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Rice flakes / poha in kilograms
+  sample_values:
+  - 15.0
+  - 30.0
+- name: rice_pse_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool hot meal rice in kilograms
+  sample_values:
+  - 45.0
+  - 90.0
+- name: dal_pse_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool hot meal dal in kilograms
+  sample_values:
+  - 12.0
+  - 24.0
+- name: oil_pse_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool cooking oil in litres
+  sample_values:
+  - 6.0
+  - 12.0
+- name: egg_pse_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool eggs supplied count
+  sample_values:
+  - 150.0
+  - 300.0
+- name: milk_pse_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool milk supplied in litres
+  sample_values:
+  - 25.0
+  - 50.0
+- name: pl_e1_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Pregnant women Stage 1 count
+  sample_values:
+  - 8.0
+  - 15.0
+- name: pl_e3_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Pregnant women Stage 3 count
+  sample_values:
+  - 10.0
+  - 18.0
+- name: pl_m_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Lactating mothers count
+  sample_values:
+  - 12.0
+  - 22.0
+- name: thr_e1_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Take Home Ration Stage 1 recipients
+  sample_values:
+  - 15.0
+  - 30.0
+- name: thr_e3_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Take Home Ration Stage 3 recipients
+  sample_values:
+  - 18.0
+  - 35.0
+- name: thr_m_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Take Home Ration lactating mothers
+  sample_values:
+  - 14.0
+  - 28.0
+- name: pse_e1_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool education age 3-4 count
+  sample_values:
+  - 12.0
+  - 25.0
+- name: pse_e2_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool education age 4-5 count
+  sample_values:
+  - 14.0
+  - 28.0
+- name: pse_e3_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool education age 5-6 count
+  sample_values:
+  - 16.0
+  - 32.0
+- name: pse_e4_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool education advanced count
+  sample_values:
+  - 5.0
+  - 10.0
+- name: pse_m_count
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Preschool miscellaneous attendance
+  sample_values:
+  - 2.0
+  - 4.0
+- name: total_food_qty
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Total food commodities distributed in kilograms
+  sample_values:
+  - 320.0
+  - 650.0
+- name: total_thr_beneficiaries
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Total Take Home Ration beneficiaries count
+  sample_values:
+  - 47.0
+  - 93.0
+- name: total_pse_beneficiaries
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Total preschool beneficiaries attending
+  sample_values:
+  - 49.0
+  - 99.0
+- name: total_preschool_beneficiaries
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Total preschool children registered
+  sample_values:
+  - 52.0
+  - 105.0
+- name: total_nutrition_beneficiaries
+  type: DECIMAL(18,3)
+  nullable: true
+  description: Total nutrition beneficiaries served
+  sample_values:
+  - 99.0
+  - 198.0
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - POSHAN_TRACKER_AP
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+- snapshot_date
+relationships:
+- community360.fact_facility_anganwadi_service joins to dim_facility via canonical_facility_id.
+- community360.fact_facility_anganwadi_service joins to dim_facility_anganwadi via canonical_facility_id.
+business_terms:
+- anganwadi_service
+- nutrition
+- thr
+- pse
+- preschool
+- food_qty
+- fact
+- Iceberg
+common_operations:
+- sum total_food_qty and total_nutrition_beneficiaries across Anganwadis by date
+- calculate average preschool children count per centre
+- join fact_facility_anganwadi_service with dim_facility on canonical_facility_id

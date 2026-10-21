@@ -14,14 +14,7 @@ from starlette.testclient import TestClient
 from database.rbac_manager import RBACManager
 from auth_check import safe_decode_jwt
 
-# Extract extract_jwt_payload_from_request from app.py
-app_py = (Path(__file__).parent / "app.py").read_text(encoding="utf-8")
-tree = ast.parse(app_py)
-extract_func_ast = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "extract_jwt_payload_from_request"][0]
-mod = ast.Module(body=[extract_func_ast], type_ignores=[])
-ns = {"Request": Request, "Optional": Optional, "Dict": Dict, "Any": Any, "safe_decode_jwt": safe_decode_jwt}
-exec(compile(mod, "app.py", "exec"), ns)
-extract_jwt_payload_from_request = ns["extract_jwt_payload_from_request"]
+from app import extract_cfms_id_from_payload, extract_jwt_payload_from_request, extract_display_name_from_payload
 
 # Create test FastAPI app with the exact same route handlers as app.py
 test_app = FastAPI()
@@ -34,19 +27,16 @@ async def get_sdui_config(
     username: Optional[str] = Query(default=None),
     userId: Optional[str] = Query(default=None),
     user_id: Optional[str] = Query(default=None),
+    cfmsId: Optional[str] = Query(default=None),
+    cfms_id: Optional[str] = Query(default=None),
 ):
     token_payload = extract_jwt_payload_from_request(request)
-    resolved_user = username or userId or user_id
-    if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
-        if token_payload:
-            resolved_user = str(
-                token_payload.get("preferred_username")
-                or token_payload.get("userId")
-                or token_payload.get("sub")
-                or token_payload.get("cfms_id")
-                or "user"
-            ).strip()
-        else:
+    token_cfms = extract_cfms_id_from_payload(token_payload)
+    if token_cfms:
+        resolved_user = token_cfms
+    else:
+        resolved_user = cfmsId or cfms_id or username or userId or user_id
+        if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
             resolved_user = "user"
     return rbac.get_user_sdui_config(resolved_user, token_payload=token_payload)
 
@@ -55,18 +45,13 @@ async def get_sdui_config(
 async def ask_endpoint(request: Request):
     body = await request.json()
     action = body.get("action", "query")
-    token_payload = extract_jwt_payload_from_request(request)
-    resolved_user = body.get("username") or body.get("userId") or body.get("user_id")
-    if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
-        if token_payload:
-            resolved_user = str(
-                token_payload.get("preferred_username")
-                or token_payload.get("userId")
-                or token_payload.get("sub")
-                or token_payload.get("cfms_id")
-                or "user"
-            ).strip()
-        else:
+    token_payload = extract_jwt_payload_from_request(request, body_token=body.get("token"))
+    token_cfms = extract_cfms_id_from_payload(token_payload)
+    if token_cfms:
+        resolved_user = token_cfms
+    else:
+        resolved_user = body.get("cfmsId") or body.get("cfms_id") or body.get("username") or body.get("userId") or body.get("user_id")
+        if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
             resolved_user = "user"
 
     rbac.auto_register_or_update_user(resolved_user, token_payload=token_payload)
@@ -241,32 +226,76 @@ class TestSSOAutoRegistrationE2E(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(config["is_active"], 1)
         self.assertEqual(config["role"], "Default Role")
         self.assertFalse(config["isSchemaEnabled"])
+        self.assertEqual(config["username"], "admin_cfms_123")
+        self.assertEqual(config["cfmsId"], "admin_cfms_123")
         self.assertEqual(config["token_props"]["preferred_username"], "admin_rtgs_prod")
         self.assertEqual(config["token_props"]["department"], "RTGS")
         self.assertEqual(config["token_props"]["role"], "Administrator")
         self.assertEqual(config["token_props"]["cfms_id"], "admin_cfms_123")
 
         # 2. Check admin directory GET /api/admin/users
-        res_admin = await self.client.get("/api/admin/users?search=admin_rtgs_prod")
+        res_admin = await self.client.get("/api/admin/users?search=admin_cfms_123")
         self.assertEqual(res_admin.status_code, 200)
         users = res_admin.json()
-        matching = [u for u in users if u["username"] == "admin_rtgs_prod"]
+        matching = [u for u in users if u["username"] == "admin_cfms_123"]
         self.assertEqual(len(matching), 1)
         u_rec = matching[0]
-        self.assertEqual(u_rec["preferred_username"], "admin_rtgs_prod")
+        self.assertEqual(u_rec["username"], "admin_cfms_123")
+        self.assertEqual(u_rec["cfms_id"], "admin_cfms_123")
         self.assertEqual(u_rec["department"], "RTGS")
         self.assertEqual(u_rec["token_role"], "Administrator")
-        self.assertEqual(u_rec["cfms_id"], "admin_cfms_123")
         self.assertEqual(u_rec["role_name"], "Default Role")
 
         # 3. Check roles endpoint GET /api/admin/roles contains user in assigned_users
         roles = rbac.get_roles()
         default_role = next(r for r in roles if r["name"] == "Default Role")
-        assigned_user = next(u for u in default_role["assigned_users"] if u["username"] == "admin_rtgs_prod")
-        self.assertEqual(assigned_user["preferred_username"], "admin_rtgs_prod")
+        assigned_user = next(u for u in default_role["assigned_users"] if u["username"] == "admin_cfms_123")
+        self.assertEqual(assigned_user["username"], "admin_cfms_123")
+        self.assertEqual(assigned_user["cfms_id"], "admin_cfms_123")
         self.assertEqual(assigned_user["department"], "RTGS")
         self.assertEqual(assigned_user["token_role"], "Administrator")
-        self.assertEqual(assigned_user["cfms_id"], "admin_cfms_123")
+
+    async def test_e2e_cfms_id_unique_username_and_name_display(self):
+        token_payload = {
+            "iss": "ap-citizen360-web",
+            "cfmsId": "10023456",
+            "name": "Kishore",
+            "role": "Officer",
+            "department": "Finance"
+        }
+        token = create_mock_jwt(token_payload)
+
+        # GET /api/sdui/config
+        res = await self.client.get(
+            "/api/sdui/config",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        self.assertEqual(res.status_code, 200)
+        config = res.json()
+        self.assertEqual(config["username"], "10023456")
+        self.assertEqual(config["cfmsId"], "10023456")
+        self.assertEqual(config["name"], "Kishore")
+        self.assertEqual(config["display_name"], "Kishore")
+
+        # POST /ask
+        res_ask = await self.client.post(
+            "/ask",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"action": "query", "username": "user", "question": "test"}
+        )
+        self.assertEqual(res_ask.status_code, 200)
+        self.assertEqual(res_ask.json()["username"], "10023456")
+
+        # Check Admin Users
+        res_admin = await self.client.get("/api/admin/users?search=10023456")
+        self.assertEqual(res_admin.status_code, 200)
+        users = res_admin.json()
+        matching = [u for u in users if u["username"] == "10023456"]
+        self.assertEqual(len(matching), 1)
+        self.assertEqual(matching[0]["username"], "10023456")
+        self.assertEqual(matching[0]["cfmsId"], "10023456")
+        self.assertEqual(matching[0]["name"], "Kishore")
+        self.assertEqual(matching[0]["display_name"], "Kishore")
 
 
 if __name__ == "__main__":

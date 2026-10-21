@@ -1,0 +1,180 @@
+database: community360
+table: dim_facility_blood_bank
+department: community360
+description: Subtype dimension (1:1 with dim_facility) for blood banks and component separation facilities providing life-saving
+  blood supply across Andhra Pradesh.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_blood_bank
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_blood_bank`(\n    `canonical_facility_id` STRING,\n    `blood_bank_id`\
+  \ STRING,\n    `blood_bank_license_number` STRING,\n    `blood_bank_type` STRING,\n    `parent_hospital_key` STRING,\n \
+  \   `storage_capacity_units` DECIMAL(12,2),\n    `component_separation_available` BOOLEAN,\n    `blood_component_types`\
+  \ STRING,\n    `cold_storage_available` BOOLEAN,\n    `cold_storage_capacity_units` DECIMAL(12,2),\n    `testing_lab_available`\
+  \ BOOLEAN,\n    `mobile_collection_unit_available` BOOLEAN,\n    `apheresis_available` BOOLEAN,\n    `accreditation_code`\
+  \ STRING,\n    `emergency_service_available` BOOLEAN,\n    `operating_24x7_indicator` BOOLEAN,\n    `source_system` STRING,\n\
+  \    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-BLD-001
+- name: blood_bank_id
+  type: STRING
+  nullable: true
+  description: Blood Bank natural identifier
+  sample_values:
+  - BB-AP-010
+- name: blood_bank_license_number
+  type: STRING
+  nullable: true
+  description: Drug Control Administration license number
+  sample_values:
+  - LIC-BB-28-091
+- name: blood_bank_type
+  type: STRING
+  nullable: true
+  description: GOVT_HOSPITAL / RED_CROSS / TRUST / PRIVATE_HOSPITAL
+  sample_values:
+  - GOVT_HOSPITAL
+  - RED_CROSS
+- name: parent_hospital_key
+  type: STRING
+  nullable: true
+  description: Associated hospital canonical_facility_id if hospital-based
+  sample_values:
+  - FAC-HOS-001
+- name: storage_capacity_units
+  type: DECIMAL(12,2)
+  nullable: true
+  description: Total blood storage unit capacity
+  sample_values:
+  - 500.0
+  - 1200.0
+- name: component_separation_available
+  type: BOOLEAN
+  nullable: true
+  description: Component separation facility present flag
+  sample_values:
+  - true
+  - false
+- name: blood_component_types
+  type: STRING
+  nullable: true
+  description: Supported blood components (PRBC, FFP, PLATELETS, CRYOPRECIPITATE)
+  sample_values:
+  - PRBC,FFP,PLATELETS
+- name: cold_storage_available
+  type: BOOLEAN
+  nullable: true
+  description: Deep freezer/cold storage available flag
+  sample_values:
+  - true
+  - false
+- name: cold_storage_capacity_units
+  type: DECIMAL(12,2)
+  nullable: true
+  description: Cold storage capacity in units
+  sample_values:
+  - 800.0
+  - 2000.0
+- name: testing_lab_available
+  type: BOOLEAN
+  nullable: true
+  description: Testing laboratory available flag
+  sample_values:
+  - true
+  - false
+- name: mobile_collection_unit_available
+  type: BOOLEAN
+  nullable: true
+  description: Mobile blood donation van available flag
+  sample_values:
+  - true
+  - false
+- name: apheresis_available
+  type: BOOLEAN
+  nullable: true
+  description: Plateletpheresis/Apheresis machine available flag
+  sample_values:
+  - true
+  - false
+- name: accreditation_code
+  type: STRING
+  nullable: true
+  description: NABH accreditation code
+  sample_values:
+  - NABH-BB-2024
+- name: emergency_service_available
+  type: BOOLEAN
+  nullable: true
+  description: 24/7 Emergency blood issue available flag
+  sample_values:
+  - true
+  - false
+- name: operating_24x7_indicator
+  type: BOOLEAN
+  nullable: true
+  description: 24x7 continuous operation flag
+  sample_values:
+  - true
+  - false
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - E_RAKTAKOSH_AP
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility_blood_bank canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- community360.dim_facility_blood_bank parent_hospital_key relates to dim_facility_hospital.canonical_facility_id.
+- community360.dim_facility_blood_bank connects to fact_facility_access_blood_bank via canonical_facility_id.
+business_terms:
+- blood_bank
+- apheresis
+- components
+- e_raktakosh
+- platelets
+- storage_capacity
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_blood_bank with dim_facility on canonical_facility_id
+- find blood banks with apheresis_available = True and component_separation_available = True
+- aggregate total blood storage capacity by district

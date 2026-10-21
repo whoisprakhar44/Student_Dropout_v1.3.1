@@ -8,19 +8,24 @@ class AgentState(TypedDict):
     # Original user query
     user_query: str
 
+    # Username of requester for logging correlation
+    username: NotRequired[str | None]
+
+    # Active schema layer and department
+    layer: NotRequired[str | None]
+    department: NotRequired[str | None]
+
+
+    # Whether the user has permission to see PII columns in query results.
+    # Resolved once at request entry via RBAC check_user_privilege("pii_access").
+    # When False, PII columns are masked with "***" before the LLM summarizes.
+    pii_access: NotRequired[bool]
+
     # Context chunks returned by RAG MCP server
     retrieved_context: List[Dict[str, Any]]
 
     # Full conversation / tool-call message history
     messages: Annotated[List[AnyMessage], operator.add]
-
-    # Whether caller has permission to view unmasked PII data.
-    # Resolved once at request entry via RBAC check_user_privilege("pii_access").
-    # When False (default for all non-privileged users):
-    #   - execute_sql results are masked before being placed in state
-    #   - verifier & summarizer prompts receive masked tables
-    #   - final answer generation LLM never sees raw PII
-    pii_access: NotRequired[bool]
 
     # Tracks how many times the LLM has been invoked
     llm_calls: int
@@ -66,3 +71,6 @@ class AgentState(TypedDict):
 
     # List of source filenames cited in the document answer (for UI display)
     doc_sources: NotRequired[List[str] | None]
+
+    # True if input query has already passed content guardrail checks at the API gateway
+    guardrail_verified: NotRequired[bool]

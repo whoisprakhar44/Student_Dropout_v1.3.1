@@ -3,7 +3,7 @@ Schema Injection Pipeline
 =========================
 Modular, config-driven pipeline to:
   1. Read YAML schema files OR a JSONL few-shot file → extract embedding text
-  2. Generate embeddings (vLLM, OpenAI, or SentenceTransformers)
+  2. Generate embeddings (OpenAI, SentenceTransformers, or Ollama)
   3. Insert into vector DB (ChromaDB local OR Milvus server)
 
 Milvus uses two named partitions inside a single collection:
@@ -159,6 +159,9 @@ def load_yaml_schemas(yaml_dir: str) -> list[dict]:
         with open(fp, "r") as f:
             schema = yaml.safe_load(f)
 
+        if not isinstance(schema, dict) or ("table" not in schema and "columns" not in schema):
+            continue
+
         embedding_text = extract_embedding_text(schema)
         records.append({
             "schema":         schema,
@@ -179,11 +182,12 @@ class EmbeddingGenerator:
       provider: vllm                → vLLM embeddings API (port 8005)
       provider: openai              → OpenAI embeddings API
       provider: sentence_transformers → local HuggingFace model
+      provider: ollama              → local Ollama server
     """
 
     def __init__(self, cfg: dict):
-        self.provider   = os.getenv("EMBEDDING_PROVIDER") or cfg.get("provider", "vllm")
-        self.model      = os.getenv("VLLM_EMBEDDING_MODEL") if self.provider == "vllm" else cfg.get("model")
+        self.provider   = os.getenv("EMBEDDING_PROVIDER") or cfg["provider"]
+        self.model      = os.getenv("VLLM_EMBEDDING_MODEL") if self.provider == "vllm" else cfg["model"]
         self.batch_size = cfg.get("batch_size", 32)
         self._client    = None
 
@@ -203,6 +207,10 @@ class EmbeddingGenerator:
             from sentence_transformers import SentenceTransformer
             self._client = SentenceTransformer(self.model)
 
+        elif self.provider == "ollama":
+            base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+            self._ollama_url = cfg.get("ollama_url", f"{base_url}/api/embeddings")
+
         else:
             raise ValueError(f"Unsupported embedding provider: {self.provider}")
 
@@ -220,6 +228,18 @@ class EmbeddingGenerator:
                     input=batch,
                 )
                 batch_embeddings = [item.embedding for item in response.data]
+
+            elif self.provider == "ollama":
+                for text in batch:
+                    response = requests.post(
+                        self._ollama_url,
+                        json={"model": self.model, "prompt": text},
+                    )
+                    res_json = response.json()
+                    emb = res_json.get("embedding") or (res_json.get("embeddings", [[]])[0] if res_json.get("embeddings") else None)
+                    if not emb:
+                        raise RuntimeError(f"Ollama embedding request failed ({response.status_code}): {res_json}")
+                    batch_embeddings.append(emb)
 
             elif self.provider == "sentence_transformers":
                 batch_embeddings = self._client.encode(
@@ -287,16 +307,17 @@ class VectorDBClient:
     # ── Milvus ────────────────────────────────────────────────────────────────
 
     def _init_milvus(self, cfg: dict):
-        uri                   = cfg["uri"]
+        uri                   = os.getenv("MILVUS_URI") or cfg["uri"]
         self._collection_name = cfg.get("collection", "schema_chunks")
         dim                   = cfg.get("dim", 768)
         metric_type           = cfg.get("metric_type", "COSINE")
+        token                 = os.getenv("MILVUS_TOKEN", "")
 
         # ── Connect ──────────────────────────────────────────────────────────
         # MilvusClient(uri) works for both:
         #   "./milvus_schemas.db"  → Milvus Lite  (local .db file)
         #   "http://host:19530"    → Milvus Standalone / Distributed
-        self._client = MilvusClient(uri=uri)
+        self._client = MilvusClient(uri=uri, token=token)
 
         # ── Collection already exists → ensure both partitions exist ─────────
         if self._client.has_collection(self._collection_name):
@@ -370,8 +391,8 @@ class VectorDBClient:
         self._ensure_partitions()
 
     def _ensure_partitions(self):
-        """Idempotently create the two named partitions if they don't exist."""
-        for partition_name in (PARTITION_SCHEMA, PARTITION_FEW_SHOT):
+        """Idempotently create the named partitions if they don't exist."""
+        for partition_name in (PARTITION_SCHEMA, PARTITION_FEW_SHOT, "document_store"):
             if not self._client.has_partition(
                 collection_name=self._collection_name,
                 partition_name=partition_name,
@@ -380,6 +401,14 @@ class VectorDBClient:
                     collection_name=self._collection_name,
                     partition_name=partition_name,
                 )
+
+    def close(self):
+        """Cleanly close connection to avoid lingering locks on MilvusLite SQLite files."""
+        if self._client:
+            try:
+                self._client.close()
+            except Exception:
+                pass
 
     # ── Unified Insert ────────────────────────────────────────────────────────
 
@@ -435,6 +464,11 @@ class VectorDBClient:
             data=data,
         )
         print("Milvus insert result:", res)
+        # Flush to ensure WAL is written to SQLite before process exit
+        try:
+            self._client.flush(collection_name=self._collection_name)
+        except Exception:
+            pass  # flush is best-effort; not all MilvusLite versions support it
 
     # ── Query ─────────────────────────────────────────────────────────────────
 
@@ -522,14 +556,19 @@ def build_schema_records(
     """
     Combines YAML data + embeddings into insertable records for schema_store.
     Schema matches the original exactly — 7 fields + embedding.
-    Few-shot records will be built by a separate injector when those arrive.
+    Embeddings are L2-normalized so COSINE search behaves accurately in MilvusLite.
     """
+    import math
     records = []
     for yr, emb in zip(yaml_records, embeddings):
+        norm = math.sqrt(sum(x * x for x in emb))
+        if norm > 0:
+            emb = [x / norm for x in emb]
         schema = yr["schema"]
+        db_name = schema.get("department") or schema.get("database", "")
         record = {
             "id":             str(uuid.uuid4()),
-            "database_name":  schema.get("database", ""),
+            "database_name":  db_name,
             "table_name":     schema.get("table", ""),
             "embedding_text": yr["embedding_text"],
             "raw_ddl":        schema.get("raw_ddl", ""),
@@ -544,16 +583,70 @@ def build_schema_records(
 #  MAIN PIPELINE
 # ─────────────────────────────────────────────────────────────────────────────
 
-def run_pipeline(config_path: str, yaml_dir_override: str | None = None):
+def _safe_delete_partition_records(client, collection_name: str, partition_name: str, department: str | None, logger: logging.Logger):
+    """
+    Safely delete records from a specific partition.
+    In MilvusLite, a generic scalar filter in delete() can delete records across
+    the entire collection regardless of partition_name.
+    Querying the partition specifically for IDs first and deleting by exact IDs
+    ensures sibling partitions sharing the same database_name are NOT touched.
+    """
+    try:
+        if not client.has_partition(collection_name=collection_name, partition_name=partition_name):
+            client.create_partition(collection_name=collection_name, partition_name=partition_name)
+            return
+
+        try:
+            client.load_collection(collection_name)
+        except Exception:
+            pass
+
+        filt = f'database_name == "{department}"' if department else 'id != ""'
+        existing = client.query(
+            collection_name=collection_name,
+            partition_names=[partition_name],
+            filter=filt,
+            output_fields=["id"],
+            limit=10000,
+        )
+        if existing:
+            ids = [f'"{r["id"]}"' for r in existing if "id" in r]
+            for i in range(0, len(ids), 100):
+                chunk = ids[i:i + 100]
+                client.delete(
+                    collection_name=collection_name,
+                    filter=f"id in [{','.join(chunk)}]",
+                )
+            logger.info(f"Safely cleared {len(ids)} record(s) matching '{filt}' from partition '{partition_name}'")
+    except Exception as e:
+        logger.warning(f"Could not safely clear partition '{partition_name}' records: {e}")
+
+
+def run_pipeline(config_path: str, yaml_dir_override: str | None = None, department: str | None = None):
     cfg    = load_config(config_path)
     logger = get_logger(cfg.get("logging", {}).get("level", "INFO"))
 
-    yaml_dir = yaml_dir_override or cfg.get("yaml_dir", "./schema_yamls")
+    if department and not yaml_dir_override:
+        candidates = [
+            f"./schema/{department}/tables",
+            f"./schema/{department}",
+            f"./schema/curated_datamodels/tables/{department}",
+        ]
+        yaml_dir = next((c for c in candidates if os.path.isdir(c)), f"./schema/{department}")
+    else:
+        yaml_dir = yaml_dir_override or cfg.get("yaml_dir", "./schema_yamls")
 
     # Step 1 — Load YAMLs
     logger.info(f"Loading YAML schemas from: {yaml_dir}")
-    yaml_records = load_yaml_schemas(yaml_dir)
+    try:
+        yaml_records = load_yaml_schemas(yaml_dir)
+    except FileNotFoundError as e:
+        logger.warning(f"No YAML schemas found in {yaml_dir}: {e}")
+        return []
+
     logger.info(f"Loaded {len(yaml_records)} schema YAML(s)")
+    if not yaml_records:
+        return []
 
     # Step 2 — Generate embeddings
     logger.info(
@@ -569,15 +662,22 @@ def run_pipeline(config_path: str, yaml_dir_override: str | None = None):
     logger.info(f"Connecting to vector DB: {cfg['vector_db']['provider']}")
     vdb = VectorDBClient(cfg["vector_db"])
 
+    # If department is specified, clear only that department's prior records from schema_store
+    if vdb.provider == "milvus" and department:
+        _safe_delete_partition_records(vdb._client, vdb._collection_name, PARTITION_SCHEMA, department, logger)
+
     # Step 4 — Build and insert into schema_store partition
     records = build_schema_records(yaml_records, embeddings)
     vdb.insert(records, partition=PARTITION_SCHEMA)
+    if vdb.provider == "milvus":
+        vdb._client.load_collection(vdb._collection_name)
     logger.info(
         f"Inserted {len(records)} record(s) into "
         f"partition '{PARTITION_SCHEMA}'"
     )
-
+    vdb.close()
     return records
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -587,7 +687,7 @@ def run_pipeline(config_path: str, yaml_dir_override: str | None = None):
 import json
 
 
-def load_fewshot_records(jsonl_path: str) -> list[dict]:
+def load_fewshot_records(jsonl_path: str, department: str | None = None) -> list[dict]:
     """
     Reads the JSONL few-shot file.
     Each line must contain at minimum: id, question, sql.
@@ -636,11 +736,12 @@ def load_fewshot_records(jsonl_path: str) -> list[dict]:
 
             raw_ddl = "\n".join(payload_lines)
 
+            dept = row.get("department") or department or row.get("use_case", "") or "ap_citizen360"
             records.append({
                 "source_id":      row.get("id", ""),
                 "embedding_text": embedding_text,
                 "raw_ddl":        raw_ddl,
-                "database_name":  row.get("use_case", ""),
+                "database_name":  dept,
                 "table_name":     row.get("intent", ""),
                 "source_file":    jsonl_path,
             })
@@ -685,7 +786,7 @@ def build_fewshot_records(
     return records
 
 
-def run_fewshot_pipeline(config_path: str, jsonl_path: str):
+def run_fewshot_pipeline(config_path: str, jsonl_path: str, department: str | None = None):
     """
     Injects few-shot NL→SQL pairs from a JSONL file into the
     few_shot_store partition of the same Milvus collection.
@@ -693,13 +794,23 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str):
     Args:
         config_path: Path to config.yaml (same file used for schema pipeline).
         jsonl_path:  Path to the .jsonl few-shot file.
+        department:  Optional department name to tag/scope few-shot records (e.g. 'pension').
     """
     cfg    = load_config(config_path)
     logger = get_logger(cfg.get("logging", {}).get("level", "INFO"))
 
+    # Infer department if not explicitly given
+    target_dept = department
+    if not target_dept:
+        base_name = Path(jsonl_path).stem.lower()
+        if "pension" in base_name:
+            target_dept = "pension"
+        elif "citizen" in base_name or base_name in ("new_fewshots", "fewshots"):
+            target_dept = "ap_citizen360"
+
     # Step 1 — Load JSONL
-    logger.info(f"Loading few-shots from: {jsonl_path}")
-    raw_records = load_fewshot_records(jsonl_path)
+    logger.info(f"Loading few-shots from: {jsonl_path} (department={target_dept or 'all'})")
+    raw_records = load_fewshot_records(jsonl_path, department=target_dept)
     logger.info(f"Loaded {len(raw_records)} few-shot record(s)")
 
     # Step 2 — Embed the NL questions
@@ -716,25 +827,9 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str):
     logger.info(f"Connecting to vector DB: {cfg['vector_db']['provider']}")
     vdb = VectorDBClient(cfg["vector_db"])
 
-    # Clear old few-shot records — use delete-by-filter instead of drop+recreate.
-    # MilvusLite bug: dropping and recreating a partition causes the COSINE index
-    # to stop working (all search scores return 0.0). Deleting records preserves
-    # the partition and its index structure.
+    # Clear old few-shot records — if department given, clear only that department's records
     if vdb.provider == "milvus":
-        try:
-            if vdb._client.has_partition(collection_name=vdb._collection_name, partition_name=PARTITION_FEW_SHOT):
-                # Delete all existing records in the partition
-                vdb._client.delete(
-                    collection_name=vdb._collection_name,
-                    partition_name=PARTITION_FEW_SHOT,
-                    filter='id != ""',
-                )
-                logger.info(f"Cleared existing records from partition '{PARTITION_FEW_SHOT}'")
-            else:
-                vdb._client.create_partition(collection_name=vdb._collection_name, partition_name=PARTITION_FEW_SHOT)
-                logger.info(f"Created partition '{PARTITION_FEW_SHOT}'")
-        except Exception as e:
-            logger.warning(f"Partition reset warning: {e}")
+        _safe_delete_partition_records(vdb._client, vdb._collection_name, PARTITION_FEW_SHOT, target_dept, logger)
 
     # Step 4 — Build and insert into few_shot_store partition
     records = build_fewshot_records(raw_records, embeddings)
@@ -745,7 +840,7 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str):
         f"Inserted {len(records)} record(s) into "
         f"partition '{PARTITION_FEW_SHOT}'"
     )
-
+    vdb.close()
     return records
 
 
@@ -760,9 +855,12 @@ if __name__ == "__main__":
                         help="Override yaml_dir from config (schema pipeline)")
     parser.add_argument("--fewshots", default=None,
                         help="Path to .jsonl few-shot file — runs the few-shot pipeline instead")
+    parser.add_argument("--department", default=None,
+                        help="Department name (e.g. 'ap_citizen360', 'pension') to scope schema or fewshots")
     args = parser.parse_args()
 
     if args.fewshots:
-        run_fewshot_pipeline(args.config, args.fewshots)
+        run_fewshot_pipeline(args.config, args.fewshots, department=args.department)
     else:
-        run_pipeline(args.config, args.yaml_dir)
+        run_pipeline(args.config, args.yaml_dir, department=args.department)
+

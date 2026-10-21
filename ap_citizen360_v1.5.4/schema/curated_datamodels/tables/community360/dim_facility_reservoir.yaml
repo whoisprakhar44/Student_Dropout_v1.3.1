@@ -1,0 +1,177 @@
+database: community360
+table: dim_facility_reservoir
+department: community360
+description: Subtype dimension (1:1 with dim_facility) representing drinking water reservoirs, surface water sources, overhead
+  tanks, and piped water supply infrastructure.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_reservoir
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_reservoir`(\n    `canonical_facility_id` STRING,\n    `reservoir_code`\
+  \ STRING,\n    `source_type_code` BIGINT,\n    `subsource_type_code` BIGINT,\n    `source_type_name` STRING,\n    `sub_source_type_name`\
+  \ STRING,\n    `habitation_code` STRING,\n    `population_benefited` BIGINT,\n    `water_quality` STRING,\n    `yield_lpd`\
+  \ STRING,\n    `source_condition` STRING,\n    `source_status` STRING,\n    `safe_lpd` BIGINT,\n    `unsafe_lpd` BIGINT,\n\
+  \    `latitude` DOUBLE,\n    `longitude` DOUBLE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n\
+  \    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-RES-001
+- name: reservoir_code
+  type: STRING
+  nullable: true
+  description: Natural reservoir or water source code
+  sample_values:
+  - RES-RWS-01
+- name: source_type_code
+  type: BIGINT
+  nullable: true
+  description: Source type numeric code
+  sample_values:
+  - 1
+  - 2
+- name: subsource_type_code
+  type: BIGINT
+  nullable: true
+  description: Sub-source type numeric code
+  sample_values:
+  - 101
+  - 102
+- name: source_type_name
+  type: STRING
+  nullable: true
+  description: SURFACE / GROUND / OVERHEAD_TANK / GLSR / BOREWELL
+  sample_values:
+  - SURFACE
+  - OVERHEAD_TANK
+- name: sub_source_type_name
+  type: STRING
+  nullable: true
+  description: RIVER / CANAL / RESERVOIR / OPEN_WELL
+  sample_values:
+  - CANAL
+  - RESERVOIR
+- name: habitation_code
+  type: STRING
+  nullable: true
+  description: LGD / RWS habitation code served
+  sample_values:
+  - '281301001'
+- name: population_benefited
+  type: BIGINT
+  nullable: true
+  description: Count of citizens benefiting from this water source
+  sample_values:
+  - 4500
+  - 12000
+- name: water_quality
+  type: STRING
+  nullable: true
+  description: POTABLE / NON_POTABLE / SALINE / FLUORIDE_AFFECTED
+  sample_values:
+  - POTABLE
+- name: yield_lpd
+  type: STRING
+  nullable: true
+  description: Yield in litres per day (LPD)
+  sample_values:
+  - '500000'
+- name: source_condition
+  type: STRING
+  nullable: true
+  description: GOOD / REPAIRABLE / DEFIBRILLATING / ABANDONED
+  sample_values:
+  - GOOD
+- name: source_status
+  type: STRING
+  nullable: true
+  description: FUNCTIONAL / NON_FUNCTIONAL / SEASONAL
+  sample_values:
+  - FUNCTIONAL
+- name: safe_lpd
+  type: BIGINT
+  nullable: true
+  description: Safe drinking water volume in litres per day
+  sample_values:
+  - 450000
+  - 1100000
+- name: unsafe_lpd
+  type: BIGINT
+  nullable: true
+  description: Unsafe/brackish water volume in litres per day
+  sample_values:
+  - 0
+  - 50000
+- name: latitude
+  type: DOUBLE
+  nullable: true
+  description: Latitude
+  sample_values:
+  - 17.8102
+  - 17.92
+- name: longitude
+  type: DOUBLE
+  nullable: true
+  description: Longitude
+  sample_values:
+  - 83.3501
+  - 83.421
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - RWS_WATER_PORTAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- community360.dim_facility_reservoir canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- community360.dim_facility_reservoir connects to fact_facility_service_reservoir via scheme expenditure.
+business_terms:
+- reservoir
+- drinking_water
+- rws
+- yield_lpd
+- water_quality
+- safe_lpd
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_reservoir with dim_facility on canonical_facility_id
+- aggregate total safe_lpd water capacity by district and mandal
+- filter reservoirs with source_status = 'FUNCTIONAL' and water_quality = 'POTABLE'

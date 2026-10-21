@@ -1,0 +1,154 @@
+database: community360
+table: dim_facility_type
+department: community360
+description: Reference taxonomy of community facility types governing classification, ownership, service norms, and owning
+  departments.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/community360/dim_facility_type
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `community360`.`dim_facility_type`(\n    `facility_type_id` INT,\n    `type_code` STRING,\n\
+  \    `type_name` STRING,\n    `type_category` STRING,\n    `sector` STRING,\n    `parent_type_id` INT,\n    `subtype_table`\
+  \ STRING,\n    `governing_department` STRING,\n    `service_norm_radius_km` DECIMAL(6,2),\n    `description` STRING,\n \
+  \   `is_active` BOOLEAN,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts`\
+  \ TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: facility_type_id
+  type: INT
+  nullable: false
+  description: PK — surrogate type key
+  sample_values:
+  - 1
+  - 2
+  - 3
+- name: type_code
+  type: STRING
+  nullable: true
+  description: 'Short code: SCHOOL, HOSPITAL, PARK, SHOP, WORSHIP, GOVT_OFFICE, AWC, PHC, RBK'
+  sample_values:
+  - SCHOOL
+  - HOSPITAL
+  - PHC
+- name: type_name
+  type: STRING
+  nullable: true
+  description: Human-readable facility type name
+  sample_values:
+  - Primary Health Centre
+  - Government School
+  - Anganwadi Centre
+- name: type_category
+  type: STRING
+  nullable: true
+  description: 'Category: EDUCATION, HEALTH, RECREATION, COMMERCE, RELIGIOUS, ADMIN, WELFARE'
+  sample_values:
+  - HEALTH
+  - EDUCATION
+  - WELFARE
+- name: sector
+  type: STRING
+  nullable: true
+  description: PUBLIC / PRIVATE / MIXED
+  sample_values:
+  - PUBLIC
+  - PRIVATE
+- name: parent_type_id
+  type: INT
+  nullable: true
+  description: FK self -> dim_facility_type (hierarchy), NULL if top level
+  sample_values:
+  - null
+  - 1
+  - 2
+- name: subtype_table
+  type: STRING
+  nullable: true
+  description: Name of the 1:1 subtype dimension holding specific attributes
+  sample_values:
+  - dim_facility_school
+  - dim_facility_hospital
+- name: governing_department
+  type: STRING
+  nullable: true
+  description: Owning department (School Education, HM&FW, MA&UD, Endowments, etc.)
+  sample_values:
+  - HM&FW
+  - School Education
+- name: service_norm_radius_km
+  type: DECIMAL(6,2)
+  nullable: true
+  description: 'Planning norm: max distance a citizen should travel to this facility type'
+  sample_values:
+  - 2.0
+  - 5.0
+  - 10.0
+- name: description
+  type: STRING
+  nullable: true
+  description: Detailed description of facility type
+  sample_values:
+  - Primary healthcare facility
+  - State run school
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Active status flag
+  sample_values:
+  - true
+  - false
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system name
+  sample_values:
+  - AP_PORTAL
+  - DEPT_REGISTRY
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Data pipeline batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when record was loaded
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when record was last updated
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+  - RETIRED
+primary_key:
+- facility_type_id
+relationships:
+- community360.dim_facility_type is referenced by community360.dim_facility via facility_type_id.
+- community360.dim_facility_type parent_type_id references dim_facility_type.facility_type_id.
+- community360.dim_facility_type is referenced by fact tables via facility_type_id.
+business_terms:
+- facility_type
+- taxonomy
+- category
+- service_norm
+- dimension
+- Iceberg
+common_operations:
+- filter facility types by type_category or governing_department
+- join dim_facility with dim_facility_type on facility_type_id

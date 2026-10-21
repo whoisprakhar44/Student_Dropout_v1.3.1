@@ -1617,10 +1617,10 @@
           if (usersList.length > 0) {
             assignedUsersHtml += `<div style="display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; padding-right: 4px;">`;
             usersList.forEach(u => {
-              const uDisplayName = escapeHtml(u.preferred_username || u.username);
+              const uDisplayName = escapeHtml(u.name || u.display_name || u.preferred_username || u.username);
               const uDept = escapeHtml(u.department || '');
               const uRole = escapeHtml(u.token_role || '');
-              const uCfms = escapeHtml(u.cfms_id || '');
+              const uCfms = escapeHtml(u.cfmsId || u.cfms_id || '');
 
               if (isDefaultRole) {
                 // Little fadeout tint for unassigned default role users
@@ -2150,14 +2150,16 @@
           });
           effChips += '</div>';
 
+          const rowDisplayName = escapeHtml(user.name || user.display_name || user.preferred_username || user.username);
+          const rowCfms = escapeHtml(user.cfmsId || user.cfms_id || user.username);
           tr.innerHTML = `
             <td>
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span style="font-weight: 700; color: var(--text-color); font-size: 13.5px; font-family: monospace;">@${escapeHtml(user.preferred_username || user.username)}</span>
-                ${user.preferred_username && user.preferred_username !== user.username ? `<span class="badge badge-secondary" style="font-size: 10px;" title="Original User ID">ID: ${escapeHtml(user.username)}</span>` : ''}
+                <span style="font-weight: 700; color: var(--text-color); font-size: 13.5px; font-family: monospace;">@${rowDisplayName}</span>
+                ${rowCfms && rowCfms !== rowDisplayName ? `<span class="badge badge-secondary" style="font-size: 10px;" title="CFMS / Unique ID">ID: ${rowCfms}</span>` : ''}
               </div>
-              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(user.display_name || user.email || 'SSO User')}</div>
-              ${user.cfms_id ? `<div style="font-size: 10.5px; color: var(--ap-gold-accent); margin-top: 2px; font-family: monospace;">CFMS ID: ${escapeHtml(user.cfms_id)}</div>` : ''}
+              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(user.email || 'SSO User')}</div>
+              ${user.cfms_id || user.cfmsId ? `<div style="font-size: 10.5px; color: var(--ap-gold-accent); margin-top: 2px; font-family: monospace;">CFMS ID: ${escapeHtml(user.cfmsId || user.cfms_id)}</div>` : ''}
             </td>
             <td>${propsHtml}</td>
             <td>

@@ -15,17 +15,37 @@ FULL_SCHEMA_YAML = DATABASE_DIR / "full_schema.yaml"
 DATABASE_META_YAML = DATABASE_DIR / "database.yaml"
 
 
-def list_table_yaml_files() -> list[Path]:
+def list_table_yaml_files(department: str | None = None) -> list[Path]:
+    if department:
+        # Check parallel directory up at schema/<department>/tables or schema/<department>
+        dept_paths = [
+            SCHEMA_ROOT / department / "tables",
+            SCHEMA_ROOT / department,
+            TABLES_DIR / department,
+        ]
+        for d in dept_paths:
+            if d.is_dir():
+                found = sorted(d.rglob("*.yaml"))
+                if found:
+                    return found
+        return []
     if not TABLES_DIR.is_dir():
         return []
-    return sorted(TABLES_DIR.rglob("*.yaml"))
+    files = sorted(TABLES_DIR.rglob("*.yaml"))
+    pension_dir = SCHEMA_ROOT / "pension"
+    if pension_dir.is_dir():
+        files.extend(sorted(pension_dir.rglob("*.yaml")))
+    return files
 
 
-def ensure_table_yaml_files() -> list[Path]:
+def ensure_table_yaml_files(department: str | None = None) -> list[Path]:
     """Return per-table YAMLs, splitting full_schema.yaml if tables/ is empty."""
-    existing = list_table_yaml_files()
+    existing = list_table_yaml_files(department=department)
     if existing:
         return existing
+    if department and department != "ap_citizen360":
+        # Specific department has no files yet
+        return []
     if not FULL_SCHEMA_YAML.is_file():
         raise FileNotFoundError(
             f"No table YAMLs in {TABLES_DIR} and missing {FULL_SCHEMA_YAML}"
@@ -33,3 +53,4 @@ def ensure_table_yaml_files() -> list[Path]:
     from schema.split_tables import split_from_full
 
     return split_from_full()
+
