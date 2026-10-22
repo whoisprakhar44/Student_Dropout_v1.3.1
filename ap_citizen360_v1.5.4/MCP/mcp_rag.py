@@ -452,11 +452,11 @@ def get_column_values(table: str, column: str) -> str:
     import yaml
     from pathlib import Path
     
-    # Locate the YAML file for this table
-    yaml_dir = Path(__file__).parent.parent / "schema" / "curated_datamodels" / "tables"
-    # The table might be passed as ap_citizen360.dim_student or just dim_student
-    table_name = table.split(".")[-1]
-    yaml_files = list(yaml_dir.rglob(f"{table_name}.yaml"))
+    # Locate the YAML file for this table (scans Citizen, Community, and Pension)
+    yaml_dir = Path(__file__).parent.parent / "schema"
+    # The table might be passed as ap_citizen360.dim_student, pensionap_mdf_schema.monthly_additions, or just monthly_additions
+    table_name = table.split(".")[-1].lower()
+    yaml_files = [f for f in yaml_dir.rglob("*.yaml") if f.stem.lower() == table_name]
     
     if not yaml_files:
         return f"Could not find schema definition for table '{table}'."
