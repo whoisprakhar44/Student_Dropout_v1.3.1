@@ -62,7 +62,12 @@ PARTITION_DOCS = "document_store"
 class Embedder:
     def __init__(self, cfg):
         self.provider = os.getenv("EMBEDDING_PROVIDER") or cfg["embedding"].get("provider", "vllm")
-        self.model = os.getenv("VLLM_EMBEDDING_MODEL") if self.provider == "vllm" else cfg["embedding"]["model"]
+        if self.provider == "vllm":
+            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg["embedding"]["model"]
+        elif self.provider == "ollama":
+            self.model = os.getenv("OLLAMA_EMBEDDING_MODEL") or cfg["embedding"]["model"]
+        else:
+            self.model = cfg["embedding"]["model"]
 
         if self.provider == "vllm":
             from openai import OpenAI
@@ -99,7 +104,10 @@ class Embedder:
                 self.url,
                 json={"model": self.model, "prompt": text}
             )
-            return res.json()["embedding"]
+            emb = res.json()["embedding"]
+            import math
+            norm = math.sqrt(sum(x * x for x in emb))
+            return [x / norm for x in emb] if norm > 0 else emb
 
 
 # =========================
@@ -168,8 +176,10 @@ class VectorDB:
                 "search_params": {"metric_type": "COSINE"},
                 "partition_names": ["schema_store"],
             }
-            if department in ("ap_citizen360", "community360", "curated_datamodels", "combined", None):
-                schema_kwargs["filter"] = 'database_name in ["ap_citizen360", "community360"]'
+            if department in ("ap_citizen360", "community360", "ap_community360", "curated_datamodels", "combined", "curated", None):
+                schema_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+            elif department in ("pension", "pensionap_mdf_schema"):
+                schema_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
             elif department and department != "all":
                 schema_kwargs["filter"] = f'database_name == "{department}"'
 
@@ -200,8 +210,10 @@ class VectorDB:
                     "search_params": {"metric_type": "COSINE"},
                     "partition_names": ["few_shot_store"],
                 }
-                if department in ("ap_citizen360", "community360", "curated_datamodels", "combined", None):
-                    fewshot_kwargs["filter"] = 'database_name in ["ap_citizen360", "community360"]'
+                if department in ("ap_citizen360", "community360", "ap_community360", "curated_datamodels", "combined", "curated", None):
+                    fewshot_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+                elif department in ("pension", "pensionap_mdf_schema"):
+                    fewshot_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
                 elif department and department != "all":
                     fewshot_kwargs["filter"] = f'database_name == "{department}"'
 
@@ -640,12 +652,18 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
                 dept_norm = "ap_citizen360"
             elif d in ("pension", "pensionap_mdf_schema"):
                 dept_norm = "pension"
-            elif d not in ("all", "combined", "*"):
+            elif d in ("curated", "combined"):
+                dept_norm = "curated"
+            elif d not in ("all", "*"):
                 dept_norm = department
 
-        if dept_norm == "pension":
+        if dept_norm == "ap_community360":
+            search_kwargs["filter"] = 'database_name in ["ap_community360", "community360"]'
+        elif dept_norm == "pension":
             search_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
-        elif dept_norm:
+        elif dept_norm in ("curated", "combined", None):
+            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+        elif dept_norm and dept_norm != "all":
             search_kwargs["filter"] = f'database_name == "{dept_norm}"'
         else:
             search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360", "pension", "pensionap_mdf_schema"]'

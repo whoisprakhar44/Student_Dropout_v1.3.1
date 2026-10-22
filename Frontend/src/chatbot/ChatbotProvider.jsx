@@ -31,33 +31,6 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     return chatStorage.getActiveDepartment() || DEFAULT_DEPARTMENT;
   });
 
-  const setActiveDepartment = useCallback((dept) => {
-    if (!dept) return;
-    setActiveDepartmentState(dept);
-    chatStorage.saveActiveDepartment(dept);
-
-    // Switch active session to matching department if in schema mode
-    if (activeLayer === CHAT_LAYERS.SCHEMA) {
-      const matchingDeptSessions = sessions.filter(s => {
-        const sLayer = s.layer || CHAT_LAYERS.CURATED;
-        const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
-        if (!isSchema) return false;
-        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
-        return sDept === dept;
-      });
-
-      if (matchingDeptSessions.length > 0) {
-        setActiveSessionId(matchingDeptSessions[0].id);
-        chatStorage.saveActiveSessionId(matchingDeptSessions[0].id, activeLayer);
-      } else {
-        const fresh = createSessionObject([], activeLayer, dept);
-        setSessions(prev => [fresh, ...prev]);
-        setActiveSessionId(fresh.id);
-        chatStorage.saveActiveSessionId(fresh.id, activeLayer);
-      }
-    }
-  }, [activeLayer, sessions, createSessionObject]);
-
   // SDUI Privileges state (includes table export, copy permissions, copy protection, devtools protection)
   const [sduiPrivileges, setSduiPrivilegesState] = useState(() => {
     const privs = chatStorage.getSduiPrivileges();
@@ -629,6 +602,34 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       }
     } catch (err) {
       console.warn(`Failed to fetch chat history for layer ${newLayer}:`, err);
+    }
+  }, [activeLayer, sessions, createSessionObject]);
+
+  // Department Switcher Handler
+  const setActiveDepartment = useCallback((dept) => {
+    if (!dept) return;
+    setActiveDepartmentState(dept);
+    chatStorage.saveActiveDepartment(dept);
+
+    // Switch active session to matching department if in schema mode
+    if (activeLayer === CHAT_LAYERS.SCHEMA) {
+      const matchingDeptSessions = sessions.filter(s => {
+        const sLayer = s.layer || CHAT_LAYERS.CURATED;
+        const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
+        if (!isSchema) return false;
+        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        return sDept === dept;
+      });
+
+      if (matchingDeptSessions.length > 0) {
+        setActiveSessionId(matchingDeptSessions[0].id);
+        chatStorage.saveActiveSessionId(matchingDeptSessions[0].id, activeLayer);
+      } else {
+        const fresh = createSessionObject([], activeLayer, dept);
+        setSessions(prev => [fresh, ...prev]);
+        setActiveSessionId(fresh.id);
+        chatStorage.saveActiveSessionId(fresh.id, activeLayer);
+      }
     }
   }, [activeLayer, sessions, createSessionObject]);
 

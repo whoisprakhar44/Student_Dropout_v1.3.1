@@ -62,7 +62,12 @@ PARTITION_DOCS = "document_store"
 class Embedder:
     def __init__(self, cfg):
         self.provider = os.getenv("EMBEDDING_PROVIDER") or cfg["embedding"].get("provider", "vllm")
-        self.model = os.getenv("VLLM_EMBEDDING_MODEL") if self.provider == "vllm" else cfg["embedding"]["model"]
+        if self.provider == "vllm":
+            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg["embedding"]["model"]
+        elif self.provider == "ollama":
+            self.model = os.getenv("OLLAMA_EMBEDDING_MODEL") or cfg["embedding"]["model"]
+        else:
+            self.model = cfg["embedding"]["model"]
 
         if self.provider == "vllm":
             from openai import OpenAI
@@ -80,6 +85,12 @@ class Embedder:
             from sentence_transformers import SentenceTransformer
             self.client = SentenceTransformer(self.model)
 
+        elif self.provider == "ollama":
+            import requests
+            self.requests = requests
+            base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+            self.url = cfg["embedding"].get("ollama_url", f"{base_url}/api/embeddings")
+
     def embed(self, text: str):
         if self.provider in ("vllm", "openai"):
             res = self.client.embeddings.create(model=self.model, input=[text])
@@ -87,6 +98,16 @@ class Embedder:
 
         if self.provider == "sentence_transformers":
             return self.client.encode([text])[0].tolist()
+
+        if self.provider == "ollama":
+            res = self.requests.post(
+                self.url,
+                json={"model": self.model, "prompt": text}
+            )
+            emb = res.json()["embedding"]
+            import math
+            norm = math.sqrt(sum(x * x for x in emb))
+            return [x / norm for x in emb] if norm > 0 else emb
 
         raise ValueError(f"Unsupported embedding provider: {self.provider}")
 
@@ -108,19 +129,22 @@ class VectorDB:
             )
 
         elif self.provider == "milvus":
+            _uri = os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
+            _token = os.getenv("MILVUS_TOKEN", "")
+            if _uri and not _uri.startswith(("http://", "https://")):
+                os.environ.pop("MILVUS_URI", None)
             from pymilvus import MilvusClient
-            _uri = cfg["vector_db"]["milvus"]["uri"]
             if not _uri.startswith(("http://", "https://")) and not os.path.isabs(_uri):
-                # Resolve relative to project root (ap_citizen360_v1.5.2) which is parent of MCP
+                # Resolve relative to project root which is parent of MCP
                 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                 _uri = os.path.join(project_root, _uri)
-            self.client = MilvusClient(uri=_uri)
+            self.client = MilvusClient(uri=_uri, token=_token) if _token else MilvusClient(uri=_uri)
             self.collection = cfg["vector_db"]["milvus"]["collection"]
             self.client.load_collection(self.collection)
         else:
             raise ValueError(f"Unsupported vector_db provider: {self.provider}")
 
-    def search(self, embedding, top_k: int):
+    def search(self, embedding, top_k: int, department: str | None = None):
         if self.provider == "chromadb":
             res = self.col.query(
                 query_embeddings=[embedding],
@@ -149,36 +173,56 @@ class VectorDB:
             n_schema  = max(1, top_k - n_fewshot)
 
             # ── Search schema_store (actual DDL) ─────────────────────────────
-            schema_res = self.client.search(
-                collection_name=self.collection,
-                data=[embedding],
-                limit=n_schema,
-                output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
-                search_params={"metric_type": "COSINE"},
-                partition_names=["schema_store"],
-            )
-            schema_hits = [
-                {
-                    "database_name": hit["entity"]["database_name"],
-                    "table_name":    hit["entity"]["table_name"],
-                    "raw_ddl":       hit["entity"]["raw_ddl"],
-                    "embedding_text":hit["entity"]["embedding_text"],
-                    "score":         hit["distance"],
-                    "chunk_type":    "schema_ddl",
-                }
-                for hit in schema_res[0]
-            ]
+            schema_kwargs = {
+                "collection_name": self.collection,
+                "data": [embedding],
+                "limit": n_schema,
+                "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
+                "search_params": {"metric_type": "COSINE"},
+                "partition_names": ["schema_store"],
+            }
+            if department in ("ap_citizen360", "community360", "ap_community360", "curated_datamodels", "combined", "curated", None):
+                schema_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+            elif department in ("pension", "pensionap_mdf_schema"):
+                schema_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
+            elif department and department != "all":
+                schema_kwargs["filter"] = f'database_name == "{department}"'
+
+            try:
+                schema_res = self.client.search(**schema_kwargs)
+                schema_hits = [
+                    {
+                        "database_name": hit["entity"]["database_name"],
+                        "table_name":    hit["entity"]["table_name"],
+                        "raw_ddl":       hit["entity"]["raw_ddl"],
+                        "embedding_text":hit["entity"]["embedding_text"],
+                        "score":         hit["distance"],
+                        "chunk_type":    "schema_ddl",
+                    }
+                    for hit in (schema_res[0] if schema_res else [])
+                ]
+            except Exception as e:
+                logger.error(f"Error searching schema_store (dept={department}): {e}")
+                schema_hits = []
 
             # ── Search few_shot_store (SQL examples) ─────────────────────────
             try:
-                fewshot_res = self.client.search(
-                    collection_name=self.collection,
-                    data=[embedding],
-                    limit=n_fewshot,
-                    output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
-                    search_params={"metric_type": "COSINE"},
-                    partition_names=["few_shot_store"],
-                )
+                fewshot_kwargs = {
+                    "collection_name": self.collection,
+                    "data": [embedding],
+                    "limit": n_fewshot,
+                    "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
+                    "search_params": {"metric_type": "COSINE"},
+                    "partition_names": ["few_shot_store"],
+                }
+                if department in ("ap_citizen360", "community360", "ap_community360", "curated_datamodels", "combined", "curated", None):
+                    fewshot_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+                elif department in ("pension", "pensionap_mdf_schema"):
+                    fewshot_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
+                elif department and department != "all":
+                    fewshot_kwargs["filter"] = f'database_name == "{department}"'
+
+                fewshot_res = self.client.search(**fewshot_kwargs)
                 fewshot_hits = [
                     {
                         "database_name": hit["entity"]["database_name"],
@@ -188,7 +232,7 @@ class VectorDB:
                         "score":         hit["distance"],
                         "chunk_type":    "few_shot_example",
                     }
-                    for hit in fewshot_res[0]
+                    for hit in (fewshot_res[0] if fewshot_res else [])
                 ]
             except Exception as e:
                 import traceback
@@ -342,10 +386,10 @@ mcp = FastMCP("schema-retrieval")
 # MCP TOOL
 # =========================
 @mcp.tool()
-def retrive_schema_rag(query: str, top_k: int = 15):
-    logger.info(f"Query: {query}")
+def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = None):
+    logger.info(f"Query: {query} (department={department})")
     emb = embedder.embed(query)
-    results = vector_db.search(emb, top_k)
+    results = vector_db.search(emb, top_k, department=department)
     results = dedupe(results)
     results = threshold(results)
     results = exclude_facts(results)
@@ -597,12 +641,18 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
                 dept_norm = "ap_citizen360"
             elif d in ("pension", "pensionap_mdf_schema"):
                 dept_norm = "pension"
-            elif d not in ("all", "combined", "*"):
+            elif d in ("curated", "combined"):
+                dept_norm = "curated"
+            elif d not in ("all", "*"):
                 dept_norm = department
 
-        if dept_norm == "pension":
+        if dept_norm == "ap_community360":
+            search_kwargs["filter"] = 'database_name in ["ap_community360", "community360"]'
+        elif dept_norm == "pension":
             search_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
-        elif dept_norm:
+        elif dept_norm in ("curated", "combined", None):
+            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+        elif dept_norm and dept_norm != "all":
             search_kwargs["filter"] = f'database_name == "{dept_norm}"'
         else:
             search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360", "pension", "pensionap_mdf_schema"]'

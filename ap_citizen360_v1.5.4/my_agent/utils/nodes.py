@@ -1318,7 +1318,13 @@ def intent_node(state: AgentState) -> dict:
         query_type  = "data_query"
 
     explicit_dept = state.get("department")
-    department_scope = [explicit_dept] if explicit_dept else INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360"])
+    if explicit_dept and explicit_dept not in ("curated", "combined", "all"):
+        if intent == "community_infrastructure" and explicit_dept == "ap_citizen360":
+            department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_community360", "ap_citizen360"])
+        else:
+            department_scope = [explicit_dept]
+    else:
+        department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
 
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info(
@@ -1344,9 +1350,13 @@ def initialize_node(state: AgentState) -> dict:
     intent       = state.get("intent")
     dept_scope   = state.get("department_scope") or []
     target_dept  = state.get("department")
-    if not target_dept:
-        if "pension" in dept_scope and len(dept_scope) == 1:
+    if not target_dept or target_dept in ("curated", "combined", "all", "ap_citizen360"):
+        if intent == "community_infrastructure" or (dept_scope and dept_scope[0] == "ap_community360"):
+            target_dept = "ap_community360"
+        elif "pension" in dept_scope and len(dept_scope) == 1:
             target_dept = "pension"
+        elif target_dept == "ap_citizen360" and (not dept_scope or dept_scope[0] == "ap_citizen360"):
+            target_dept = "ap_citizen360"
         else:
             target_dept = "combined"
 
@@ -1416,11 +1426,13 @@ def deterministic_search_node(state: AgentState) -> dict:
     tool_call_id = f"call_{uuid.uuid4().hex}"
     
     target_dept = state.get("department")
-    if not target_dept:
+    if not target_dept or target_dept in ("curated", "combined", "all", "ap_citizen360"):
         intent = state.get("intent", "")
         dept_scope = state.get("department_scope") or []
         if intent == "community_infrastructure" or (dept_scope and dept_scope[0] == "ap_community360"):
             target_dept = "ap_community360"
+        elif target_dept == "ap_citizen360" and (not dept_scope or dept_scope[0] == "ap_citizen360"):
+            target_dept = "ap_citizen360"
         elif dept_scope and len(dept_scope) == 1:
             target_dept = dept_scope[0]
         else:

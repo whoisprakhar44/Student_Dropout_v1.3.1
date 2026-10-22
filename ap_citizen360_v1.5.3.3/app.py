@@ -1749,7 +1749,7 @@ async def ask(payload: AskRequest, request: Request):
                 graph = await _get_graph()
 
                 effective_layer = payload.layer or "curated"
-                effective_dept = payload.department or ("pension" if effective_layer == "schema_pension" else "ap_citizen360")
+                effective_dept = payload.department or ("pension" if effective_layer == "schema_pension" else None)
 
                 # Run the graph inside the request lock in a background task so we
                 # can send periodic keepalive bytes while it works.  IIS (and any
@@ -2553,7 +2553,7 @@ class WebSocketSessionHandler:
                 history_messages = get_session_messages(session_id)
 
                 effective_layer = payload.get("layer") or "curated"
-                effective_dept = payload.get("department") or ("pension" if effective_layer == "schema_pension" else "ap_citizen360")
+                effective_dept = payload.get("department") or ("pension" if effective_layer == "schema_pension" else None)
 
                 async def _run_graph():
                     async with request_lock:

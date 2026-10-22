@@ -587,10 +587,16 @@ async def _execute_graph_query(job: dict) -> dict:
     graph = await _get_graph()
     history_messages = get_session_messages(session_id)
 
+    meta = job.get("meta") or {}
+    layer = job.get("layer") or meta.get("layer") or "curated"
+    department = job.get("department") or meta.get("department") or ("pension" if layer == "schema_pension" else None)
+
     t_start = time.perf_counter()
     state = await graph.ainvoke(
         {
             "user_query": question,
+            "layer": layer,
+            "department": department,
             "messages": history_messages + [HumanMessage(content=question)],
             "retrieved_context": [],
             "llm_calls": 0,
@@ -643,8 +649,8 @@ async def _execute_graph_query(job: dict) -> dict:
 
     is_greeting = state.get("intent") == "greeting"
     if not is_greeting:
-        layer = job.get("layer", "curated")
-        department = job.get("department", "ap_citizen360")
+        layer = job.get("layer") or meta.get("layer") or "curated"
+        department = job.get("department") or meta.get("department") or "ap_citizen360"
         save_chat_turn(
             session_id=session_id,
             question=question,
@@ -1682,6 +1688,10 @@ async def ask(payload: AskRequest, request: Request):
             username=username,
             session_id=session_id,
             request_id=req_id,
+            payload_meta={
+                "layer": payload.layer or "curated",
+                "department": payload.department or ("pension" if payload.layer == "schema_pension" else None)
+            }
         )
 
         async def _stream():
@@ -2225,11 +2235,17 @@ class WebSocketSessionHandler:
                 queue_manager.register_progress_listener(request_id, _on_progress)
 
                 try:
+                    effective_layer = payload.get("layer") or "curated"
+                    effective_dept = payload.get("department") or ("pension" if effective_layer == "schema_pension" else None)
                     await queue_manager.enqueue_job(
                         question=question,
                         username=username,
                         session_id=session_id,
-                        request_id=request_id
+                        request_id=request_id,
+                        payload_meta={
+                            "layer": effective_layer,
+                            "department": effective_dept
+                        }
                     )
 
                     while True:

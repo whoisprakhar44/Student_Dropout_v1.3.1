@@ -30,7 +30,13 @@ import uuid
 import logging
 import argparse
 from pathlib import Path
-from typing import Any
+# If MILVUS_URI is a local file path, pop it from os.environ before importing pymilvus
+# to prevent pymilvus.orm.connections.Connections() from raising ConnectionConfigException
+_raw_milvus_uri = os.environ.get("MILVUS_URI", "")
+if _raw_milvus_uri and not _raw_milvus_uri.startswith(("http://", "https://")):
+    os.environ.pop("MILVUS_URI", None)
+else:
+    _raw_milvus_uri = None
 
 from pymilvus import MilvusClient, DataType
 import requests
@@ -307,7 +313,7 @@ class VectorDBClient:
     # ── Milvus ────────────────────────────────────────────────────────────────
 
     def _init_milvus(self, cfg: dict):
-        uri                   = os.getenv("MILVUS_URI") or cfg["uri"]
+        uri                   = _raw_milvus_uri or os.getenv("MILVUS_URI") or cfg["uri"]
         self._collection_name = cfg.get("collection", "schema_chunks")
         dim                   = cfg.get("dim", 768)
         metric_type           = cfg.get("metric_type", "COSINE")

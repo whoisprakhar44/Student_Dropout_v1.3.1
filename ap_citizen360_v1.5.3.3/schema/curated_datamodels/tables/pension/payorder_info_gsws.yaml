@@ -1,0 +1,242 @@
+database: pensionap_mdf_schema
+table: payorder_info_gsws
+department: pension
+description: Master pay-order information for NTR pension scheme pensioners. One
+  row per pensioner carrying full demographic, address, scheme and payment-mode
+  details, plus the disbursing (DISB_*) geography and secretariat. Primary lookup
+  table for pensioner profile and pay-order queries.
+source_file: NTR_Pension_DDL.txt
+raw_ddl: |
+  CREATE TABLE pensionap_mdf_schema.PAYORDER_INFO_GSWS (
+      DISTNAME nvarchar(255),
+      MNDNAME nvarchar(255),
+      PANNAME nvarchar(255),
+      VILLAGE nvarchar(255),
+      HABNAME nvarchar(255),
+      PENSIONID bigint,
+      HABCODE nvarchar(255),
+      FIRSTNAME nvarchar(255),
+      MID_NAME nvarchar(255),
+      LASTNAME nvarchar(255),
+      FNAME nvarchar(255),
+      AGE int,
+      SEX varchar(50),
+      CASTDESC nvarchar(255),
+      TYPENAME nvarchar(255),
+      MONTH_AMT int,
+      MODEOFPAYMENT varchar(100),
+      REMARKS varchar(500),
+      UID_NO nvarchar(255),
+      DIS_PER nvarchar(255),
+      PENSIONERSANCTIONMONTH nvarchar(255),
+      DATE_ENTRY datetime2,
+      MOBILE_NO nvarchar(255),
+      SADAREMCODE nvarchar(255),
+      SECRETERIAT_CODE varchar(255),
+      SECRETARIAT_NAME varchar(255),
+      CLUSTER_ID varchar(255),
+      CLUSTER_NAME varchar(255),
+      AMOUNT_CREDIT_MODE varchar(255),
+      SCH nvarchar(255),
+      PENSIONER_ADDRESS nvarchar(500),
+      DISB_DISTNAME nvarchar(255),
+      DISB_MNDNAME nvarchar(255),
+      DISB_HABCODE nvarchar(255),
+      DISB_HABNAME varchar(255),
+      DISB_SECRETERIAT_CODE varchar(255),
+      DISB_SECRETARIAT_NAME varchar(255),
+      corporation varchar(255),
+      subcaste varchar(255),
+      DOB date,
+      EKYC_DOB date,
+      DISB_PANNAME varchar(255),
+      IS_OFFLINE varchar(50),
+      SECRETARIAT_USER_ID varchar(255),
+      EKYC_GENDER varchar(50),
+      Household_Id varchar(255)
+  )
+columns:
+- name: DISTNAME
+  type: STRING
+  nullable: true
+  description: District name of the pensioner.
+- name: MNDNAME
+  type: STRING
+  nullable: true
+  description: Mandal name of the pensioner.
+- name: PANNAME
+  type: STRING
+  nullable: true
+  description: Panchayat name of the pensioner.
+- name: VILLAGE
+  type: STRING
+  nullable: true
+  description: Village name of the pensioner.
+- name: HABNAME
+  type: STRING
+  nullable: true
+  description: Habitation name of the pensioner.
+- name: PENSIONID
+  type: BIGINT
+  nullable: true
+  description: Unique pensioner identifier (Pension ID).
+- name: HABCODE
+  type: STRING
+  nullable: true
+  description: Habitation code of the pensioner.
+- name: FIRSTNAME
+  type: STRING
+  nullable: true
+  description: First name of the pensioner.
+- name: MID_NAME
+  type: STRING
+  nullable: true
+  description: Middle name of the pensioner.
+- name: LASTNAME
+  type: STRING
+  nullable: true
+  description: Last name of the pensioner.
+- name: FNAME
+  type: STRING
+  nullable: true
+  description: Father's name of the pensioner.
+- name: AGE
+  type: INT
+  nullable: true
+  description: Age of the pensioner in years.
+- name: SEX
+  type: STRING
+  nullable: true
+  description: Gender of the pensioner.
+- name: CASTDESC
+  type: STRING
+  nullable: true
+  description: Caste description / social category of the pensioner.
+- name: TYPENAME
+  type: STRING
+  nullable: true
+  description: Pension scheme type name (e.g. old age, widow, disability).
+- name: MONTH_AMT
+  type: INT
+  nullable: true
+  description: Monthly pension amount in rupees.
+- name: MODEOFPAYMENT
+  type: STRING
+  nullable: true
+  description: Mode of payment (e.g. bank transfer, cash, post).
+- name: REMARKS
+  type: STRING
+  nullable: true
+  description: Free-text remarks on the pensioner record.
+- name: UID_NO
+  type: STRING
+  nullable: true
+  description: Aadhaar UID number of the pensioner.
+- name: DIS_PER
+  type: STRING
+  nullable: true
+  description: Disability percentage, if applicable.
+- name: PENSIONERSANCTIONMONTH
+  type: STRING
+  nullable: true
+  description: Month in which the pension was sanctioned.
+- name: DATE_ENTRY
+  type: TIMESTAMP
+  nullable: true
+  description: Date and time the pay-order entry was created.
+- name: MOBILE_NO
+  type: STRING
+  nullable: true
+  description: Mobile number of the pensioner.
+- name: SADAREMCODE
+  type: STRING
+  nullable: true
+  description: Sadar (sub-district) code of the pensioner.
+- name: SECRETERIAT_CODE
+  type: STRING
+  nullable: true
+  description: Code of the secretariat (ward office) responsible for the pensioner.
+- name: SECRETARIAT_NAME
+  type: STRING
+  nullable: true
+  description: Name of the secretariat (ward office).
+- name: CLUSTER_ID
+  type: STRING
+  nullable: true
+  description: Cluster identifier the pensioner is mapped to.
+- name: CLUSTER_NAME
+  type: STRING
+  nullable: true
+  description: Cluster name the pensioner is mapped to.
+- name: AMOUNT_CREDIT_MODE
+  type: STRING
+  nullable: true
+  description: Mode in which the pension amount is credited (e.g. DBT, cheque).
+- name: SCH
+  type: STRING
+  nullable: true
+  description: Scheme code / name under which the pension is drawn.
+- name: PENSIONER_ADDRESS
+  type: STRING
+  nullable: true
+  description: Full address of the pensioner.
+- name: DISB_DISTNAME
+  type: STRING
+  nullable: true
+  description: District name where the pension is disbursed.
+- name: DISB_MNDNAME
+  type: STRING
+  nullable: true
+  description: Mandal name where the pension is disbursed.
+- name: DISB_HABCODE
+  type: STRING
+  nullable: true
+  description: Habitation code where the pension is disbursed.
+- name: DISB_HABNAME
+  type: STRING
+  nullable: true
+  description: Habitation name where the pension is disbursed.
+- name: DISB_SECRETERIAT_CODE
+  type: STRING
+  nullable: true
+  description: Code of the secretariat where the pension is disbursed.
+- name: DISB_SECRETARIAT_NAME
+  type: STRING
+  nullable: true
+  description: Name of the secretariat where the pension is disbursed.
+- name: corporation
+  type: STRING
+  nullable: true
+  description: Municipal corporation / urban body the pensioner belongs to, if any.
+- name: subcaste
+  type: STRING
+  nullable: true
+  description: Sub-caste of the pensioner.
+- name: DOB
+  type: DATE
+  nullable: true
+  description: Date of birth of the pensioner as per records.
+- name: EKYC_DOB
+  type: DATE
+  nullable: true
+  description: Date of birth as per eKYC (Aadhaar) verification.
+- name: DISB_PANNAME
+  type: STRING
+  nullable: true
+  description: Panchayat name where the pension is disbursed.
+- name: IS_OFFLINE
+  type: STRING
+  nullable: true
+  description: Flag indicating whether the pensioner is served offline.
+- name: SECRETARIAT_USER_ID
+  type: STRING
+  nullable: true
+  description: User ID of the secretariat staff who processed the record.
+- name: EKYC_GENDER
+  type: STRING
+  nullable: true
+  description: Gender as per eKYC (Aadhaar) verification.
+- name: Household_Id
+  type: STRING
+  nullable: true
+  description: Household identifier the pensioner belongs to.
