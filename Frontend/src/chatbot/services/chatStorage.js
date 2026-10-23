@@ -1,4 +1,12 @@
 import { STORAGE_KEYS, VIEW_MODES, CHAT_LAYERS, DEFAULT_LAYER, DEFAULT_DEPARTMENT } from '../constants/chatbotConstants';
+import {
+  getAuthToken as getUniversalAuthToken,
+  getCmfsId as getUniversalCmfsId,
+  getUserName as getUniversalUserName,
+  getEffectiveUsername as getUniversalEffectiveUsername,
+  getTokenPayload as getUniversalTokenPayload,
+  parseJwtPayload as parseUniversalJwtPayload,
+} from './apiClient';
 
 /**
  * Storage Service for persisting chatbot state in localStorage.
@@ -285,299 +293,50 @@ export const chatStorage = {
 
   /**
    * Parse and decode JSON Web Token (JWT) payload
-   * Supports Bearer prefix and base64url encoding
    */
   parseJwtPayload: (token) => {
-    if (!token || typeof token !== 'string') return null;
-    try {
-      const raw = token.replace(/^Bearer\s+/i, '').trim();
-      const parts = raw.split('.');
-      if (parts.length !== 3) return null;
-      let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-      while (base64.length % 4) {
-        base64 += '=';
-      }
-      const jsonStr = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-      return JSON.parse(jsonStr);
-    } catch {
-      try {
-        const raw = token.replace(/^Bearer\s+/i, '').trim();
-        return JSON.parse(atob(raw.split('.')[1]));
-      } catch {
-        return null;
-      }
-    }
+    return parseUniversalJwtPayload(token);
   },
 
   /**
-   * Extract decoded JWT user claims from localStorage
+   * Extract decoded JWT user claims from active token
    */
   getUserPayloadFromJwt: () => {
-    try {
-      const isCandidatePayload = (p) => {
-        if (!p || typeof p !== 'object') return false;
-        return Boolean(
-          p.cfmsId ||
-          p.cfms_id ||
-          p.cmfs_id ||
-          p.cmfsId ||
-          p.CFMSID ||
-          p.CFMS_ID ||
-          p.name ||
-          p.preferred_username ||
-          p.userId ||
-          p.sub ||
-          p.role ||
-          p.userRole ||
-          p.department ||
-          p.dept_id ||
-          p.userName !== undefined
-        );
-      };
-
-      // 1. Check known token storage keys
-      const candidateKeys = [
-        'token',
-        'jwt',
-        'authToken',
-        'accessToken',
-        'auth_token',
-        'bearer_token',
-        STORAGE_KEYS.AUTH_TOKEN,
-      ];
-
-      for (const key of candidateKeys) {
-        const val = localStorage.getItem(key);
-        if (val && typeof val === 'string') {
-          const payload = chatStorage.parseJwtPayload(val);
-          if (payload && isCandidatePayload(payload)) {
-            return payload;
-          }
-          try {
-            const parsed = JSON.parse(val);
-            if (parsed && typeof parsed === 'object') {
-              if (isCandidatePayload(parsed)) {
-                return parsed;
-              }
-              const innerToken = parsed.token || parsed.accessToken || parsed.authToken || parsed.jwt;
-              if (innerToken) {
-                const innerPayload = chatStorage.parseJwtPayload(innerToken);
-                if (innerPayload && isCandidatePayload(innerPayload)) return innerPayload;
-              }
-            }
-          } catch {}
-        }
-      }
-
-      // 2. Check userInfo JSON object
-      const userKeys = [STORAGE_KEYS.USER_INFO, 'user', 'currentUser', 'authUser', 'session'];
-      for (const uk of userKeys) {
-        const raw = localStorage.getItem(uk);
-        if (raw) {
-          const payload = chatStorage.parseJwtPayload(raw);
-          if (payload && isCandidatePayload(payload)) return payload;
-
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              const innerTok = parsed.token || parsed.accessToken || parsed.authToken || parsed.jwt;
-              if (innerTok) {
-                const innerPayload = chatStorage.parseJwtPayload(innerTok);
-                if (innerPayload && isCandidatePayload(innerPayload)) return innerPayload;
-              }
-              if (isCandidatePayload(parsed)) {
-                return parsed;
-              }
-            }
-          } catch {}
-        }
-      }
-
-      // 3. Scan all keys in localStorage for any JWT string
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        const val = localStorage.getItem(k);
-        if (val && typeof val === 'string' && val.includes('.')) {
-          const payload = chatStorage.parseJwtPayload(val);
-          if (payload && isCandidatePayload(payload)) {
-            return payload;
-          }
-        }
-      }
-
-      // 4. Also scan sessionStorage if available
-      if (typeof sessionStorage !== 'undefined') {
-        for (let i = 0; i < sessionStorage.length; i++) {
-          const k = sessionStorage.key(i);
-          const val = sessionStorage.getItem(k);
-          if (val && typeof val === 'string' && val.includes('.')) {
-            const payload = chatStorage.parseJwtPayload(val);
-            if (payload && isCandidatePayload(payload)) {
-              return payload;
-            }
-          }
-        }
-      }
-
-      // 5. Fallback to active auth token
-      const fallbackTok = chatStorage.getAuthToken();
-      if (fallbackTok) {
-        const p = chatStorage.parseJwtPayload(fallbackTok);
-        if (p && isCandidatePayload(p)) return p;
-      }
-    } catch (err) {
-      console.warn('Failed to extract user payload from JWT:', err);
-    }
-    return null;
+    return getUniversalTokenPayload();
   },
 
   /**
-   * Extract unique username from JWT payload saved in localStorage to use for backend APIs.
-   * Requirement: Strictly verify/decode token and extract unique username: cfmsId / cmfs_id ONLY.
-   * Do not take other claims (preferred_username, userId, sub, etc.) as the unique id.
+   * Extract unique username from token (strictly cfmsId or name, fallback 'user')
    */
   getStoredUsername: () => {
-    try {
-      const payload = chatStorage.getUserPayloadFromJwt();
-      if (payload) {
-        // Unique username MUST be cfmsId / cfms_id / cmfs_id ONLY
-        const tokenCfms =
-          payload.cfmsId ??
-          payload.cfms_id ??
-          payload.cmfs_id ??
-          payload.cmfsId ??
-          payload.CFMSID ??
-          payload.CFMS_ID;
-        if (tokenCfms !== undefined && tokenCfms !== null && String(tokenCfms).trim()) {
-          return String(tokenCfms).trim();
-        }
-      }
-
-      // Check direct localStorage keys for CFMS ID
-      const directCfms =
-        localStorage.getItem('cfmsId') ||
-        localStorage.getItem('cfms_id') ||
-        localStorage.getItem('cmfs_id') ||
-        localStorage.getItem('cmfsId') ||
-        localStorage.getItem('CFMSID');
-      if (directCfms && typeof directCfms === 'string' && directCfms.trim()) {
-        return directCfms.trim();
-      }
-
-      // Check inside userInfo JSON for CFMS ID
-      const raw = localStorage.getItem(STORAGE_KEYS.USER_INFO);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          const parsedCfms =
-            parsed?.cfmsId ??
-            parsed?.cfms_id ??
-            parsed?.cmfs_id ??
-            parsed?.cmfsId ??
-            parsed?.CFMSID ??
-            parsed?.CFMS_ID;
-          if (parsedCfms !== undefined && parsedCfms !== null && String(parsedCfms).trim()) {
-            return String(parsedCfms).trim();
-          }
-        } catch {}
-      }
-
-      // Direct storage username fallback only if present and not generic
-      const directUser = localStorage.getItem('username');
-      if (directUser && typeof directUser === 'string' && directUser.trim() && !['user', 'undefined', 'null'].includes(directUser.trim().toLowerCase())) {
-        return directUser.trim();
-      }
-    } catch (error) {
-      console.warn('Failed to parse JWT for username:', error);
-    }
-    return 'user';
+    return getUniversalCmfsId() || getUniversalUserName() || 'user';
   },
 
   /**
    * Alias for getStoredUsername to explicitly denote userId retrieval
    */
   getUserId: () => {
-    return chatStorage.getStoredUsername();
+    return getUniversalCmfsId() || getUniversalUserName() || 'user';
   },
 
   /**
-   * Extract user display name from JWT token.
-   * Requirement: Display name is strictly 'name' (e.g. "name": "Kishore").
+   * Extract user display name from JWT token (strictly 'name' e.g. "Kishore")
    */
   getUserDisplayName: () => {
-    try {
-      const payload = chatStorage.getUserPayloadFromJwt();
-      if (payload) {
-        // 1. Strictly prioritize 'name' (e.g. "name": "Kishore")
-        if (payload.name && typeof payload.name === 'string' && payload.name.trim()) {
-          return payload.name.trim();
-        }
-        if (payload.displayName && typeof payload.displayName === 'string' && payload.displayName.trim()) {
-          return payload.displayName.trim();
-        }
-        if (payload.fullName && typeof payload.fullName === 'string' && payload.fullName.trim()) {
-          return payload.fullName.trim();
-        }
-        if (payload.full_name && typeof payload.full_name === 'string' && payload.full_name.trim()) {
-          return payload.full_name.trim();
-        }
-        if (payload.preferred_username && typeof payload.preferred_username === 'string' && payload.preferred_username.trim()) {
-          return payload.preferred_username.trim();
-        }
-        if (payload.userName && typeof payload.userName === 'string' && payload.userName.trim()) {
-          return payload.userName.trim();
-        }
-      }
-
-      const directName =
-        localStorage.getItem('name') ||
-        localStorage.getItem('displayName') ||
-        localStorage.getItem('fullName') ||
-        localStorage.getItem('preferred_username');
-      if (directName && typeof directName === 'string' && directName.trim()) {
-        return directName.trim();
-      }
-
-      const raw = localStorage.getItem(STORAGE_KEYS.USER_INFO);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed?.name && typeof parsed.name === 'string' && parsed.name.trim()) {
-            return parsed.name.trim();
-          }
-          if (parsed?.displayName && typeof parsed.displayName === 'string' && parsed.displayName.trim()) {
-            return parsed.displayName.trim();
-          }
-        } catch {}
-      }
-
-      const uid = chatStorage.getStoredUsername();
-      if (uid && uid !== 'user') {
-        return uid;
-      }
-    } catch (err) {
-      console.warn('Failed to get user display name from JWT:', err);
-    }
-    return 'User';
+    return getUniversalUserName() || getUniversalCmfsId() || 'User';
   },
 
   /**
-   * Extract user role from JWT token (supports 'role' in prod token or 'userRole')
+   * Extract user role from JWT token
    */
   getUserRole: () => {
     try {
-      const payload = chatStorage.getUserPayloadFromJwt();
+      const payload = getUniversalTokenPayload();
       if (payload) {
-        if (payload.role !== undefined && payload.role !== null && String(payload.role).trim()) {
-          return String(payload.role).trim();
-        }
-        if (payload.userRole !== undefined && payload.userRole !== null && String(payload.userRole).trim()) {
-          return String(payload.userRole).trim();
+        if (payload.role) return String(payload.role).trim();
+        if (payload.userRole) return String(payload.userRole).trim();
+        if (Array.isArray(payload.posts) && payload.posts.length > 0 && payload.posts[0].postName) {
+          return String(payload.posts[0].postName).trim();
         }
       }
     } catch {}
@@ -585,47 +344,29 @@ export const chatStorage = {
   },
 
   /**
-   * Extract user department from JWT token (supports 'department', 'dept_id', 'deptId')
+   * Extract user department from JWT token
    */
   getUserDepartment: () => {
     try {
-      const payload = chatStorage.getUserPayloadFromJwt();
+      const payload = getUniversalTokenPayload();
       if (payload) {
-        return payload.department || payload.dept_id || payload.deptId || null;
+        if (payload.department) return payload.department;
+        if (payload.dept_id) return payload.dept_id;
+        if (payload.deptId) return payload.deptId;
+        if (payload.deptName) return payload.deptName;
+        if (Array.isArray(payload.posts) && payload.posts.length > 0) {
+          return payload.posts[0].deptName || payload.posts[0].deptId || null;
+        }
       }
     } catch {}
     return null;
   },
 
   /**
-   * Extract CFMS ID from JWT token or localStorage
+   * Extract CFMS ID from JWT token (unique cfmsId)
    */
   getCfmsId: () => {
-    try {
-      const payload = chatStorage.getUserPayloadFromJwt();
-      if (payload) {
-        const id =
-          payload.cfmsId ??
-          payload.cfms_id ??
-          payload.cmfs_id ??
-          payload.cmfsId ??
-          payload.CFMSID ??
-          payload.CFMS_ID;
-        if (id !== undefined && id !== null && String(id).trim()) {
-          return String(id).trim();
-        }
-      }
-      const direct =
-        localStorage.getItem('cfmsId') ||
-        localStorage.getItem('cfms_id') ||
-        localStorage.getItem('cmfs_id') ||
-        localStorage.getItem('cmfsId') ||
-        localStorage.getItem('CFMSID');
-      if (direct && typeof direct === 'string' && direct.trim()) {
-        return direct.trim();
-      }
-    } catch {}
-    return null;
+    return getUniversalCmfsId();
   },
 
   /**
@@ -660,36 +401,10 @@ export const chatStorage = {
   },
 
   /**
-   * Extract authentication token from localStorage
+   * Extract authentication token from localStorage (strictly ssoAccessToken via apiClient)
    */
   getAuthToken: () => {
-    try {
-      // 1. Check inside userInfo JSON
-      const rawUser = localStorage.getItem(STORAGE_KEYS.USER_INFO);
-      if (rawUser) {
-        try {
-          const parsed = JSON.parse(rawUser);
-          if (parsed && (parsed.token || parsed.accessToken || parsed.authToken || parsed.jwt)) {
-            return parsed.token || parsed.accessToken || parsed.authToken || parsed.jwt;
-          }
-        } catch {
-          // not JSON or no token field
-        }
-      }
-
-      // 2. Direct token keys fallback
-      return (
-        localStorage.getItem('token') ||
-        localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN) ||
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('accessToken') ||
-        localStorage.getItem('jwt') ||
-        'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJETF9ST0xFOCIsInVzZXJOYW1lIjoiIiwidXNlclJvbGUiOiI4IiwiZGVwdElkIjoiQWxsIiwiZGlzdElkIjoiQWxsIiwicGFzc3dvcmRzdGF0dXMiOiIxIiwianRpIjoiM0FGOEE5QzMtRjAzRi00MjNELTg2NEYtMUVGRjgiLCJleHAiOjE3ODgyNDgyOTEsImlzcyI6IllvdXJJc3N1ZXIiLCJhdWQiOiJZb3VyQXVkaWVuY2UifQ.-ZU92XAwtjsTYQVwgUGhlqKtU5CTqG_4mxjZ9rHepnI'
-      );
-    } catch (error) {
-      console.warn('Failed to read auth token from storage:', error);
-      return '';
-    }
+    return getUniversalAuthToken();
   },
 
   /**

@@ -43,38 +43,31 @@ from datetime import datetime
 import time
 import re
 import httpx
-from fastapi import Request
-from auth_check import validate_issuer, safe_decode_jwt
+from fastapi import Request, WebSocket, WebSocketDisconnect, HTTPException
+from auth_check import validate_issuer, safe_decode_jwt, verify_token_string
 
 
 def extract_cfms_id_from_payload(payload: Optional[dict]) -> Optional[str]:
     """
-    Extract unique user identifier strictly from CFMS ID claims.
-    Supported variations: cfmsId, cfms_id, cmfs_id, cmfsId, CFMSID, CFMS_ID.
-    DO NOT fall back to other claims (preferred_username, userId, sub, etc.) as the unique id.
+    Extract unique user identifier strictly from CFMS ID claim ('cfmsId' or 'cfms_id').
     """
     if not payload or not isinstance(payload, dict):
         return None
-    for key in ("cfmsId", "cfms_id", "cmfs_id", "cmfsId", "CFMSID", "CFMS_ID", "cfmsID"):
-        val = payload.get(key)
-        if val is not None and str(val).strip():
-            return str(val).strip()
+    val = payload.get("cfmsId") or payload.get("cfms_id")
+    if val is not None and str(val).strip():
+        return str(val).strip()
     return None
 
 
 def extract_display_name_from_payload(payload: Optional[dict], fallback: str = "User") -> str:
     """
-    Extract user display name strictly prioritizing 'name' (e.g. "name": "Kishore").
+    Extract user display name strictly from 'name' (e.g. "name": "Kishore").
     """
     if not payload or not isinstance(payload, dict):
         return fallback
     val = payload.get("name")
     if val is not None and str(val).strip():
         return str(val).strip()
-    for key in ("displayName", "fullName", "full_name", "preferred_username", "userName"):
-        val = payload.get(key)
-        if val is not None and str(val).strip():
-            return str(val).strip()
     return fallback
 
 
@@ -1380,10 +1373,8 @@ async def get_sdui_config(
     if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
         if token_payload:
             resolved_user = str(
-                token_payload.get("preferred_username")
-                or token_payload.get("userId")
-                or token_payload.get("sub")
-                or token_payload.get("cfms_id")
+                extract_cfms_id_from_payload(token_payload)
+                or token_payload.get("name")
                 or "user"
             ).strip()
         else:
@@ -1830,8 +1821,10 @@ async def post_suggestions_endpoint(payload: AskRequest, request: Request):
 class WebSocketSessionHandler:
     """Manages an individual WebSocket client connection, concurrent tasks, and action routing."""
 
-    def __init__(self, websocket: WebSocket):
+    def __init__(self, websocket: WebSocket, token_payload: Optional[dict] = None, default_username: str = "user"):
         self.websocket = websocket
+        self.token_payload = token_payload or {}
+        self.default_username = default_username
         self._send_lock = asyncio.Lock()
         self._active_tasks: dict[str, asyncio.Task] = {}
 
@@ -1860,7 +1853,9 @@ class WebSocketSessionHandler:
 
         action = str(payload.get("action", "")).strip()
         request_id = payload.get("request_id") or f"req_{uuid.uuid4().hex[:12]}"
-        username = payload.get("username", "user")
+        username = payload.get("username") or self.default_username or "user"
+        if username in ("user", "undefined", "null") and self.default_username:
+            username = self.default_username
 
         # Spawn task to allow concurrent message processing (e.g. ws_cancel, ws_ping during ws_ask)
         task_name = f"ws_task_{request_id}"
@@ -1929,10 +1924,8 @@ class WebSocketSessionHandler:
 
                 if token_payload and (not username or username.lower() in ("user", "undefined", "null")):
                     username = str(
-                        token_payload.get("preferred_username")
-                        or token_payload.get("userId")
-                        or token_payload.get("sub")
-                        or token_payload.get("cfms_id")
+                        extract_cfms_id_from_payload(token_payload)
+                        or token_payload.get("name")
                         or username
                     ).strip()
 
@@ -2344,10 +2337,45 @@ class WebSocketSessionHandler:
 @app.websocket("/ws")
 @app.websocket("/ws/chat")
 async def chat_websocket_endpoint(websocket: WebSocket) -> None:
-    """Action-based WebSocket endpoint for complete chat communication."""
+    """Action-based WebSocket endpoint with strict JWT authentication."""
+    # Extract token from WebSocket connection request (query params or headers)
+    raw_token = (
+        websocket.query_params.get("token")
+        or websocket.query_params.get("ssoAccessToken")
+        or websocket.query_params.get("authToken")
+        or websocket.headers.get("authorization")
+        or websocket.headers.get("x-auth-token")
+    )
+
+    if not raw_token:
+        logger.warning("🔌 [WS REJECTED] Connection attempt without authentication token.")
+        await websocket.close(code=1008, reason="Unauthorized: Missing authentication token")
+        return
+
+    try:
+        token_payload = verify_token_string(raw_token)
+    except HTTPException as exc:
+        logger.warning(f"🔌 [WS REJECTED] Token verification failed: {exc.detail}")
+        await websocket.close(code=1008, reason=f"Unauthorized: {exc.detail}")
+        return
+    except Exception as exc:
+        logger.error(f"🔌 [WS REJECTED] Unexpected token verification error: {exc}")
+        await websocket.close(code=1008, reason="Unauthorized: Token verification failed")
+        return
+
+    # Extract cfms_id / username from verified token payload
+    cfms_id = extract_cfms_id_from_payload(token_payload)
+    authenticated_user = cfms_id if cfms_id else (
+        token_payload.get("name")
+        or "user"
+    )
+
+    # Auto-register / update user in RBAC
+    rbac_manager.auto_register_or_update_user(authenticated_user, token_payload=token_payload)
+
     await websocket.accept()
-    session_handler = WebSocketSessionHandler(websocket)
-    logger.info("🔌 [WS CONNECTED] Client connected to chat WebSocket.")
+    session_handler = WebSocketSessionHandler(websocket, token_payload=token_payload, default_username=authenticated_user)
+    logger.info("🔌 [WS CONNECTED] User '%s' verified and connected to chat WebSocket.", authenticated_user)
 
     try:
         while True:
@@ -2356,7 +2384,7 @@ async def chat_websocket_endpoint(websocket: WebSocket) -> None:
                 continue
             await session_handler.handle_message(text)
     except WebSocketDisconnect:
-        logger.info("🔌 [WS DISCONNECTED] Client disconnected from chat WebSocket.")
+        logger.info("🔌 [WS DISCONNECTED] User '%s' disconnected from chat WebSocket.", authenticated_user)
     except Exception as exc:
         logger.error("[WS UNHANDLED EXCEPTION] %s", exc)
     finally:

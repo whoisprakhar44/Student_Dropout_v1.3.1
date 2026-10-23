@@ -6,6 +6,8 @@
 
 import { STORAGE_KEYS } from '../constants/chatbotConstants';
 import { indexedDbService } from './indexedDbService';
+import { apiFetch, getUserName, getCmfsId } from './apiClient';
+import { chatStorage } from './chatStorage';
 
 /**
  * Fallback Suggestions
@@ -68,28 +70,6 @@ const getApiBaseUrl = () => {
     return url;
   }
   return `${url}/ask`;
-};
-
-const DEFAULT_TOKEN =
-  'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJETF9ST0xFOCIsInVzZXJOYW1lIjoiIiwidXNlclJvbGUiOiI4IiwiZGVwdElkIjoiQWxsIiwiZGlzdElkIjoiQWxsIiwicGFzc3dvcmRzdGF0dXMiOiIxIiwianRpIjoiNkYzRDBERUMtMzA3QS00NTNBLTlEOUItQTQ2MTYiLCJleHAiOjE3ODcyOTQ1MzAsImlzcyI6IllvdXJJc3N1ZXIiLCJhdWQiOiJZb3VyQXVkaWVuY2UifQ.ZI9FpY3N2z5qvol86rBCGQJNjfJ6ftrEISOhFr7dEQo';
-
-/**
- * Dynamic headers
- */
-const getHeaders = () => {
-  const token =
-    localStorage.getItem('token') ||
-    localStorage.getItem('authToken') ||
-    localStorage.getItem('accessToken') ||
-    DEFAULT_TOKEN;
-
-  return {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    Authorization: token.startsWith('Bearer ')
-      ? token
-      : `Bearer ${token}`
-  };
 };
 
 /**
@@ -230,16 +210,25 @@ export const suggestionsService = {
     const cachedUpdatedAt =
       await suggestionsService.getCachedUpdatedAt();
 
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = (name || cfmsId || chatStorage.getStoredUsername() || 'user').trim();
+
     try {
       /**
        * STEP 1
        * CHECK UPDATED_AT
        */
-      const metaRes = await fetch(baseUrl, {
+      const metaRes = await apiFetch(baseUrl, {
         method: 'POST',
-        headers: getHeaders(),
         body: JSON.stringify({
-          action: 'suggestions_meta'
+          action: 'suggestions_meta',
+          username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
         })
       });
 
@@ -270,12 +259,17 @@ export const suggestionsService = {
        * STEP 3
        * FETCH FULL SUGGESTIONS
        */
-      const fullRes = await fetch(baseUrl, {
+      const fullRes = await apiFetch(baseUrl, {
         method: 'POST',
-        headers: getHeaders(),
         body: JSON.stringify({
           action: 'suggestions',
-          limit: -1
+          limit: -1,
+          username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
         })
       });
 

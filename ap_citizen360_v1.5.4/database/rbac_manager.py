@@ -623,15 +623,7 @@ class RBACManager:
                     else:
                         u_dict["token_props"] = {}
                     tp = u_dict["token_props"]
-                    cfms_val = (
-                        tp.get("cfmsId")
-                        or tp.get("cfms_id")
-                        or tp.get("cmfs_id")
-                        or tp.get("cmfsId")
-                        or tp.get("CFMSID")
-                        or tp.get("CFMS_ID")
-                        or u_dict["username"]
-                    )
+                    cfms_val = tp.get("cfmsId") or tp.get("cfms_id") or u_dict["username"]
                     name_val = tp.get("name") or u_dict.get("display_name") or ""
                     u_dict["cfms_id"] = cfms_val
                     u_dict["cfmsId"] = cfms_val
@@ -870,15 +862,7 @@ class RBACManager:
                     user_dict["token_props"] = {}
 
                 tp = user_dict["token_props"]
-                cfms_val = (
-                    tp.get("cfmsId")
-                    or tp.get("cfms_id")
-                    or tp.get("cmfs_id")
-                    or tp.get("cmfsId")
-                    or tp.get("CFMSID")
-                    or tp.get("CFMS_ID")
-                    or user_dict["username"]
-                )
+                cfms_val = tp.get("cfmsId") or tp.get("cfms_id") or user_dict["username"]
                 name_val = tp.get("name") or user_dict.get("display_name") or ""
                 user_dict["cfms_id"] = cfms_val
                 user_dict["cfmsId"] = cfms_val
@@ -930,15 +914,7 @@ class RBACManager:
                     user_dict["token_props"] = {}
 
                 tp = user_dict["token_props"]
-                cfms_val = (
-                    tp.get("cfmsId")
-                    or tp.get("cfms_id")
-                    or tp.get("cmfs_id")
-                    or tp.get("cmfsId")
-                    or tp.get("CFMSID")
-                    or tp.get("CFMS_ID")
-                    or user_dict["username"]
-                )
+                cfms_val = tp.get("cfmsId") or tp.get("cfms_id") or user_dict["username"]
                 name_val = tp.get("name") or user_dict.get("display_name") or ""
                 user_dict["cfms_id"] = cfms_val
                 user_dict["cfmsId"] = cfms_val
@@ -980,15 +956,7 @@ class RBACManager:
             else:
                 user_dict["token_props"] = {}
             tp = user_dict["token_props"]
-            cfms_val = (
-                tp.get("cfmsId")
-                or tp.get("cfms_id")
-                or tp.get("cmfs_id")
-                or tp.get("cmfsId")
-                or tp.get("CFMSID")
-                or tp.get("CFMS_ID")
-                or user_dict["username"]
-            )
+            cfms_val = tp.get("cfmsId") or tp.get("cfms_id") or user_dict["username"]
             name_val = tp.get("name") or user_dict.get("display_name") or ""
             user_dict["cfms_id"] = cfms_val
             user_dict["cfmsId"] = cfms_val
@@ -1194,16 +1162,9 @@ class RBACManager:
         - If user already exists: preserves assigned role, but updates token_data if new token payload is given.
         """
         username = (username or "").strip()
-        # Strictly verify/decode token and extract unique username: cfmsId / cfms_id only (do not take others)
-        if token_payload:
-            token_cfms = (
-                token_payload.get("cfmsId")
-                or token_payload.get("cfms_id")
-                or token_payload.get("cmfs_id")
-                or token_payload.get("cmfsId")
-                or token_payload.get("CFMSID")
-                or token_payload.get("CFMS_ID")
-            )
+        # Strictly verify/decode token and extract unique username: cfmsId (unique)
+        if token_payload and isinstance(token_payload, dict):
+            token_cfms = token_payload.get("cfmsId") or token_payload.get("cfms_id")
             if token_cfms and str(token_cfms).strip():
                 username = str(token_cfms).strip()
         if not username or username.lower() in ("user", "undefined", "null"):
@@ -1233,7 +1194,7 @@ class RBACManager:
                             token_data = COALESCE(excluded.token_data, users.token_data),
                             updated_at = excluded.updated_at
                         """,
-                        (username, username, f"{username}@ap.gov.in", default_role_id, now, quarantine_reason, token_json, now, now),
+                        (username, username, None, default_role_id, now, quarantine_reason, token_json, now, now),
                     )
                     conn.commit()
             self.log_audit_event(
@@ -1245,23 +1206,18 @@ class RBACManager:
             )
             return self.get_user(username) or {"username": username, "is_deleted": 1, "delete_reason": quarantine_reason}
 
-        display_name = ""
-        email = f"{username}@ap.gov.in"
-        if token_payload:
+        display_name = username
+        email = None
+        if token_payload and isinstance(token_payload, dict):
             # Display name is strictly 'name' (e.g. "name": "Kishore")
-            display_name = (
-                token_payload.get("name")
-                or token_payload.get("displayName")
-                or token_payload.get("fullName")
-                or token_payload.get("full_name")
-                or token_payload.get("preferred_username")
-                or username
-            )
-            dept = token_payload.get("department") or token_payload.get("dept_id") or token_payload.get("deptId")
-            if token_payload.get("email"):
-                email = str(token_payload["email"]).strip()
-            elif dept:
-                email = f"{username}@{str(dept).lower()}.ap.gov.in"
+            token_name = token_payload.get("name")
+            if token_name and str(token_name).strip():
+                display_name = str(token_name).strip()
+
+            # Legitimate email only from token payload
+            token_email = token_payload.get("email")
+            if token_email and str(token_email).strip():
+                email = str(token_email).strip()
         else:
             display_name = username
 
@@ -1307,10 +1263,11 @@ class RBACManager:
                             UPDATE users 
                             SET token_data = ?,
                                 display_name = CASE WHEN ? != '' AND ? IS NOT NULL THEN ? ELSE display_name END,
+                                email = CASE WHEN ? IS NOT NULL THEN ? ELSE email END,
                                 updated_at = ?
                             WHERE username = ?
                             """,
-                            (token_json, display_name, display_name, display_name, now, username),
+                            (token_json, display_name, display_name, display_name, email, email, now, username),
                         )
                         conn.commit()
 
@@ -1482,7 +1439,7 @@ class RBACManager:
                             INSERT INTO users (username, display_name, email, role_id, is_active, created_at, updated_at)
                             VALUES (?, ?, ?, ?, 1, ?, ?)
                             """,
-                            (u, u, f"{u}@ap.gov.in", default_role_id, now, now),
+                            (u, u, None, default_role_id, now, now),
                         )
                         synced_count += 1
                 conn.commit()
@@ -1526,7 +1483,7 @@ class RBACManager:
                                 INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, deleted_at, delete_reason, created_at, updated_at)
                                 VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?)
                                 """,
-                                (u, u, f"{u}@ap.gov.in", default_role_id, now, del_reason, now, now),
+                                (u, u, None, default_role_id, now, del_reason, now, now),
                             )
                         else:
                             cursor.execute(
@@ -1534,7 +1491,7 @@ class RBACManager:
                                 INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
                                 VALUES (?, ?, ?, ?, 1, 0, ?, ?)
                                 """,
-                                (u, u.capitalize(), f"{u}@ap.gov.in", default_role_id, now, now),
+                                (u, u.capitalize(), None, default_role_id, now, now),
                             )
                         synced_count += 1
                 conn.commit()
@@ -1663,17 +1620,11 @@ class RBACManager:
         cfms_val = (
             token_data_dict.get("cfmsId")
             or token_data_dict.get("cfms_id")
-            or token_data_dict.get("cmfs_id")
-            or token_data_dict.get("cmfsId")
-            or token_data_dict.get("CFMSID")
             or (username if username != "user" else "")
         )
         display_name_val = (
             token_data_dict.get("name")
             or (user_info.get("display_name") if user_info else "")
-            or token_data_dict.get("displayName")
-            or token_data_dict.get("fullName")
-            or token_data_dict.get("preferred_username")
             or username
         )
 

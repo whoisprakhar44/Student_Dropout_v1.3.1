@@ -1,5 +1,6 @@
 import { WS_CONNECTION_STATUS, PLANNER_STEPS } from '../constants/chatbotConstants';
 import { chatStorage } from './chatStorage';
+import { getAuthToken, cleanTokenString, getCmfsId, getUserName, getEffectiveUsername } from './apiClient';
 
 /**
  * Resolves the appropriate WebSocket URL from environment variables or falls back intelligently
@@ -95,10 +96,11 @@ class ChatWebSocketService {
 
     this.isExplicitlyClosed = false;
     let url = resolveWebSocketUrl();
-    const token = chatStorage.getAuthToken();
-    if (token) {
+    const rawToken = getAuthToken();
+    const cleanToken = cleanTokenString(rawToken);
+    if (cleanToken) {
       const sep = url.includes('?') ? '&' : '?';
-      url = `${url}${sep}token=${encodeURIComponent(token)}`;
+      url = `${url}${sep}token=${encodeURIComponent(cleanToken)}&ssoAccessToken=${encodeURIComponent(cleanToken)}`;
     }
     this.wsUrl = url;
     this._setStatus(WS_CONNECTION_STATUS.CONNECTING);
@@ -328,19 +330,21 @@ class ChatWebSocketService {
     }
 
     const requestId = payload.request_id || `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    const username = payload.username || chatStorage.getStoredUsername() || 'user';
+    const tokenName = getUserName() || '';
+    const cfmsId = getCmfsId() || '';
+    const resolvedUser = cfmsId || tokenName || payload.username || 'user';
 
-    const token = chatStorage.getAuthToken();
+    const rawToken = getAuthToken();
+    const cleanToken = cleanTokenString(rawToken);
+
     const frame = {
       action,
       ...payload,
       request_id: requestId,
-      username,
-      userId: username,
-      user_id: username,
-      cfmsId: username,
-      cfms_id: username,
-      ...(token ? { token } : {}),
+      username: resolvedUser,
+      name: tokenName || payload.name || undefined,
+      cfmsId: cfmsId || undefined,
+      ...(cleanToken ? { token: cleanToken, ssoAccessToken: cleanToken } : {}),
     };
 
     return new Promise((resolve, reject) => {
@@ -394,13 +398,25 @@ class ChatWebSocketService {
    * Action Shorthand Helpers
    */
   ask({ question, sessionId, username, requestId, onProgress, signal, layer = 'curated', department = null }) {
-    const user = username || chatStorage.getStoredUsername();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const user =
+      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+        ? username
+        : (name || cfmsId || chatStorage.getStoredUsername());
+
     return this.sendAction('ws_ask', {
       question,
       session_id: sessionId,
       username: user,
-      userId: user,
-      user_id: user,
+      name: name || undefined,
+      displayName: name || undefined,
+      display_name: name || undefined,
+      userId: cfmsId || user,
+      user_id: cfmsId || user,
+      cfmsId: cfmsId || undefined,
+      cfms_id: cfmsId || undefined,
+      cmfs_id: cfmsId || undefined,
       request_id: requestId,
       layer,
       department,
@@ -408,29 +424,93 @@ class ChatWebSocketService {
   }
 
   cancel(targetRequestId) {
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const user = name || cfmsId || chatStorage.getStoredUsername();
     return this.sendAction('ws_cancel', {
       target_request_id: targetRequestId,
+      username: user,
+      name: name || undefined,
+      userId: cfmsId || user,
     });
   }
 
   getHistory(username, layer = 'curated', department = null) {
-    const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_history', { username: user, userId: user, user_id: user, layer, department });
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const user =
+      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+        ? username
+        : (name || cfmsId || chatStorage.getStoredUsername());
+
+    return this.sendAction('ws_history', {
+      username: user,
+      name: name || undefined,
+      userId: cfmsId || user,
+      user_id: cfmsId || user,
+      cfmsId: cfmsId || undefined,
+      cfms_id: cfmsId || undefined,
+      layer,
+      department,
+    });
   }
 
   getSessionHistory(sessionId, username, layer = 'curated', department = null) {
-    const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_history_session', { session_id: sessionId, username: user, userId: user, user_id: user, layer, department });
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const user =
+      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+        ? username
+        : (name || cfmsId || chatStorage.getStoredUsername());
+
+    return this.sendAction('ws_history_session', {
+      session_id: sessionId,
+      username: user,
+      name: name || undefined,
+      userId: cfmsId || user,
+      user_id: cfmsId || user,
+      cfmsId: cfmsId || undefined,
+      cfms_id: cfmsId || undefined,
+      layer,
+      department,
+    });
   }
 
   deleteSession(sessionId, username, layer = 'curated', department = null) {
-    const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_delete_session', { session_id: sessionId, username: user, userId: user, user_id: user, layer, department });
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const user =
+      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+        ? username
+        : (name || cfmsId || chatStorage.getStoredUsername());
+
+    return this.sendAction('ws_delete_session', {
+      session_id: sessionId,
+      username: user,
+      name: name || undefined,
+      userId: cfmsId || user,
+      user_id: cfmsId || user,
+      layer,
+      department,
+    });
   }
 
   clearAllHistory(username, layer = 'curated', department = null) {
-    const user = username || chatStorage.getStoredUsername();
-    return this.sendAction('ws_clear_history', { username: user, userId: user, user_id: user, layer, department });
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const user =
+      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+        ? username
+        : (name || cfmsId || chatStorage.getStoredUsername());
+
+    return this.sendAction('ws_clear_history', {
+      username: user,
+      name: name || undefined,
+      userId: cfmsId || user,
+      user_id: cfmsId || user,
+      layer,
+      department,
+    });
   }
 
   getSuggestions(limit = 50) {

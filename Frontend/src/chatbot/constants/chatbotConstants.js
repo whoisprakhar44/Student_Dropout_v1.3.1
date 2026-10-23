@@ -16,22 +16,11 @@ export const SCHEMA_DEPARTMENTS = [
     badge: 'Pension Data',
     color: '#0284c7',
     available: true,
-  },
-  {
-    id: 'ap_citizen360',
-    key: 'schema_citizen360',
-    layer: 'schema',
-    name: 'AP Citizen 360',
-    shortName: 'Citizen 360',
-    description: 'AP Citizen 360 schema models, demographics, land & welfare schemes',
-    badge: 'Citizen Data',
-    color: '#7c3aed',
-    available: true,
   }
 ];
 
 export const DEFAULT_LAYER = CHAT_LAYERS.CURATED;
-export const DEFAULT_DEPARTMENT = 'ap_citizen360';
+export const DEFAULT_DEPARTMENT = 'pension';
 
 export const STORAGE_KEYS = {
   SESSIONS: 'chatbot_widget_sessions',

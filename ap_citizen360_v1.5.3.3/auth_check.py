@@ -187,17 +187,90 @@ def check_token_expiration(payload: dict) -> None:
         logger.warning(f"[AUTH] Error parsing token 'exp' claim '{exp}': {ex}")
 
 
+def verify_token_string(raw_token: str) -> dict:
+    """
+    Universally verify and validate a JWT Bearer token:
+    - Strips 'Bearer ' prefixes cleanly (handles multiple 'Bearer Bearer' instances)
+    - Decodes JWT payload
+    - Checks issuer against ALLOWED_ISSUERS list
+    - Verifies cryptographic signature if secret configured
+    - Validates token expiration ('exp'), honoring ALLOW_EXPIRED_TOKENS
+    - Returns decoded payload or raises HTTPException(401/403)
+    """
+    if not raw_token or not isinstance(raw_token, str):
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication token missing"
+        )
+
+    import re
+    token = re.sub(r'^(Bearer\s+)+', '', raw_token.strip(), flags=re.IGNORECASE).strip()
+    if not token:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication token is empty"
+        )
+
+    logger.info(f"[AUTH] Verifying token (length={len(token)}, preview={token[:12]}...{token[-8:] if len(token) > 12 else ''})")
+
+    # Decode payload without initial signature check to read issuer and claims
+    payload = decode_jwt_without_verification(token)
+    issuer = payload.get("iss")
+    logger.info(f"[AUTH] Decoded token payload: iss='{issuer}', sub='{payload.get('sub')}', claims={list(payload.keys())}")
+
+    # Refresh issuer config dynamically
+    allowed_issuers_list, issuer_secret_map = get_issuer_secrets_config()
+    allowed_issuers_set = set(allowed_issuers_list)
+
+    allow_any = (
+        "*" in allowed_issuers_set
+        or os.getenv("ALLOW_ANY_ISSUER", "").lower() in ("true", "1", "yes")
+    )
+
+    if not issuer:
+        # Fallback for SSO tokens omitting iss but providing valid user claims
+        has_user_claim = any(
+            k in payload
+            for k in ("cfmsId", "cfms_id", "cmfs_id", "cmfsId", "CFMSID", "CFMS_ID", "sub", "preferred_username")
+        )
+        if not has_user_claim and not allow_any:
+            logger.error("[AUTH] Token issuer missing and no valid user claims identified.")
+            raise HTTPException(
+                status_code=401,
+                detail="Token issuer missing"
+            )
+        logger.info("[AUTH] Token issuer missing but recognized valid user claims. Allowing issuer check.")
+    elif not allow_any and issuer not in allowed_issuers_set:
+        logger.error(f"[AUTH] Unauthorized issuer '{issuer}'. Allowed issuers: {allowed_issuers_list}")
+        raise HTTPException(
+            status_code=403,
+            detail=f"Unauthorized issuer: {issuer}"
+        )
+    else:
+        logger.info(f"[AUTH] Issuer '{issuer}' is authorized against ALLOWED_ISSUERS.")
+
+    # Check if client secret is available for this issuer
+    configured_secret = issuer_secret_map.get(issuer) if issuer else None
+    if configured_secret:
+        logger.info(f"[AUTH] Secret key configured for issuer '{issuer}'. Invoking signature verification...")
+        verify_jwt_signature(token, configured_secret)
+    else:
+        logger.info(f"[AUTH] No client secret configured for issuer '{issuer}' (empty secret). Signature verification skipped.")
+
+    # Check token expiration
+    check_token_expiration(payload)
+    return payload
+
+
 def validate_issuer(func):
     """
     Decorator to authenticate and authorize JWT Bearer tokens:
-    1. Validates Authorization header format ('Bearer <token>').
+    1. Validates Authorization header format ('Bearer <token>') or query token.
     2. Decodes token and extracts 'iss' (issuer) claim.
     3. Validates issuer against ALLOWED_ISSUERS list.
-    4. Looks up matching client secret by index:
-       - If secret is present: performs cryptographic signature verification.
-       - If secret is empty/absent: logs information and skips signature verification.
+    4. Looks up matching client secret by index and performs verification.
     5. Validates token expiration ('exp'), honoring ALLOW_EXPIRED_TOKENS setting.
-    6. Logs full authentication audit details at every stage.
+    6. Attaches validated payload to request.state.token_payload.
     """
     @wraps(func)
     async def wrapper(*args, **kwargs):
@@ -215,72 +288,23 @@ def validate_issuer(func):
 
         authorization = request.headers.get("Authorization")
         if not authorization:
-            logger.warning(f"[AUTH] Missing Authorization header for request to {req_path}")
-            raise HTTPException(
-                status_code=401,
-                detail="Authorization header missing"
+            authorization = (
+                request.query_params.get("token")
+                or request.query_params.get("ssoAccessToken")
+                or request.headers.get("X-Auth-Token")
             )
-
-        if not authorization.startswith("Bearer "):
-            logger.warning(f"[AUTH] Malformed Authorization header for request to {req_path}")
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid Authorization format, expected 'Bearer <token>'"
-            )
-
-        token = authorization.replace("Bearer ", "").strip()
-        logger.info(f"[AUTH] Received Bearer token (length={len(token)}, preview={token[:12]}...{token[-8:]})")
-
-        # Decode payload without initial signature check to read issuer and claims
-        payload = decode_jwt_without_verification(token)
-        issuer = payload.get("iss")
-        logger.info(f"[AUTH] Decoded token payload: iss='{issuer}', sub='{payload.get('sub')}', claims={list(payload.keys())}")
-
-        # Refresh issuer config dynamically
-        allowed_issuers_list, issuer_secret_map = get_issuer_secrets_config()
-        allowed_issuers_set = set(allowed_issuers_list)
-
-        allow_any = (
-            "*" in allowed_issuers_set
-            or os.getenv("ALLOW_ANY_ISSUER", "").lower() in ("true", "1", "yes")
-        )
-
-        if not issuer:
-            # Fallback for SSO tokens omitting iss but providing valid user claims
-            has_user_claim = any(
-                k in payload
-                for k in ("cfmsId", "cfms_id", "cmfs_id", "cmfsId", "CFMSID", "CFMS_ID", "sub", "preferred_username")
-            )
-            if not has_user_claim and not allow_any:
-                logger.error("[AUTH] Token issuer missing and no valid user claims identified.")
+            if not authorization:
+                logger.warning(f"[AUTH] Missing Authorization header for request to {req_path}")
                 raise HTTPException(
                     status_code=401,
-                    detail="Token issuer missing"
+                    detail="Authorization header missing"
                 )
-            logger.info("[AUTH] Token issuer missing but recognized valid user claims. Allowing issuer check.")
-        elif not allow_any and issuer not in allowed_issuers_set:
-            logger.error(f"[AUTH] Unauthorized issuer '{issuer}'. Allowed issuers: {allowed_issuers_list}")
-            raise HTTPException(
-                status_code=403,
-                detail=f"Unauthorized issuer: {issuer}"
-            )
-        else:
-            logger.info(f"[AUTH] Issuer '{issuer}' is authorized against ALLOWED_ISSUERS.")
 
-        # Check if client secret is available for this issuer
-        configured_secret = issuer_secret_map.get(issuer) if issuer else None
-        if configured_secret:
-            logger.info(f"[AUTH] Secret key configured for issuer '{issuer}'. Invoking signature verification...")
-            verify_jwt_signature(token, configured_secret)
-        else:
-            logger.info(f"[AUTH] No client secret configured for issuer '{issuer}' (empty secret). Signature verification skipped.")
-
-        # Check token expiration
-        check_token_expiration(payload)
+        payload = verify_token_string(authorization)
 
         # Attach validated token payload to request state for downstream handlers
         request.state.token_payload = payload
-        logger.info(f"[AUTH] Token authentication SUCCESSFUL for user '{payload.get('preferred_username') or payload.get('sub') or payload.get('cfms_id') or 'unknown'}'")
+        logger.info(f"[AUTH] Token authentication SUCCESSFUL for user '{payload.get('preferred_username') or payload.get('sub') or payload.get('cfms_id') or payload.get('cmfs_id') or 'unknown'}'")
 
         return await func(*args, **kwargs)
     return wrapper

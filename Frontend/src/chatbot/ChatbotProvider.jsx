@@ -61,14 +61,26 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   const [username, setUsernameState] = useState(() => chatStorage.getStoredUsername());
   const [userDisplayName, setUserDisplayNameState] = useState(() => chatStorage.getUserDisplayName());
 
-  // Listen for storage events (e.g. login / token updates in other tabs or components)
+  // Listen for storage and focus events (e.g. login / token updates in other tabs or components)
   useEffect(() => {
-    const handleStorageChange = () => {
-      setUsernameState(chatStorage.getStoredUsername());
-      setUserDisplayNameState(chatStorage.getUserDisplayName());
+    const syncUser = () => {
+      const u = chatStorage.getStoredUsername();
+      const n = chatStorage.getUserDisplayName();
+      setUsernameState(u);
+      setUserDisplayNameState(n);
     };
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+
+    // Immediate sync on mount
+    syncUser();
+
+    window.addEventListener('storage', syncUser);
+    window.addEventListener('focus', syncUser);
+    document.addEventListener('visibilitychange', syncUser);
+    return () => {
+      window.removeEventListener('storage', syncUser);
+      window.removeEventListener('focus', syncUser);
+      document.removeEventListener('visibilitychange', syncUser);
+    };
   }, []);
   const [suggestionLayout, setSuggestionLayoutState] = useState(() => {
     return chatStorage.getSuggestionLayout() || (import.meta.env?.VITE_SUGGESTION_LAYOUT || SUGGESTION_LAYOUTS.HORIZONTAL).toLowerCase();
@@ -154,7 +166,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const newId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     const now = new Date().toISOString();
     const isSchema = layer === CHAT_LAYERS.SCHEMA || (typeof layer === 'string' && layer.startsWith('schema'));
-    const effectiveDept = department || (layer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+    const effectiveDept = department || (isSchema ? 'pension' : null);
     let defaultWelcome = INITIAL_WELCOME_MESSAGE;
     if (isSchema) {
       defaultWelcome = effectiveDept === 'pension' ? INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE : INITIAL_SCHEMA_WELCOME_MESSAGE;
@@ -180,7 +192,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       }
       const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
       if (!isSchema) return false;
-      const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+      const sDept = s.department || (isSchema ? 'pension' : null);
       return sDept === activeDepartment;
     });
   }, [sessions, activeLayer, activeDepartment]);
@@ -511,7 +523,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         const sLayer = s.layer || CHAT_LAYERS.CURATED;
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        const sDept = s.department || (isSchema ? 'pension' : null);
         return sDept === activeDepartment;
       });
       if (inLayerAndDept) return inLayerAndDept;
@@ -520,7 +532,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         const sLayer = s.layer || CHAT_LAYERS.CURATED;
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        const sDept = s.department || (isSchema ? 'pension' : null);
         return sDept === activeDepartment;
       });
       if (fallbackDept) return fallbackDept;
@@ -554,7 +566,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       if (newLayer === CHAT_LAYERS.SCHEMA) {
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        const sDept = s.department || (isSchema ? 'pension' : null);
         return sDept === activeDepartment;
       }
       return sLayer === newLayer;
@@ -617,7 +629,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         const sLayer = s.layer || CHAT_LAYERS.CURATED;
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (sLayer === CHAT_LAYERS.SCHEMA_PENSION ? 'pension' : 'ap_citizen360');
+        const sDept = s.department || (isSchema ? 'pension' : null);
         return sDept === dept;
       });
 

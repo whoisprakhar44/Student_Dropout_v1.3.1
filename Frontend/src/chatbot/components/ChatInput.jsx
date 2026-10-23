@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Send, Mic, MicOff, Square } from 'lucide-react';
+import { Send, Mic, MicOff, Square, Plus, Database, Check } from 'lucide-react';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { useChatbot } from '../hooks/useChatbot';
+import { CHAT_LAYERS, SCHEMA_DEPARTMENTS } from '../constants/chatbotConstants';
 import ChatSuggestions from './ChatSuggestions';
 
 export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggestionsDisabled: propSuggestionsDisabled }) => {
@@ -12,6 +13,30 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
   } catch {
     // Graceful fallback if rendered outside provider
   }
+
+  const [isSchemaMenuOpen, setIsSchemaMenuOpen] = useState(false);
+  const schemaPickerRef = useRef(null);
+
+  const activeLayer = chatbotCtx?.activeLayer || CHAT_LAYERS.CURATED;
+  const isSchemaMode = activeLayer === CHAT_LAYERS.SCHEMA;
+  const activeDepartment = chatbotCtx?.activeDepartment || 'pension';
+  const setActiveDepartment = chatbotCtx?.setActiveDepartment;
+  const availableSchemaDepts = chatbotCtx?.SCHEMA_DEPARTMENTS || SCHEMA_DEPARTMENTS;
+  const activeDeptObj = availableSchemaDepts.find((d) => d.id === activeDepartment) || availableSchemaDepts[0];
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (schemaPickerRef.current && !schemaPickerRef.current.contains(e.target)) {
+        setIsSchemaMenuOpen(false);
+      }
+    };
+    if (isSchemaMenuOpen) {
+      document.addEventListener('mousedown', handleOutsideClick);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [isSchemaMenuOpen]);
 
   const isQueryRunning = chatbotCtx?.isLoading ?? false;
   const cancelCurrentRequest = chatbotCtx?.cancelCurrentRequest;
@@ -177,6 +202,71 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
       />
 
       <div className="cb-input-container">
+        {/* Schema Dataset Selector (+ button) */}
+        {isSchemaMode && (
+          <div className="cb-schema-picker-anchor" ref={schemaPickerRef}>
+            <button
+              type="button"
+              className={`cb-schema-picker-trigger ${isSchemaMenuOpen ? 'active' : ''}`}
+              onClick={() => setIsSchemaMenuOpen(prev => !prev)}
+              title={`Schema Dataset: ${activeDeptObj?.name || 'Pension'}`}
+              aria-label="Select schema dataset"
+            >
+              <Plus size={16} className={`cb-schema-plus-icon ${isSchemaMenuOpen ? 'rotated' : ''}`} />
+              <span className="cb-schema-picker-label">{activeDeptObj?.name || 'Pension'}</span>
+            </button>
+
+            {isSchemaMenuOpen && (
+              <div className="cb-schema-popover" role="dialog" aria-label="Available Schema Datasets">
+                <div className="cb-schema-popover-header">
+                  <div className="cb-schema-popover-title">Schema Datasets</div>
+                  <div className="cb-schema-popover-sub">Select dataset for natural-language SQL queries</div>
+                </div>
+                <div className="cb-schema-popover-list">
+                  {availableSchemaDepts.map((dept) => {
+                    const isSelected = activeDepartment === dept.id;
+                    return (
+                      <button
+                        key={dept.id}
+                        type="button"
+                        className={`cb-schema-popover-item ${isSelected ? 'selected' : ''}`}
+                        onClick={() => {
+                          if (setActiveDepartment) {
+                            setActiveDepartment(dept.id);
+                          }
+                          setIsSchemaMenuOpen(false);
+                        }}
+                      >
+                        <div className="cb-schema-popover-item-icon">
+                          <Database size={15} />
+                        </div>
+                        <div className="cb-schema-popover-item-info">
+                          <div className="cb-schema-popover-item-title-row">
+                            <span className="cb-schema-popover-item-name">{dept.name}</span>
+                            {dept.badge && (
+                              <span className="cb-schema-badge pension">
+                                {dept.badge}
+                              </span>
+                            )}
+                          </div>
+                          {dept.description && (
+                            <span className="cb-schema-popover-item-desc">{dept.description}</span>
+                          )}
+                        </div>
+                        {isSelected && (
+                          <div className="cb-schema-popover-check">
+                            <Check size={14} strokeWidth={2.5} />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="cb-textarea-wrapper">
           <textarea
             ref={textareaRef}

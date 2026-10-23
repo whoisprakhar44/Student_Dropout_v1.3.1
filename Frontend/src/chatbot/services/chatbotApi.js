@@ -1,6 +1,7 @@
 import { chatStorage } from './chatStorage';
 import { chatWebSocketService } from './chatWebSocketService';
 import { TRANSPORT_MODES } from '../constants/chatbotConstants';
+import { apiFetch, getAuthHeaders, getCmfsId, getUserName, getEffectiveUsername } from './apiClient';
 
 /**
  * Chatbot API Service Layer
@@ -29,23 +30,6 @@ const getApiBaseUrl = () => {
   }
   // If the user provided base host URL, append /ask
   return `${url}/ask`;
-};
-
-/**
- * Helper to build standard headers including mandatory Authorization bearer token
- */
-const getAuthHeaders = () => {
-  const token = chatStorage.getAuthToken();
-  const headers = {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  return headers;
 };
 
 /**
@@ -120,7 +104,9 @@ export const chatbotApi = {
   sendChatMessage: async ({ question, sessionId, requestId, signal, onProgress, layer = 'curated', department = null }) => {
     const transport = getTransportMode();
     const reqId = requestId || `req_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
-    const username = chatStorage.getStoredUsername();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket if enabled and available
     if (transport === TRANSPORT_MODES.WEBSOCKET || (transport === TRANSPORT_MODES.AUTO && chatWebSocketService.isConnected())) {
@@ -177,10 +163,14 @@ export const chatbotApi = {
       action: 'ask',
       question: question,
       username: username,
-      userId: username,
-      user_id: username,
-      cfmsId: username,
-      cfms_id: username,
+      name: name || undefined,
+      displayName: name || undefined,
+      display_name: name || undefined,
+      userId: cfmsId || username,
+      user_id: cfmsId || username,
+      cfmsId: cfmsId || undefined,
+      cfms_id: cfmsId || undefined,
+      cmfs_id: cfmsId || undefined,
       ...(token ? { token } : {}),
       request_id: reqId,
       session_id: sessionId,
@@ -198,7 +188,7 @@ export const chatbotApi = {
         });
       }
 
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(payload),
@@ -265,17 +255,22 @@ export const chatbotApi = {
     const baseUrl = getApiBaseUrl();
     if (!baseUrl) return { status: 'error', message: 'No API URL' };
 
-    const username = chatStorage.getStoredUsername();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = name || cfmsId || chatStorage.getStoredUsername();
 
     try {
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           action: 'cancel',
           username: username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
           request_id: requestId,
           target_request_id: requestId,
         }),
@@ -299,7 +294,9 @@ export const chatbotApi = {
    * @returns {Promise<Array>} List of session summaries: [{ id, title, layer, created_at, updated_at }]
    */
   getChatSessions: async (layer = 'curated', department = null) => {
-    const username = chatStorage.getStoredUsername();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
     if (chatWebSocketService.isConnected()) {
@@ -326,14 +323,17 @@ export const chatbotApi = {
     if (!baseUrl) return null;
 
     try {
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           action: 'history',
           username: username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
           layer: layer,
           department: department,
         }),
@@ -371,7 +371,9 @@ export const chatbotApi = {
    */
   getSessionHistory: async (sessionId, layer = 'curated', department = null) => {
     if (!sessionId) return null;
-    const username = chatStorage.getStoredUsername();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
     if (chatWebSocketService.isConnected()) {
@@ -401,14 +403,17 @@ export const chatbotApi = {
     if (!baseUrl) return null;
 
     try {
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           action: 'history_session',
           username: username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
           session_id: sessionId,
           layer: layer,
           department: department,
@@ -446,7 +451,9 @@ export const chatbotApi = {
    */
   deleteChatSession: async (sessionId, layer = 'curated', department = null) => {
     if (!sessionId) return false;
-    const username = chatStorage.getStoredUsername();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     if (chatWebSocketService.isConnected()) {
@@ -463,14 +470,17 @@ export const chatbotApi = {
     if (!baseUrl) return false;
 
     try {
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           action: 'delete_session',
           username: username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
           session_id: sessionId,
           layer: layer,
         }),
@@ -490,7 +500,9 @@ export const chatbotApi = {
    * @returns {Promise<boolean>} Success indicator
    */
   clearAllHistory: async (layer = 'curated', department = null) => {
-    const username = chatStorage.getStoredUsername();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     if (chatWebSocketService.isConnected()) {
@@ -507,14 +519,17 @@ export const chatbotApi = {
     if (!baseUrl) return false;
 
     try {
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           action: 'clear_history',
           username: username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
           layer: layer,
           department: department,
         }),
@@ -536,6 +551,9 @@ export const chatbotApi = {
    */
   renderSvgChart: async (chartType, data) => {
     if (!chartType || !data) return null;
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     if (chatWebSocketService.isConnected()) {
@@ -554,14 +572,16 @@ export const chatbotApi = {
     if (!baseUrl) return null;
 
     try {
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           action: 'chart',
           chart_type: chartType,
           data: data,
-          username: chatStorage.getStoredUsername(),
+          username: username,
+          name: name || undefined,
+          userId: cfmsId || username,
         }),
       });
 
@@ -580,15 +600,18 @@ export const chatbotApi = {
    * @returns {Promise<Object>} SDUI configuration containing permissions, capabilities, copy protection & layer visibility
    */
   getSduiSettings: async (customUsername = null) => {
-    const username = (customUsername || chatStorage.getStoredUsername() || 'user').trim();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = (customUsername || name || cfmsId || chatStorage.getStoredUsername() || 'user').trim();
 
     // 1. Try WebSocket first if connected
     if (chatWebSocketService.isConnected()) {
       try {
         const wsRes = await chatWebSocketService.sendAction('ws_sdui_config', {
           username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
         });
         if (wsRes?.data && typeof wsRes.data === 'object') {
           return wsRes.data;
@@ -604,7 +627,7 @@ export const chatbotApi = {
 
     try {
       const hostUrl = baseUrl.replace(/\/ask\/?$/, '');
-      const getRes = await fetch(`${hostUrl}/api/sdui/config?username=${encodeURIComponent(username)}&userId=${encodeURIComponent(username)}&user_id=${encodeURIComponent(username)}&cfmsId=${encodeURIComponent(username)}&cfms_id=${encodeURIComponent(username)}`, {
+      const getRes = await apiFetch(`${hostUrl}/api/sdui/config?username=${encodeURIComponent(username)}&name=${encodeURIComponent(name)}&userId=${encodeURIComponent(cfmsId || username)}&user_id=${encodeURIComponent(cfmsId || username)}&cfmsId=${encodeURIComponent(cfmsId || '')}&cfms_id=${encodeURIComponent(cfmsId || '')}`, {
         method: 'GET',
         headers: getAuthHeaders(),
       });
@@ -621,16 +644,17 @@ export const chatbotApi = {
 
     // 3. HTTP Multiplexed Action: POST /ask action: 'sdui_config'
     try {
-      const response = await fetch(`${baseUrl}`, {
+      const response = await apiFetch(`${baseUrl}`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
           action: 'sdui_config',
           username: username,
-          userId: username,
-          user_id: username,
-          cfmsId: username,
-          cfms_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
           ...(chatStorage.getAuthToken() ? { token: chatStorage.getAuthToken() } : {}),
         }),
       });

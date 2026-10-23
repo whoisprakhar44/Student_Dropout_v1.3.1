@@ -8,6 +8,7 @@
 
 import { STORAGE_KEYS } from '../constants/chatbotConstants';
 import { chatStorage } from './chatStorage';
+import { apiFetch, getAuthHeaders, getUserName, getCmfsId } from './apiClient';
 
 const getApiBaseUrl = () => {
   let url = (
@@ -25,23 +26,6 @@ const getAskEndpoint = () => {
     return base;
   }
   return `${base}/ask`;
-};
-
-const DEFAULT_TOKEN =
-  'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJETF9ST0xFOCIsInVzZXJOYW1lIjoiIiwidXNlclJvbGUiOiI4IiwiZGVwdElkIjoiQWxsIiwicGFzc3dvcmRzdGF0dXMiOiIxIiwianRpIjoiNkYzRDBERUMtMzA3QS00NTNBLTlEOUItQTQ2MTYiLCJleHAiOjE3ODcyOTQ1MzAsImlzcyI6IllvdXJJc3N1ZXIiLCJhdWQiOiJZb3VyQXVkaWVuY2UifQ.ZI9FpY3N2z5qvol86rBCGQJNjfJ6ftrEISOhFr7dEQo';
-
-const getHeaders = () => {
-  const token =
-    localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN) ||
-    localStorage.getItem('authToken') ||
-    localStorage.getItem('accessToken') ||
-    DEFAULT_TOKEN;
-
-  return {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    Authorization: token.startsWith('Bearer ') ? token : `Bearer ${token}`
-  };
 };
 
 // In-memory cache singleton
@@ -72,16 +56,21 @@ export const schemaService = {
    */
   fetchServerMetadata: async () => {
     const askUrl = getAskEndpoint();
-    const username = (chatStorage.getStoredUsername() || 'user').trim();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = (name || cfmsId || chatStorage.getStoredUsername() || 'user').trim();
     try {
-      const res = await fetch(askUrl, {
+      const res = await apiFetch(askUrl, {
         method: 'POST',
-        headers: getHeaders(),
         body: JSON.stringify({
           action: 'schema_meta',
           username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
+          cmfs_id: cfmsId || username,
         })
       });
 
@@ -98,9 +87,8 @@ export const schemaService = {
     // Fallback: dedicated GET endpoint
     try {
       const base = getApiBaseUrl().replace(/\/ask\/?$/, '');
-      const res = await fetch(`${base}/api/schema/meta?username=${encodeURIComponent(username)}&userId=${encodeURIComponent(username)}&user_id=${encodeURIComponent(username)}`, {
-        method: 'GET',
-        headers: getHeaders()
+      const res = await apiFetch(`${base}/api/schema/meta?username=${encodeURIComponent(username)}&name=${encodeURIComponent(name)}&userId=${encodeURIComponent(cfmsId || username)}&user_id=${encodeURIComponent(cfmsId || username)}&cmfs_id=${encodeURIComponent(cfmsId || username)}`, {
+        method: 'GET'
       });
       if (res.ok) {
         return await res.json();
@@ -120,16 +108,21 @@ export const schemaService = {
    */
   fetchServerSchema: async () => {
     const askUrl = getAskEndpoint();
-    const username = (chatStorage.getStoredUsername() || 'user').trim();
+    const name = getUserName() || chatStorage.getUserDisplayName() || '';
+    const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
+    const username = (name || cfmsId || chatStorage.getStoredUsername() || 'user').trim();
     try {
-      const res = await fetch(askUrl, {
+      const res = await apiFetch(askUrl, {
         method: 'POST',
-        headers: getHeaders(),
         body: JSON.stringify({
           action: 'canonical_schema',
           username,
-          userId: username,
-          user_id: username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
+          cmfs_id: cfmsId || username,
         })
       });
 
@@ -147,9 +140,8 @@ export const schemaService = {
     // Fallback: dedicated GET endpoint
     try {
       const base = getApiBaseUrl().replace(/\/ask\/?$/, '');
-      const res = await fetch(`${base}/api/schema?username=${encodeURIComponent(username)}&userId=${encodeURIComponent(username)}&user_id=${encodeURIComponent(username)}`, {
-        method: 'GET',
-        headers: getHeaders()
+      const res = await apiFetch(`${base}/api/schema?username=${encodeURIComponent(username)}&userId=${encodeURIComponent(username)}&user_id=${encodeURIComponent(username)}&cmfs_id=${encodeURIComponent(username)}`, {
+        method: 'GET'
       });
       if (res.ok) {
         return await res.json();
