@@ -77,8 +77,44 @@ def normalize_key(text: str) -> str:
     return " ".join(str(text).strip().lower().split())
 
 
+def load_fewshot_embeddings_from_milvus() -> dict[str, list[float]]:
+    """Loads embedding vectors mapped by question text directly from Milvus Standalone few_shot_store partition."""
+    embeddings_map: dict[str, list[float]] = {}
+    try:
+        from pymilvus import MilvusClient
+        milvus_uri = os.getenv("MILVUS_URI", "http://10.96.172.30:8000/milvus")
+        milvus_token = os.getenv("MILVUS_TOKEN", "")
+        client = MilvusClient(uri=milvus_uri, token=milvus_token) if milvus_token else MilvusClient(uri=milvus_uri)
+        collection = "schema_chunks"
+        if client.has_collection(collection):
+            client.load_collection(collection)
+            res = client.query(
+                collection_name=collection,
+                partition_names=["few_shot_store"],
+                filter='id != ""',
+                output_fields=["embedding_text", "embedding"],
+                limit=2000,
+            )
+            for row in res:
+                q_text = row.get("embedding_text")
+                emb = row.get("embedding")
+                if q_text and emb and len(emb) == 768:
+                    embeddings_map[normalize_key(q_text)] = emb
+            if embeddings_map:
+                logger.info(f"Loaded {len(embeddings_map)} precomputed fewshot embeddings from Milvus few_shot_store")
+    except Exception as e:
+        logger.debug(f"Milvus Standalone query for fewshot embeddings skipped: {e}")
+    return embeddings_map
+
+
 def load_parquet_fewshots() -> dict[str, list[float]]:
-    """Loads embedding vectors mapped by question text from Milvus few_shot_store parquet."""
+    """Loads embedding vectors mapped by question text from Milvus Standalone or local parquet cache."""
+    # 1. Try Milvus Standalone few_shot_store first
+    milvus_embs = load_fewshot_embeddings_from_milvus()
+    if milvus_embs:
+        return milvus_embs
+
+    # 2. Fall back to local parquet files if present
     embeddings_map: dict[str, list[float]] = {}
     p_dirs = get_parquet_dirs()
     if not p_dirs:

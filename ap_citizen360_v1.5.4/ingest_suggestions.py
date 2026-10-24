@@ -48,16 +48,43 @@ def generate_embedding(
     text: str,
     model: str | None = None,
 ) -> list[float]:
-    """Generates embedding vector via vLLM embedding server on port 8005 for queries not yet in Milvus parquet."""
-    from openai import OpenAI
-    base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://localhost:8005/v1").rstrip("/")
-    if not base_url.endswith("/v1"):
-        base_url = f"{base_url}/v1"
-    api_key = os.getenv("VLLM_EMBEDDING_API_KEY", "EMPTY")
-    emb_model = model or os.getenv("VLLM_EMBEDDING_MODEL", "nomic-embed-text-v1.5")
-    client = OpenAI(base_url=base_url, api_key=api_key)
-    res = client.embeddings.create(model=emb_model, input=[text[:4096]])
-    return res.data[0].embedding
+    """Generates embedding vector using the configured provider (Ollama / nomic-embed-text by default)."""
+    provider = (os.getenv("EMBEDDING_PROVIDER") or "ollama").lower()
+
+    if provider == "ollama":
+        import requests
+        base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+        ollama_url = f"{base_url}/api/embeddings"
+        emb_model = model or os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text")
+        res = requests.post(
+            ollama_url,
+            json={"model": emb_model, "prompt": text[:4096]},
+            timeout=10.0,
+        )
+        if res.status_code == 200:
+            res_json = res.json()
+            emb = res_json.get("embedding") or (res_json.get("embeddings", [[]])[0] if res_json.get("embeddings") else [])
+            return emb
+        raise RuntimeError(f"Ollama embedding error ({res.status_code}): {res.text}")
+
+    elif provider in ("vllm", "openai"):
+        from openai import OpenAI
+        base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://localhost:8005/v1").rstrip("/")
+        if not base_url.endswith("/v1"):
+            base_url = f"{base_url}/v1"
+        api_key = os.getenv("VLLM_EMBEDDING_API_KEY", "EMPTY")
+        emb_model = model or os.getenv("VLLM_EMBEDDING_MODEL", "nomic-embed-text-v1.5")
+        client = OpenAI(base_url=base_url, api_key=api_key)
+        res = client.embeddings.create(model=emb_model, input=[text[:4096]])
+        return res.data[0].embedding
+
+    elif provider == "sentence_transformers":
+        from sentence_transformers import SentenceTransformer
+        emb_model = model or "nomic-ai/nomic-embed-text-v1.5"
+        st_client = SentenceTransformer(emb_model)
+        return st_client.encode(text).tolist()
+
+    raise ValueError(f"Unsupported EMBEDDING_PROVIDER: {provider}")
 
 
 # Backwards compatibility alias
@@ -90,9 +117,9 @@ def ingest_fewshot_suggestions(
     logger.info(f"Target Cache file   : {out_path}")
     logger.info(f"Force overwrite     : {force}")
 
-    # 1. Load parquet embeddings from Milvus few_shot_store
+    # 1. Load precomputed embeddings (Milvus Standalone few_shot_store or parquet)
     parquet_embeddings = load_parquet_fewshots()
-    logger.info(f"Precomputed parquet embeddings loaded: {len(parquet_embeddings)} vectors")
+    logger.info(f"Precomputed embeddings loaded: {len(parquet_embeddings)} vectors")
 
     # 2. Parse source JSONL
     items = build_suggestions_from_file(jsonl_path, parquet_embeddings)
@@ -102,11 +129,12 @@ def ingest_fewshot_suggestions(
     # 3. Check for missing embeddings & optionally generate
     matched_embs = sum(1 for item in items if len(item.get("embedding", [])) == 768)
     missing_count = total_items - matched_embs
+    provider = (os.getenv("EMBEDDING_PROVIDER") or "ollama").lower()
 
     if missing_count > 0:
-        logger.warning(f"Found {missing_count} questions without precomputed parquet embeddings.")
+        logger.warning(f"Found {missing_count} questions without precomputed embeddings.")
         if embed_missing:
-            logger.info("Generating missing embeddings via vLLM...")
+            logger.info(f"Generating missing embeddings via {provider}...")
             generated = 0
             for item in items:
                 if len(item.get("embedding", [])) != 768:
@@ -117,12 +145,12 @@ def ingest_fewshot_suggestions(
                             generated += 1
                     except Exception as e:
                         logger.warning(f"Failed to generate embedding for '{item['question'][:40]}...': {e}")
-            logger.info(f"Generated {generated} missing embeddings via vLLM.")
+            logger.info(f"Generated {generated} missing embeddings via {provider}.")
             matched_embs = sum(1 for item in items if len(item.get("embedding", [])) == 768)
         else:
-            logger.info("Tip: Pass --embed-missing to generate vectors via vLLM for missing questions.")
+            logger.info(f"Tip: Pass --embed-missing to generate vectors via {provider} for missing questions.")
     else:
-        logger.info(f"100% of questions ({matched_embs}/{total_items}) matched Milvus 768-dim embeddings.")
+        logger.info(f"100% of questions ({matched_embs}/{total_items}) matched 768-dim embeddings.")
 
     # 4. Strip any residual SQL (ensure security & zero SQL leakage)
     for item in items:
@@ -188,7 +216,7 @@ def main():
     parser.add_argument(
         "--embed-missing",
         action="store_true",
-        help="Call vLLM embedding endpoint to generate vectors for questions not in parquet store.",
+        help="Generate missing vectors using the configured EMBEDDING_PROVIDER (Ollama nomic-embed-text / vLLM).",
     )
     parser.add_argument(
         "--no-verify",
