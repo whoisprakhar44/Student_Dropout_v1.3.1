@@ -17,14 +17,14 @@ from datetime import datetime, timezone
 from typing import Any, List, Dict, Optional
 from urllib.parse import quote_plus
 
-import psycopg2
-from psycopg2.extras import RealDictCursor
+import psycopg
+from psycopg.rows import dict_row
 from langchain_core.messages import AIMessage, HumanMessage
 
 logger = logging.getLogger("app")
 
-# ── Environment & Connection Configuration ──────────────────────────────────
-POSTGRES_HOST = os.getenv("POSTGRES_HOST", "127.0.0.1")
+# â”€â”€ Environment & Connection Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+POSTGRES_HOST = os.getenv("POSTGRES_HOST", "10.96.172.30")
 POSTGRES_PORT = int(os.getenv("POSTGRES_PORT", "8000"))
 POSTGRES_USER = os.getenv("POSTGRES_USER", "prakhars")
 POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "Welcome@123")
@@ -40,9 +40,9 @@ POSTGRES_URL = os.getenv("POSTGRES_URL", _DEFAULT_URL)
 
 
 def get_connection(dbname: Optional[str] = None):
-    """Obtain a direct psycopg2 connection to PostgreSQL."""
+    """Obtain a direct psycopg (v3) connection to PostgreSQL."""
     if dbname:
-        return psycopg2.connect(
+        return psycopg.connect(
             host=POSTGRES_HOST,
             port=POSTGRES_PORT,
             user=POSTGRES_USER,
@@ -50,7 +50,7 @@ def get_connection(dbname: Optional[str] = None):
             dbname=dbname,
             connect_timeout=5,
         )
-    return psycopg2.connect(POSTGRES_URL, connect_timeout=5)
+    return psycopg.connect(POSTGRES_URL, connect_timeout=5)
 
 
 def init_history_database() -> bool:
@@ -119,7 +119,7 @@ def get_session_messages(session_id: str) -> List[Any]:
     """
     try:
         conn = get_connection()
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 """
                 SELECT role, content, sql 
@@ -226,7 +226,7 @@ def list_user_sessions(
     """List all chat sessions for a specific username."""
     try:
         conn = get_connection()
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        with conn.cursor(row_factory=dict_row) as cur:
             query = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = %s"
             params: list = [username]
             if layer:
@@ -261,7 +261,7 @@ def get_session_detail(session_id: str, username: str) -> Optional[Dict[str, Any
     """Fetch full session details and its message context."""
     try:
         conn = get_connection()
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = %s AND username = %s",
                 (session_id, username),
