@@ -561,26 +561,26 @@ class HiveExecutor:
             try:
                 with self._lock:
                     conn = self._get_connection()
-                    # Open cursor inside the lock so concurrent threads cannot
-                    # race on the same connection object and trigger the
-                    # "TTransportException: already open" impyla bug.
+                    # Execute and fetch inside the lock so concurrent threads cannot
+                    # race on the same Thrift connection and trigger the
+                    # "TTransportException: already open" impyla/thrift bug.
                     cursor = conn.cursor()
                     cursor_holder["cursor"] = cursor
 
-                cursor.execute(query)
+                    cursor.execute(query)
 
-                description = cursor.description or []
-                columns = [col[0] for col in description]
-                raw_rows = cursor.fetchall()
-                cursor.close()
+                    description = cursor.description or []
+                    columns = [col[0] for col in description]
+                    raw_rows = cursor.fetchall()
+                    cursor.close()
 
-                # Impyla returns native Python types (datetime.date,
-                # datetime.datetime, Decimal, etc.) — no post-fetch casting needed.
-                rows = [dict(zip(columns, row)) for row in raw_rows]
+                    # Impyla returns native Python types (datetime.date,
+                    # datetime.datetime, Decimal, etc.) — no post-fetch casting needed.
+                    rows = [dict(zip(columns, row)) for row in raw_rows]
 
-                result_holder["columns"]   = columns
-                result_holder["rows"]      = rows
-                result_holder["row_count"] = len(rows)
+                    result_holder["columns"]   = columns
+                    result_holder["rows"]      = rows
+                    result_holder["row_count"] = len(rows)
 
             except Exception as exc:
                 logger.error("[execute] error: %s", exc)
