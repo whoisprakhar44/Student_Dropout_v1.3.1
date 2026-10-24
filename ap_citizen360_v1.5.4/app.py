@@ -582,7 +582,11 @@ async def _execute_graph_query(job: dict) -> dict:
 
     meta = job.get("meta") or {}
     layer = job.get("layer") or meta.get("layer") or "curated"
-    department = job.get("department") or meta.get("department") or ("pension" if layer in ("schema", "schema_pension") else None)
+    if layer in ("schema", "schema_pension"):
+        department = job.get("department") or meta.get("department") or "pension"
+    else:
+        layer = "curated"
+        department = "curated"
 
     t_start = time.perf_counter()
     state = await graph.ainvoke(
@@ -643,7 +647,7 @@ async def _execute_graph_query(job: dict) -> dict:
     is_greeting = state.get("intent") == "greeting"
     if not is_greeting:
         layer = job.get("layer") or meta.get("layer") or "curated"
-        department = job.get("department") or meta.get("department") or "ap_citizen360"
+        department = "pension" if layer in ("schema", "schema_pension") else "curated"
         save_chat_turn(
             session_id=session_id,
             question=question,
@@ -1681,7 +1685,7 @@ async def ask(payload: AskRequest, request: Request):
             request_id=req_id,
             payload_meta={
                 "layer": payload.layer or "curated",
-                "department": payload.department or ("pension" if payload.layer in ("schema", "schema_pension") else None)
+                "department": payload.department or ("pension" if payload.layer in ("schema", "schema_pension") else "curated")
             }
         )
 
@@ -2229,7 +2233,11 @@ class WebSocketSessionHandler:
 
                 try:
                     effective_layer = payload.get("layer") or "curated"
-                    effective_dept = payload.get("department") or ("pension" if effective_layer in ("schema", "schema_pension") else None)
+                    if effective_layer in ("schema", "schema_pension"):
+                        effective_dept = payload.get("department") or "pension"
+                    else:
+                        effective_layer = "curated"
+                        effective_dept = "curated"
                     await queue_manager.enqueue_job(
                         question=question,
                         username=username,

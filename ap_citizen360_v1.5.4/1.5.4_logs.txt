@@ -1,193 +1,116 @@
-2026-10-24 21:14:42.558 [INFO ] [app] ============================================================
-2026-10-24 21:14:42.559 [INFO ] [app] âš¡ [WS QUERY RECEIVED]
-2026-10-24 21:14:42.559 [INFO ] [app]    User:       9949030496
-2026-10-24 21:14:42.559 [INFO ] [app]    Session:    session_1792640317812_0bxj6
-2026-10-24 21:14:42.559 [INFO ] [app]    Request ID: req_1792856682586_4gyy36
-2026-10-24 21:14:42.560 [INFO ] [app]    Question:   identify the school children aged 5-14 years not enrolled in any school
-2026-10-24 21:14:42.560 [INFO ] [app] ============================================================
-2026-10-24 21:14:43.244 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=230B | type=status
-2026-10-24 21:14:43.248 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1792856682586_4gyy36 | User: '9949030496' | Queue Length: 1 | Question: 'identify the school children aged 5-14 years not enrolled in...'
-2026-10-24 21:14:43.253 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=342B | type=status
-2026-10-24 21:14:43.256 [INFO ] [app] ----------------------------------------------------------------------
-2026-10-24 21:14:43.256 [INFO ] [app] [worker-2 START] Job ID: req_1792856682586_4gyy36 | User: '9949030496' | Wait in Queue: 0.01s | Active Workers: 1/3 | Remaining: 0
-2026-10-24 21:14:43.256 [INFO ] [app]    Question: identify the school children aged 5-14 years not enrolled in any school
-2026-10-24 21:14:43.256 [INFO ] [app] ----------------------------------------------------------------------
-2026-10-24 21:14:43.256 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=283B | type=status
-2026-10-24 21:14:43.930 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/tags] GET
-2026-10-24 21:14:43.933 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/tags -> Local] 200 OK | duration=2.48ms | size=880B
-2026-10-24 21:14:43.945 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=303B | type=status
-2026-10-24 21:14:43.962 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST
-2026-10-24 21:14:43.998 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=35.66ms | size=14.8KB
-2026-10-24 21:14:44.003 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.04s
-2026-10-24 21:14:44.009 [INFO ] [app] ProfanityGuardrail: Censor words loaded. | user=9949030496
-2026-10-24 21:14:45.156 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'student_risk_list' | Type: 'data_query' | Scope: ['ap_citizen360'] | duration=1150.97ms | user=9949030496
-2026-10-24 21:14:45.160 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'identify the school children aged 5-14 years not enrolled in any school' (dept: 'ap_citizen360')
-2026-10-24 21:14:45.161 [INFO ] [app] ðŸŽ¯ [RETRIEVAL START] search_exact_fewshot | Query: 'identify the school children aged 5-14 years not enrolled in any school' | user=9949030496
-2026-10-24 21:14:45,164 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 21:14:45,165 [INFO] schema-retrieval: search_exact_fewshot query: 'identify the school children aged 5-14 years not enrolled in any school' (threshold=0.99, department=ap_citizen360)
-2026-10-24 21:14:45,217 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[{'id': 'a75ccaac-5bc1-5384-92cb-59207d99a4ef', 'distance': 0.6439483165740967, 'entity': {'table_name': '', 'raw_ddl': 'Question: Find the number of students receiving the pre-matric scholarship, grouped by district name.\nSQL:\nSELECT d.district_name, COUNT(s.student_record_id) as student_count FROM ap_citizen360.dim_student s JOIN ap_citizen360.dim_person p ON s.person_id = p.person_id JOIN ap_citizen360.dim_district d ON p.district_id = d.district_id WHERE s.pre_matric_scholarship = True GROUP BY d.district_name;\nTables: ap_citizen360.dim_student, ap_citizen360.dim_person, ap_citizen360.dim_district', 'embedding_text': 'Find the number of students receiving the pre-matric scholarship, grouped by district name.', 'database_name': 'ap_citizen360'}}]]
-2026-10-24 21:14:45,217 [INFO] schema-retrieval: search_exact_fewshot top match score: 0.6439 (distance: 0.643948)
-2026-10-24 21:14:45.221 [INFO ] [app] ðŸŽ¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=60.41ms | Status: Found exact match | user=9949030496
-2026-10-24 21:14:45.223 [INFO ] [app] âš¡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.
-2026-10-24 21:14:45.224 [INFO ] [app] ðŸš€ [PIPELINE INITIALIZED] Query: 'identify the school children aged 5-14 years not enrolled in any school' | Intent: 'student_risk_list' | Scoped Departments: ['ap_citizen360'] | Target Dept: 'ap_citizen360'
-2026-10-24 21:14:45.225 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'identify the school children aged 5-14 years not enrolled in any school' | top_k=6 | user=9949030496
-2026-10-24 21:14:45,227 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 21:14:45,227 [INFO] schema-retrieval: Query: identify the school children aged 5-14 years not enrolled in any school (department=ap_citizen360)
-2026-10-24 21:14:45,279 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 3 table(s): ['dim_mandal', 'dim_person', 'dim_mandal']
-2026-10-24 21:14:45,279 [INFO] schema-retrieval: RAG retrieved 6 chunks for query 'identify the school children aged 5-14 years not enrolled in any school':
-2026-10-24 21:14:45,279 [INFO] schema-retrieval:   [1] Table: ap_citizen360. | Similarity Score: 0.6439
-2026-10-24 21:14:45,279 [INFO] schema-retrieval:   [2] Table: ap_citizen360. | Similarity Score: 0.6336
-2026-10-24 21:14:45,279 [INFO] schema-retrieval:   [3] Table: ap_citizen360. | Similarity Score: 0.6320
-2026-10-24 21:14:45,279 [INFO] schema-retrieval:   [4] Table: ap_citizen360.dim_student | Similarity Score: 0.6159
-2026-10-24 21:14:45,279 [INFO] schema-retrieval:   [5] Table: ap_citizen360.dim_mandal | Similarity Score: 0.5000
-2026-10-24 21:14:45,279 [INFO] schema-retrieval:   [6] Table: ap_citizen360.dim_person | Similarity Score: 0.5000
-2026-10-24 21:14:45,279 [INFO] schema-retrieval: Returned 6 chunks
-2026-10-24 21:14:45.280 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=55.48ms | user=9949030496
-2026-10-24 21:14:48.249 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:14:48.673 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #1 | duration=3390.48ms | Emitted tool calls: execute_sql | user=9949030496
-2026-10-24 21:14:48.673 [INFO ] [app] ðŸ“ [GENERATED SQL] SELECT     p.person_id,     p.person_name,     p.age,     p.gender,     p.district_id,     p.mandal_id,     p.village_name,     p.address,     p.phone FROM ap_citizen360.dim_per... | user=9949030496
-2026-10-24 21:14:48.673 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #1 | duration=3391.54ms (rag_calls this turn: 0) | user=9949030496
-2026-10-24 21:14:48.675 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT     p.person_id,     p.person_name,     p.age,     p.gender,     p.district_id,     p.mandal_id,     p.village_name,     p.address,     p.phone FROM ap_citizen360.dim_per... | user=9949030496
-2026-10-24 21:14:48,680 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 21:14:48,680 [INFO] hive_executor: [execute] SELECT
-    p.person_id,
-    p.person_name,
-    p.age,
-    p.gender,
-    p.district_id,
-    p.mandal_id,
-    p.village_name,
-    p.address,
-    p.phone
-FROM ap_citizen360.dim_person p
-LEFT JOIN ap_citizen360.dim_student s
-    ON p.person_id = s.person_id
-WHERE p.age BETWEEN 5 AND 14
-  AND s.student_record_id IS NULL
-2026-10-24 21:14:48,682 [ERROR] impala.hiveserver2: Failed to open transport (tries_left=3)
-Traceback (most recent call last):
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1200, in _execute
-    open_transport(transport)
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1264, in open_transport
-    transport.open()
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/thrift_sasl/__init__.py", line 77, in open
-    raise TTransportException(
-thrift.transport.TTransport.TTransportException: Already open!
-2026-10-24 21:14:53.251 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:14:56.486 [INFO ] [app] -> INCOMING WS MSG [183.83.139.18:42576 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
-2026-10-24 21:14:56.486 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=116B | type=pong
-2026-10-24 21:14:58.253 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:03.254 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:08.265 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:13.375 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:18.547 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:21.483 [INFO ] [app] -> INCOMING WS MSG [183.83.139.18:42576 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
-2026-10-24 21:15:21.522 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=116B | type=pong
-2026-10-24 21:15:23.599 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:28.777 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:33.846 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:39.049 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:44.295 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:46.584 [INFO ] [app] -> INCOMING WS MSG [183.83.139.18:42576 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
-2026-10-24 21:15:46.587 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=116B | type=pong
-2026-10-24 21:15:49.558 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:54.789 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:15:59.967 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:05.273 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:10.503 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:11.752 [INFO ] [app] -> INCOMING WS MSG [183.83.139.18:42576 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
-2026-10-24 21:16:11.848 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=116B | type=pong
-2026-10-24 21:16:15.755 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:21.155 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:26.499 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:31.643 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:36.479 [INFO ] [app] -> INCOMING WS MSG [183.83.139.18:42576 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
-2026-10-24 21:16:36.583 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=116B | type=pong
-2026-10-24 21:16:36.780 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:41.900 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:42.905 [INFO ] [app] -> INCOMING HTTP [183.83.139.18:38240 -> uat-data.ap.gov.in:8001] POST /ask | req_id=req_20261024_211642_0005 | HTTP/1.1 | size=1.4KB | type=application/json | ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)...
-2026-10-24 21:16:42.905 [INFO ] [app] [AUTH] Inspecting request from 10.96.46.234 to POST /ask
-2026-10-24 21:16:42.906 [INFO ] [app] [AUTH] Verifying token (length=1027, preview=eyJhbGciOiJS...lhhQBDrA)
-2026-10-24 21:16:42.906 [INFO ] [app] [AUTH] Decoded token payload: iss='sso-platform', sub='578335', claims=['sub', 'cfmsId', 'name', 'deptId', 'dept_id', 'deptName', 'posts', 'type', 'jti', 'lastLogin', 'iat', 'exp', 'aud', 'iss']
-2026-10-24 21:16:42.906 [INFO ] [app] [AUTH] Issuer 'sso-platform' is authorized against ALLOWED_ISSUERS.
-2026-10-24 21:16:42.906 [INFO ] [app] [AUTH] No client secret configured for issuer 'sso-platform' (empty secret). Signature verification skipped.
-2026-10-24 21:16:42.906 [WARN ] [app] [AUTH] Token expired 460700s ago (exp=1792396102, now=1792856802). ALLOW_EXPIRED_TOKENS is enabled -> Allowing request for testing.
-2026-10-24 21:16:42.907 [INFO ] [app] [AUTH] Token authentication SUCCESSFUL for user '9949030496'
-2026-10-24 21:16:42.925 [INFO ] [app] ============================================================
-2026-10-24 21:16:42.926 [INFO ] [app] ðŸ“¥ [NEW QUERY RECEIVED]
-2026-10-24 21:16:42.926 [INFO ] [app]    User:       9949030496
-2026-10-24 21:16:42.926 [INFO ] [app]    Session:    session_1792640317812_0bxj6
-2026-10-24 21:16:42.926 [INFO ] [app]    Request ID: req_1792856682586_4gyy36
-2026-10-24 21:16:42.927 [INFO ] [app]    Question:   identify the school children aged 5-14 years not enrolled in any school
-2026-10-24 21:16:42.927 [INFO ] [app] ============================================================
-2026-10-24 21:16:43.607 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1792856682586_4gyy36 | User: '9949030496' | Queue Length: 1 | Question: 'identify the school children aged 5-14 years not enrolled in...' | user=9949030496
-2026-10-24 21:16:43.608 [INFO ] [app] 10.96.46.234:38240 - "POST /ask HTTP/1.1" 200 | user=9949030496
-2026-10-24 21:16:43.726 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=342B | type=status
-2026-10-24 21:16:43.728 [INFO ] [app] ----------------------------------------------------------------------
-2026-10-24 21:16:43.728 [INFO ] [app] [worker-1 START] Job ID: req_1792856682586_4gyy36 | User: '9949030496' | Wait in Queue: 0.12s | Active Workers: 2/3 | Remaining: 0
-2026-10-24 21:16:43.729 [INFO ] [app]    Question: identify the school children aged 5-14 years not enrolled in any school
-2026-10-24 21:16:43.729 [INFO ] [app] ----------------------------------------------------------------------
-2026-10-24 21:16:43.729 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=283B | type=status
-2026-10-24 21:16:44.401 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/tags] GET
-2026-10-24 21:16:44.404 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/tags -> Local] 200 OK | duration=2.30ms | size=880B
-2026-10-24 21:16:44.416 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=303B | type=status
-2026-10-24 21:16:44.659 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST
-2026-10-24 21:16:45.120 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=461.50ms | size=14.8KB
-2026-10-24 21:16:45.234 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.58s
-2026-10-24 21:16:46.259 [INFO ] [app] ProfanityGuardrail: Censor words loaded. | user=9949030496
-2026-10-24 21:16:47.206 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:47.660 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'student_risk_list' | Type: 'data_query' | Scope: ['ap_citizen360'] | duration=1414.68ms | user=9949030496
-2026-10-24 21:16:48.481 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'identify the school children aged 5-14 years not enrolled in any school' (dept: 'ap_citizen360')
-2026-10-24 21:16:48.728 [INFO ] [app] ðŸŽ¯ [RETRIEVAL START] search_exact_fewshot | Query: 'identify the school children aged 5-14 years not enrolled in any school' | user=9949030496
-2026-10-24 21:16:48,971 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 21:16:48,972 [INFO] schema-retrieval: search_exact_fewshot query: 'identify the school children aged 5-14 years not enrolled in any school' (threshold=0.99, department=ap_citizen360)
-2026-10-24 21:16:49,325 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[{'id': 'a75ccaac-5bc1-5384-92cb-59207d99a4ef', 'distance': 0.6439483165740967, 'entity': {'database_name': 'ap_citizen360', 'table_name': '', 'raw_ddl': 'Question: Find the number of students receiving the pre-matric scholarship, grouped by district name.\nSQL:\nSELECT d.district_name, COUNT(s.student_record_id) as student_count FROM ap_citizen360.dim_student s JOIN ap_citizen360.dim_person p ON s.person_id = p.person_id JOIN ap_citizen360.dim_district d ON p.district_id = d.district_id WHERE s.pre_matric_scholarship = True GROUP BY d.district_name;\nTables: ap_citizen360.dim_student, ap_citizen360.dim_person, ap_citizen360.dim_district', 'embedding_text': 'Find the number of students receiving the pre-matric scholarship, grouped by district name.'}}]]
-2026-10-24 21:16:49,325 [INFO] schema-retrieval: search_exact_fewshot top match score: 0.6439 (distance: 0.643948)
-2026-10-24 21:16:50.092 [INFO ] [app] ðŸŽ¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=1364.01ms | Status: Found exact match | user=9949030496
-2026-10-24 21:16:50.899 [INFO ] [app] âš¡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.
-2026-10-24 21:16:51.595 [INFO ] [app] ðŸš€ [PIPELINE INITIALIZED] Query: 'identify the school children aged 5-14 years not enrolled in any school' | Intent: 'student_risk_list' | Scoped Departments: ['ap_citizen360'] | Target Dept: 'ap_citizen360'
-2026-10-24 21:16:52.058 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'identify the school children aged 5-14 years not enrolled in any school' | top_k=6 | user=9949030496
-2026-10-24 21:16:52,284 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 21:16:52,285 [INFO] schema-retrieval: Query: identify the school children aged 5-14 years not enrolled in any school (department=ap_citizen360)
-2026-10-24 21:16:52,507 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 3 table(s): ['dim_mandal', 'dim_person', 'dim_mandal']
-2026-10-24 21:16:52,507 [INFO] schema-retrieval: RAG retrieved 6 chunks for query 'identify the school children aged 5-14 years not enrolled in any school':
-2026-10-24 21:16:52,507 [INFO] schema-retrieval:   [1] Table: ap_citizen360. | Similarity Score: 0.6439
-2026-10-24 21:16:52,507 [INFO] schema-retrieval:   [2] Table: ap_citizen360. | Similarity Score: 0.6336
-2026-10-24 21:16:52,507 [INFO] schema-retrieval:   [3] Table: ap_citizen360. | Similarity Score: 0.6320
-2026-10-24 21:16:52,507 [INFO] schema-retrieval:   [4] Table: ap_citizen360.dim_student | Similarity Score: 0.6159
-2026-10-24 21:16:52,507 [INFO] schema-retrieval:   [5] Table: ap_citizen360.dim_mandal | Similarity Score: 0.5000
-2026-10-24 21:16:52,507 [INFO] schema-retrieval:   [6] Table: ap_citizen360.dim_person | Similarity Score: 0.5000
-2026-10-24 21:16:52,507 [INFO] schema-retrieval: Returned 6 chunks
-2026-10-24 21:16:52.534 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:53.235 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=1177.49ms | user=9949030496
-2026-10-24 21:16:57.541 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #1 | duration=3257.04ms | Emitted tool calls: execute_sql | user=9949030496
-2026-10-24 21:16:57.542 [INFO ] [app] ðŸ“ [GENERATED SQL] SELECT     p.person_id,     p.person_name,     p.age,     p.gender,     p.district_id,     p.mandal_id,     p.village_name,     p.address,     p.phone FROM ap_citizen360.dim_per... | user=9949030496
-2026-10-24 21:16:57.542 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #1 | duration=3258.64ms (rag_calls this turn: 0) | user=9949030496
-2026-10-24 21:16:57.789 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42576] /ws | size=279B | type=status
-2026-10-24 21:16:58.281 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT     p.person_id,     p.person_name,     p.age,     p.gender,     p.district_id,     p.mandal_id,     p.village_name,     p.address,     p.phone FROM ap_citizen360.dim_per... | user=9949030496
-2026-10-24 21:16:58,656 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 21:16:58,657 [INFO] hive_executor: [execute] SELECT
-    p.person_id,
-    p.person_name,
-    p.age,
-    p.gender,
-    p.district_id,
-    p.mandal_id,
-    p.village_name,
-    p.address,
-    p.phone
-FROM ap_citizen360.dim_person p
-LEFT JOIN ap_citizen360.dim_student s
-    ON p.person_id = s.person_id
-   AND s.is_current_level = TRUE
-WHERE p.age BETWEEN 5 AND 14
-  AND s.student_record_id IS NULL
-2026-10-24 21:16:58,658 [ERROR] impala.hiveserver2: Failed to open transport (tries_left=3)
-Traceback (most recent call last):
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1200, in _execute
-    open_transport(transport)
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1264, in open_transport
-    transport.open()
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/thrift_sasl/__init__.py", line 77, in open
-    raise TTransportException(
-thrift.transport.TTransport.TTransportException: Already open!
+2026-10-24 21:31:50.455 [INFO ] [app] ============================================================
+2026-10-24 21:31:50.456 [INFO ] [app] âš¡ [WS QUERY RECEIVED]
+2026-10-24 21:31:50.456 [INFO ] [app]    User:       9949030496
+2026-10-24 21:31:50.457 [INFO ] [app]    Session:    session_1792857676878_lr8ei
+2026-10-24 21:31:50.457 [INFO ] [app]    Request ID: req_1792857710472_b3iqe9
+2026-10-24 21:31:50.457 [INFO ] [app]    Question:   Compare citizen count across DISCOMs with active feeders in EPDCL.
+2026-10-24 21:31:50.457 [INFO ] [app] ============================================================
+2026-10-24 21:31:51.233 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=230B | type=status
+2026-10-24 21:31:51.238 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1792857710472_b3iqe9 | User: '9949030496' | Queue Length: 1 | Question: 'Compare citizen count across DISCOMs with active feeders in ...'
+2026-10-24 21:31:51.242 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=342B | type=status
+2026-10-24 21:31:51.244 [INFO ] [app] ----------------------------------------------------------------------
+2026-10-24 21:31:51.245 [INFO ] [app] [worker-1 START] Job ID: req_1792857710472_b3iqe9 | User: '9949030496' | Wait in Queue: 0.01s | Active Workers: 1/3 | Remaining: 0
+2026-10-24 21:31:51.245 [INFO ] [app]    Question: Compare citizen count across DISCOMs with active feeders in EPDCL.
+2026-10-24 21:31:51.245 [INFO ] [app] ----------------------------------------------------------------------
+2026-10-24 21:31:51.245 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=283B | type=status
+2026-10-24 21:31:51.980 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/tags] GET
+2026-10-24 21:31:51.983 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/tags -> Local] 200 OK | duration=2.64ms | size=880B
+2026-10-24 21:31:51.996 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=303B | type=status
+2026-10-24 21:31:52.015 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST
+2026-10-24 21:31:52.578 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=562.95ms | size=14.9KB
+2026-10-24 21:31:52.585 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.57s
+2026-10-24 21:31:52.592 [INFO ] [app] ProfanityGuardrail: Censor words loaded. | user=9949030496
+2026-10-24 21:31:53.773 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'community_infrastructure' | Type: 'data_query' | Scope: ['ap_citizen360'] | duration=1185.76ms | user=9949030496
+2026-10-24 21:31:53.777 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' (dept: 'ap_citizen360')
+2026-10-24 21:31:53.778 [INFO ] [app] ðŸŽ¯ [RETRIEVAL START] search_exact_fewshot | Query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' | user=9949030496
+2026-10-24 21:31:53,781 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:53,781 [INFO] schema-retrieval: search_exact_fewshot query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' (threshold=0.99, department=ap_citizen360)
+2026-10-24 21:31:53,829 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[{'id': 'b1c9e7a6-4ee2-58a0-a223-96651fbf058e', 'distance': 0.6696405410766602, 'entity': {'database_name': 'ap_citizen360', 'table_name': '', 'raw_ddl': 'Question: Find the number of citizens residing in each district.\nSQL:\nSELECT d.district_name, COUNT(p.person_id) as total_citizens FROM ap_citizen360.dim_person p JOIN ap_citizen360.dim_district d ON p.district_id = d.district_id GROUP BY d.district_name;\nTables: ap_citizen360.dim_person, ap_citizen360.dim_district', 'embedding_text': 'Find the number of citizens residing in each district.'}}]]
+2026-10-24 21:31:53,829 [INFO] schema-retrieval: search_exact_fewshot top match score: 0.6696 (distance: 0.669641)
+2026-10-24 21:31:53.834 [INFO ] [app] ðŸŽ¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=55.65ms | Status: Found exact match | user=9949030496
+2026-10-24 21:31:53.835 [INFO ] [app] âš¡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.
+2026-10-24 21:31:53.839 [INFO ] [app] ðŸš€ [PIPELINE INITIALIZED] Query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' | Intent: 'community_infrastructure' | Scoped Departments: ['ap_citizen360'] | Target Dept: 'ap_citizen360'
+2026-10-24 21:31:53.840 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' | top_k=6 | user=9949030496
+2026-10-24 21:31:53,842 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:53,842 [INFO] schema-retrieval: Query: Compare citizen count across DISCOMs with active feeders in EPDCL. (department=ap_citizen360)
+2026-10-24 21:31:53,893 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 4 table(s): ['fact_population_hierarchy', 'dim_person', 'dim_citizen_identifier', 'dim_district']
+2026-10-24 21:31:53,893 [INFO] schema-retrieval: RAG retrieved 8 chunks for query 'Compare citizen count across DISCOMs with active feeders in EPDCL.':
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [1] Table: ap_citizen360. | Similarity Score: 0.6696
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [2] Table: ap_citizen360. | Similarity Score: 0.6586
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [3] Table: ap_citizen360. | Similarity Score: 0.6550
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [4] Table: ap_citizen360.dim_epfo_contribution | Similarity Score: 0.6651
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [5] Table: ap_citizen360.fact_population_hierarchy | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [6] Table: ap_citizen360.dim_person | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [7] Table: ap_citizen360.dim_citizen_identifier | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [8] Table: ap_citizen360.dim_district | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval: Returned 8 chunks
+2026-10-24 21:31:53.895 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=55.11ms | user=9949030496
+2026-10-24 21:31:55.910 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #1 | duration=2013.46ms | Emitted tool calls: retrive_schema_rag | user=9949030496
+2026-10-24 21:31:55.911 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #1 | duration=2014.30ms (rag_calls this turn: 1) | user=9949030496
+2026-10-24 21:31:55.913 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'EPDCL DISCOM feeder active status electricity facility feeder table citizen count' | top_k=10 | user=9949030496
+2026-10-24 21:31:55,915 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:55,916 [INFO] schema-retrieval: Query: EPDCL DISCOM feeder active status electricity facility feeder table citizen count (department=ap_community360)
+2026-10-24 21:31:55,975 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 1 table(s): ['dim_utility_connection']
+2026-10-24 21:31:55,975 [INFO] schema-retrieval: RAG retrieved 8 chunks for query 'EPDCL DISCOM feeder active status electricity facility feeder table citizen count':
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [1] Table: ap_community360. | Similarity Score: 0.8632
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [2] Table: ap_community360. | Similarity Score: 0.8486
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [3] Table: ap_community360. | Similarity Score: 0.7991
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [4] Table: ap_community360. | Similarity Score: 0.7936
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [5] Table: ap_community360. | Similarity Score: 0.7773
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [6] Table: ap_community360.dim_facility_electricity_epdcl | Similarity Score: 0.7548
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [7] Table: ap_community360.fact_facility_service_electricity | Similarity Score: 0.7500
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [8] Table: ap_citizen360.dim_utility_connection | Similarity Score: 0.5000
+2026-10-24 21:31:55,975 [INFO] schema-retrieval: Returned 8 chunks
+2026-10-24 21:31:55.978 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=65.56ms | user=9949030496
+2026-10-24 21:31:56.239 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=279B | type=status
+2026-10-24 21:31:59.486 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #2 | duration=3504.26ms | Emitted tool calls: execute_sql | user=9949030496
+2026-10-24 21:31:59.487 [INFO ] [app] ðŸ“ [GENERATED SQL] SELECT   u.discom_name,   COUNT(u.person_id) AS citizen_count FROM ap_citizen360.dim_utility_connection u JOIN (   SELECT DISTINCT discom_name   FROM ap_community360.dim_facilit... | user=9949030496
+2026-10-24 21:31:59.487 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #2 | duration=3505.73ms (rag_calls this turn: 0) | user=9949030496
+2026-10-24 21:31:59.489 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT   u.discom_name,   COUNT(u.person_id) AS citizen_count FROM ap_citizen360.dim_utility_connection u JOIN (   SELECT DISTINCT discom_name   FROM ap_community360.dim_facilit... | user=9949030496
+2026-10-24 21:31:59,492 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:59,493 [INFO] hive_executor: [execute] SELECT
+  u.discom_name,
+  COUNT(u.person_id) AS citizen_count
+FROM ap_citizen360.dim_utility_connection u
+JOIN (
+  SELECT DISTINCT discom_name
+  FROM ap_community360.dim_facility_electricity_epdcl
+  WHERE discom_name = 'EPDCL'
+    AND is_active = TRUE
+    AND electricity_asset_type = 'FEEDER'
+) f
+  ON u.discom_name = f.discom_name
+GROUP BY u.discom_name
+ORDER BY citizen_count DESC
+2026-10-24 21:31:59,515 [INFO] hive_executor: [connect] Connecting to Impala dl-dev-cl-fn01.datalake-dev.local:21050 (auth=GSSAPI service=impala)
+2026-10-24 21:31:59,530 [INFO] hive_executor: [connect] Impala connection established
+2026-10-24 21:31:59,531 [INFO] hive_executor: [session] Applying: SET MEM_LIMIT=5g
+2026-10-24 21:31:59,545 [INFO] hive_executor: [session] Applied:  SET MEM_LIMIT=5g
+2026-10-24 21:32:00.215 [INFO ] [app] âœ… [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | duration=725.44ms | Rows returned: 1 | user=9949030496
+2026-10-24 21:32:00.218 [INFO ] [app] Query hits for '6efe3e856dc0fab88fc35d297fe62c38': 1.0 | user=9949030496
+2026-10-24 21:32:00.219 [INFO ] [app] Cached exact query payload to Valkey: query_cache:6efe3e856dc0fab88fc35d297fe62c38 | user=9949030496
+2026-10-24 21:32:00.221 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST | user=9949030496
+2026-10-24 21:32:00.263 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=42.48ms | size=14.9KB | user=9949030496
+2026-10-24 21:32:00.273 [INFO ] [app] Cached semantic query payload to Milvus | user=9949030496
+2026-10-24 21:32:00.554 [INFO ] [app] ðŸ“ [SUMMARIZATION COMPLETED] duration=337.09ms | Response (39 chars) | user=9949030496
+2026-10-24 21:32:00.555 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=304B | type=status
+2026-10-24 21:32:00.591 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=332B | type=status
+2026-10-24 21:32:00.591 [INFO ] [app] ======================================================================
+2026-10-24 21:32:00.591 [INFO ] [app] [worker-1 DONE] Job ID: req_1792857710472_b3iqe9 | Status: COMPLETED | Total Time: 9.34s (Gen: 5.52s, Exec: 0.90s)
+2026-10-24 21:32:00.591 [INFO ] [app]    SQL Generated : SELECT
+  u.discom_name,
+  COUNT(u.person_id) AS citizen_count
+FROM ap_citizen360.dim_utility_connection u
+JOIN (
+  SELECT DISTINCT discom_name
+  FROM ap_community360.dim_facility_electricity_epdcl
+  WHERE discom_name = 'EPDCL'
+    AND is_active = TRUE
+    AND electricity_asset_type = 'FEEDER'
+) f
+  ON u.discom_name = f.discom_name
+GROUP BY u.discom_name
+ORDER BY citizen_count DESC
+2026-10-24 21:32:00.591 [INFO ] [app]    Result Rows   : 1
+2026-10-24 21:32:00.593 [INFO ] [app]    Queue Summary : Completed: 1 | Failed: 0 | Remaining in Queue: 0
+2026-10-24 21:32:00.593 [INFO ] [app] ======================================================================

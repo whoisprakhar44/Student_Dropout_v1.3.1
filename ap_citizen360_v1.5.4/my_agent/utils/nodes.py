@@ -648,14 +648,18 @@ def llm_node(state: AgentState) -> dict:
     layer = state.get("layer") or "curated"
     if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
         target_dept = "pension"
+    elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
+        target_dept = target_dept
     elif not target_dept or target_dept in ("curated", "combined", "all"):
         dept_scope = state.get("department_scope") or []
         if "pension" in dept_scope or _is_pension_query(state.get("user_query", "")):
             target_dept = "pension"
-        elif "ap_community360" in dept_scope:
+        elif "ap_community360" in dept_scope and "ap_citizen360" not in dept_scope:
             target_dept = "ap_community360"
-        else:
+        elif "ap_citizen360" in dept_scope and "ap_community360" not in dept_scope:
             target_dept = "ap_citizen360"
+        else:
+            target_dept = "curated"
     system_message = SystemMessage(content=_get_system_prompt(target_dept))
     messages_for_llm = [system_message] + clean_history
 
@@ -1094,8 +1098,8 @@ def verify_node(state: AgentState) -> dict:
 
         if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
             target_dept = "pension"
-        elif target_dept and target_dept not in ("curated", "combined", "all"):
-            pass
+        elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
+            target_dept = target_dept
         elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or (sql and "pension" in sql.lower()) or _is_pension_query(state.get("user_query", "")):
             target_dept = "pension"
         else:
@@ -1386,7 +1390,7 @@ def intent_node(state: AgentState) -> dict:
         department_scope = ["pension"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
             intent = "pension_analysis"
-    elif explicit_dept and explicit_dept not in ("curated", "combined", "all"):
+    elif layer == "schema" and explicit_dept and explicit_dept not in ("curated", "combined", "all"):
         department_scope = [explicit_dept]
     elif _is_pension_query(user_query):
         department_scope = ["pension"]
@@ -1394,7 +1398,9 @@ def intent_node(state: AgentState) -> dict:
             intent = "pension_analysis"
     else:
         # Curated layer: ap_citizen360 and ap_community360 can be cross-referenced
-        department_scope = ["ap_citizen360", "ap_community360"]
+        department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
+        if not department_scope:
+            department_scope = ["ap_citizen360", "ap_community360"]
 
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info(
@@ -1424,8 +1430,8 @@ def initialize_node(state: AgentState) -> dict:
 
     if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
         target_dept = "pension"
-    elif target_dept and target_dept not in ("curated", "combined", "all"):
-        pass
+    elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
+        target_dept = target_dept
     elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(raw_query):
         target_dept = "pension"
     else:
@@ -1503,8 +1509,8 @@ def deterministic_search_node(state: AgentState) -> dict:
 
     if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
         target_dept = "pension"
-    elif target_dept and target_dept not in ("curated", "combined", "all"):
-        pass
+    elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
+        target_dept = target_dept
     elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(state["user_query"]):
         target_dept = "pension"
     else:
