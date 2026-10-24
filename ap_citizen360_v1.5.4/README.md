@@ -84,10 +84,10 @@ The AP Citizen 360 NL2SQL platform is a multi-layered AI system that makes the `
 └──────────┬──────────┘  │   ap_citizen360 schema     │
            │             └────────────────────────────┘
 ┌──────────▼──────────┐  ┌─────────────────────────────┐
-│   Milvus Lite       │  │   Valkey Cache & Queue       │
+│  Milvus Standalone  │  │   Valkey Cache & Queue       │
 │  schema_store       │  │  Tier-1: Exact match (hash)  │
-│  few_shot_store     │  │  Tier-2: Semantic (milvus_   │
-│  document_store     │  │          cache.db, ≥ 0.97)   │
+│  few_shot_store     │  │  Tier-2: Semantic (Milvus    │
+│  document_store     │  │          cached_queries)     │
 │  cached_queries ◄───┼──┤  Max 300 queries, LRU evict  │
 │                     │  │  FIFO Query Queue + N Worker │
 └─────────────────────┘  └─────────────────────────────┘
@@ -130,7 +130,7 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 | **MCP Protocol** | MCP 1.29.0 + langchain-mcp-adapters 0.3.1 | Tool transport between agent and execution servers |
 | **Embedding Model** | Ollama `nomic-embed-text` (768-d) | Schema and document vectorization |
 | **Chat Model** | Ollama (configurable — `qwen3.5` / `llama3.2` / others) | SQL generation and answer synthesis |
-| **Vector Store** | Milvus Lite 3.1.1 / Milvus Standalone | Schema, few-shot, and document index |
+| **Vector Store** | Milvus Standalone | Schema, few-shot, and document index |
 | **Schema Retrieval** | `mcp_rag.py` → `retrive_schema_rag` tool | COSINE similarity search over `schema_store` (DDLs + fewshot exemplars) |
 | **Fast-Path Lookup** | `mcp_rag.py` → `search_exact_fewshot` tool | Dedicated golden question search in `few_shot_store` (>= 0.99 match) |
 | **Distinct Values** | `mcp_rag.py` → `get_column_values` tool | Distinct categorical column lookup for precise SQL filtering |
@@ -192,20 +192,24 @@ uv pip install -r requirements.txt
 # 3. Build empty SQLite schema database (required for SQL syntax verification)
 python create_schema.py
 
-# 4. Ingest curated table schemas into Milvus schema_store partition
-#    Ensure uvicorn is stopped before running this
-python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
+# 4. Ingest all table schemas into Milvus Standalone schema_store (Citizen, Community, Pension)
+#    Recursively scans ./schema/curated_datamodels/tables in one pass
+python pipeline.py --config config.yaml
 
-# 5. Inject few-shot NL→SQL exemplars into Milvus few_shot_store partition
-python pipeline.py --config config.yaml --fewshots new_fewshots.json
+# 5. Ingest all few-shot exemplars into Milvus Standalone few_shot_store (Citizen, Community, Pension)
+#    Ingests all 390 exemplars in one pass
+python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
 
-# 6. (Optional) Ingest unstructured documents (PDF, DOCX, TXT)
+# 6. Ingest few-shot suggestions & warm up Valkey cache
+python ingest_suggestions.py --force --embed-missing
+
+# 7. (Optional) Ingest unstructured documents (PDF, DOCX, TXT)
 python MCP/ingest_documents.py
 python MCP/ingest_documents.py --dry_run     # Preview without writing
 python MCP/ingest_documents.py --disable_ocr # Skip OCR for embedded images
 python MCP/ingest_documents.py --doc_dir /path/to/docs
 
-# 7. Start the server
+# 8. Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
@@ -255,11 +259,16 @@ HIVE_MCP_ENABLED=true
 ### First-Time Server Deployment
 
 ```bash
-# Ensure uvicorn is stopped, then build the index
-python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
-python pipeline.py --config config.yaml --fewshots new_fewshots.json
+# 1. Ingest all schemas (Citizen, Community, Pension) in one pass
+python pipeline.py --config config.yaml
 
-# Start the server
+# 2. Ingest all few-shots (Citizen, Community, Pension) in one pass
+python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
+
+# 3. Ingest few-shot suggestions & warm up Valkey cache
+python ingest_suggestions.py --force --embed-missing
+
+# 4. Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
@@ -523,7 +532,10 @@ ap_citizen360_v1.5.4/
 │   └── curated_datamodels/
 │       ├── database.yaml           # Database-level metadata
 │       ├── joins/                  # Cross-table join definitions
-│       └── tables/ap_citizen360/   # 26 per-table YAML schemas
+│       └── tables/                 # 76 per-table YAML schemas (recursively ingested)
+│           ├── ap_citizen360/      # 38 tables (Curated Citizen 360)
+│           ├── community360/       # 33 tables (Curated Community 360)
+│           └── pension/            # 5 tables (Schema layer: SSP Pension)
 │
 ├── speech_to_text/                 # Live transcription service
 │   ├── live.py                     # WebSocket session management
@@ -531,7 +543,7 @@ ap_citizen360_v1.5.4/
 │   └── schemas.py                  # Pydantic response models
 │
 ├── citizen360_canonical_schema.json # Canonical data model (JSON Schema)
-├── fewshots_combined.json          # NL→SQL training exemplars
+├── new_fewshots.jsonl              # 390 exemplars across Citizen, Community, & Pension
 ├── schema_drift_tracker.py         # Schema change detection
 ├── create_schema.py                # SQLite schema creation & sample data
 ├── documents/                      # Unstructured documents for RAG

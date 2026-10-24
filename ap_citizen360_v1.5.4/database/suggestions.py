@@ -155,14 +155,16 @@ def build_suggestions_from_file(
                 if not dept:
                     if "ap_community360" in tables or "community360" in tables or (row_id.isdigit() and int(row_id) > 200):
                         dept = "ap_community360"
-                    elif "pension" in tables or "pensionap_mdf_schema" in tables:
-                        dept = "pensionap_mdf_schema"
+                    elif "pension" in tables or "pensionap_mdf_schema" in tables or "pen_" in row_id:
+                        dept = "pension"
                     else:
                         dept = "ap_citizen360"
                 elif dept in ("community", "community360"):
                     dept = "ap_community360"
                 elif dept in ("citizen", "citizen360"):
                     dept = "ap_citizen360"
+                elif dept in ("pension", "pensionap_mdf_schema"):
+                    dept = "pension"
 
                 item: dict[str, Any] = {
                     "id": str(row.get("id", f"fewshot_{idx:03d}")),

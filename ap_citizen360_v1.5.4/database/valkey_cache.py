@@ -289,12 +289,14 @@ class ValkeyCacheManager:
             
             # 3. Partitioned department keys
             comm_items = [s for s in suggestions if s.get("department") == "ap_community360"]
-            cit_items = [s for s in suggestions if s.get("department") != "ap_community360"]
+            pen_items = [s for s in suggestions if s.get("department") == "pension"]
+            cit_items = [s for s in suggestions if s.get("department") not in ("ap_community360", "pension")]
             
             self.valkey.set("suggestions:fewshots:ap_community360", json.dumps(comm_items, ensure_ascii=False))
             self.valkey.set("suggestions:fewshots:ap_citizen360", json.dumps(cit_items, ensure_ascii=False))
+            self.valkey.set("suggestions:fewshots:pension", json.dumps(pen_items, ensure_ascii=False))
             
-            logger.info("Successfully cached %d fewshots (%d community, %d citizen) in Valkey", len(suggestions), len(comm_items), len(cit_items))
+            logger.info("Successfully cached %d fewshots (%d community, %d citizen, %d pension) in Valkey", len(suggestions), len(comm_items), len(cit_items), len(pen_items))
             return True
         except Exception as e:
             logger.error(f"Failed to cache fewshot suggestions in Valkey: {e}")
@@ -303,7 +305,7 @@ class ValkeyCacheManager:
     def get_fewshot_suggestions_from_valkey(self, department: Optional[str] = None, limit: Optional[int] = None) -> list[Dict[str, Any]]:
         """
         Retrieves fewshot suggestions directly from Valkey.
-        If department is specified ('ap_community360' or 'ap_citizen360'), reads scoped key.
+        If department is specified ('ap_community360', 'ap_citizen360', 'pension'), reads scoped key.
         If cache is not in Valkey, auto-populates from fewshot_suggestions_cache.json.
         """
         if not self.valkey:
@@ -320,6 +322,8 @@ class ValkeyCacheManager:
                     key = "suggestions:fewshots:ap_community360"
                 elif d in ("ap_citizen360", "citizen360", "citizen"):
                     key = "suggestions:fewshots:ap_citizen360"
+                elif d in ("pension", "pensionap_mdf_schema"):
+                    key = "suggestions:fewshots:pension"
                 elif d in ("all", "combined", "*"):
                     key = "suggestions:fewshots"
                 else:

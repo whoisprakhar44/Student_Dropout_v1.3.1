@@ -807,9 +807,14 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str, department: str | No
     target_dept = department
     if not target_dept:
         base_name = Path(jsonl_path).stem.lower()
-        if "pension" in base_name:
+        if base_name in ("new_fewshots", "fewshots", "fewshots_combined"):
+            # Multi-department file containing citizen, community, and pension
+            target_dept = None
+        elif "pension" in base_name:
             target_dept = "pension"
-        elif "citizen" in base_name or base_name in ("new_fewshots", "fewshots"):
+        elif "community" in base_name:
+            target_dept = "ap_community360"
+        elif "citizen" in base_name:
             target_dept = "ap_citizen360"
 
     # Step 1 — Load JSONL
