@@ -1,152 +1,103 @@
-2026-10-24 17:37:49.117 [INFO ] [app] ============================================================
-2026-10-24 17:37:49.117 [INFO ] [app] âš¡ [WS QUERY RECEIVED]
-2026-10-24 17:37:49.117 [INFO ] [app]    User:       9949030496
-2026-10-24 17:37:49.118 [INFO ] [app]    Session:    session_1792843340391_iir44
-2026-10-24 17:37:49.118 [INFO ] [app]    Request ID: req_1792843669105_bg57jx
-2026-10-24 17:37:49.118 [INFO ] [app]    Question:   compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.
-2026-10-24 17:37:49.118 [INFO ] [app] ============================================================
-2026-10-24 17:37:50.029 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=230B | type=status
-2026-10-24 17:37:50.034 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1792843669105_bg57jx | User: '9949030496' | Queue Length: 1 | Question: 'compare the total pension amount disbursed to newly added ve...'
-2026-10-24 17:37:50.038 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=342B | type=status
-2026-10-24 17:37:50.040 [INFO ] [app] ----------------------------------------------------------------------
-2026-10-24 17:37:50.040 [INFO ] [app] [worker-3 START] Job ID: req_1792843669105_bg57jx | User: '9949030496' | Wait in Queue: 0.01s | Active Workers: 1/3 | Remaining: 0
-2026-10-24 17:37:50.040 [INFO ] [app]    Question: compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.
-2026-10-24 17:37:50.041 [INFO ] [app] ----------------------------------------------------------------------
-2026-10-24 17:37:50.041 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=283B | type=status
-2026-10-24 17:37:50.932 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/tags] GET
-2026-10-24 17:37:50.936 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/tags -> Local] 200 OK | duration=3.84ms | size=880B
-2026-10-24 17:37:50.950 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=303B | type=status
-2026-10-24 17:37:50.968 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST
-2026-10-24 17:37:51.010 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=42.41ms | size=14.9KB
-I1024 17:37:51.012512 4144532 chttp2_transport.cc:1402] ipv4:127.0.0.1:42603: Got goaway [11] err=UNAVAILABLE:GOAWAY received; Error code: 11; Debug Text: too_many_pings {http2_error:11}
-E1024 17:37:51.012548 4144532 chttp2_transport.cc:1434] ipv4:127.0.0.1:42603: Received a GOAWAY with error code ENHANCE_YOUR_CALM and debug data equal to "too_many_pings". Current keepalive time (before throttling): 20000ms
-2026-10-24 17:37:51.030 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.06s
-2026-10-24 17:37:51.036 [INFO ] [app] ProfanityGuardrail: Censor words loaded. | user=9949030496
-2026-10-24 17:37:52.329 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'general_query' | Type: 'data_query' | Scope: ['pension'] | duration=1297.00ms | user=9949030496
-2026-10-24 17:37:52.331 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.' (dept: 'pension')
-2026-10-24 17:37:52.333 [INFO ] [app] ðŸŽ¯ [RETRIEVAL START] search_exact_fewshot | Query: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.' | user=9949030496
-2026-10-24 17:37:52,337 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 17:37:52,337 [INFO] schema-retrieval: search_exact_fewshot query: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.' (threshold=0.99, department=pension)
-2026-10-24 17:37:52,384 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[{'id': '2681249e-c4f4-5f07-896c-203794c65dc6', 'distance': 1.0000001192092896, 'entity': {'database_name': 'pension', 'table_name': '', 'raw_ddl': 'Question: Compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.\nSQL:\nSELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS) g LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(t2.TRANSACTION_AMOUNT) as total_added FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_ADDITIONS a2 ON t2.PENSION_ID = a2.PENSIONID GROUP BY t2.PAYMENT_MODE) a ON g.payment_mode = a.PAYMENT_MODE LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(t2.TRANSACTION_AMOUNT) as total_deleted FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_DELETIONS d2 ON t2.PENSION_ID = d2.PENSIONID GROUP BY t2.PAYMENT_MODE) d ON g.payment_mode = d.PAYMENT_MODE ORDER BY added_disbursed DESC;\nTables: pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS, pensionap_mdf_schema.MONTHLY_ADDITIONS, pensionap_mdf_schema.MONTHLY_DELETIONS', 'embedding_text': 'Compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.'}}]]
-2026-10-24 17:37:52,384 [INFO] schema-retrieval: search_exact_fewshot top match score: 1.0000 (distance: 1.000000)
-2026-10-24 17:37:52,385 [INFO] schema-retrieval: Exact match found! Score: 1.0000 >= 0.99
-2026-10-24 17:37:52,385 [INFO] schema-retrieval: Extracted SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed ...
-2026-10-24 17:37:52.389 [INFO ] [app] ðŸŽ¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=56.45ms | Status: Found exact match | user=9949030496
-2026-10-24 17:37:52.391 [INFO ] [app] âš¡ [FAST PATH HIT] Exact match found! Bypassing LLM generation. SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYME...
-2026-10-24 17:37:52.392 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM p... | user=9949030496
-2026-10-24 17:37:52,395 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 17:37:52,395 [INFO] hive_executor: [execute] SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS) g LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(t2.TRANSACTION_AMOUNT) as total_added FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_ADDITIONS a2 ON t2.PENSION_ID = a2.PENSIONID GROUP BY t2.PAYMENT_MODE) a ON g.payment_mode = a.PAYMENT_MODE LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(t2.TRANSACTION_AMOUNT) as total_deleted FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_DELETIONS d2 ON t2.PENSION_ID = d2.PENSIONID GROUP BY t2.PAYMENT_MODE) d ON g.payment_mode = d.PAYMENT_MODE ORDER BY added_disbursed DESC;
-2026-10-24 17:37:52,397 [ERROR] impala.hiveserver2: Failed to open transport (tries_left=3)
+2026-10-24 20:55:50.916 [INFO ] [app] ============================================================
+2026-10-24 20:55:50.916 [INFO ] [app] âš¡ [WS QUERY RECEIVED]
+2026-10-24 20:55:50.916 [INFO ] [app]    User:       9949030496
+2026-10-24 20:55:50.916 [INFO ] [app]    Session:    session_1792843340391_iir44
+2026-10-24 20:55:50.916 [INFO ] [app]    Request ID: req_1792855550941_ro120d
+2026-10-24 20:55:50.917 [INFO ] [app]    Question:   compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode
+2026-10-24 20:55:50.917 [INFO ] [app] ============================================================
+2026-10-24 20:55:51.848 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:45524] /ws | size=230B | type=status
+2026-10-24 20:55:51.853 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1792855550941_ro120d | User: '9949030496' | Queue Length: 1 | Question: 'compare the total pension amount disbursed to newly added ve...'
+2026-10-24 20:55:51.858 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:45524] /ws | size=342B | type=status
+2026-10-24 20:55:51.860 [INFO ] [app] ----------------------------------------------------------------------
+2026-10-24 20:55:51.861 [INFO ] [app] [worker-1 START] Job ID: req_1792855550941_ro120d | User: '9949030496' | Wait in Queue: 0.01s | Active Workers: 1/3 | Remaining: 0
+2026-10-24 20:55:51.861 [INFO ] [app]    Question: compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode
+2026-10-24 20:55:51.861 [INFO ] [app] ----------------------------------------------------------------------
+2026-10-24 20:55:51.861 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:45524] /ws | size=283B | type=status
+2026-10-24 20:55:52.732 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/tags] GET
+2026-10-24 20:55:52.735 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/tags -> Local] 200 OK | duration=2.83ms | size=880B
+2026-10-24 20:55:52.748 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:45524] /ws | size=303B | type=status
+2026-10-24 20:55:52.770 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST
+2026-10-24 20:55:53.130 [INFO ] [app] -> INCOMING WS MSG [183.83.139.18:45524 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-10-24 20:55:53.131 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:45524] /ws | size=116B | type=pong
+2026-10-24 20:55:53.327 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=557.70ms | size=14.9KB
+2026-10-24 20:55:53.333 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.57s
+2026-10-24 20:55:53.339 [INFO ] [app] ProfanityGuardrail: Censor words loaded. | user=9949030496
+2026-10-24 20:55:54.658 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'pension_analysis' | Type: 'data_query' | Scope: ['pension'] | duration=1322.85ms | user=9949030496
+2026-10-24 20:55:54.661 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode' (dept: 'pension')
+2026-10-24 20:55:54.662 [INFO ] [app] ðŸŽ¯ [RETRIEVAL START] search_exact_fewshot | Query: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode' | user=9949030496
+2026-10-24 20:55:54,665 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 20:55:54,666 [INFO] schema-retrieval: search_exact_fewshot query: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode' (threshold=0.99, department=pension)
+2026-10-24 20:55:54,715 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[{'id': '2681249e-c4f4-5f07-896c-203794c65dc6', 'distance': 0.9967990517616272, 'entity': {'database_name': 'pension', 'table_name': '', 'raw_ddl': 'Question: Compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.\nSQL:\nSELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS) g LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_added FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_ADDITIONS a2 ON t2.PENSION_ID = a2.PENSIONID GROUP BY t2.PAYMENT_MODE) a ON g.payment_mode = a.PAYMENT_MODE LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_deleted FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_DELETIONS d2 ON t2.PENSION_ID = d2.PENSIONID GROUP BY t2.PAYMENT_MODE) d ON g.payment_mode = d.PAYMENT_MODE ORDER BY added_disbursed DESC;\nTables: pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS, pensionap_mdf_schema.MONTHLY_ADDITIONS, pensionap_mdf_schema.MONTHLY_DELETIONS', 'embedding_text': 'Compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.'}}]]
+2026-10-24 20:55:54,715 [INFO] schema-retrieval: search_exact_fewshot top match score: 0.9968 (distance: 0.996799)
+2026-10-24 20:55:54,716 [INFO] schema-retrieval: Exact match found! Score: 0.9968 >= 0.99
+2026-10-24 20:55:54,716 [INFO] schema-retrieval: Extracted SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed ...
+2026-10-24 20:55:54.720 [INFO ] [app] ðŸŽ¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=58.35ms | Status: Found exact match | user=9949030496
+2026-10-24 20:55:54.722 [INFO ] [app] âš¡ [FAST PATH HIT] Exact match found! Bypassing LLM generation. SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYME...
+2026-10-24 20:55:54.724 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM p... | user=9949030496
+2026-10-24 20:55:54,727 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 20:55:54,728 [INFO] hive_executor: [execute] SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS) g LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_added FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_ADDITIONS a2 ON t2.PENSION_ID = a2.PENSIONID GROUP BY t2.PAYMENT_MODE) a ON g.payment_mode = a.PAYMENT_MODE LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_deleted FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_DELETIONS d2 ON t2.PENSION_ID = d2.PENSIONID GROUP BY t2.PAYMENT_MODE) d ON g.payment_mode = d.PAYMENT_MODE ORDER BY added_disbursed DESC;
+2026-10-24 20:55:54,750 [INFO] hive_executor: [connect] Connecting to Impala dl-dev-cl-fn01.datalake-dev.local:21050 (auth=GSSAPI service=impala)
+2026-10-24 20:55:54,764 [INFO] hive_executor: [connect] Impala connection established
+2026-10-24 20:55:54,765 [INFO] hive_executor: [session] Applying: SET MEM_LIMIT=5g
+2026-10-24 20:55:54,780 [INFO] hive_executor: [session] Applied:  SET MEM_LIMIT=5g
+2026-10-24 20:55:55.643 [INFO ] [app] -> INCOMING WS CONNECT [167.103.21.14:52246 -> uat-data.ap.gov.in:8001] /ws | req_id=ws_20261024_205555_0050
+2026-10-24 20:55:55.643 [WARN ] [app] ðŸ”Œ [WS REJECTED] Connection attempt without authentication token.
+2026-10-24 20:55:55.644 [INFO ] [app] ðŸ”Œ WS CLOSE [uat-data.ap.gov.in:8001 -> 167.103.21.14:52246] /ws | code=1008
+2026-10-24 20:55:55.644 [INFO ] [app] 10.96.46.234:52246 - "WebSocket /ws" 403
+2026-10-24 20:55:55.644 [INFO ] [app] connection rejected (403 Forbidden)
+2026-10-24 20:55:56.854 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:45524] /ws | size=279B | type=status
+2026-10-24 20:55:58.663 [INFO ] [app] -> INCOMING WS CONNECT [167.103.21.14:52250 -> uat-data.ap.gov.in:8001] /ws | req_id=ws_20261024_205558_0051
+2026-10-24 20:55:58.663 [WARN ] [app] ðŸ”Œ [WS REJECTED] Connection attempt without authentication token.
+2026-10-24 20:55:58.663 [INFO ] [app] ðŸ”Œ WS CLOSE [uat-data.ap.gov.in:8001 -> 167.103.21.14:52250] /ws | code=1008
+2026-10-24 20:55:58.664 [INFO ] [app] 10.96.46.234:52250 - "WebSocket /ws" 403
+2026-10-24 20:55:58.664 [INFO ] [app] connection rejected (403 Forbidden)
+2026-10-24 20:55:58.665 [INFO ] [app] -> INCOMING WS CONNECT [167.103.21.14:52262 -> uat-data.ap.gov.in:8001] /ws | req_id=ws_20261024_205558_0052
+2026-10-24 20:55:58.665 [WARN ] [app] ðŸ”Œ [WS REJECTED] Connection attempt without authentication token.
+2026-10-24 20:55:58.665 [INFO ] [app] ðŸ”Œ WS CLOSE [uat-data.ap.gov.in:8001 -> 167.103.21.14:52262] /ws | code=1008
+2026-10-24 20:55:58.665 [INFO ] [app] 10.96.46.234:52262 - "WebSocket /ws" 403
+2026-10-24 20:55:58.666 [INFO ] [app] connection rejected (403 Forbidden)
+2026-10-24 20:55:58.904 [INFO ] [app] âœ… [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | duration=4180.49ms | Rows returned: 5 | user=9949030496
+2026-10-24 20:55:58.908 [INFO ] [app] Query hits for '0bdbc99d9409b15bf1883387747f53c9': 1.0 | user=9949030496
+2026-10-24 20:55:58.910 [INFO ] [app] Cached exact query payload to Valkey: query_cache:0bdbc99d9409b15bf1883387747f53c9 | user=9949030496
+2026-10-24 20:55:58.911 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST | user=9949030496
+2026-10-24 20:55:58.954 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=42.28ms | size=14.9KB | user=9949030496
+2026-10-24 20:55:58.968 [INFO ] [app] Cached semantic query payload to Milvus | user=9949030496
+2026-10-24 20:55:58.972 [ERROR] [app] [worker-1 ERROR] Job ID: req_1792855550941_ro120d failed after 7.11s: name 'successful' is not defined
 Traceback (most recent call last):
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1200, in _execute
-    open_transport(transport)
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1264, in open_transport
-    transport.open()
-  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/thrift_sasl/__init__.py", line 77, in open
-    raise TTransportException(
-thrift.transport.TTransport.TTransportException: Already open!
-2026-10-24 17:37:52,648 [ERROR] hive_executor: [execute] error: AnalysisException: SUM requires a numeric parameter: sum(t2.TRANSACTION_AMOUNT)
-
-2026-10-24 17:37:52,649 [INFO] hive_executor: [reconnect] Resetting Impala connection
-2026-10-24 17:37:52,649 [INFO] hive_executor: [reconnect] Connection reset complete â€” will reconnect on next query
-2026-10-24 17:37:52.653 [WARN ] [app] âš ï¸ [TOOL ERROR] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | duration=260.47ms | Error: AnalysisException: SUM requires a numeric parameter: sum(t2.TRANSACTION_AMOUNT)
- | user=9949030496
-2026-10-24 17:37:52.656 [WARN ] [app] âš–ï¸  [VERIFY RETRY] SQL error (AnalysisException: SUM requires a numeric parameter: sum(t2.TRANSACTION_AMOUNT)
-) | duration=1.09ms | Forcing targeted RAG re-retrieval | user=9949030496
-2026-10-24 17:37:52.657 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.' | top_k=6 | user=9949030496
-2026-10-24 17:37:52,660 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 17:37:52,660 [INFO] schema-retrieval: Query: compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode. (department=None)
-2026-10-24 17:37:52,721 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 4 table(s): ['dim_person', 'fact_benefit_transaction', 'dim_scheme', 'dim_district']
-2026-10-24 17:37:52,721 [INFO] schema-retrieval: RAG retrieved 10 chunks for query 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.':
-2026-10-24 17:37:52,721 [INFO] schema-retrieval:   [1] Table: ap_citizen360. | Similarity Score: 0.6941
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [2] Table: ap_community360. | Similarity Score: 0.6647
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [3] Table: ap_citizen360. | Similarity Score: 0.6474
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [4] Table: ap_citizen360.dim_social_welfare | Similarity Score: 0.6647
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [5] Table: ap_citizen360.dim_epfo_contribution | Similarity Score: 0.6411
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [6] Table: ap_citizen360.fact_scheme_disbursement | Similarity Score: 0.6217
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [7] Table: ap_citizen360.dim_person | Similarity Score: 0.5000
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [8] Table: ap_citizen360.fact_benefit_transaction | Similarity Score: 0.5000
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [9] Table: ap_citizen360.dim_scheme | Similarity Score: 0.5000
-2026-10-24 17:37:52,722 [INFO] schema-retrieval:   [10] Table: ap_citizen360.dim_district | Similarity Score: 0.5000
-2026-10-24 17:37:52,722 [INFO] schema-retrieval: Returned 10 chunks
-2026-10-24 17:37:52.724 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=66.86ms | user=9949030496
-2026-10-24 17:37:55.035 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=279B | type=status
-2026-10-24 17:37:55.177 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #1 | duration=2451.09ms | Emitted tool calls: retrive_schema_rag | user=9949030496
-2026-10-24 17:37:55.178 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #1 | duration=2452.01ms (rag_calls this turn: 1) | user=9949030496
-2026-10-24 17:37:55.180 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'pensionap_mdf_schema SSP_REALTIME_TRANSACTIONS transaction amount payment mode pension id columns' | top_k=10 | user=9949030496
-2026-10-24 17:37:55,183 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 17:37:55,183 [INFO] schema-retrieval: Query: pensionap_mdf_schema SSP_REALTIME_TRANSACTIONS transaction amount payment mode pension id columns (department=pension)
-2026-10-24 17:37:55,243 [INFO] schema-retrieval: RAG retrieved 10 chunks for query 'pensionap_mdf_schema SSP_REALTIME_TRANSACTIONS transaction amount payment mode pension id columns':
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [1] Table: pension. | Similarity Score: 0.7138
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [2] Table: pension. | Similarity Score: 0.6790
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [3] Table: pension. | Similarity Score: 0.6735
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [4] Table: pension. | Similarity Score: 0.6626
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [5] Table: pension. | Similarity Score: 0.6621
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [6] Table: pension.ssp_realtime_transactions | Similarity Score: 0.8534
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [7] Table: pension.payorder_info_gsws | Similarity Score: 0.7707
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [8] Table: pension.unpaid_pensioners_details | Similarity Score: 0.7604
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [9] Table: pension.monthly_additions | Similarity Score: 0.7542
-2026-10-24 17:37:55,243 [INFO] schema-retrieval:   [10] Table: pension.monthly_deletions | Similarity Score: 0.7303
-2026-10-24 17:37:55,243 [INFO] schema-retrieval: Returned 10 chunks
-2026-10-24 17:37:55.245 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=64.93ms | user=9949030496
-2026-10-24 17:38:00.037 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=279B | type=status
-2026-10-24 17:38:01.558 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #2 | duration=6311.32ms | Emitted tool calls: execute_sql | user=9949030496
-2026-10-24 17:38:01.559 [INFO ] [app] ðŸ“ [GENERATED SQL] SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM p... | user=9949030496
-2026-10-24 17:38:01.559 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #2 | duration=6312.60ms (rag_calls this turn: 0) | user=9949030496
-2026-10-24 17:38:01.561 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM p... | user=9949030496
-2026-10-24 17:38:01,563 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 17:38:01,564 [INFO] hive_executor: [execute] SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS) g LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(t2.TRANSACTION_AMOUNT) as total_added FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_ADDITIONS a2 ON t2.PENSION_ID = a2.PENSIONID GROUP BY t2.PAYMENT_MODE) a ON g.payment_mode = a.PAYMENT_MODE LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(t2.TRANSACTION_AMOUNT) as total_deleted FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_DELETIONS d2 ON t2.PENSION_ID = d2.PENSIONID GROUP BY t2.PAYMENT_MODE) d ON g.payment_mode = d.PAYMENT_MODE ORDER BY added_disbursed DESC;
-2026-10-24 17:38:01,564 [INFO] hive_executor: [connect] Connecting to Impala dl-dev-cl-fn01.datalake-dev.local:21050 (auth=GSSAPI service=impala)
-2026-10-24 17:38:01,571 [INFO] hive_executor: [connect] Impala connection established
-2026-10-24 17:38:01,572 [INFO] hive_executor: [session] Applying: SET MEM_LIMIT=5g
-2026-10-24 17:38:01,586 [INFO] hive_executor: [session] Applied:  SET MEM_LIMIT=5g
-2026-10-24 17:38:01,608 [ERROR] hive_executor: [execute] error: AnalysisException: SUM requires a numeric parameter: sum(t2.TRANSACTION_AMOUNT)
-
-2026-10-24 17:38:01,608 [INFO] hive_executor: [reconnect] Resetting Impala connection
-2026-10-24 17:38:01,609 [INFO] hive_executor: [reconnect] Connection reset complete â€” will reconnect on next query
-2026-10-24 17:38:01.613 [WARN ] [app] âš ï¸ [TOOL ERROR] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | duration=52.38ms | Error: AnalysisException: SUM requires a numeric parameter: sum(t2.TRANSACTION_AMOUNT)
- | user=9949030496
-2026-10-24 17:38:01.615 [WARN ] [app] âš–ï¸  [VERIFY RETRY] SQL error (AnalysisException: SUM requires a numeric parameter: sum(t2.TRANSACTION_AMOUNT)
-) | duration=0.20ms | Forcing targeted RAG re-retrieval | user=9949030496
-2026-10-24 17:38:01.617 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.' | top_k=6 | user=9949030496
-2026-10-24 17:38:01,619 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 17:38:01,619 [INFO] schema-retrieval: Query: compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode. (department=None)
-2026-10-24 17:38:01,677 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 4 table(s): ['dim_person', 'fact_benefit_transaction', 'dim_scheme', 'dim_district']
-2026-10-24 17:38:01,677 [INFO] schema-retrieval: RAG retrieved 10 chunks for query 'compare the total pension amount disbursed to newly added versus deleted pensioners, grouped by payment mode.':
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [1] Table: ap_citizen360. | Similarity Score: 0.6941
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [2] Table: ap_community360. | Similarity Score: 0.6647
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [3] Table: ap_citizen360. | Similarity Score: 0.6474
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [4] Table: ap_citizen360.dim_social_welfare | Similarity Score: 0.6647
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [5] Table: ap_citizen360.dim_epfo_contribution | Similarity Score: 0.6411
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [6] Table: ap_citizen360.fact_scheme_disbursement | Similarity Score: 0.6217
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [7] Table: ap_citizen360.dim_person | Similarity Score: 0.5000
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [8] Table: ap_citizen360.fact_benefit_transaction | Similarity Score: 0.5000
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [9] Table: ap_citizen360.dim_scheme | Similarity Score: 0.5000
-2026-10-24 17:38:01,677 [INFO] schema-retrieval:   [10] Table: ap_citizen360.dim_district | Similarity Score: 0.5000
-2026-10-24 17:38:01,677 [INFO] schema-retrieval: Returned 10 chunks
-2026-10-24 17:38:01.678 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=61.53ms | user=9949030496
-2026-10-24 17:38:05.038 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=279B | type=status
-2026-10-24 17:38:05.697 [INFO ] [app] -> INCOMING WS MSG [183.83.139.18:33570 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
-2026-10-24 17:38:05.698 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=116B | type=pong
-2026-10-24 17:38:08.883 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #3 | duration=7198.89ms | Emitted tool calls: execute_sql | user=9949030496
-2026-10-24 17:38:08.883 [INFO ] [app] ðŸ“ [GENERATED SQL] SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM p... | user=9949030496
-2026-10-24 17:38:08.884 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #3 | duration=7203.88ms (rag_calls this turn: 0) | user=9949030496
-2026-10-24 17:38:08.886 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM p... | user=9949030496
-2026-10-24 17:38:08,889 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
-2026-10-24 17:38:08,889 [INFO] hive_executor: [execute] SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS) g LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_added FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_ADDITIONS a2 ON t2.PENSION_ID = a2.PENSIONID GROUP BY t2.PAYMENT_MODE) a ON g.payment_mode = a.PAYMENT_MODE LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_deleted FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_DELETIONS d2 ON t2.PENSION_ID = d2.PENSIONID GROUP BY t2.PAYMENT_MODE) d ON g.payment_mode = d.PAYMENT_MODE ORDER BY added_disbursed DESC;
-2026-10-24 17:38:08,889 [INFO] hive_executor: [connect] Connecting to Impala dl-dev-cl-fn01.datalake-dev.local:21050 (auth=GSSAPI service=impala)
-2026-10-24 17:38:08,897 [INFO] hive_executor: [connect] Impala connection established
-2026-10-24 17:38:08,898 [INFO] hive_executor: [session] Applying: SET MEM_LIMIT=5g
-2026-10-24 17:38:08,911 [INFO] hive_executor: [session] Applied:  SET MEM_LIMIT=5g
-2026-10-24 17:38:10.040 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=279B | type=status
-2026-10-24 17:38:12.875 [INFO ] [app] âœ… [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | duration=3988.85ms | Rows returned: 5 | user=9949030496
-2026-10-24 17:38:15.041 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=279B | type=status
-2026-10-24 17:38:15.196 [INFO ] [app] ðŸ“ [SUMMARIZATION COMPLETED] duration=2318.45ms | Response (524 chars) | user=9949030496
-2026-10-24 17:38:15.198 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=304B | type=status
-2026-10-24 17:38:15.232 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:33570] /ws | size=335B | type=status
-2026-10-24 17:38:15.233 [INFO ] [app] ======================================================================
-2026-10-24 17:38:15.233 [INFO ] [app] [worker-3 DONE] Job ID: req_1792843669105_bg57jx | Status: COMPLETED | Total Time: 25.19s (Gen: 15.97s, Exec: 4.55s)
-2026-10-24 17:38:15.233 [INFO ] [app]    SQL Generated : SELECT g.payment_mode, COALESCE(a.total_added, 0) as added_disbursed, COALESCE(d.total_deleted, 0) as deleted_disbursed FROM (SELECT DISTINCT PAYMENT_MODE as payment_mode FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS) g LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_added FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_ADDITIONS a2 ON t2.PENSION_ID = a2.PENSIONID GROUP BY t2.PAYMENT_MODE) a ON g.payment_mode = a.PAYMENT_MODE LEFT JOIN (SELECT t2.PAYMENT_MODE, SUM(CAST(t2.TRANSACTION_AMOUNT AS BIGINT)) as total_deleted FROM pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS t2 JOIN pensionap_mdf_schema.MONTHLY_DELETIONS d2 ON t2.PENSION_ID = d2.PENSIONID GROUP BY t2.PAYMENT_MODE) d ON g.payment_mode = d.PAYMENT_MODE ORDER BY added_disbursed DESC;
-2026-10-24 17:38:15.233 [INFO ] [app]    Result Rows   : 5
-2026-10-24 17:38:15.234 [INFO ] [app]    Queue Summary : Completed: 2 | Failed: 2 | Remaining in Queue: 0
-2026-10-24 17:38:15.235 [INFO ] [app] ======================================================================
+  File "/home/prakhars/ap_citizen360_v1.5.4/database/valkey_queue.py", line 470, in _process_job
+    exec_result = await self._executor_callback(job)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.4/app.py", line 588, in _execute_graph_query
+    state = await graph.ainvoke(
+            ^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langgraph/pregel/main.py", line 4090, in ainvoke
+    async for chunk in self.astream(
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langgraph/pregel/main.py", line 3440, in astream
+    async for _ in runner.atick(
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langgraph/pregel/_runner.py", line 396, in atick
+    await arun_with_retry(
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langgraph/pregel/_retry.py", line 744, in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langgraph/_internal/_runnable.py", line 733, in ainvoke
+    input = await asyncio.create_task(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langgraph/_internal/_runnable.py", line 501, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langchain_core/runnables/config.py", line 707, in run_in_executor
+    return await asyncio.get_running_loop().run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/langchain_core/runnables/config.py", line 698, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.4/my_agent/utils/nodes.py", line 1723, in summarization_node
+    _record_query_cache_safely(state, _last_sql)
+  File "/home/prakhars/ap_citizen360_v1.5.4/my_agent/utils/nodes.py", line 1134, in _record_query_cache_safely
+    last_result_msg = successful[-1]
+                      ^^^^^^^^^^
+NameError: name 'successful' is not defined
+During task with name 'summarization_node' and id '1618f385-7d25-996e-51e5-a46249aa2205'

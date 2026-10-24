@@ -955,6 +955,24 @@ def _result_table_str(
     return f"{header}\n{body}{suffix}"
 
 
+def _record_query_cache_safely(state: AgentState, sql: str | None):
+    if not sql or not state.get("user_query"):
+        return
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        cache_mgr = ValkeyCacheManager()
+        dept_val = state.get("department_scope") or [state.get("department", "ap_citizen360")]
+        dept_str = json.dumps(dept_val) if isinstance(dept_val, list) else str(dept_val)
+        cache_mgr.record_and_cache(
+            query=state["user_query"],
+            sql=sql,
+            department_scope=dept_str,
+            intent=state.get("intent", "general_query")
+        )
+    except Exception as e:
+        logger.warning(f"Failed to record_and_cache: {e}")
+
+
 def verify_node(state: AgentState) -> dict:
     """
     Ask the LLM whether the most recent SQL result correctly answers the user
@@ -1112,24 +1130,6 @@ def verify_node(state: AgentState) -> dict:
             "rag_calls": state.get("rag_calls", 0) + 1,
             "verified": False,
         }
-
-def _record_query_cache_safely(state: AgentState, sql: str | None):
-    if not sql or not state.get("user_query"):
-        return
-    try:
-        from database.valkey_cache import ValkeyCacheManager
-        cache_mgr = ValkeyCacheManager()
-        dept_val = state.get("department_scope") or [state.get("department", "ap_citizen360")]
-        dept_str = json.dumps(dept_val) if isinstance(dept_val, list) else str(dept_val)
-        cache_mgr.record_and_cache(
-            query=state["user_query"],
-            sql=sql,
-            department_scope=dept_str,
-            intent=state.get("intent", "general_query")
-        )
-    except Exception as e:
-        logger.warning(f"Failed to record_and_cache: {e}")
-
 
     last_result_msg = successful[-1]
     _last_sql = _sql_for_tool_message(history, last_result_msg)
