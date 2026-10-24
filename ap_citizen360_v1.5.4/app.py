@@ -12,7 +12,7 @@ try:
 
     def _patched_watchfiles_init(self, *args, **kwargs):
         ignore_dirs = list(kwargs.get("ignore_dirs") or watchfiles.DefaultFilter.ignore_dirs or ())
-        for d in ("database", "logs", "milvus_schemas.db", ".agents", "graphify-out"):
+        for d in ("database", "logs", ".agents", "graphify-out"):
             if d not in ignore_dirs:
                 ignore_dirs.append(d)
         kwargs["ignore_dirs"] = tuple(ignore_dirs)
@@ -582,7 +582,7 @@ async def _execute_graph_query(job: dict) -> dict:
 
     meta = job.get("meta") or {}
     layer = job.get("layer") or meta.get("layer") or "curated"
-    department = job.get("department") or meta.get("department") or ("pension" if layer == "schema_pension" else None)
+    department = job.get("department") or meta.get("department") or ("pension" if layer in ("schema", "schema_pension") else None)
 
     t_start = time.perf_counter()
     state = await graph.ainvoke(
@@ -1681,7 +1681,7 @@ async def ask(payload: AskRequest, request: Request):
             request_id=req_id,
             payload_meta={
                 "layer": payload.layer or "curated",
-                "department": payload.department or ("pension" if payload.layer == "schema_pension" else None)
+                "department": payload.department or ("pension" if payload.layer in ("schema", "schema_pension") else None)
             }
         )
 
@@ -2229,7 +2229,7 @@ class WebSocketSessionHandler:
 
                 try:
                     effective_layer = payload.get("layer") or "curated"
-                    effective_dept = payload.get("department") or ("pension" if effective_layer == "schema_pension" else None)
+                    effective_dept = payload.get("department") or ("pension" if effective_layer in ("schema", "schema_pension") else None)
                     await queue_manager.enqueue_job(
                         question=question,
                         username=username,

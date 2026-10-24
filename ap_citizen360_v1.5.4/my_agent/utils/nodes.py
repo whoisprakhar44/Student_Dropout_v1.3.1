@@ -642,7 +642,18 @@ def llm_node(state: AgentState) -> dict:
     # Prune older turns if history exceeds the context budget (~4 chars per token)
     context_budget = _NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_NUM_CTX", "16384"))
     clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
-    target_dept = state.get("department") or "ap_citizen360"
+    target_dept = state.get("department")
+    layer = state.get("layer") or "curated"
+    if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+        target_dept = "pension"
+    elif not target_dept or target_dept in ("curated", "combined", "all"):
+        dept_scope = state.get("department_scope") or []
+        if "pension" in dept_scope or _is_pension_query(state.get("user_query", "")):
+            target_dept = "pension"
+        elif "ap_community360" in dept_scope:
+            target_dept = "ap_community360"
+        else:
+            target_dept = "ap_citizen360"
     system_message = SystemMessage(content=_get_system_prompt(target_dept))
     messages_for_llm = [system_message] + clean_history
 
@@ -1057,6 +1068,26 @@ def verify_node(state: AgentState) -> dict:
                 "(with parentheses), not bare `current_date`."
             )
 
+        target_dept = state.get("department")
+        dept_scope = state.get("department_scope") or []
+        layer = state.get("layer") or "curated"
+
+        if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+            target_dept = "pension"
+        elif target_dept and target_dept not in ("curated", "combined", "all"):
+            pass
+        elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or (sql and "pension" in sql.lower()) or _is_pension_query(state.get("user_query", "")):
+            target_dept = "pension"
+        else:
+            target_dept = "curated"
+
+        rag_args = {
+            "query": rag_query,
+            "top_k": _RAG_TOP_K,
+        }
+        if target_dept:
+            rag_args["department"] = target_dept
+
         import uuid
         tool_call_id = f"call_{uuid.uuid4().hex}"
         forced_rag_msg = AIMessage(
@@ -1068,10 +1099,7 @@ def verify_node(state: AgentState) -> dict:
             tool_calls=[{
                 "id": tool_call_id,
                 "name": "retrive_schema_rag",
-                "args": {
-                    "query": rag_query,
-                    "top_k": _RAG_TOP_K,
-                }
+                "args": rag_args
             }]
         )
         verify_duration_ms = (time.perf_counter() - t0) * 1000
@@ -1085,11 +1113,30 @@ def verify_node(state: AgentState) -> dict:
             "verified": False,
         }
 
+def _record_query_cache_safely(state: AgentState, sql: str | None):
+    if not sql or not state.get("user_query"):
+        return
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        cache_mgr = ValkeyCacheManager()
+        dept_val = state.get("department_scope") or [state.get("department", "ap_citizen360")]
+        dept_str = json.dumps(dept_val) if isinstance(dept_val, list) else str(dept_val)
+        cache_mgr.record_and_cache(
+            query=state["user_query"],
+            sql=sql,
+            department_scope=dept_str,
+            intent=state.get("intent", "general_query")
+        )
+    except Exception as e:
+        logger.warning(f"Failed to record_and_cache: {e}")
+
+
     last_result_msg = successful[-1]
     _last_sql = _sql_for_tool_message(history, last_result_msg)
     result_table = _result_table_str(last_result_msg.content, pii_access=pii_access, sql=_last_sql)
     summary = _summarize_sql_result(state["user_query"], last_result_msg.content, pii_access,
                                     sql=_last_sql)
+    _record_query_cache_safely(state, _last_sql)
 
     verify_duration_ms = (time.perf_counter() - t0) * 1000
     logger.info(
@@ -1126,8 +1173,20 @@ _DOMAIN_KEYWORDS = {
     "guideline", "mandal", "village", "school", "health", "land", "vehicle",
     "hospital", "income", "caste", "gender", "person", "household", "property",
     "epfo", "tax", "crop", "disbursement", "entitlement", "agriculture", "compliance",
-    "avg", "sum", "total", "details", "info", "table", "sql", "data"
+    "avg", "sum", "total", "details", "info", "table", "sql", "data",
+    "pension", "pensioner", "pensioners", "ssp"
 }
+
+
+def _is_pension_query(query: str) -> bool:
+    if not query:
+        return False
+    q = query.lower()
+    pension_exact = {"pension", "pensioner", "pensioners", "ssp", "oap"}
+    words = set(re.findall(r"\b\w+\b", q))
+    if words.intersection(pension_exact):
+        return True
+    return any(t in q for t in ("ssp_", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa"))
 
 
 def _is_greeting_query(user_query: str) -> bool:
@@ -1161,6 +1220,7 @@ INTENT_DEPARTMENT_MAP: dict[str, list[str]] = {
     "teacher_attendance":            ["ap_citizen360", "ap_community360"],
     "academic_performance":          ["ap_citizen360", "ap_community360"],
     "community_infrastructure":      ["ap_community360", "ap_citizen360"],
+    "pension_analysis":              ["pension"],
     "greeting":                      [],
     "general_query":                 ["ap_citizen360", "ap_community360"],
 }
@@ -1176,6 +1236,7 @@ INTENT_DESCRIPTIONS = """
 - household_poverty_risk: ration card / poverty household analysis linked to students
 - citizen_socioeconomic_profile: citizen asset, land, property, utility, socioeconomic profiling
 - community_infrastructure: electricity infrastructure, feeders, substations, transformers, SCADA, smart meters, household electrification access & coverage
+- pension_analysis: social security pensions (SSP), NTR Bharosa, YSR Pension Kanuka, pensioner payments, monthly additions, monthly deletions, realtime transactions, DBT disbursements, pensioner counts, pension schemes, pension amounts
 - teacher_attendance: teacher attendance records & teacher master profiling
 - academic_performance: exam marks, scores, pass/fail, assessment analysis
 - greeting: conversational greeting, salutation, or non-data introductory message (e.g. "hi", "hello", "good morning")
@@ -1318,13 +1379,20 @@ def intent_node(state: AgentState) -> dict:
         query_type  = "data_query"
 
     explicit_dept = state.get("department")
-    if explicit_dept and explicit_dept not in ("curated", "combined", "all"):
-        if intent == "community_infrastructure" and explicit_dept == "ap_citizen360":
-            department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_community360", "ap_citizen360"])
-        else:
-            department_scope = [explicit_dept]
+    layer = state.get("layer") or "curated"
+    if explicit_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and explicit_dept in ("pension", None)):
+        department_scope = ["pension"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "pension_analysis"
+    elif explicit_dept and explicit_dept not in ("curated", "combined", "all"):
+        department_scope = [explicit_dept]
+    elif _is_pension_query(user_query):
+        department_scope = ["pension"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "pension_analysis"
     else:
-        department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
+        # Curated layer: ap_citizen360 and ap_community360 can be cross-referenced
+        department_scope = ["ap_citizen360", "ap_community360"]
 
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info(
@@ -1350,15 +1418,17 @@ def initialize_node(state: AgentState) -> dict:
     intent       = state.get("intent")
     dept_scope   = state.get("department_scope") or []
     target_dept  = state.get("department")
-    if not target_dept or target_dept in ("curated", "combined", "all", "ap_citizen360"):
-        if intent == "community_infrastructure" or (dept_scope and dept_scope[0] == "ap_community360"):
-            target_dept = "ap_community360"
-        elif "pension" in dept_scope and len(dept_scope) == 1:
-            target_dept = "pension"
-        elif target_dept == "ap_citizen360" and (not dept_scope or dept_scope[0] == "ap_citizen360"):
-            target_dept = "ap_citizen360"
-        else:
-            target_dept = "combined"
+    layer        = state.get("layer") or "curated"
+
+    if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+        target_dept = "pension"
+    elif target_dept and target_dept not in ("curated", "combined", "all"):
+        pass
+    elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(raw_query):
+        target_dept = "pension"
+    else:
+        # Curated layer: searches both ap_citizen360 and ap_community360
+        target_dept = "curated"
 
     # Use the RAW user query for vector search — not enriched.
     rag_query = raw_query
@@ -1426,17 +1496,18 @@ def deterministic_search_node(state: AgentState) -> dict:
     tool_call_id = f"call_{uuid.uuid4().hex}"
     
     target_dept = state.get("department")
-    if not target_dept or target_dept in ("curated", "combined", "all", "ap_citizen360"):
-        intent = state.get("intent", "")
-        dept_scope = state.get("department_scope") or []
-        if intent == "community_infrastructure" or (dept_scope and dept_scope[0] == "ap_community360"):
-            target_dept = "ap_community360"
-        elif target_dept == "ap_citizen360" and (not dept_scope or dept_scope[0] == "ap_citizen360"):
-            target_dept = "ap_citizen360"
-        elif dept_scope and len(dept_scope) == 1:
-            target_dept = dept_scope[0]
-        else:
-            target_dept = None
+    dept_scope = state.get("department_scope") or []
+    layer = state.get("layer") or "curated"
+
+    if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+        target_dept = "pension"
+    elif target_dept and target_dept not in ("curated", "combined", "all"):
+        pass
+    elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(state["user_query"]):
+        target_dept = "pension"
+    else:
+        # Curated layer
+        target_dept = "curated"
     
     logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept or "ALL")
     args: dict[str, Any] = {
@@ -1648,11 +1719,14 @@ def summarization_node(state: AgentState) -> dict:
             "messages": [AIMessage(content="The query ran successfully but returned no data.")],
         }
 
+    _last_sql = _sql_for_tool_message(history, last_result_msg)
+    _record_query_cache_safely(state, _last_sql)
+
     # Pass pii_access so the table rendered for the LLM has PII columns masked
     # when the user lacks the pii_access privilege. This prevents the LLM from
     # mentioning raw PII values in its summary text.
     result_table = _result_table_str(last_result_msg.content, pii_access=pii_access,
-                                      sql=_sql_for_tool_message(history, last_result_msg))
+                                      sql=_last_sql)
     max_table_chars = (_SUMMARIZE_NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_SUMMARIZE_NUM_CTX", "2048"))) * 4
     if result_table and len(result_table) > max_table_chars:
         result_table = result_table[:max_table_chars] + "\n...(truncated for context limit)"

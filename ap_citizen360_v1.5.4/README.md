@@ -138,7 +138,7 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 | **Document RAG** | `mcp_rag.py` → `search_documents` tool | COSINE similarity search over `document_store` |
 | **SQL Execution (Dev)** | `mcp_sql_execution.py` → SQLite | Read-only, validated SELECT execution |
 | **SQL Execution (Prod)** | `mcp_hive_execution.py` → Impala via Impyla | Kerberos-authenticated Impala/HiveServer2 queries |
-| **Query Cache** | `database/valkey_cache.py` — Valkey + Milvus | 2-tier cache: Tier-1 exact hash match (Valkey), Tier-2 semantic similarity (Milvus `milvus_cache.db`) |
+| **Query Cache** | `database/valkey_cache.py` — Valkey + Milvus Standalone | 2-tier cache: Tier-1 exact hash match (Valkey), Tier-2 semantic similarity (Milvus Standalone `cached_queries` collection) |
 | **Unified Pipeline** | `pipeline.py` | Indexes schema YAMLs (`schema_store`) and NL→SQL exemplars (`few_shot_store`) |
 | **Document Ingester** | `MCP/ingest_documents.py` | Parses PDF/DOCX/TXT into `document_store` (with OCR) |
 | **Speech-to-Text** | `speech_to_text/` — Faster-Whisper | Live WebSocket PCM transcription |
@@ -150,21 +150,18 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 
 ## Vector Store Layout
 
-One Milvus collection (`schema_chunks`) with **three named partitions**, plus a **separate** `milvus_cache.db` dedicated to query caching:
+Milvus Standalone collection (`schema_chunks`) with **three named partitions**, plus a **dedicated collection** (`cached_queries`) for semantic query caching:
 
 | Partition / Collection | Contents | `embedding_text` | `raw_ddl` |
 |---|---|---|---|
 | `schema_store` | One document per YAML table | Schema prose + columns + relationships | DDL string |
 | `few_shot_store` | NL→SQL exemplars from `new_fewshots.json` | Natural-language question | Gold SQL query + tables |
 | `document_store` | Chunked PDF / DOCX / TXT passages | Plain chunk text | Header-prefixed chunk |
-| `cached_queries` *(milvus_cache.db)* | Verified NL→SQL pairs cached at runtime | Original user query | JSON payload (sql, intent, department_scope) |
+| `cached_queries` *(Milvus Standalone)* | Verified NL→SQL pairs cached at runtime | Original user query | JSON payload (sql, intent, department_scope) |
 
 ---
 
 ## Setup
-
-> [!WARNING]
-> **Milvus Lite Lock:** Milvus Lite holds a write-lock on `milvus_schemas.db/LOCK` while the server or any background MCP process is running. Always stop the server and all background subprocesses before running any indexing scripts.
 
 ### Prerequisites
 
@@ -219,7 +216,7 @@ python -m uvicorn app:app --host 0.0.0.0 --port 8000
 | `HIVE_MCP_ENABLED` | `true` for Impala/Hive, `false` for SQLite | `false` |
 | `OLLAMA_BASE_URL` | Ollama server URL | `http://localhost:11434` |
 | `LLM_MODEL` | Chat model name | `qwen3.5` |
-| `MILVUS_URI` | Milvus connection URI | `./milvus_schemas.db` |
+| `MILVUS_URI` | Milvus Standalone connection URI | `http://10.96.172.30:8000/milvus` |
 | `VALKEY_URL` | Valkey/Redis connection URL | `redis://localhost:6379/0` |
 | `CACHE_MAX_QUERIES` | Maximum number of queries stored in cache | `300` |
 | `CACHE_SEMANTIC_THRESHOLD` | Cosine similarity threshold for Tier-2 semantic cache hits | `0.97` |
@@ -309,7 +306,7 @@ embedding:
 vector_db:
   provider: milvus
   milvus:
-    uri: ./milvus_schemas.db   # Milvus Lite (.db) or http://host:19530 for standalone
+    uri: http://10.96.172.30:8000/milvus   # Milvus Standalone URI
     collection: schema_chunks
     dim: 768
     metric_type: COSINE
@@ -540,11 +537,10 @@ ap_citizen360_v1.5.4/
 ├── documents/                      # Unstructured documents for RAG
 │
 ├── database/
-│   ├── valkey_cache.py             # NEW — 2-tier Valkey + Milvus query cache manager
+│   ├── valkey_cache.py             # 2-tier Valkey + Milvus Standalone query cache manager
 │   ├── redis_cache.py              # Legacy rate-limiting cache
 │   └── schema.db                   # SQLite schema database
-│
-└── milvus_cache.db                 # NEW — Dedicated Milvus Lite DB for semantic cache
+└──
 ```
 
 ---
@@ -579,7 +575,7 @@ python schema_drift_tracker.py
 ## Key Design Decisions
 
 - **MCP (Model Context Protocol)** is used as the tool transport layer between the LangGraph agent and execution backends. This keeps SQL execution servers isolated, composable, and swappable — the agent never directly imports database drivers.
-- **2-Tier Query Cache** (`valkey_cache_check_node`) sits at the very top of the graph — before `intent_node`. Tier-1 is an exact MD5 hash lookup in Valkey (sub-millisecond). Tier-2 is a cosine-similarity search in a dedicated `milvus_cache.db`. On any cache hit, the entire LLM generation, RAG retrieval, and verification pipeline is bypassed. SQL, `intent`, and `department_scope` are restored from cache and routed directly to `execute_sql`.
+- **2-Tier Query Cache** (`valkey_cache_check_node`) sits at the very top of the graph — before `intent_node`. Tier-1 is an exact MD5 hash lookup in Valkey (sub-millisecond). Tier-2 is a cosine-similarity search in Milvus Standalone (`cached_queries` collection). On any cache hit, the entire LLM generation, RAG retrieval, and verification pipeline is bypassed. SQL, `intent`, and `department_scope` are restored from cache and routed directly to `execute_sql`.
 - **Intent classification** runs before any tool call, preventing unnecessary schema lookups for greetings, simple follow-ups, or document queries.
 - **Dual backend support** (`HIVE_MCP_ENABLED`) lets the same agent code serve local development (SQLite) and production (Impala) without code changes — only a `.env` flag flip.
 - **Retry-on-error** in `verify_node` surfaces the actual SQL error back to the LLM context, enabling dialect-aware self-correction rather than generic retry.

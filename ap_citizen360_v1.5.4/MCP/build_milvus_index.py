@@ -1,5 +1,5 @@
 """
-Build Milvus Lite schema index from schema/curated_datamodels/.
+Build Milvus Standalone schema index from schema/curated_datamodels/.
 
 Run from project root (Ollama + nomic-embed-text required):
     python MCP/build_milvus_index.py
@@ -29,10 +29,7 @@ def load_config():
 
 
 def resolve_milvus_uri(cfg: dict) -> str:
-    uri = cfg["vector_db"]["milvus"]["uri"]
-    if uri.startswith(("http://", "https://")) or os.path.isabs(uri):
-        return uri
-    return os.path.normpath(os.path.join(MCP_DIR, uri))
+    return os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
 
 
 def load_table_chunks(yaml_files: list) -> list[dict]:
@@ -214,7 +211,8 @@ def build_index():
     if skipped:
         print(f"  Warning: {skipped} chunk(s) skipped due to embedding errors.", file=sys.stderr)
 
-    client = MilvusClient(uri=uri)
+    token = os.getenv("MILVUS_TOKEN", "")
+    client = MilvusClient(uri=uri, token=token) if token else MilvusClient(uri=uri)
     if client.has_collection(collection):
         client.drop_collection(collection)
 

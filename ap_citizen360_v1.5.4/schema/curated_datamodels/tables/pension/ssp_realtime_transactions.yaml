@@ -135,9 +135,9 @@ columns:
   nullable: true
   description: Identifier / name of the party who made the payment.
 - name: TRANSACTION_AMOUNT
-  type: BIGINT
+  type: STRING
   nullable: true
-  description: Amount of the transaction in rupees.
+  description: Amount of the transaction in rupees (stored as STRING in Impala; cast to BIGINT for sum and numeric aggregations).
 - name: TRANSACTION_DATE
   type: TIMESTAMP
   nullable: true

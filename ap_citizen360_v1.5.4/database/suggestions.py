@@ -1,8 +1,7 @@
 """
 Few-Shot Suggestions Service & Cache Manager (ap_citizen360_v1.5.4)
 ==================================================================
-Reads strictly from ap_citizen360_v1.5.4/fewshots_combined.jsonl and pre-computed
-768-dim vector embeddings directly from ap_citizen360_v1.5.4/milvus_schemas.db,
+Reads strictly from fewshots files and pre-computed 768-dim vector embeddings,
 caches them in-memory and on disk (without raw SQL statements), and provides cache
 timestamp metadata so the frontend can cache the full list in the browser and
 handle 100% of the ranking client-side.
@@ -27,12 +26,11 @@ _CACHE_UPDATED_AT: str | None = None
 
 
 def get_parquet_dirs() -> list[Path]:
-    """Finds Milvus DB few_shot_store parquet directories within v1.5.4."""
-    candidates = [
-        APP_ROOT / "milvus_schemas.db" / "collections" / "schema_chunks" / "partitions" / "few_shot_store" / "data",
-        APP_ROOT.parent / "milvus_schemas.db" / "collections" / "schema_chunks" / "partitions" / "few_shot_store" / "data",
-    ]
-    return [p for p in candidates if p.is_dir()]
+    """Finds any local parquet cache directories if provided."""
+    env_dir = os.getenv("FEWSHOT_PARQUET_DIR")
+    if env_dir and Path(env_dir).is_dir():
+        return [Path(env_dir)]
+    return []
 
 
 def get_fewshots_jsonl_path(custom_path: str | Path | None = None) -> Path | None:

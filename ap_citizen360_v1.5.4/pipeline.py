@@ -320,9 +320,7 @@ class VectorDBClient:
         token                 = os.getenv("MILVUS_TOKEN", "")
 
         # ── Connect ──────────────────────────────────────────────────────────
-        # MilvusClient(uri) works for both:
-        #   "./milvus_schemas.db"  → Milvus Lite  (local .db file)
-        #   "http://host:19530"    → Milvus Standalone / Distributed
+        # Connect to Milvus Standalone via URI (e.g. http://host:port)
         self._client = MilvusClient(uri=uri, token=token)
 
         # ── Collection already exists → ensure both partitions exist ─────────
