@@ -28,7 +28,7 @@ python create_schema.py
 python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
 
 # 4. Vectorize Few-Shot NL→SQL exemplars (into few_shot_store partition)
-python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.json
+python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.jsonl
 
 # 5. Start the FastAPI backend
 python -m uvicorn app:app --host 0.0.0.0 --port 8000

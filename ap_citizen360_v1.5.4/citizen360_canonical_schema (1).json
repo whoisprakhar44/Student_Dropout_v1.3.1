@@ -8,8 +8,8 @@
   "steward": "AP Datalake Platform Team",
   "databaseName": "ap_citizen360",
   "sourceDdl": "scripts/citizen360_full_model_ddl.sql",
-  "tableCount": 46,
-  "totalFieldCount": 605,
+  "tableCount": 45,
+  "totalFieldCount": 602,
   "groups": [
     "GEOGRAPHY",
     "PERSON / HOUSEHOLD / IDENTITY",
@@ -268,30 +268,6 @@
         "district_id": {
           "type": "STRING",
           "description": "Foreign key to dim_district.district_id."
-        }
-      }
-    },
-    "dim_secretariat": {
-      "group": "GEOGRAPHY",
-      "tableType": "dimension",
-      "primaryKey": "secretariat_code",
-      "partitionedBy": [
-        "mandal_id"
-      ],
-      "description": "Gram/Ward Sachivalayam \u2014 production geography helper.",
-      "fieldCount": 3,
-      "fields": {
-        "secretariat_code": {
-          "type": "STRING",
-          "description": "Secretariat code PK."
-        },
-        "secretariat_name": {
-          "type": "STRING",
-          "description": "Secretariat name."
-        },
-        "mandal_id": {
-          "type": "STRING",
-          "description": "FK to dim_mandal."
         }
       }
     },

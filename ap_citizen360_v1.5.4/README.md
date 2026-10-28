@@ -111,7 +111,7 @@ The AP Citizen 360 curated data warehouse covers **38 tables** across the follow
 | **Social Welfare** | `dim_social_welfare`, `dim_scheme`, `dim_scheme_main_mapping`, `dim_consent` |
 | **Employment & Finance** | `dim_occupation`, `dim_epfo_contribution`, `dim_tax_profile` |
 | **Utilities** | `dim_utility_connection` |
-| **Geography & Admin** | `dim_district`, `dim_mandal`, `dim_village`, `dim_state`, `dim_secretariat` |
+| **Geography & Admin** | `dim_district`, `dim_mandal`, `dim_village`, `dim_state` |
 | **Departments** | `dim_department`, `dim_department_client` |
 | **Fact Tables** | `fact_benefit_transaction`, `fact_entitlement`, `fact_scheme_disbursement`, `fact_population_hierarchy`, `fact_event_details`, `fact_event_request_registry`, `fact_event_index`, `fact_event_acknowledgement`, `fact_event_status_update` |
 
@@ -155,7 +155,7 @@ Milvus Standalone collection (`schema_chunks`) with **three named partitions**, 
 | Partition / Collection | Contents | `embedding_text` | `raw_ddl` |
 |---|---|---|---|
 | `schema_store` | One document per YAML table | Schema prose + columns + relationships | DDL string |
-| `few_shot_store` | NL→SQL exemplars from `new_fewshots.json` | Natural-language question | Gold SQL query + tables |
+| `few_shot_store` | NL→SQL exemplars from `new_fewshots.jsonl` | Natural-language question | Gold SQL query + tables |
 | `document_store` | Chunked PDF / DOCX / TXT passages | Plain chunk text | Header-prefixed chunk |
 | `cached_queries` *(Milvus Standalone)* | Verified NL→SQL pairs cached at runtime | Original user query | JSON payload (sql, intent, department_scope) |
 

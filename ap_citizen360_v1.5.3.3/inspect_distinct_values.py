@@ -100,9 +100,6 @@ CATEGORICAL_COLUMNS = {
     'ap_citizen360.dim_scheme_main_mapping': [
         'MAIN_SCHEME_ID', 'SCHEME_ID'
     ],
-    'ap_citizen360.dim_secretariat': [
-        'SECRETARIAT_CODE', 'SECRETARIAT_NAME'
-    ],
     'ap_citizen360.dim_social_welfare': [
         'BC_WELFARE_SCHEME', 'DEEPAM_BENEFICIARY', 'DEPARTMENT_ID', 'DISABILITY_PERCENTAGE',
         'DISABILITY_TYPE', 'IS_DISABLED', 'NTR_BHAROSA_FLAG', 'PENSION_BANK',

@@ -26,17 +26,21 @@ _CACHE_UPDATED_AT: str | None = None
 
 
 def get_parquet_dirs() -> list[Path]:
-    """Finds any local parquet cache directories if provided."""
+    """Finds any local parquet cache directories if provided, with local fallback."""
     env_dir = os.getenv("FEWSHOT_PARQUET_DIR")
     if env_dir and Path(env_dir).is_dir():
         return [Path(env_dir)]
-    return []
+    candidates = [
+        APP_ROOT / "milvus_schemas.db" / "collections" / "schema_chunks" / "partitions" / "few_shot_store" / "data",
+        APP_ROOT.parent / "milvus_schemas.db" / "collections" / "schema_chunks" / "partitions" / "few_shot_store" / "data",
+    ]
+    return [p for p in candidates if p.is_dir()]
 
 
 def get_fewshots_jsonl_path(custom_path: str | Path | None = None) -> Path | None:
     """
     Finds fewshots JSONL file within v1.5.4.
-    Prioritizes custom_path, then FEWSHOTS_FILE env, then new_fewshots.jsonl,
+    Prioritizes custom_path, then FEWSHOTS_FILE env, then fewshots/new_fewshots.jsonl,
     followed by fewshots_combined.jsonl.
     """
     if custom_path:
@@ -57,11 +61,12 @@ def get_fewshots_jsonl_path(custom_path: str | Path | None = None) -> Path | Non
             return (APP_ROOT / env_path).resolve()
 
     candidates = [
-        APP_ROOT / "fewshots" / "new_fewshots.json",
         APP_ROOT / "fewshots" / "new_fewshots.jsonl",
+        APP_ROOT / "fewshots" / "new_fewshots.json",
         APP_ROOT / "new_fewshots.jsonl",
         APP_ROOT / "new_fewshots.json",
         APP_ROOT / "fewshots_combined.jsonl",
+        APP_ROOT.parent / "fewshots" / "new_fewshots.jsonl",
         APP_ROOT.parent / "new_fewshots.jsonl",
         APP_ROOT.parent / "new_fewshots.json",
         APP_ROOT.parent / "fewshots_combined.jsonl",
