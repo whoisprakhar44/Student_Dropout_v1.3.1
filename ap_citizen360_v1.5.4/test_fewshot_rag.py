@@ -15,7 +15,9 @@ model = os.getenv("VLLM_EMBEDDING_MODEL", "nomic-embed-text-v1.5")
 query_text = "[intent: school_hotspot] which schools in eluru have the highest number of dropouts in 2025 [district: Eluru, year: 2025]"
 emb = client.embeddings.create(model=model, input=[query_text]).data[0].embedding
 
-milvus_client = MilvusClient(uri="milvus_schemas.db")
+milvus_uri = os.getenv("MILVUS_URI", "http://10.96.172.30:8000/milvus")
+milvus_token = os.getenv("MILVUS_TOKEN", "")
+milvus_client = MilvusClient(uri=milvus_uri, token=milvus_token) if milvus_token else MilvusClient(uri=milvus_uri)
 milvus_client.load_collection("schema_chunks")
 
 try:

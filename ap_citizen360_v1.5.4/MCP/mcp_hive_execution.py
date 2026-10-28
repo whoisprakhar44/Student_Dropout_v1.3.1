@@ -122,6 +122,12 @@ def _sanitize_impala_sql(sql: str) -> str:
     # Fix 2: AS <reserved_keyword> → AS `<reserved_keyword>`
     sql = _AS_RESERVED_RE.sub(lambda m: f"AS `{m.group(1).lower()}`", sql)
 
+    # Fix 3: Safeguard against unbounded state-wide full table scans on millions of rows
+    trimmed = sql.strip().rstrip(";")
+    if not re.search(r"\bLIMIT\b", trimmed, re.IGNORECASE):
+        if not re.search(r"\bGROUP\s+BY\b", trimmed, re.IGNORECASE) and not re.search(r"\b(COUNT|SUM|AVG|MIN|MAX)\s*\(", trimmed, re.IGNORECASE):
+            sql = f"{trimmed} LIMIT 100"
+
     return sql
 
 

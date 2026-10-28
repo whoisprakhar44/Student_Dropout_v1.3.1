@@ -21,10 +21,10 @@ vector_db:
   #   mode: persistent                # persistent | in_memory
   #   path: ./chroma_store            # local .db folder path
   #   collection: schema_chunks
-  # --- Milvus (server via URL) ---
+  # --- Milvus Standalone (server via URL) ---
   provider: milvus
   milvus:
-    uri: "milvus_schemas.db"
+    uri: "http://10.96.172.30:8000/milvus"
     collection: schema_chunks
     dim: 768                       # must match embedding model output dim
     metric_type: COSINE

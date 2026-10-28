@@ -22,7 +22,7 @@ The **Suggestion Cache System** in `ap_citizen360_v1.5.4` provides pre-computed 
 flowchart TD
     subgraph Storage ["Source Data & Embeddings"]
         JSONL["new_fewshots.jsonl / fewshots_combined.jsonl\n(Questions + Schema Metadata)"]
-        MilvusParquet["milvus_schemas.db Parquet Files\n(768-dim Vector Embeddings)"]
+        MilvusVectors["Milvus Standalone (768-dim Vector Embeddings)"]
         Ollama["Ollama API (nomic-embed-text)\n(Fallback for Missing Embeddings)"]
     end
 
@@ -71,7 +71,7 @@ The core logic resides in [`database/suggestions.py`](file:///d:/Office/Student_
 1. **In-Memory Check**: Checks if `_SUGGESTIONS_CACHE` is already loaded in RAM. If present and `force_refresh=False`, it immediately returns the cached Python list.
 2. **Disk Cache Check**: If not in RAM, checks if `database/fewshot_suggestions_cache.json` exists on disk. If found, it parses the JSON into RAM and returns.
 3. **On-the-Fly Build**: If the JSON cache file does not exist (or `force_refresh=True`):
-   - **Load Parquet Vectors**: Scans `milvus_schemas.db/collections/schema_chunks/partitions/few_shot_store/data/*.parquet` using pandas and indexes precomputed 768-dim vectors keyed by normalized question string.
+   - **Load Fewshot Vectors**: Retrieves precomputed 768-dim vectors from the Milvus Standalone `few_shot_store` partition keyed by normalized question string.
    - **Load Fewshot Questions**: Resolves the fewshot dataset (prioritizing `new_fewshots.jsonl`, `FEWSHOTS_FILE` env variable, or `fewshots_combined.jsonl`).
    - **Attach Vectors & Sanitize**: Matches each question with its embedding, copies metadata (`id`, `intent`, `topic`, `difficulty`, `use_case`, `degree`, `tables`), and strips any raw SQL statements.
    - **Save to Disk & Memory**: Writes the structured array to `database/fewshot_suggestions_cache.json` and caches it in memory.

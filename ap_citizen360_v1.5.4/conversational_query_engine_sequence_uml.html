@@ -581,10 +581,10 @@
                         <div class="stage-badge">03</div>
                         <div class="stage-title">2-Tier Hybrid Cache Resolution</div>
                     </div>
-                    <p class="stage-desc"><code>valkey_cache_check_node</code> executes Tier-1 SHA256 exact-match hash lookup. On miss, Tier-2 evaluates semantic vector cosine similarity (&ge; 0.97) in <code>milvus_cache.db</code>. Instant SQL reuse on Hit.</p>
+                    <p class="stage-desc"><code>valkey_cache_check_node</code> executes Tier-1 SHA256 exact-match hash lookup. On miss, Tier-2 evaluates semantic vector cosine similarity (&ge; 0.97) in Milvus Standalone <code>cached_queries</code>. Instant SQL reuse on Hit.</p>
                     <div class="stage-tags">
                         <span class="tag green">Tier-1 Hash</span>
-                        <span class="tag purple">Tier-2 Milvus Lite</span>
+                        <span class="tag purple">Tier-2 Milvus Standalone</span>
                         <span class="tag blue">LRU 300</span>
                     </div>
                 </div>
@@ -758,7 +758,7 @@
     participant Cache as Valkey Cache (Tier 1 & 2)
     participant LLM as Ollama LLM Engine
     participant MCP_RAG as MCP RAG Server (mcp_rag.py)
-    participant Milvus as Milvus Lite Vector DB
+    participant Milvus as Milvus Standalone Vector DB
     participant MCP_SQL as MCP SQL Server (Impala/SQLite)
     participant Impala as Impala CDP / Iceberg Warehouse
 
@@ -791,7 +791,7 @@
         Cache-->>Agent: Return Cached Gold SQL & Metadata
         Note over Agent, Impala: Bypass RAG and LLM Generation entirely!
     else Tier-1 Cache MISS
-        Agent->>Cache: Tier-2 Semantic Similarity Search (milvus_cache.db)
+        Agent->>Cache: Tier-2 Semantic Similarity Search (Milvus Standalone cached_queries)
         alt Tier-2 Semantic HIT (Cosine Similarity >= 0.97)
             Cache-->>Agent: Return Nearest Validated SQL & Intent
         else Tier-2 Cache MISS
@@ -854,7 +854,7 @@
     MCP_SQL-->>Agent: ToolMessage payload
 
     alt SQL Execution Success
-        Agent->>Cache: Save successful Query + SQL in Valkey ZSET & milvus_cache.db (LRU 300)
+        Agent->>Cache: Save successful Query + SQL in Valkey ZSET & Milvus Standalone cached_queries (LRU 300)
     else SQL Execution Error (e.g., ColumnNotFound / Syntax Error)
         loop Self-Healing Correction Loop (Max 3 Retries)
             Agent->>LLM: verify_node: Error feedback + Schema context
@@ -892,7 +892,7 @@ participant "LangGraph Orchestrator" as Agent
 database "Valkey 2-Tier Cache" as Cache
 participant "Ollama LLM Engine" as LLM
 participant "MCP RAG Server" as MCP_RAG
-database "Milvus Lite Vector DB" as Milvus
+database "Milvus Standalone Vector DB" as Milvus
 participant "MCP SQL Execution" as MCP_SQL
 database "Impala / Iceberg DB" as Impala
 
@@ -914,7 +914,7 @@ Agent -> Cache: Tier-1 Exact Hash Lookup (SHA256)
 alt Tier-1 Cache HIT
     Cache --> Agent: Return Gold SQL & Metadata
 else Tier-1 Cache MISS
-    Agent -> Cache: Tier-2 Semantic Similarity (milvus_cache.db)
+    Agent -> Cache: Tier-2 Semantic Similarity (Milvus Standalone cached_queries)
     alt Tier-2 Cache HIT (Cosine >= 0.97)
         Cache --> Agent: Return Nearest Validated SQL
     else Tier-2 Cache MISS
@@ -970,7 +970,7 @@ alt Execution Error
     end
 end
 
-Agent -> Cache: Save validated SQL to Valkey ZSET & Milvus Cache
+Agent -> Cache: Save validated SQL to Valkey ZSET & Milvus Standalone cached_queries
 
 == Stage 10, 11 & 12: Summarization, Streaming & Logging ==
 Agent -> LLM: summarization_node: Synthesize Insights & Chart Spec

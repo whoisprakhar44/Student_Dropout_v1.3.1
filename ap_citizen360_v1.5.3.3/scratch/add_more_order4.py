@@ -93,9 +93,9 @@ for idx, fs in enumerate(extra_order4):
 
 all_fewshots = existing + added
 
-for target_path in ["new_fewshots.jsonl", "new_fewshots.json", "fewshots/new_fewshots.json"]:
-    with open(target_path, "w", encoding="utf-8") as out:
-        for item in all_fewshots:
-            out.write(json.dumps(item) + "\n")
-    print(f"Updated {target_path} -> {len(all_fewshots)} total records")
+target_path = "fewshots/new_fewshots.jsonl"
+with open(target_path, "w", encoding="utf-8") as out:
+    for item in all_fewshots:
+        out.write(json.dumps(item) + "\n")
+print(f"Updated {target_path} -> {len(all_fewshots)} total records")
 

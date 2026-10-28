@@ -308,7 +308,8 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
     const syncWithBackend = async () => {
       try {
-        const backendSessions = await chatbotApi.getChatSessions(activeLayer, activeDepartment);
+        const deptForSync = activeLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : null;
+        const backendSessions = await chatbotApi.getChatSessions(activeLayer, deptForSync);
 
         if (!isMounted) return;
 
@@ -763,7 +764,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   // Session Handlers
   const createNewSession = useCallback((layerOverride, departmentOverride) => {
     const targetLayer = layerOverride || activeLayer;
-    const targetDept = departmentOverride || (targetLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : 'ap_citizen360');
+    const targetDept = departmentOverride || (targetLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : 'curated');
     const newSession = createSessionObject([], targetLayer, targetDept);
     setSessions(prev => [newSession, ...prev]);
     setActiveSessionId(newSession.id);
@@ -924,7 +925,9 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     let targetSessionId = targetSessionIdOverride || activeSessionId;
     const targetSession = sessions.find(s => s.id === targetSessionId);
     const targetLayer = layerOverride || targetSession?.layer || activeLayer;
-    const targetDept = targetSession?.department || (targetLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : 'ap_citizen360');
+    const targetDept = (targetLayer === CHAT_LAYERS.SCHEMA)
+      ? (targetSession?.department || activeDepartment || 'pension')
+      : 'curated';
 
     // Ensure we have an active session
     if (!targetSessionId || !sessions.some(s => s.id === targetSessionId)) {

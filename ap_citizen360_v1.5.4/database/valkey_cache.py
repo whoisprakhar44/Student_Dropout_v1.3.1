@@ -49,7 +49,7 @@ class ValkeyCacheManager:
         self.embedder = None
         self.vector_db = None
         
-        # 2. Init Milvus for Semantic Search (Tier 2) - Independent DB
+        # 2. Init Milvus Standalone for Semantic Search (Tier 2)
         try:
             import yaml
             project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,8 +58,8 @@ class ValkeyCacheManager:
             with open(config_path, "r") as f:
                 cfg = yaml.safe_load(f)
                 
-            self.embed_provider = cfg.get("embedding", {}).get("provider", "ollama")
-            self.embed_model = cfg.get("embedding", {}).get("model", "nomic-embed-text")
+            self.embed_provider = os.getenv("EMBEDDING_PROVIDER") or cfg.get("embedding", {}).get("provider", "ollama")
+            self.embed_model = os.getenv("OLLAMA_EMBEDDING_MODEL") or cfg.get("embedding", {}).get("model", "nomic-embed-text")
             self.ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/") + "/api/embeddings"
             
             if self.embed_provider == "ollama":
@@ -67,35 +67,53 @@ class ValkeyCacheManager:
                 self.requests = requests
                 
             from pymilvus import MilvusClient
-            milvus_path = os.path.join(project_root, "milvus_cache.db")
-            self.milvus_client = MilvusClient(uri=milvus_path)
-            self.milvus_collection = "cached_queries"
+            milvus_uri = os.getenv("MILVUS_URI") or cfg.get("vector_db", {}).get("milvus", {}).get("uri", "http://10.96.172.30:8000/milvus")
+            milvus_token = os.getenv("MILVUS_TOKEN", "")
+            self.milvus_client = MilvusClient(uri=milvus_uri, token=milvus_token) if milvus_token else MilvusClient(uri=milvus_uri)
+            self.milvus_collection = os.getenv("MILVUS_CACHE_COLLECTION", "cached_queries")
             
-            # Ensure collection exists
+            # Ensure collection exists on Milvus Standalone
             if not self.milvus_client.has_collection(self.milvus_collection):
-                # Milvus Lite supports basic schema creation implicitly or we define it
                 dim = cfg.get("vector_db", {}).get("milvus", {}).get("dim", 768)
                 self.milvus_client.create_collection(
                     collection_name=self.milvus_collection,
                     dimension=dim,
                     metric_type="COSINE"
                 )
-                logger.info(f"Created Milvus cache collection in {milvus_path}")
+                logger.info(f"Created Milvus Standalone cache collection '{self.milvus_collection}' on {milvus_uri}")
 
             # Always load the collection into memory so search() works immediately
             self.milvus_client.load_collection(self.milvus_collection)
-            logger.info(f"Milvus cache collection '{self.milvus_collection}' loaded")
+            logger.info(f"Milvus Standalone cache collection '{self.milvus_collection}' loaded")
         except Exception as e:
-            logger.error(f"Failed to init Semantic Cache DB: {e}")
+            logger.error(f"Failed to init Semantic Cache DB on Milvus Standalone: {e}")
             self.milvus_client = None
             
     def _get_embedding(self, text: str) -> list:
         if self.embed_provider == "ollama":
-            res = self.requests.post(
-                self.ollama_url,
-                json={"model": self.embed_model, "prompt": text}
-            )
-            return res.json()["embedding"]
+            try:
+                res = self.requests.post(
+                    self.ollama_url,
+                    json={"model": self.embed_model, "prompt": text},
+                    timeout=5.0
+                )
+                return res.json().get("embedding", [])
+            except Exception as e:
+                logger.error(f"Ollama embedding error: {e}")
+                return []
+        elif self.embed_provider in ("vllm", "openai"):
+            try:
+                from openai import OpenAI
+                base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://localhost:8005/v1").rstrip("/")
+                if not base_url.endswith("/v1"):
+                    base_url = f"{base_url}/v1"
+                api_key = os.getenv("VLLM_EMBEDDING_API_KEY", "EMPTY")
+                client = OpenAI(base_url=base_url, api_key=api_key)
+                res = client.embeddings.create(model=self.embed_model, input=[text])
+                return res.data[0].embedding
+            except Exception as e:
+                logger.error(f"vLLM embedding error: {e}")
+                return []
         return []
             
     def _hash_query(self, query: str) -> str:
@@ -271,12 +289,14 @@ class ValkeyCacheManager:
             
             # 3. Partitioned department keys
             comm_items = [s for s in suggestions if s.get("department") == "ap_community360"]
-            cit_items = [s for s in suggestions if s.get("department") != "ap_community360"]
+            pen_items = [s for s in suggestions if s.get("department") == "pension"]
+            cit_items = [s for s in suggestions if s.get("department") not in ("ap_community360", "pension")]
             
             self.valkey.set("suggestions:fewshots:ap_community360", json.dumps(comm_items, ensure_ascii=False))
             self.valkey.set("suggestions:fewshots:ap_citizen360", json.dumps(cit_items, ensure_ascii=False))
+            self.valkey.set("suggestions:fewshots:pension", json.dumps(pen_items, ensure_ascii=False))
             
-            logger.info("Successfully cached %d fewshots (%d community, %d citizen) in Valkey", len(suggestions), len(comm_items), len(cit_items))
+            logger.info("Successfully cached %d fewshots (%d community, %d citizen, %d pension) in Valkey", len(suggestions), len(comm_items), len(cit_items), len(pen_items))
             return True
         except Exception as e:
             logger.error(f"Failed to cache fewshot suggestions in Valkey: {e}")
@@ -285,7 +305,7 @@ class ValkeyCacheManager:
     def get_fewshot_suggestions_from_valkey(self, department: Optional[str] = None, limit: Optional[int] = None) -> list[Dict[str, Any]]:
         """
         Retrieves fewshot suggestions directly from Valkey.
-        If department is specified ('ap_community360' or 'ap_citizen360'), reads scoped key.
+        If department is specified ('ap_community360', 'ap_citizen360', 'pension'), reads scoped key.
         If cache is not in Valkey, auto-populates from fewshot_suggestions_cache.json.
         """
         if not self.valkey:
@@ -302,6 +322,8 @@ class ValkeyCacheManager:
                     key = "suggestions:fewshots:ap_community360"
                 elif d in ("ap_citizen360", "citizen360", "citizen"):
                     key = "suggestions:fewshots:ap_citizen360"
+                elif d in ("pension", "pensionap_mdf_schema"):
+                    key = "suggestions:fewshots:pension"
                 elif d in ("all", "combined", "*"):
                     key = "suggestions:fewshots"
                 else:

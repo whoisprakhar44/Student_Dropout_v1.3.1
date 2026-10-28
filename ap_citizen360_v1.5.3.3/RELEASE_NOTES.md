@@ -110,7 +110,6 @@ The release ships with a complete curated schema for the AP Citizen 360 unified 
 - `dim_tax_profile` — Tax records (GST, income tax, IT return status)
 - `dim_utility_connection` — Electricity (SC number, DISCOM, monthly units) and gas connections
 - `dim_consent` — Data sharing consent records (purposes, validity, revocation)
-- `dim_secretariat` — Village and ward secretariat administration units
 
 **Geography Dimensions (4)**
 
@@ -289,7 +288,7 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 - [ ] `uv venv && source .venv/bin/activate && uv pip install -r requirements.txt`
 - [ ] `python create_schema.py` (SQLite schema + sample data)
 - [ ] `python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables` (schema → Milvus)
-- [ ] `python pipeline.py --config config.yaml --fewshots new_fewshots.json` (few-shots → Milvus)
+- [ ] `python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.jsonl` (few-shots → Milvus)
 - [ ] `HIVE_MCP_ENABLED=false` in `.env`
 - [ ] `python -m uvicorn app:app --host 0.0.0.0 --port 8000`
 
@@ -300,7 +299,7 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 - [ ] `python MCP/hive_startup_check.py` passes all 7 checks
 - [ ] Ollama running on production host with required models
 - [ ] `python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables` (uvicorn stopped)
-- [ ] `python pipeline.py --config config.yaml --fewshots new_fewshots.json` (uvicorn stopped)
+- [ ] `python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.jsonl` (uvicorn stopped)
 - [ ] `HIVE_MCP_ENABLED=true` in `.env`
 - [ ] `python -m uvicorn app:app --host 0.0.0.0 --port 8000`
 

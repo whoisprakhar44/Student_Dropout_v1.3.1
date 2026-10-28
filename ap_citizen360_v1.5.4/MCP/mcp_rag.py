@@ -23,8 +23,6 @@ logging.basicConfig(
 
 logging.getLogger("faiss").setLevel(logging.ERROR)
 logging.getLogger("faiss.loader").setLevel(logging.ERROR)
-logging.getLogger("milvus_lite").setLevel(logging.ERROR)
-logging.getLogger("milvus_lite.server_manager").setLevel(logging.ERROR)
 
 logger = logging.getLogger("schema-retrieval")
 
@@ -131,20 +129,14 @@ class VectorDB:
         elif self.provider == "milvus":
             _uri = os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
             _token = os.getenv("MILVUS_TOKEN", "")
-            if _uri and not _uri.startswith(("http://", "https://")):
-                os.environ.pop("MILVUS_URI", None)
             from pymilvus import MilvusClient
-            if not _uri.startswith(("http://", "https://")) and not os.path.isabs(_uri):
-                # Resolve relative to project root which is parent of MCP
-                project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                _uri = os.path.join(project_root, _uri)
             self.client = MilvusClient(uri=_uri, token=_token) if _token else MilvusClient(uri=_uri)
             self.collection = cfg["vector_db"]["milvus"]["collection"]
             self.client.load_collection(self.collection)
         else:
             raise ValueError(f"Unsupported vector_db provider: {self.provider}")
 
-    def search(self, embedding, top_k: int, department: str | None = None):
+    def search(self, embedding, top_k: int, department: str | None = None, query: str = ""):
         if self.provider == "chromadb":
             res = self.col.query(
                 query_embeddings=[embedding],
@@ -172,7 +164,44 @@ class VectorDB:
             n_fewshot = max(2, top_k // 2)
             n_schema  = max(1, top_k - n_fewshot)
 
-            # ── Search schema_store (actual DDL) ─────────────────────────────
+            # Resolve department normalization and auto-detect if query is domain-specific
+            dept_norm = None
+            q_lower = query.lower() if query else ""
+            is_pension = (
+                (department and department.lower().strip() in ("pension", "pensionap_mdf_schema"))
+                or any(k in q_lower for k in ("pension", "pensioner", "pensioners", "ssp", "ssp_", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa"))
+            )
+            if is_pension:
+                dept_norm = "pension"
+            elif department:
+                d = department.lower().strip()
+                if d in ("ap_community360", "community360", "community"):
+                    dept_norm = "ap_community360"
+                elif d in ("ap_citizen360", "citizen360", "citizen"):
+                    dept_norm = "ap_citizen360"
+                elif d in ("pension", "pensionap_mdf_schema"):
+                    dept_norm = "pension"
+                elif d in ("curated", "combined"):
+                    dept_norm = "curated"
+                elif d not in ("all", "*"):
+                    dept_norm = department
+            else:
+                if any(k in q_lower for k in ("infrastructure", "water", "drainage", "facility", "community360")):
+                    dept_norm = "ap_community360"
+
+            if dept_norm == "pension":
+                filter_expr = 'database_name in ["pension", "pensionap_mdf_schema"]'
+            elif dept_norm == "ap_community360":
+                filter_expr = 'database_name in ["ap_community360", "community360"]'
+            elif dept_norm == "ap_citizen360":
+                filter_expr = 'database_name == "ap_citizen360"'
+            elif dept_norm in ("curated", "combined"):
+                filter_expr = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+            elif dept_norm and dept_norm != "all":
+                filter_expr = f'database_name == "{dept_norm}"'
+            else:
+                filter_expr = 'database_name in ["ap_citizen360", "ap_community360", "community360", "pension", "pensionap_mdf_schema"]'
+
             schema_kwargs = {
                 "collection_name": self.collection,
                 "data": [embedding],
@@ -180,13 +209,8 @@ class VectorDB:
                 "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
                 "search_params": {"metric_type": "COSINE"},
                 "partition_names": ["schema_store"],
+                "filter": filter_expr,
             }
-            if department in ("ap_citizen360", "community360", "ap_community360", "curated_datamodels", "combined", "curated", None):
-                schema_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
-            elif department in ("pension", "pensionap_mdf_schema"):
-                schema_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
-            elif department and department != "all":
-                schema_kwargs["filter"] = f'database_name == "{department}"'
 
             try:
                 schema_res = self.client.search(**schema_kwargs)
@@ -214,13 +238,8 @@ class VectorDB:
                     "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
                     "search_params": {"metric_type": "COSINE"},
                     "partition_names": ["few_shot_store"],
+                    "filter": filter_expr,
                 }
-                if department in ("ap_citizen360", "community360", "ap_community360", "curated_datamodels", "combined", "curated", None):
-                    fewshot_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
-                elif department in ("pension", "pensionap_mdf_schema"):
-                    fewshot_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
-                elif department and department != "all":
-                    fewshot_kwargs["filter"] = f'database_name == "{department}"'
 
                 fewshot_res = self.client.search(**fewshot_kwargs)
                 fewshot_hits = [
@@ -323,9 +342,9 @@ def _ensure_fewshot_tables_in_schema(
     for fs in fewshot_hits:
         sql = fs.get("raw_ddl", "")
         for match in re.findall(
-            r'(?:ap_citizen360)\.(\w+)', sql
+            r'(?:ap_citizen360|ap_community360|community360|pensionap_mdf_schema|pension)\.(\w+)', sql, re.IGNORECASE
         ):
-            mentioned_tables.add(match)
+            mentioned_tables.add(match.lower())
 
     # Check which ones are already in schema results
     existing_tables = {h["table_name"] for h in schema_hits}
@@ -389,7 +408,7 @@ mcp = FastMCP("schema-retrieval")
 def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = None):
     logger.info(f"Query: {query} (department={department})")
     emb = embedder.embed(query)
-    results = vector_db.search(emb, top_k, department=department)
+    results = vector_db.search(emb, top_k, department=department, query=query)
     results = dedupe(results)
     results = threshold(results)
     results = exclude_facts(results)
@@ -633,7 +652,14 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
             "partition_names": ["few_shot_store"],
         }
         dept_norm = None
-        if department:
+        q_lower = query.lower() if query else ""
+        is_pension = (
+            (department and department.lower().strip() in ("pension", "pensionap_mdf_schema"))
+            or any(k in q_lower for k in ("pension", "pensioner", "pensioners", "ssp", "ssp_", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa"))
+        )
+        if is_pension:
+            dept_norm = "pension"
+        elif department:
             d = department.lower().strip()
             if d in ("ap_community360", "community360", "community"):
                 dept_norm = "ap_community360"
@@ -645,12 +671,17 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
                 dept_norm = "curated"
             elif d not in ("all", "*"):
                 dept_norm = department
+        else:
+            if any(k in q_lower for k in ("infrastructure", "water", "drainage", "facility", "community360")):
+                dept_norm = "ap_community360"
 
-        if dept_norm == "ap_community360":
-            search_kwargs["filter"] = 'database_name in ["ap_community360", "community360"]'
-        elif dept_norm == "pension":
+        if dept_norm == "pension":
             search_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'
-        elif dept_norm in ("curated", "combined", None):
+        elif dept_norm == "ap_community360":
+            search_kwargs["filter"] = 'database_name in ["ap_community360", "community360"]'
+        elif dept_norm == "ap_citizen360":
+            search_kwargs["filter"] = 'database_name == "ap_citizen360"'
+        elif dept_norm in ("curated", "combined"):
             search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
         elif dept_norm and dept_norm != "all":
             search_kwargs["filter"] = f'database_name == "{dept_norm}"'

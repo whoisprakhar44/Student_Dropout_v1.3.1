@@ -321,10 +321,10 @@ for idx, fs in enumerate(fewshots_to_add):
 
 all_fewshots = existing_lines + added
 
-# Write back to new_fewshots.jsonl, new_fewshots.json, and fewshots/new_fewshots.json
-for target_path in ["new_fewshots.jsonl", "new_fewshots.json", "fewshots/new_fewshots.json"]:
-    with open(target_path, "w", encoding="utf-8") as out:
-        for item in all_fewshots:
-            out.write(json.dumps(item) + "\n")
-    print(f"Updated {target_path} -> {len(all_fewshots)} total records")
+# Write back to canonical fewshots/new_fewshots.jsonl
+target_path = "fewshots/new_fewshots.jsonl"
+with open(target_path, "w", encoding="utf-8") as out:
+    for item in all_fewshots:
+        out.write(json.dumps(item) + "\n")
+print(f"Updated {target_path} -> {len(all_fewshots)} total records")
 

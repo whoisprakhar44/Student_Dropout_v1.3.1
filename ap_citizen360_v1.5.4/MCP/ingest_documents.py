@@ -393,12 +393,9 @@ def insert_chunks(client, collection: str, chunks: list[dict], embedder: OllamaE
 def _build_milvus_client(cfg: dict):
     from pymilvus import MilvusClient
 
-    uri = cfg["vector_db"]["milvus"]["uri"]
-    if not uri.startswith(("http://", "https://")) and not os.path.isabs(uri):
-        uri = os.path.normpath(os.path.join(MCP_DIR, uri))
-
-    client = MilvusClient(uri=uri)
-    return client
+    uri = os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
+    token = os.getenv("MILVUS_TOKEN", "")
+    return MilvusClient(uri=uri, token=token) if token else MilvusClient(uri=uri)
 
 
 # ---------------------------------------------------------------------------

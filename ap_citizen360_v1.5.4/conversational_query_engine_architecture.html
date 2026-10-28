@@ -221,21 +221,21 @@ graph LR
     ToolNode -.-> MCPHive
     ToolNode -.-> MCPDoc
 
-    subgraph Milvus ["Milvus Lite - milvus_schemas.db"]
+    subgraph Milvus ["Milvus Standalone (Server 30)"]
         direction TB
         SchemaStore[("schema_store\nTable DDLs")]:::db
         FewShotStore[("few_shot_store\nNL to SQL exemplars")]:::db
         DocStore[("document_store\nPDF and DOCX passages")]:::db
+        MilvusCache[("cached_queries\nSemantic Query Cache")]:::cache
     end
 
     MCPSchema -.-> SchemaStore
     MCPSchema -.-> FewShotStore
     MCPDoc    -.-> DocStore
 
-    subgraph ValkeyCache ["Valkey Cache - NEW v1.5.4"]
+    subgraph ValkeyCache ["2-Tier Hybrid Cache"]
         direction TB
         ValkeyStore[("Valkey ZSET\nquery_hits and exact payloads")]:::cache
-        MilvusCache[("milvus_cache.db\ncached_queries and embeddings")]:::cache
     end
 
     CacheCheck -.-> ValkeyStore

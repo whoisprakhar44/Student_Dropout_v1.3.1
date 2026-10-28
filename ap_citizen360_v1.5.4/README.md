@@ -84,10 +84,10 @@ The AP Citizen 360 NL2SQL platform is a multi-layered AI system that makes the `
 └──────────┬──────────┘  │   ap_citizen360 schema     │
            │             └────────────────────────────┘
 ┌──────────▼──────────┐  ┌─────────────────────────────┐
-│   Milvus Lite       │  │   Valkey Cache & Queue       │
+│  Milvus Standalone  │  │   Valkey Cache & Queue       │
 │  schema_store       │  │  Tier-1: Exact match (hash)  │
-│  few_shot_store     │  │  Tier-2: Semantic (milvus_   │
-│  document_store     │  │          cache.db, ≥ 0.97)   │
+│  few_shot_store     │  │  Tier-2: Semantic (Milvus    │
+│  document_store     │  │          cached_queries)     │
 │  cached_queries ◄───┼──┤  Max 300 queries, LRU evict  │
 │                     │  │  FIFO Query Queue + N Worker │
 └─────────────────────┘  └─────────────────────────────┘
@@ -111,7 +111,7 @@ The AP Citizen 360 curated data warehouse covers **38 tables** across the follow
 | **Social Welfare** | `dim_social_welfare`, `dim_scheme`, `dim_scheme_main_mapping`, `dim_consent` |
 | **Employment & Finance** | `dim_occupation`, `dim_epfo_contribution`, `dim_tax_profile` |
 | **Utilities** | `dim_utility_connection` |
-| **Geography & Admin** | `dim_district`, `dim_mandal`, `dim_village`, `dim_state`, `dim_secretariat` |
+| **Geography & Admin** | `dim_district`, `dim_mandal`, `dim_village`, `dim_state` |
 | **Departments** | `dim_department`, `dim_department_client` |
 | **Fact Tables** | `fact_benefit_transaction`, `fact_entitlement`, `fact_scheme_disbursement`, `fact_population_hierarchy`, `fact_event_details`, `fact_event_request_registry`, `fact_event_index`, `fact_event_acknowledgement`, `fact_event_status_update` |
 
@@ -130,7 +130,7 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 | **MCP Protocol** | MCP 1.29.0 + langchain-mcp-adapters 0.3.1 | Tool transport between agent and execution servers |
 | **Embedding Model** | Ollama `nomic-embed-text` (768-d) | Schema and document vectorization |
 | **Chat Model** | Ollama (configurable — `qwen3.5` / `llama3.2` / others) | SQL generation and answer synthesis |
-| **Vector Store** | Milvus Lite 3.1.1 / Milvus Standalone | Schema, few-shot, and document index |
+| **Vector Store** | Milvus Standalone | Schema, few-shot, and document index |
 | **Schema Retrieval** | `mcp_rag.py` → `retrive_schema_rag` tool | COSINE similarity search over `schema_store` (DDLs + fewshot exemplars) |
 | **Fast-Path Lookup** | `mcp_rag.py` → `search_exact_fewshot` tool | Dedicated golden question search in `few_shot_store` (>= 0.99 match) |
 | **Distinct Values** | `mcp_rag.py` → `get_column_values` tool | Distinct categorical column lookup for precise SQL filtering |
@@ -138,7 +138,7 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 | **Document RAG** | `mcp_rag.py` → `search_documents` tool | COSINE similarity search over `document_store` |
 | **SQL Execution (Dev)** | `mcp_sql_execution.py` → SQLite | Read-only, validated SELECT execution |
 | **SQL Execution (Prod)** | `mcp_hive_execution.py` → Impala via Impyla | Kerberos-authenticated Impala/HiveServer2 queries |
-| **Query Cache** | `database/valkey_cache.py` — Valkey + Milvus | 2-tier cache: Tier-1 exact hash match (Valkey), Tier-2 semantic similarity (Milvus `milvus_cache.db`) |
+| **Query Cache** | `database/valkey_cache.py` — Valkey + Milvus Standalone | 2-tier cache: Tier-1 exact hash match (Valkey), Tier-2 semantic similarity (Milvus Standalone `cached_queries` collection) |
 | **Unified Pipeline** | `pipeline.py` | Indexes schema YAMLs (`schema_store`) and NL→SQL exemplars (`few_shot_store`) |
 | **Document Ingester** | `MCP/ingest_documents.py` | Parses PDF/DOCX/TXT into `document_store` (with OCR) |
 | **Speech-to-Text** | `speech_to_text/` — Faster-Whisper | Live WebSocket PCM transcription |
@@ -150,21 +150,18 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 
 ## Vector Store Layout
 
-One Milvus collection (`schema_chunks`) with **three named partitions**, plus a **separate** `milvus_cache.db` dedicated to query caching:
+Milvus Standalone collection (`schema_chunks`) with **three named partitions**, plus a **dedicated collection** (`cached_queries`) for semantic query caching:
 
 | Partition / Collection | Contents | `embedding_text` | `raw_ddl` |
 |---|---|---|---|
 | `schema_store` | One document per YAML table | Schema prose + columns + relationships | DDL string |
-| `few_shot_store` | NL→SQL exemplars from `new_fewshots.json` | Natural-language question | Gold SQL query + tables |
+| `few_shot_store` | NL→SQL exemplars from `new_fewshots.jsonl` | Natural-language question | Gold SQL query + tables |
 | `document_store` | Chunked PDF / DOCX / TXT passages | Plain chunk text | Header-prefixed chunk |
-| `cached_queries` *(milvus_cache.db)* | Verified NL→SQL pairs cached at runtime | Original user query | JSON payload (sql, intent, department_scope) |
+| `cached_queries` *(Milvus Standalone)* | Verified NL→SQL pairs cached at runtime | Original user query | JSON payload (sql, intent, department_scope) |
 
 ---
 
 ## Setup
-
-> [!WARNING]
-> **Milvus Lite Lock:** Milvus Lite holds a write-lock on `milvus_schemas.db/LOCK` while the server or any background MCP process is running. Always stop the server and all background subprocesses before running any indexing scripts.
 
 ### Prerequisites
 
@@ -195,20 +192,24 @@ uv pip install -r requirements.txt
 # 3. Build empty SQLite schema database (required for SQL syntax verification)
 python create_schema.py
 
-# 4. Ingest curated table schemas into Milvus schema_store partition
-#    Ensure uvicorn is stopped before running this
-python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
+# 4. Ingest all table schemas into Milvus Standalone schema_store (Citizen, Community, Pension)
+#    Recursively scans ./schema/curated_datamodels/tables in one pass
+python pipeline.py --config config.yaml
 
-# 5. Inject few-shot NL→SQL exemplars into Milvus few_shot_store partition
-python pipeline.py --config config.yaml --fewshots new_fewshots.json
+# 5. Ingest all few-shot exemplars into Milvus Standalone few_shot_store (Citizen, Community, Pension)
+#    Ingests all 390 exemplars in one pass
+python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
 
-# 6. (Optional) Ingest unstructured documents (PDF, DOCX, TXT)
+# 6. Ingest few-shot suggestions & warm up Valkey cache
+python ingest_suggestions.py --force --embed-missing
+
+# 7. (Optional) Ingest unstructured documents (PDF, DOCX, TXT)
 python MCP/ingest_documents.py
 python MCP/ingest_documents.py --dry_run     # Preview without writing
 python MCP/ingest_documents.py --disable_ocr # Skip OCR for embedded images
 python MCP/ingest_documents.py --doc_dir /path/to/docs
 
-# 7. Start the server
+# 8. Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
@@ -219,7 +220,7 @@ python -m uvicorn app:app --host 0.0.0.0 --port 8000
 | `HIVE_MCP_ENABLED` | `true` for Impala/Hive, `false` for SQLite | `false` |
 | `OLLAMA_BASE_URL` | Ollama server URL | `http://localhost:11434` |
 | `LLM_MODEL` | Chat model name | `qwen3.5` |
-| `MILVUS_URI` | Milvus connection URI | `./milvus_schemas.db` |
+| `MILVUS_URI` | Milvus Standalone connection URI | `http://10.96.172.30:8000/milvus` |
 | `VALKEY_URL` | Valkey/Redis connection URL | `redis://localhost:6379/0` |
 | `CACHE_MAX_QUERIES` | Maximum number of queries stored in cache | `300` |
 | `CACHE_SEMANTIC_THRESHOLD` | Cosine similarity threshold for Tier-2 semantic cache hits | `0.97` |
@@ -258,11 +259,16 @@ HIVE_MCP_ENABLED=true
 ### First-Time Server Deployment
 
 ```bash
-# Ensure uvicorn is stopped, then build the index
-python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables
-python pipeline.py --config config.yaml --fewshots new_fewshots.json
+# 1. Ingest all schemas (Citizen, Community, Pension) in one pass
+python pipeline.py --config config.yaml
 
-# Start the server
+# 2. Ingest all few-shots (Citizen, Community, Pension) in one pass
+python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
+
+# 3. Ingest few-shot suggestions & warm up Valkey cache
+python ingest_suggestions.py --force --embed-missing
+
+# 4. Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
@@ -309,7 +315,7 @@ embedding:
 vector_db:
   provider: milvus
   milvus:
-    uri: ./milvus_schemas.db   # Milvus Lite (.db) or http://host:19530 for standalone
+    uri: http://10.96.172.30:8000/milvus   # Milvus Standalone URI
     collection: schema_chunks
     dim: 768
     metric_type: COSINE
@@ -526,7 +532,10 @@ ap_citizen360_v1.5.4/
 │   └── curated_datamodels/
 │       ├── database.yaml           # Database-level metadata
 │       ├── joins/                  # Cross-table join definitions
-│       └── tables/ap_citizen360/   # 26 per-table YAML schemas
+│       └── tables/                 # 76 per-table YAML schemas (recursively ingested)
+│           ├── ap_citizen360/      # 38 tables (Curated Citizen 360)
+│           ├── community360/       # 33 tables (Curated Community 360)
+│           └── pension/            # 5 tables (Schema layer: SSP Pension)
 │
 ├── speech_to_text/                 # Live transcription service
 │   ├── live.py                     # WebSocket session management
@@ -534,17 +543,16 @@ ap_citizen360_v1.5.4/
 │   └── schemas.py                  # Pydantic response models
 │
 ├── citizen360_canonical_schema.json # Canonical data model (JSON Schema)
-├── fewshots_combined.json          # NL→SQL training exemplars
+├── new_fewshots.jsonl              # 390 exemplars across Citizen, Community, & Pension
 ├── schema_drift_tracker.py         # Schema change detection
 ├── create_schema.py                # SQLite schema creation & sample data
 ├── documents/                      # Unstructured documents for RAG
 │
 ├── database/
-│   ├── valkey_cache.py             # NEW — 2-tier Valkey + Milvus query cache manager
+│   ├── valkey_cache.py             # 2-tier Valkey + Milvus Standalone query cache manager
 │   ├── redis_cache.py              # Legacy rate-limiting cache
 │   └── schema.db                   # SQLite schema database
-│
-└── milvus_cache.db                 # NEW — Dedicated Milvus Lite DB for semantic cache
+└──
 ```
 
 ---
@@ -579,7 +587,7 @@ python schema_drift_tracker.py
 ## Key Design Decisions
 
 - **MCP (Model Context Protocol)** is used as the tool transport layer between the LangGraph agent and execution backends. This keeps SQL execution servers isolated, composable, and swappable — the agent never directly imports database drivers.
-- **2-Tier Query Cache** (`valkey_cache_check_node`) sits at the very top of the graph — before `intent_node`. Tier-1 is an exact MD5 hash lookup in Valkey (sub-millisecond). Tier-2 is a cosine-similarity search in a dedicated `milvus_cache.db`. On any cache hit, the entire LLM generation, RAG retrieval, and verification pipeline is bypassed. SQL, `intent`, and `department_scope` are restored from cache and routed directly to `execute_sql`.
+- **2-Tier Query Cache** (`valkey_cache_check_node`) sits at the very top of the graph — before `intent_node`. Tier-1 is an exact MD5 hash lookup in Valkey (sub-millisecond). Tier-2 is a cosine-similarity search in Milvus Standalone (`cached_queries` collection). On any cache hit, the entire LLM generation, RAG retrieval, and verification pipeline is bypassed. SQL, `intent`, and `department_scope` are restored from cache and routed directly to `execute_sql`.
 - **Intent classification** runs before any tool call, preventing unnecessary schema lookups for greetings, simple follow-ups, or document queries.
 - **Dual backend support** (`HIVE_MCP_ENABLED`) lets the same agent code serve local development (SQLite) and production (Impala) without code changes — only a `.env` flag flip.
 - **Retry-on-error** in `verify_node` surfaces the actual SQL error back to the LLM context, enabling dialect-aware self-correction rather than generic retry.

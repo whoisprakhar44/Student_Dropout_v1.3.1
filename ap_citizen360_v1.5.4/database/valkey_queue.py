@@ -142,6 +142,17 @@ class ValkeyQueueManager:
         Returns the unique request_id / job_id.
         """
         job_id = request_id or f"req_{uuid.uuid4().hex[:12]}"
+
+        # Deduplication check: if job_id is already in flight (QUEUED or PROCESSING), don't spawn duplicate worker
+        existing_job = self._job_store.get(job_id)
+        if existing_job and existing_job.get("status") in (JobStatus.QUEUED, JobStatus.PROCESSING):
+            logger.info(
+                "[QUEUE DEDUPLICATE] Job ID: %s is already %s. Skipping duplicate worker spawn.",
+                job_id,
+                existing_job.get("status")
+            )
+            return job_id
+
         now_iso = datetime.now().isoformat()
 
         job_data: Dict[str, Any] = {
@@ -165,7 +176,8 @@ class ValkeyQueueManager:
 
         # Store job record
         self._job_store[job_id] = job_data
-        self._job_events[job_id] = asyncio.Event()
+        if job_id not in self._job_events:
+            self._job_events[job_id] = asyncio.Event()
 
         # Update metrics
         self.total_enqueued += 1

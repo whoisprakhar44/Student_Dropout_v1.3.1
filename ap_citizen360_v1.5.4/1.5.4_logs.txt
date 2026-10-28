@@ -1,0 +1,116 @@
+2026-10-24 21:31:50.455 [INFO ] [app] ============================================================
+2026-10-24 21:31:50.456 [INFO ] [app] âš¡ [WS QUERY RECEIVED]
+2026-10-24 21:31:50.456 [INFO ] [app]    User:       9949030496
+2026-10-24 21:31:50.457 [INFO ] [app]    Session:    session_1792857676878_lr8ei
+2026-10-24 21:31:50.457 [INFO ] [app]    Request ID: req_1792857710472_b3iqe9
+2026-10-24 21:31:50.457 [INFO ] [app]    Question:   Compare citizen count across DISCOMs with active feeders in EPDCL.
+2026-10-24 21:31:50.457 [INFO ] [app] ============================================================
+2026-10-24 21:31:51.233 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=230B | type=status
+2026-10-24 21:31:51.238 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1792857710472_b3iqe9 | User: '9949030496' | Queue Length: 1 | Question: 'Compare citizen count across DISCOMs with active feeders in ...'
+2026-10-24 21:31:51.242 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=342B | type=status
+2026-10-24 21:31:51.244 [INFO ] [app] ----------------------------------------------------------------------
+2026-10-24 21:31:51.245 [INFO ] [app] [worker-1 START] Job ID: req_1792857710472_b3iqe9 | User: '9949030496' | Wait in Queue: 0.01s | Active Workers: 1/3 | Remaining: 0
+2026-10-24 21:31:51.245 [INFO ] [app]    Question: Compare citizen count across DISCOMs with active feeders in EPDCL.
+2026-10-24 21:31:51.245 [INFO ] [app] ----------------------------------------------------------------------
+2026-10-24 21:31:51.245 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=283B | type=status
+2026-10-24 21:31:51.980 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/tags] GET
+2026-10-24 21:31:51.983 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/tags -> Local] 200 OK | duration=2.64ms | size=880B
+2026-10-24 21:31:51.996 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=303B | type=status
+2026-10-24 21:31:52.015 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST
+2026-10-24 21:31:52.578 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=562.95ms | size=14.9KB
+2026-10-24 21:31:52.585 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.57s
+2026-10-24 21:31:52.592 [INFO ] [app] ProfanityGuardrail: Censor words loaded. | user=9949030496
+2026-10-24 21:31:53.773 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'community_infrastructure' | Type: 'data_query' | Scope: ['ap_citizen360'] | duration=1185.76ms | user=9949030496
+2026-10-24 21:31:53.777 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' (dept: 'ap_citizen360')
+2026-10-24 21:31:53.778 [INFO ] [app] ðŸŽ¯ [RETRIEVAL START] search_exact_fewshot | Query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' | user=9949030496
+2026-10-24 21:31:53,781 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:53,781 [INFO] schema-retrieval: search_exact_fewshot query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' (threshold=0.99, department=ap_citizen360)
+2026-10-24 21:31:53,829 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[{'id': 'b1c9e7a6-4ee2-58a0-a223-96651fbf058e', 'distance': 0.6696405410766602, 'entity': {'database_name': 'ap_citizen360', 'table_name': '', 'raw_ddl': 'Question: Find the number of citizens residing in each district.\nSQL:\nSELECT d.district_name, COUNT(p.person_id) as total_citizens FROM ap_citizen360.dim_person p JOIN ap_citizen360.dim_district d ON p.district_id = d.district_id GROUP BY d.district_name;\nTables: ap_citizen360.dim_person, ap_citizen360.dim_district', 'embedding_text': 'Find the number of citizens residing in each district.'}}]]
+2026-10-24 21:31:53,829 [INFO] schema-retrieval: search_exact_fewshot top match score: 0.6696 (distance: 0.669641)
+2026-10-24 21:31:53.834 [INFO ] [app] ðŸŽ¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=55.65ms | Status: Found exact match | user=9949030496
+2026-10-24 21:31:53.835 [INFO ] [app] âš¡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.
+2026-10-24 21:31:53.839 [INFO ] [app] ðŸš€ [PIPELINE INITIALIZED] Query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' | Intent: 'community_infrastructure' | Scoped Departments: ['ap_citizen360'] | Target Dept: 'ap_citizen360'
+2026-10-24 21:31:53.840 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'Compare citizen count across DISCOMs with active feeders in EPDCL.' | top_k=6 | user=9949030496
+2026-10-24 21:31:53,842 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:53,842 [INFO] schema-retrieval: Query: Compare citizen count across DISCOMs with active feeders in EPDCL. (department=ap_citizen360)
+2026-10-24 21:31:53,893 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 4 table(s): ['fact_population_hierarchy', 'dim_person', 'dim_citizen_identifier', 'dim_district']
+2026-10-24 21:31:53,893 [INFO] schema-retrieval: RAG retrieved 8 chunks for query 'Compare citizen count across DISCOMs with active feeders in EPDCL.':
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [1] Table: ap_citizen360. | Similarity Score: 0.6696
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [2] Table: ap_citizen360. | Similarity Score: 0.6586
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [3] Table: ap_citizen360. | Similarity Score: 0.6550
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [4] Table: ap_citizen360.dim_epfo_contribution | Similarity Score: 0.6651
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [5] Table: ap_citizen360.fact_population_hierarchy | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [6] Table: ap_citizen360.dim_person | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [7] Table: ap_citizen360.dim_citizen_identifier | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval:   [8] Table: ap_citizen360.dim_district | Similarity Score: 0.5000
+2026-10-24 21:31:53,893 [INFO] schema-retrieval: Returned 8 chunks
+2026-10-24 21:31:53.895 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=55.11ms | user=9949030496
+2026-10-24 21:31:55.910 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #1 | duration=2013.46ms | Emitted tool calls: retrive_schema_rag | user=9949030496
+2026-10-24 21:31:55.911 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #1 | duration=2014.30ms (rag_calls this turn: 1) | user=9949030496
+2026-10-24 21:31:55.913 [INFO ] [app] ðŸ” [RETRIEVAL START] retrive_schema_rag | Query: 'EPDCL DISCOM feeder active status electricity facility feeder table citizen count' | top_k=10 | user=9949030496
+2026-10-24 21:31:55,915 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:55,916 [INFO] schema-retrieval: Query: EPDCL DISCOM feeder active status electricity facility feeder table citizen count (department=ap_community360)
+2026-10-24 21:31:55,975 [INFO] schema-retrieval: _ensure_fewshot_tables_in_schema: backfilled 1 table(s): ['dim_utility_connection']
+2026-10-24 21:31:55,975 [INFO] schema-retrieval: RAG retrieved 8 chunks for query 'EPDCL DISCOM feeder active status electricity facility feeder table citizen count':
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [1] Table: ap_community360. | Similarity Score: 0.8632
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [2] Table: ap_community360. | Similarity Score: 0.8486
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [3] Table: ap_community360. | Similarity Score: 0.7991
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [4] Table: ap_community360. | Similarity Score: 0.7936
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [5] Table: ap_community360. | Similarity Score: 0.7773
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [6] Table: ap_community360.dim_facility_electricity_epdcl | Similarity Score: 0.7548
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [7] Table: ap_community360.fact_facility_service_electricity | Similarity Score: 0.7500
+2026-10-24 21:31:55,975 [INFO] schema-retrieval:   [8] Table: ap_citizen360.dim_utility_connection | Similarity Score: 0.5000
+2026-10-24 21:31:55,975 [INFO] schema-retrieval: Returned 8 chunks
+2026-10-24 21:31:55.978 [INFO ] [app] ðŸ” [RETRIEVAL COMPLETED] retrive_schema_rag | duration=65.56ms | user=9949030496
+2026-10-24 21:31:56.239 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=279B | type=status
+2026-10-24 21:31:59.486 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #2 | duration=3504.26ms | Emitted tool calls: execute_sql | user=9949030496
+2026-10-24 21:31:59.487 [INFO ] [app] ðŸ“ [GENERATED SQL] SELECT   u.discom_name,   COUNT(u.person_id) AS citizen_count FROM ap_citizen360.dim_utility_connection u JOIN (   SELECT DISTINCT discom_name   FROM ap_community360.dim_facilit... | user=9949030496
+2026-10-24 21:31:59.487 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #2 | duration=3505.73ms (rag_calls this turn: 0) | user=9949030496
+2026-10-24 21:31:59.489 [INFO ] [app] âš™ï¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT   u.discom_name,   COUNT(u.person_id) AS citizen_count FROM ap_citizen360.dim_utility_connection u JOIN (   SELECT DISTINCT discom_name   FROM ap_community360.dim_facilit... | user=9949030496
+2026-10-24 21:31:59,492 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-10-24 21:31:59,493 [INFO] hive_executor: [execute] SELECT
+  u.discom_name,
+  COUNT(u.person_id) AS citizen_count
+FROM ap_citizen360.dim_utility_connection u
+JOIN (
+  SELECT DISTINCT discom_name
+  FROM ap_community360.dim_facility_electricity_epdcl
+  WHERE discom_name = 'EPDCL'
+    AND is_active = TRUE
+    AND electricity_asset_type = 'FEEDER'
+) f
+  ON u.discom_name = f.discom_name
+GROUP BY u.discom_name
+ORDER BY citizen_count DESC
+2026-10-24 21:31:59,515 [INFO] hive_executor: [connect] Connecting to Impala dl-dev-cl-fn01.datalake-dev.local:21050 (auth=GSSAPI service=impala)
+2026-10-24 21:31:59,530 [INFO] hive_executor: [connect] Impala connection established
+2026-10-24 21:31:59,531 [INFO] hive_executor: [session] Applying: SET MEM_LIMIT=5g
+2026-10-24 21:31:59,545 [INFO] hive_executor: [session] Applied:  SET MEM_LIMIT=5g
+2026-10-24 21:32:00.215 [INFO ] [app] âœ… [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | duration=725.44ms | Rows returned: 1 | user=9949030496
+2026-10-24 21:32:00.218 [INFO ] [app] Query hits for '6efe3e856dc0fab88fc35d297fe62c38': 1.0 | user=9949030496
+2026-10-24 21:32:00.219 [INFO ] [app] Cached exact query payload to Valkey: query_cache:6efe3e856dc0fab88fc35d297fe62c38 | user=9949030496
+2026-10-24 21:32:00.221 [INFO ] [app] -> OUTBOUND HTTP [Local -> http://localhost:11434/api/embeddings] POST | user=9949030496
+2026-10-24 21:32:00.263 [INFO ] [app] <- INBOUND HTTP [http://localhost:11434/api/embeddings -> Local] 200 OK | duration=42.48ms | size=14.9KB | user=9949030496
+2026-10-24 21:32:00.273 [INFO ] [app] Cached semantic query payload to Milvus | user=9949030496
+2026-10-24 21:32:00.554 [INFO ] [app] ðŸ“ [SUMMARIZATION COMPLETED] duration=337.09ms | Response (39 chars) | user=9949030496
+2026-10-24 21:32:00.555 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=304B | type=status
+2026-10-24 21:32:00.591 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.139.18:42496] /ws | size=332B | type=status
+2026-10-24 21:32:00.591 [INFO ] [app] ======================================================================
+2026-10-24 21:32:00.591 [INFO ] [app] [worker-1 DONE] Job ID: req_1792857710472_b3iqe9 | Status: COMPLETED | Total Time: 9.34s (Gen: 5.52s, Exec: 0.90s)
+2026-10-24 21:32:00.591 [INFO ] [app]    SQL Generated : SELECT
+  u.discom_name,
+  COUNT(u.person_id) AS citizen_count
+FROM ap_citizen360.dim_utility_connection u
+JOIN (
+  SELECT DISTINCT discom_name
+  FROM ap_community360.dim_facility_electricity_epdcl
+  WHERE discom_name = 'EPDCL'
+    AND is_active = TRUE
+    AND electricity_asset_type = 'FEEDER'
+) f
+  ON u.discom_name = f.discom_name
+GROUP BY u.discom_name
+ORDER BY citizen_count DESC
+2026-10-24 21:32:00.591 [INFO ] [app]    Result Rows   : 1
+2026-10-24 21:32:00.593 [INFO ] [app]    Queue Summary : Completed: 1 | Failed: 0 | Remaining in Queue: 0
+2026-10-24 21:32:00.593 [INFO ] [app] ======================================================================

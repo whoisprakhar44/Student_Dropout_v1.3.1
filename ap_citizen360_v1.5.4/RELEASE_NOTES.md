@@ -22,9 +22,9 @@ This release introduces a **2-tier, frequency-based query cache** that sits at t
 - **Lookup**: Sub-millisecond. Runs before any other node in the graph.
 - **Installation**: Installed natively via system package manager (no Docker required). Runs as a `systemd` service on RHEL/Linux.
 
-#### 2. Tier-2 Cache — Semantic Match via Milvus
+#### 2. Tier-2 Cache — Semantic Match via Milvus Standalone
 
-- **Technology**: Milvus Lite, stored in a **dedicated independent** `milvus_cache.db` file (separate from `milvus_schemas.db` to prevent file-lock conflicts with the RAG pipeline).
+- **Technology**: Milvus Standalone, connecting directly via `MILVUS_URI` to Server 30 with dedicated collection `cached_queries`.
 - **Mechanism**: On a Tier-1 miss, the incoming user query is embedded using the same `nomic-embed-text` model already used by the RAG pipeline. The embedding is searched against the `cached_queries` Milvus collection using COSINE similarity.
 - **Threshold**: Configurable via `CACHE_SEMANTIC_THRESHOLD` in `.env` (default `0.97`). A score at or above this value is treated as a cache hit and the stored SQL is returned directly.
 - **Coverage**: Catches paraphrased queries (e.g., *"how many dropouts in Anantapur"* vs *"dropout count for Anantapur district"*) that have different hashes but the same intent.
@@ -187,7 +187,6 @@ The release ships with a complete curated schema for the AP Citizen 360 unified 
 - `dim_tax_profile` — Tax records (GST, income tax, IT return status)
 - `dim_utility_connection` — Electricity (SC number, DISCOM, monthly units) and gas connections
 - `dim_consent` — Data sharing consent records (purposes, validity, revocation)
-- `dim_secretariat` — Village and ward secretariat administration units
 
 **Geography Dimensions (4)**
 
@@ -292,8 +291,7 @@ All client interactions flow through a single `POST /ask` endpoint using an `act
 | **API Server** | Uvicorn | 0.32.1 | ASGI server runtime |
 | **Data Validation** | Pydantic | 2.13.4 | Request/response schemas, state types |
 | **Data Validation** | pydantic-settings | 2.7.0 | Environment variable validation |
-| **Vector Store** | pymilvus | 3.0.0 | Milvus Python client |
-| **Vector Store** | milvus-lite | 3.1.1 | Embedded local vector database |
+| **Vector Store** | pymilvus | >=2.4.0 | Milvus Standalone Python client |
 | **LLM Runtime** | Ollama | 0.6.2 | Local model serving (chat + embeddings) |
 | **LLM Bindings** | langchain-ollama | 1.1.0 | LangChain-Ollama integration |
 | **Embedding Model** | nomic-embed-text | 768-d | Document and schema vectorization |
@@ -324,9 +322,9 @@ The Model Context Protocol decouples the agent from its execution backends. Each
 - Each execution server can be tested in isolation
 - Future backends (BigQuery, Spark, etc.) can be added by writing a new MCP server
 
-### Why Milvus with Three Partitions?
+### Why Milvus Standalone with Three Partitions?
 
-A single vector collection with partitioned namespaces was preferred over separate collections because Milvus Lite manages a single `.db` file — simpler deployment. Partition-targeted search keeps retrieval semantics strict (schema search never pulls document chunks). All three indices share the same embedding model and dimension config.
+A single vector collection with partitioned namespaces was preferred over separate collections because Milvus Standalone manages partitions within a collection with high query throughput. Partition-targeted search keeps retrieval semantics strict (schema search never pulls document chunks). All three indices share the same embedding model and dimension config.
 
 ### Why Dual-Mode SQLite/Impala?
 
@@ -348,7 +346,7 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 |---|---|
 | **Authentication** | Not implemented. CORS is open (`*`). Production deployment requires an API gateway or authentication middleware. |
 | **Session storage** | Conversation history is stored in local SQLite. Multi-instance deployments require an external session store (Redis, PostgreSQL). |
-| **Milvus concurrency** | Milvus Lite acquires a write-lock during indexing. The API server must be stopped before running `build_milvus_index.py` or `pipeline.py`. |
+| **Milvus Standalone** | Milvus Standalone runs as an independent cluster/container; verify network connectivity to `MILVUS_URI`. |
 | **Ollama availability** | The server requires a running Ollama instance. If unavailable, `/health` reports degraded status and `/ask` will fail. |
 | **LLM output variability** | Smaller models (< 7B parameters) may produce inconsistent SQL. The self-correction loop mitigates most failures but cannot guarantee correctness for highly complex multi-join queries. |
 | **Timestamptz columns** | Impala cannot natively process `timestamptz` columns. The execution layer auto-rewrites affected columns to string casts. Additional affected columns must be registered in `MCP/hive_config.yaml`. |
@@ -366,7 +364,7 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 - [ ] `uv venv && source .venv/bin/activate && uv pip install -r requirements.txt`
 - [ ] `python create_schema.py` (SQLite schema + sample data)
 - [ ] `python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables` (schema → Milvus)
-- [ ] `python pipeline.py --config config.yaml --fewshots new_fewshots.json` (few-shots → Milvus)
+- [ ] `python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.jsonl` (few-shots → Milvus)
 - [ ] `HIVE_MCP_ENABLED=false` in `.env`
 - [ ] `python -m uvicorn app:app --host 0.0.0.0 --port 8000`
 
@@ -377,7 +375,7 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 - [ ] `python MCP/hive_startup_check.py` passes all 7 checks
 - [ ] Ollama running on production host with required models
 - [ ] `python pipeline.py --config config.yaml --yaml_dir ./schema/curated_datamodels/tables` (uvicorn stopped)
-- [ ] `python pipeline.py --config config.yaml --fewshots new_fewshots.json` (uvicorn stopped)
+- [ ] `python pipeline.py --config config.yaml --fewshots fewshots/new_fewshots.jsonl` (uvicorn stopped)
 - [ ] `HIVE_MCP_ENABLED=true` in `.env`
 - [ ] `python -m uvicorn app:app --host 0.0.0.0 --port 8000`
 
@@ -413,8 +411,8 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 | **Platform** | AP Citizen 360 — Government of Andhra Pradesh |
 | **Backend Runtime** | Python 3.11+ |
 | **Primary LLM Runtime** | Ollama (local, air-gapped compatible) |
-| **Cache Layer** | Valkey 8.x (Tier-1) + Milvus Lite (Tier-2) |
-| **Vector Database** | Milvus Lite (embedded) / Milvus Standalone (production) |
+| **Cache Layer** | Valkey 8.x (Tier-1) + Milvus Standalone (Tier-2) |
+| **Vector Database** | Milvus Standalone (Server 30) |
 | **Database Backends** | SQLite (development) · Apache Impala / HiveServer2 (production) |
 | **Agent Framework** | LangGraph 1.2.9 |
 | **API Protocol** | REST (FastAPI) + MCP stdio (tool execution) + WebSocket (speech) |
