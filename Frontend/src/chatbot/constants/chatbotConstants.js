@@ -233,16 +233,16 @@ export const WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS = [
 export const INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE = {
   id: 'msg_welcome_school_schema_initial',
   role: ROLES.ASSISTANT,
-  content: 'Hello! 🎓 Welcome to School & Dropout Schema Mode.\nAsk questions directly about schools (`citizen_school`), students (`citizen_student`), attendance facts (`school_student_attendance_fact`), academic performance (`school_academic_performance_fact`), and welfare benefits.',
+  content: 'Hello! 🎓 Welcome to School Education Schema Mode.\nAsk questions directly against the School Education MDF tables (`student_registry_ap`, `ap_uid_present_otherstates`) covering state student enrollment, UDISE schools, APAAR ID, academic streams, attendance, and interstate student tracking.',
   timestamp: new Date().toISOString(),
 };
 
 export const WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS = [
-  'How many schools are in each district?',
-  'Find Class 6 students with high absences in Anantapur.',
-  'Which schools have attendance below 55% in 2025-26?',
-  'Show students with both attendance risk and exam failure.',
-  'Find eligible students whose school scheme benefit was not disbursed.'
+  'Count enrolled students in student_registry_ap grouped by class_id.',
+  'How many students are enrolled in each academic stream (0 vs 1)?',
+  'Show count of students present in other states grouped by state_code.',
+  'Find count of out-of-school children (oosc_yn = 1) in student_registry_ap.',
+  'What is the distribution of students by gender in student_registry_ap?'
 ];
 
 export const WELCOME_SCHEMA_FAQ_QUESTIONS = [

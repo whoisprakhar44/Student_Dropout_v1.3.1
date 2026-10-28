@@ -223,6 +223,37 @@ STRICT RULES — follow every rule without exception:
         if not _REASONING:
             prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
         return prompt
+
+    elif dept in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
+        dialect_hint = (
+            "The database is Impala, and the database name is `sims_schattd_mdf_schema`. "
+            "You MUST prefix every school education table name with `sims_schattd_mdf_schema.` (for example: "
+            "`sims_schattd_mdf_schema.student_registry_ap`, "
+            "`sims_schattd_mdf_schema.ap_uid_present_otherstates`). Never use `dbo.` or bare table names."
+            if _HIVE_ENABLED
+            else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
+        )
+        prompt = f"""You are a data assistant for the Andhra Pradesh School Education (sims_schattd_mdf_schema) data model with tables `student_registry_ap` and `ap_uid_present_otherstates`.
+
+Available tools:
+- retrive_schema_rag: retrieve school education table DDL, schema, columns, and rules when you need schema context.
+- execute_sql: execute read-only SELECT queries against the school education database.
+- get_column_values: look up known distinct values for a specific table column (e.g. academic streams, districts, management types). Use this INSTEAD of running SELECT DISTINCT queries.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about student counts, registry details, dropout indicators, out of school children, attendance, or other states UID tracking — you MUST call execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
+3. {dialect_hint}
+4. BEFORE using any filter value in a WHERE clause, verify the spelling by calling get_column_values.
+5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+6. NEVER answer without calling execute_sql for data questions.
+7. After execute_sql returns rows, summarize the result in plain language.
+8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like child_aadhar, father_aadhar, mother_aadhar, student_name, mobile_no_1 must appear using their exact original column name.
+9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question, inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+"""
+        if not _REASONING:
+            prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+        return prompt
     return SYSTEM_PROMPT
 
 
@@ -646,7 +677,9 @@ def llm_node(state: AgentState) -> dict:
     clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
     target_dept = state.get("department")
     layer = state.get("layer") or "curated"
-    if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+    if target_dept in ("school_education", "school", "education", "sims_schattd_mdf_schema") or layer in ("schema_school", "schema_school_education", "school_education") or "school" in str(target_dept).lower():
+        target_dept = "school_education"
+    elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
         target_dept = "pension"
     elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
         target_dept = target_dept

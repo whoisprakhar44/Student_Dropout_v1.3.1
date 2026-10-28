@@ -31,6 +31,7 @@ logger = logging.getLogger("schema-retrieval")
 # =========================
 import os
 import yaml
+from pathlib import Path
 from typing import List, Dict, Any
 from mcp.server.fastmcp import FastMCP
 from dotenv import load_dotenv
@@ -130,11 +131,135 @@ class VectorDB:
             _uri = os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
             _token = os.getenv("MILVUS_TOKEN", "")
             from pymilvus import MilvusClient
-            self.client = MilvusClient(uri=_uri, token=_token) if _token else MilvusClient(uri=_uri)
             self.collection = cfg["vector_db"]["milvus"]["collection"]
-            self.client.load_collection(self.collection)
+            self.mdf_collection = cfg.get("mdf_vector_db", {}).get("collection_name", "mdf_schema_chunks")
+            self.client = None
+            try:
+                self.client = MilvusClient(uri=_uri, token=_token) if _token else MilvusClient(uri=_uri)
+                self.client.load_collection(self.collection)
+                try:
+                    if self.client.has_collection(self.mdf_collection):
+                        self.client.load_collection(self.mdf_collection)
+                except Exception:
+                    pass
+            except Exception as e:
+                logger.warning(f"Could not connect to primary Milvus at {_uri}: {e}")
+                local_db = Path("milvus_schemas.db")
+                if not local_db.exists():
+                    local_db = Path(__file__).parent.parent / "milvus_schemas.db"
+                if local_db.exists():
+                    try:
+                        self.client = MilvusClient(uri=str(local_db))
+                        logger.info(f"Connected to local MilvusLite at {local_db}")
+                    except Exception as le:
+                        logger.warning(f"Could not connect to local MilvusLite: {le}")
+                        self.client = None
+                else:
+                    self.client = None
         else:
             raise ValueError(f"Unsupported vector_db provider: {self.provider}")
+
+    def _load_mdf_from_disk(self, department: str, query: str = "") -> list[dict]:
+        """Loads MDF table YAML definitions directly from schema/curated_datamodels/tables as fallback."""
+        import yaml
+        from pathlib import Path
+        dept_slug = department.lower().strip()
+        if dept_slug in ("school", "education", "sims_schattd_mdf_schema"):
+            dept_slug = "school_education"
+        elif dept_slug in ("health", "apsrdh_mdf_schema"):
+            dept_slug = "public_health"
+        elif dept_slug in ("civil_supplies", "cs_public_mdf_schema"):
+            dept_slug = "civil_supplies_pdsrcms"
+        elif dept_slug in ("women_and_child", "wdcw", "wdcw_mdf_schema"):
+            dept_slug = "women_development_and_child_welfare"
+
+        candidates = [
+            Path(__file__).parent.parent / "schema" / "curated_datamodels" / "tables" / dept_slug,
+            Path(__file__).parent.parent / "schema" / "mdf_datamodels" / "tables" / dept_slug,
+        ]
+        hits = []
+        for cdir in candidates:
+            if cdir.is_dir():
+                for yf in sorted(cdir.glob("*.yaml")):
+                    try:
+                        with open(yf, "r", encoding="utf-8") as f:
+                            data = yaml.safe_load(f) or {}
+                        tname = data.get("table", yf.stem)
+                        db_name = data.get("database", dept_slug)
+                        raw_ddl = data.get("raw_ddl", "")
+                        desc = data.get("description", "")
+                        hits.append({
+                            "database_name": db_name,
+                            "table_name": tname,
+                            "raw_ddl": raw_ddl,
+                            "embedding_text": f"Table {tname} in database {db_name}.\n{desc}\nDDL:\n{raw_ddl}",
+                            "dept_name": dept_slug,
+                            "entity_name": dept_slug,
+                            "score": 0.88,
+                            "chunk_type": "mdf_schema_ddl",
+                        })
+                    except Exception as e:
+                        logger.warning(f"Error loading MDF YAML from {yf}: {e}")
+                if hits:
+                    break
+        return hits
+
+    def search_mdf(self, embedding, top_k: int = 5, department: str | None = None, query: str = ""):
+        """Search schema-layer MDF metadata collection (e.g. School Education, GSWS, Public Health)."""
+        mdf_hits = []
+        if self.provider == "milvus" and self.client:
+            try:
+                if self.client.has_collection(self.mdf_collection):
+                    self.client.load_collection(self.mdf_collection)
+                    filter_expr = None
+                    if department:
+                        d = department.lower().strip()
+                        if d in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
+                            filter_expr = 'database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema"'
+                        elif d in ("health", "public_health", "apsrdh_mdf_schema"):
+                            filter_expr = 'database_name == "apsrdh_mdf_schema" or target_schema_db == "apsrdh_mdf_schema"'
+                        elif d in ("civil_supplies", "cs_public_mdf_schema"):
+                            filter_expr = 'database_name == "cs_public_mdf_schema" or target_schema_db == "cs_public_mdf_schema"'
+                        elif d in ("gsws", "gswsonline_mdf_schema"):
+                            filter_expr = 'database_name == "gswsonline_mdf_schema" or target_schema_db == "gswsonline_mdf_schema"'
+                        elif d in ("wdcw", "women_and_child", "wdcw_mdf_schema"):
+                            filter_expr = 'database_name == "wdcw_mdf_schema" or target_schema_db == "wdcw_mdf_schema"'
+                        elif d not in ("all", "*"):
+                            filter_expr = f'database_name == "{department}"'
+
+                    mdf_kwargs = {
+                        "collection_name": self.mdf_collection,
+                        "data": [embedding],
+                        "limit": top_k,
+                        "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text", "dept_name", "entity_name", "schema_layer"],
+                        "search_params": {"metric_type": "COSINE"},
+                        "partition_names": ["mdf_store"],
+                    }
+                    if filter_expr:
+                        mdf_kwargs["filter"] = filter_expr
+
+                    mdf_res = self.client.search(**mdf_kwargs)
+                    mdf_hits = [
+                        {
+                            "database_name": hit["entity"]["database_name"],
+                            "table_name":    hit["entity"]["table_name"],
+                            "raw_ddl":       hit["entity"]["raw_ddl"],
+                            "embedding_text":hit["entity"]["embedding_text"],
+                            "dept_name":     hit["entity"].get("dept_name", ""),
+                            "entity_name":   hit["entity"].get("entity_name", ""),
+                            "score":         hit["distance"],
+                            "chunk_type":    "mdf_schema_ddl",
+                        }
+                        for hit in (mdf_res[0] if mdf_res else [])
+                    ]
+            except Exception as e:
+                logger.error(f"Error searching mdf_schema_chunks in Milvus: {e}")
+
+        # Fallback to curated table YAML definitions on disk if Milvus search yields no hits
+        if not mdf_hits and department:
+            mdf_hits = self._load_mdf_from_disk(department, query)
+
+        return mdf_hits
 
     def search(self, embedding, top_k: int, department: str | None = None, query: str = ""):
         if self.provider == "chromadb":
@@ -181,6 +306,16 @@ class VectorDB:
                     dept_norm = "ap_citizen360"
                 elif d in ("pension", "pensionap_mdf_schema"):
                     dept_norm = "pension"
+                elif d in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
+                    dept_norm = "school_education"
+                elif d in ("health", "public_health", "apsrdh_mdf_schema"):
+                    dept_norm = "health"
+                elif d in ("civil_supplies", "cs_public_mdf_schema"):
+                    dept_norm = "civil_supplies"
+                elif d in ("gsws", "gswsonline_mdf_schema"):
+                    dept_norm = "gsws"
+                elif d in ("wdcw", "women_and_child", "wdcw_mdf_schema"):
+                    dept_norm = "wdcw"
                 elif d in ("curated", "combined"):
                     dept_norm = "curated"
                 elif d not in ("all", "*"):
@@ -188,6 +323,21 @@ class VectorDB:
             else:
                 if any(k in q_lower for k in ("infrastructure", "water", "drainage", "facility", "community360")):
                     dept_norm = "ap_community360"
+                elif any(k in q_lower for k in ("student", "school", "attendance", "dropout", "oosc", "apaar")):
+                    dept_norm = "school_education"
+
+            # Check if targeted query is for a schema-layer MDF department
+            mdf_dept_names = (
+                "school_education", "school", "education", "sims_schattd_mdf_schema",
+                "health", "public_health", "apsrdh_mdf_schema",
+                "civil_supplies", "cs_public_mdf_schema",
+                "gsws", "gswsonline_mdf_schema",
+                "wdcw", "women_and_child", "wdcw_mdf_schema"
+            )
+            if dept_norm in mdf_dept_names:
+                mdf_hits = self.search_mdf(embedding, top_k=top_k, department=dept_norm, query=query)
+                if mdf_hits:
+                    return mdf_hits
 
             if dept_norm == "pension":
                 filter_expr = 'database_name in ["pension", "pensionap_mdf_schema"]'
@@ -264,6 +414,17 @@ class VectorDB:
             schema_hits = _ensure_fewshot_tables_in_schema(
                 self, fewshot_hits, schema_hits
             )
+
+            # If query mentions MDF table keywords, supplement with mdf_schema_chunks
+            mdf_keywords = (
+                "student_registry", "student_registry_ap", "otherstates", "ap_uid_present_otherstates",
+                "attendance", "attendence", "dropout", "oosc", "apaar_id", "birth_data", "death_data",
+                "anganwadi", "sp_anganwadi", "volunteer_mapping", "ration_card_member", "gender_type"
+            )
+            if any(k in q_lower for k in mdf_keywords):
+                extra_mdf = self.search_mdf(embedding, top_k=max(2, top_k // 3), department=department, query=query)
+                if extra_mdf:
+                    schema_hits.extend(extra_mdf)
 
             # Few-shot examples first (highest semantic signal),
             # then schema DDLs so the LLM sees exact column names after examples.
@@ -407,8 +568,12 @@ mcp = FastMCP("schema-retrieval")
 @mcp.tool()
 def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = None):
     logger.info(f"Query: {query} (department={department})")
-    emb = embedder.embed(query)
-    results = vector_db.search(emb, top_k, department=department, query=query)
+    try:
+        emb = embedder.embed(query)
+        results = vector_db.search(emb, top_k, department=department, query=query)
+    except Exception as e:
+        logger.warning(f"Vector search failed ({e}), falling back to disk schema loader.")
+        results = vector_db._load_mdf_from_disk(department or "school_education", query)
     results = dedupe(results)
     results = threshold(results)
     results = exclude_facts(results)
@@ -500,6 +665,32 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
             sections.append(f"[DDL: {r['database_name']}.{r['table_name']} | score={r['score']:.3f}]\n{content}")
 
     return "\n\n".join(sections) if sections else str(results)
+
+
+@mcp.tool()
+def retrive_mdf_schema_rag(query: str, top_k: int = 10, department: str | None = None) -> str:
+    """
+    Retrieve schema-layer raw relational DDL and metadata for MDF tables
+    (e.g., School Education, GSWS, Public Health, Civil Supplies, WDCW).
+    Use this when querying raw department source tables, student registry, or entity schemas.
+    """
+    logger.info(f"retrive_mdf_schema_rag: Query='{query}', dept={department}")
+    try:
+        emb = embedder.embed(query)
+        results = vector_db.search_mdf(emb, top_k=top_k, department=department, query=query)
+    except Exception as e:
+        logger.warning(f"Vector search failed ({e}), falling back to disk schema loader.")
+        results = vector_db._load_mdf_from_disk(department or "school_education", query)
+    if not results:
+        return f"No MDF schema metadata found for '{query}' (department={department})."
+
+    sections = ["=== SCHEMA LAYER (MDF) DDLs ==="]
+    for r in results:
+        content = r.get("embedding_text") or r.get("raw_ddl", "")
+        dept_info = f" | Dept: {r.get('dept_name', '')}" if r.get('dept_name') else ""
+        sections.append(f"[DDL: {r['database_name']}.{r['table_name']}{dept_info} | score={r['score']:.3f}]\n{content}")
+
+    return "\n\n".join(sections)
 
 
 # =========================

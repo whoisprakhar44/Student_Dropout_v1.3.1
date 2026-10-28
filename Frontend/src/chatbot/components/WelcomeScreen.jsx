@@ -130,7 +130,7 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
           </div>
           <h2 className="cb-welcome-title">
             {isSchoolMode
-              ? 'Query School, Attendance & Dropout Data'
+              ? 'Query School Education MDF Data'
               : isPensionMode
                 ? 'Query NTR Pension Data & Beneficiaries'
                 : isSchemaMode
@@ -141,7 +141,7 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
           </h2>
           <p className="cb-welcome-desc">
             {isSchoolMode
-              ? 'Ask natural-language questions across schools, student attendance facts, academic performance, and dropout risk signals.'
+              ? 'Ask natural-language questions across student_registry_ap, ap_uid_present_otherstates, enrollment, attendance, and interstate student tracking.'
               : isPensionMode
                 ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
                 : isSchemaMode

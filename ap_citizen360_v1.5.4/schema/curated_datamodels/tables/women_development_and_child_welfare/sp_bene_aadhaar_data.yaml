@@ -1,0 +1,52 @@
+database: wdcw_mdf_schema
+table: sp_bene_aadhaar_data
+department: women_development_and_child_welfare
+description: Beneficiary Aadhaar identity mapping and biometric authentication verification
+  table for WDCW nutrition and maternity schemes (e.g., YSR Sampoorna Poshana). Tracks
+  beneficiary registration ID, Aadhaar number, demographic match status, and verification
+  metadata.
+source_file: wdcw_mdf_schema-metadata-filtered.csv
+raw_ddl: |
+  CREATE TABLE wdcw_mdf_schema.sp_bene_aadhaar_data (
+      beneficiary_code varchar,
+      mother_uid_no varchar,
+      uid_no varchar,
+      ben_aadhaar_no varchar,
+      ben_type nvarchar,
+      mother_aadhaar_no varchar
+  )
+columns:
+- name: beneficiary_code
+  type: STRING
+  nullable: true
+  description: Beneficiary code attribute.
+- name: mother_uid_no
+  type: STRING
+  nullable: true
+  description: Aadhaar / UID number of the mother.
+- name: uid_no
+  type: STRING
+  nullable: true
+  description: Unique Aadhaar / UID identity number.
+- name: ben_aadhaar_no
+  type: STRING
+  nullable: true
+  description: Aadhaar / UID number of the beneficiary.
+- name: ben_type
+  type: STRING
+  nullable: true
+  description: 'Ben type attribute. [Value Examples: ''PW'', ''LM'', ''CH'', ''Pregnant
+    Woman'', ''Lactating Mother'', ''Children (6m-3y)'']'
+  distinct:
+  - PW
+  - LM
+  - CH
+  - Pregnant Woman
+  - Lactating Mother
+  - Children (6m-3y)
+  - Children (3y-6y)
+  - Adolescent Girl
+- name: mother_aadhaar_no
+  type: STRING
+  nullable: true
+  description: Aadhaar / UID number of the mother.

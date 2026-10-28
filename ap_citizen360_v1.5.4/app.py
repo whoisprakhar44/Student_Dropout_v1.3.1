@@ -295,8 +295,8 @@ class AskRequest(BaseModel):
     cfms_id: str | None = Field(default=None, description="CFMS ID unique identifier.")
     token: str | None = Field(default=None, description="Optional SSO JWT token.")
     limit: int | None = Field(default=-1, description="Optional limit for suggestion count (-1 returns all).")
-    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_citizen360', 'schema_pension'")
-    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', 'ap_community360', etc.")
+    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_pension', 'school_education', 'schema_school_education'")
+    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', 'school_education', 'ap_community360', etc.")
 
 
 class AskResponse(BaseModel):
@@ -582,11 +582,20 @@ async def _execute_graph_query(job: dict) -> dict:
 
     meta = job.get("meta") or {}
     layer = job.get("layer") or meta.get("layer") or "curated"
-    if layer in ("schema", "schema_pension"):
-        department = job.get("department") or meta.get("department") or "pension"
+    req_dept = (job.get("department") or meta.get("department") or "").lower().strip()
+    if layer in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(layer).startswith("schema"):
+        layer = "schema"
+        if req_dept in ("school", "school_education", "education") or "school" in str(job.get("layer", "")).lower():
+            department = "school_education"
+        elif req_dept in ("pension", "pensionap_mdf_schema") or "pension" in str(job.get("layer", "")).lower():
+            department = "pension"
+        elif req_dept:
+            department = req_dept
+        else:
+            department = "pension"
     else:
         layer = "curated"
-        department = "curated"
+        department = req_dept or "curated"
 
     t_start = time.perf_counter()
     state = await graph.ainvoke(
@@ -647,7 +656,20 @@ async def _execute_graph_query(job: dict) -> dict:
     is_greeting = state.get("intent") == "greeting"
     if not is_greeting:
         layer = job.get("layer") or meta.get("layer") or "curated"
-        department = "pension" if layer in ("schema", "schema_pension") else "curated"
+        req_dept = (job.get("department") or meta.get("department") or "").lower().strip()
+        if layer in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(layer).startswith("schema"):
+            layer = "schema"
+            if req_dept in ("school", "school_education", "education") or "school" in str(job.get("layer", "")).lower():
+                department = "school_education"
+            elif req_dept in ("pension", "pensionap_mdf_schema") or "pension" in str(job.get("layer", "")).lower():
+                department = "pension"
+            elif req_dept:
+                department = req_dept
+            else:
+                department = "pension"
+        else:
+            layer = "curated"
+            department = req_dept or "curated"
         save_chat_turn(
             session_id=session_id,
             question=question,
@@ -1474,7 +1496,7 @@ async def ask(payload: AskRequest, request: Request):
             return StreamingResponse(_chatbot_denied_stream(), media_type="application/json")
 
     # RBAC Check 2: Schema Layer query access
-    is_schema_mode = (payload.layer == "schema") or (action in ("schema_ask", "schema_query"))
+    is_schema_mode = (payload.layer in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(payload.layer).startswith("schema")) or (action in ("schema_ask", "schema_query"))
     if is_schema_mode and not rbac_manager.check_user_privilege(username, "schema_layer"):
         if action == "ask":
             async def _schema_denied_stream():
@@ -1677,6 +1699,22 @@ async def ask(payload: AskRequest, request: Request):
                     }
                 )
 
+        req_l = payload.layer or "curated"
+        req_d = (payload.department or "").lower().strip()
+        if req_l in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(req_l).startswith("schema"):
+            eff_l = "schema"
+            if req_d in ("school", "school_education", "education") or "school" in str(req_l).lower():
+                eff_d = "school_education"
+            elif req_d in ("pension", "pensionap_mdf_schema") or "pension" in str(req_l).lower():
+                eff_d = "pension"
+            elif req_d:
+                eff_d = req_d
+            else:
+                eff_d = "pension"
+        else:
+            eff_l = "curated"
+            eff_d = req_d or "curated"
+
         # Enqueue non-blockingly in strict FIFO order
         job_id = await queue_manager.enqueue_job(
             question=payload.question,
@@ -1684,8 +1722,8 @@ async def ask(payload: AskRequest, request: Request):
             session_id=session_id,
             request_id=req_id,
             payload_meta={
-                "layer": payload.layer or "curated",
-                "department": payload.department or ("pension" if payload.layer in ("schema", "schema_pension") else "curated")
+                "layer": eff_l,
+                "department": eff_d
             }
         )
 
@@ -2161,7 +2199,8 @@ class WebSocketSessionHandler:
                     return
 
                 # RBAC Check 2: Schema Layer Enforcement
-                if payload.get("layer") == "schema" and not rbac_manager.check_user_privilege(username, "schema_layer"):
+                is_schema_req = (payload.get("layer") in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(payload.get("layer")).startswith("schema"))
+                if is_schema_req and not rbac_manager.check_user_privilege(username, "schema_layer"):
                     await self.send_json({
                         "type": "error",
                         "action": action,
@@ -2232,12 +2271,21 @@ class WebSocketSessionHandler:
                 queue_manager.register_progress_listener(request_id, _on_progress)
 
                 try:
-                    effective_layer = payload.get("layer") or "curated"
-                    if effective_layer in ("schema", "schema_pension"):
-                        effective_dept = payload.get("department") or "pension"
+                    eff_l = payload.get("layer") or "curated"
+                    eff_d = (payload.get("department") or "").lower().strip()
+                    if eff_l in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(eff_l).startswith("schema"):
+                        effective_layer = "schema"
+                        if eff_d in ("school", "school_education", "education") or "school" in str(eff_l).lower():
+                            effective_dept = "school_education"
+                        elif eff_d in ("pension", "pensionap_mdf_schema") or "pension" in str(eff_l).lower():
+                            effective_dept = "pension"
+                        elif eff_d:
+                            effective_dept = eff_d
+                        else:
+                            effective_dept = "pension"
                     else:
                         effective_layer = "curated"
-                        effective_dept = "curated"
+                        effective_dept = eff_d or "curated"
                     await queue_manager.enqueue_job(
                         question=question,
                         username=username,
