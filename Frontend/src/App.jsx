@@ -7,6 +7,7 @@ import AccessKeyGate, { useAccessKey } from './components/AccessKeyGate';
 import {
   Sparkles,
   Database,
+  GraduationCap,
   Layers,
   Sliders,
   Shield,
@@ -317,6 +318,43 @@ function PortalDashboard({ activeTab, setActiveTab }) {
           >
             <Database size={15} />
             Schema (Pension)
+          </button>
+
+          <button
+            onClick={() => {
+              if (canAccessChatbot === false) {
+                showSecurityToast('🔒 Chatbot access privilege is revoked.');
+                return;
+              }
+              if (isChatDisabledBySecurity) {
+                showSecurityToast('🔒 Chat option is disabled due to DevTools security violation.');
+                return;
+              }
+              if (!isSchemaEnabled) setIsSchemaEnabled(true);
+              setActiveLayer(CHAT_LAYERS.SCHEMA);
+              if (setActiveDepartment) setActiveDepartment('school');
+              openChat(VIEW_MODES.FULLSCREEN);
+            }}
+            disabled={canAccessChatbot === false || isChatDisabledBySecurity}
+            style={{
+              padding: '10px 18px',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'school') ? 'linear-gradient(135deg, #059669, #047857)' : '#ecfdf5',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'school') ? '#ffffff' : '#047857',
+              border: '1px solid #34d399',
+              borderRadius: '10px',
+              cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
+              fontWeight: 600,
+              fontSize: '13px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'school') ? '0 2px 8px rgba(5, 150, 105, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <GraduationCap size={15} />
+            Schema (School)
           </button>
         </div>
       </div>

@@ -5,12 +5,14 @@ import {
   INITIAL_WELCOME_MESSAGE,
   INITIAL_SCHEMA_WELCOME_MESSAGE,
   INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE,
+  INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE,
   SUGGESTION_LAYOUTS,
   WS_CONNECTION_STATUS,
   CHAT_LAYERS,
   DEFAULT_LAYER,
   DEFAULT_DEPARTMENT,
-  SCHEMA_DEPARTMENTS
+  SCHEMA_DEPARTMENTS,
+  isDevToolsRestricted
 } from './constants/chatbotConstants';
 import { chatStorage } from './services/chatStorage';
 import { chatbotApi } from './services/chatbotApi';
@@ -47,7 +49,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
   const [securityToast, setSecurityToast] = useState(null);
   const [isDevToolsOpen, setIsDevToolsOpen] = useState(false);
-  const [isChatDisabledBySecurity, setIsChatDisabledBySecurity] = useState(false);
+  const [isSecurityViolationActive, setIsSecurityViolationActive] = useState(false);
   const securityToastTimeoutRef = useRef(null);
   const isInitialMountRef = useRef(true);
   const fullscreenHistoryPushedRef = useRef(false);
@@ -113,13 +115,21 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     }, 3200);
   }, []);
 
+  // DevTools inspection privilege evaluation
+  const isDevToolsProtected = useMemo(() => {
+    return isDevToolsRestricted(sduiPrivileges);
+  }, [sduiPrivileges]);
+
   // Derived Chatbot access privilege from SDUI
   const canAccessChatbot = (sduiPrivileges?.canAccessChatbot ?? sduiPrivileges?.allowChatbotAccess ?? true);
+
+  // If user is allowed to use devtools, security lockout is strictly false
+  const isChatDisabledBySecurity = Boolean(isDevToolsProtected && isSecurityViolationActive);
 
   // Reset DevTools security lockout
   const resetSecurityLock = useCallback(() => {
     setIsDevToolsOpen(false);
-    setIsChatDisabledBySecurity(false);
+    setIsSecurityViolationActive(false);
   }, []);
 
   // Update SDUI Privileges dynamically
@@ -131,21 +141,21 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         setIsSchemaEnabledState(Boolean(patch.isSchemaEnabled));
         chatStorage.saveIsSchemaEnabled(Boolean(patch.isSchemaEnabled));
       }
-      if (patch.devToolsProtection === false) {
+      if (!isDevToolsRestricted(next)) {
         setIsDevToolsOpen(false);
-        setIsChatDisabledBySecurity(false);
+        setIsSecurityViolationActive(false);
       }
       return next;
     });
   }, []);
 
-  // When DevTools protection is turned off, automatically clear lockout
+  // When DevTools protection is turned off or user is allowed, automatically clear lockout
   useEffect(() => {
-    if (!sduiPrivileges?.devToolsProtection) {
+    if (!isDevToolsProtected) {
       setIsDevToolsOpen(false);
-      setIsChatDisabledBySecurity(false);
+      setIsSecurityViolationActive(false);
     }
-  }, [sduiPrivileges?.devToolsProtection]);
+  }, [isDevToolsProtected]);
 
   // If chatbot access privilege is revoked, automatically close any open chat window
   useEffect(() => {
@@ -169,12 +179,22 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const effectiveDept = department || (isSchema ? 'pension' : null);
     let defaultWelcome = INITIAL_WELCOME_MESSAGE;
     if (isSchema) {
-      defaultWelcome = effectiveDept === 'pension' ? INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE : INITIAL_SCHEMA_WELCOME_MESSAGE;
+      if (effectiveDept === 'school') {
+        defaultWelcome = INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE;
+      } else if (effectiveDept === 'pension') {
+        defaultWelcome = INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE;
+      } else {
+        defaultWelcome = INITIAL_SCHEMA_WELCOME_MESSAGE;
+      }
     }
 
     return {
       id: newId,
-      title: isSchema ? (effectiveDept === 'pension' ? 'New Pension Schema Query' : 'New Schema Query') : 'New Conversation',
+      title: isSchema
+        ? (effectiveDept === 'school'
+            ? 'New School Schema Query'
+            : (effectiveDept === 'pension' ? 'New Pension Schema Query' : 'New Schema Query'))
+        : 'New Conversation',
       layer: layer || CHAT_LAYERS.CURATED,
       department: effectiveDept,
       createdAt: now,
@@ -249,6 +269,11 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
           // Account Suspension Warning
           if (merged.is_active === false) {
             showSecurityToast('🔒 Account suspended by administrator. Access restricted.');
+          }
+
+          if (!isDevToolsRestricted(merged)) {
+            setIsDevToolsOpen(false);
+            setIsSecurityViolationActive(false);
           }
 
           return merged;
@@ -330,10 +355,13 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
   // 5. Copy Protection & DevTools Heuristic Detection
   useEffect(() => {
-    const isCopyProtected = sduiPrivileges?.copyProtection;
-    const isDevToolsProtected = sduiPrivileges?.devToolsProtection;
+    const isCopyProtected = Boolean(sduiPrivileges?.copyProtection);
 
-    if (!isCopyProtected && !isDevToolsProtected) return;
+    if (!isCopyProtected && !isDevToolsProtected) {
+      setIsDevToolsOpen(false);
+      setIsSecurityViolationActive(false);
+      return;
+    }
 
     const handleCopy = (e) => {
       if (!isCopyProtected) return;
@@ -379,24 +407,24 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       // Intercept Ctrl+U (View Source)
       if ((e.ctrlKey || e.metaKey) && (e.key === 'u' || e.key === 'U')) {
         if (isInsideChat || isDevToolsProtected) {
-          e.preventDefault();
           if (isDevToolsProtected) {
-            setIsChatDisabledBySecurity(true);
+            e.preventDefault();
+            setIsSecurityViolationActive(true);
             showSecurityToast('🔒 Security Notice: View Source shortcut blocked. Chat has been disabled from UI.');
-          } else {
+          } else if (isInsideChat) {
             showSecurityToast('🔒 Source viewing is restricted.');
           }
           return;
         }
       }
 
-      // Intercept DevTools shortcuts (F12, Ctrl+Shift+I/J/C, Cmd+Opt+I/J/C)
+      // Intercept DevTools shortcuts (F12, Ctrl+Shift+I/J/C, Cmd+Opt+I/J/C) only if DevTools is protected
       if (isDevToolsProtected) {
         const isF12 = e.key === 'F12';
         const isInspectShortcut = (e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key);
         if (isF12 || isInspectShortcut) {
           e.preventDefault();
-          setIsChatDisabledBySecurity(true);
+          setIsSecurityViolationActive(true);
           showSecurityToast('⚠️ Security Violation: Developer inspection tools restricted. Chat option has been disabled from UI.');
           return;
         }
@@ -411,6 +439,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const checkDevTools = () => {
       if (!isDevToolsProtected) {
         setIsDevToolsOpen(false);
+        setIsSecurityViolationActive(false);
         return;
       }
       const threshold = 160;
@@ -419,8 +448,10 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       const detected = widthThreshold || heightThreshold;
       setIsDevToolsOpen(detected);
       if (detected) {
-        setIsChatDisabledBySecurity(true);
+        setIsSecurityViolationActive(true);
         showSecurityToast('⚠️ Security Notice: DevTools inspection active. Chat option has been disabled from UI.');
+      } else {
+        setIsSecurityViolationActive(false);
       }
     };
 
@@ -430,7 +461,10 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     window.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('resize', checkDevTools);
 
-    const intervalId = setInterval(checkDevTools, 2500);
+    let intervalId = null;
+    if (isDevToolsProtected) {
+      intervalId = setInterval(checkDevTools, 2500);
+    }
 
     return () => {
       window.removeEventListener('copy', handleCopy, true);
@@ -438,9 +472,9 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       window.removeEventListener('contextmenu', handleContextMenu, true);
       window.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('resize', checkDevTools);
-      clearInterval(intervalId);
+      if (intervalId) clearInterval(intervalId);
     };
-  }, [sduiPrivileges, showSecurityToast]);
+  }, [sduiPrivileges?.copyProtection, isDevToolsProtected, showSecurityToast]);
 
   // 6. Persist State Changes to localStorage
   useEffect(() => {
@@ -736,7 +770,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     chatStorage.saveActiveSessionId(newSession.id, targetLayer);
     setActiveRightView('chat');
     return newSession.id;
-  }, [activeLayer, createSessionObject]);
+  }, [activeLayer, activeDepartment, createSessionObject]);
 
   const loadSession = useCallback(async (sessionId) => {
     if (!sessionId) return;
@@ -1065,6 +1099,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     updateSduiPrivileges,
     canAccessChatbot,
     allowChatbotAccess: canAccessChatbot,
+    isDevToolsProtected,
     isChatDisabledBySecurity,
     isChatDisabledDueToDevTools: isChatDisabledBySecurity,
     resetSecurityLock,
@@ -1140,6 +1175,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     sduiPrivileges,
     updateSduiPrivileges,
     canAccessChatbot,
+    isDevToolsProtected,
     isChatDisabledBySecurity,
     resetSecurityLock,
     securityToast,

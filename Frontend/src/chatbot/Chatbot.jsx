@@ -1,6 +1,6 @@
 import React from 'react';
 import { useChatbot } from './hooks/useChatbot';
-import { VIEW_MODES } from './constants/chatbotConstants';
+import { VIEW_MODES, isDevToolsRestricted } from './constants/chatbotConstants';
 import FloatingChatButton from './components/FloatingChatButton';
 import MiniChatWindow from './components/MiniChatWindow';
 import FullScreenChat from './components/FullScreenChat';
@@ -13,15 +13,16 @@ export const Chatbot = () => {
     sduiPrivileges,
     securityToast,
     isDevToolsOpen,
+    isDevToolsProtected: isDevToolsProtectedFromCtx,
     canAccessChatbot,
     isChatDisabledBySecurity
   } = useChatbot();
 
-  const isCopyProtected = sduiPrivileges?.copyProtection ?? true;
-  const isDevToolsProtected = sduiPrivileges?.devToolsProtection ?? true;
+  const isCopyProtected = Boolean(sduiPrivileges?.copyProtection);
+  const isDevToolsProtected = isDevToolsProtectedFromCtx ?? isDevToolsRestricted(sduiPrivileges);
 
-  // If user has NO chatbot privilege, do NOT even render chat windows or respond
-  const canShowChat = canAccessChatbot && !isChatDisabledBySecurity;
+  // If user has NO chatbot privilege or active security lock, do NOT render chat windows
+  const canShowChat = canAccessChatbot && !(isDevToolsProtected && isChatDisabledBySecurity);
 
   return (
     <div className={`cb-root ${isCopyProtected ? 'cb-copy-protected' : ''}`}>

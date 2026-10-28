@@ -298,7 +298,7 @@ export const ChatHistorySidebar = () => {
                   <div className="cb-session-meta">
                     {sessionIsSchema && (
                       <span className="cb-session-layer-tag" title="Schema Chat Layer">
-                        Schema
+                        {session.department === 'school' ? 'School' : session.department === 'pension' ? 'Pension' : 'Schema'}
                       </span>
                     )}
                     <span>

@@ -12,6 +12,7 @@ export const FloatingChatButton = () => {
     unreadCount,
     canAccessChatbot,
     isChatDisabledBySecurity,
+    isDevToolsProtected,
     showSecurityToast
   } = useChatbot();
 
@@ -20,9 +21,12 @@ export const FloatingChatButton = () => {
     return null;
   }
 
+  // Only lock if DevTools inspection is restricted for this user AND security violation is active
+  const isLocked = Boolean(isDevToolsProtected && isChatDisabledBySecurity);
+
   const handleClick = () => {
     // If DevTools protection warning triggered, disable chat option from UI
-    if (isChatDisabledBySecurity) {
+    if (isLocked) {
       showSecurityToast('🔒 Chat option is disabled due to active DevTools inspection.');
       return;
     }
@@ -36,18 +40,18 @@ export const FloatingChatButton = () => {
 
   return (
     <button
-      className={`cb-floating-btn ${isChatDisabledBySecurity ? 'cb-btn-disabled' : ''}`}
+      className={`cb-floating-btn ${isLocked ? 'cb-btn-disabled' : ''}`}
       onClick={handleClick}
-      aria-label={isChatDisabledBySecurity ? 'Chat disabled due to security policy' : (isChatOpen ? 'Close chat window' : 'Open chatbot assistant')}
-      title={isChatDisabledBySecurity ? 'Chat disabled: DevTools inspection active' : (isChatOpen ? 'Close Chat' : 'Need help? Chat with AI')}
-      style={isChatDisabledBySecurity ? {
+      aria-label={isLocked ? 'Chat disabled due to security policy' : (isChatOpen ? 'Close chat window' : 'Open chatbot assistant')}
+      title={isLocked ? 'Chat disabled: DevTools inspection active' : (isChatOpen ? 'Close Chat' : 'Need help? Chat with AI')}
+      style={isLocked ? {
         opacity: 0.55,
         cursor: 'not-allowed',
         background: 'linear-gradient(135deg, #475569, #334155)',
         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)'
       } : {}}
     >
-      {isChatDisabledBySecurity ? (
+      {isLocked ? (
         <Lock size={22} color="#fca5a5" />
       ) : isChatOpen ? (
         <X size={26} />

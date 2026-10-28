@@ -67,7 +67,7 @@ export const chatStorage = {
   },
 
   /**
-   * Get active schema department ('ap_citizen360' | 'pension')
+   * Get active schema department ('ap_citizen360' | 'pension' | 'school')
    */
   getActiveDepartment: () => {
     try {
@@ -155,7 +155,7 @@ export const chatStorage = {
       allowExcelExport: parseEnvBool(import.meta.env?.VITE_ALLOW_EXCEL_EXPORT, false),
       allowCopyTable: parseEnvBool(import.meta.env?.VITE_ALLOW_COPY_TABLE, false),
       copyProtection: parseEnvBool(import.meta.env?.VITE_COPY_PROTECTION_ENABLED, true),
-      devToolsProtection: parseEnvBool(import.meta.env?.VITE_DEVTOOLS_PROTECTION_ENABLED, true),
+      devToolsProtection: parseEnvBool(import.meta.env?.VITE_DEVTOOLS_PROTECTION_ENABLED, false),
       canAccessChatbot: parseEnvBool(import.meta.env?.VITE_ALLOW_CHATBOT_ACCESS, true),
       allowChatbotAccess: parseEnvBool(import.meta.env?.VITE_ALLOW_CHATBOT_ACCESS, true),
       isSchemaEnabled: parseEnvBool(import.meta.env?.VITE_SCHEMA_CHAT_ENABLED, true),

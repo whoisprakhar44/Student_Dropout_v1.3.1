@@ -1,6 +1,6 @@
 import React from 'react';
-import { Sparkles, ArrowUpRight, Compass, Database, ShieldCheck, TableProperties, Network, Binary } from 'lucide-react';
-import { WELCOME_FAQ_QUESTIONS, WELCOME_SCHEMA_FAQ_QUESTIONS, WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS, CHAT_LAYERS } from '../constants/chatbotConstants';
+import { Sparkles, ArrowUpRight, Compass, Database, ShieldCheck, TableProperties, Network, Binary, GraduationCap } from 'lucide-react';
+import { WELCOME_FAQ_QUESTIONS, WELCOME_SCHEMA_FAQ_QUESTIONS, WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS, WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS, CHAT_LAYERS } from '../constants/chatbotConstants';
 import { useChatbot } from '../hooks/useChatbot';
 
 /**
@@ -23,9 +23,12 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
   };
 
   const isPensionMode = isSchemaMode && activeDepartment === 'pension';
-  const currentQuestions = isPensionMode
-    ? WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS
-    : (isSchemaMode ? WELCOME_SCHEMA_FAQ_QUESTIONS : WELCOME_FAQ_QUESTIONS);
+  const isSchoolMode = isSchemaMode && activeDepartment === 'school';
+  const currentQuestions = isSchoolMode
+    ? WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS
+    : (isPensionMode
+      ? WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS
+      : (isSchemaMode ? WELCOME_SCHEMA_FAQ_QUESTIONS : WELCOME_FAQ_QUESTIONS));
   // Duplicate list to create a seamless infinite marquee loop
   const marqueeItems = [...currentQuestions, ...currentQuestions];
 
@@ -103,7 +106,12 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
         {/* Text Greeting */}
         <div className="cb-welcome-text-wrap">
           <div className="cb-welcome-pill-tag">
-            {isPensionMode ? (
+            {isSchoolMode ? (
+              <>
+                <GraduationCap size={14} className="cb-welcome-sparkle-icon" color="#34d399" />
+                <span>School & Dropout Schema Layer</span>
+              </>
+            ) : isPensionMode ? (
               <>
                 <Database size={14} className="cb-welcome-sparkle-icon" color="#38bdf8" />
                 <span>NTR Pension Schema Layer</span>
@@ -121,20 +129,24 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
             )}
           </div>
           <h2 className="cb-welcome-title">
-            {isPensionMode
-              ? 'Query NTR Pension Data & Beneficiaries'
-              : isSchemaMode
-                ? 'Explore Database Schemas & Relations'
-                : (userDisplayName && userDisplayName !== 'User'
-                  ? `Hello ${userDisplayName}, how can I assist you today?`
-                  : 'How can I assist you today?')}
+            {isSchoolMode
+              ? 'Query School, Attendance & Dropout Data'
+              : isPensionMode
+                ? 'Query NTR Pension Data & Beneficiaries'
+                : isSchemaMode
+                  ? 'Explore Database Schemas & Relations'
+                  : (userDisplayName && userDisplayName !== 'User'
+                    ? `Hello ${userDisplayName}, how can I assist you today?`
+                    : 'How can I assist you today?')}
           </h2>
           <p className="cb-welcome-desc">
-            {isPensionMode
-              ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
-              : isSchemaMode
-                ? 'Query database entities, table definitions, foreign keys, and underlying schema models in natural language.'
-                : 'Ask queries regarding citizen demographics, welfare scheme disbursements, and policy intelligence in Andhra Pradesh.'}
+            {isSchoolMode
+              ? 'Ask natural-language questions across schools, student attendance facts, academic performance, and dropout risk signals.'
+              : isPensionMode
+                ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
+                : isSchemaMode
+                  ? 'Query database entities, table definitions, foreign keys, and underlying schema models in natural language.'
+                  : 'Ask queries regarding citizen demographics, welfare scheme disbursements, and policy intelligence in Andhra Pradesh.'}
           </p>
         </div>
 

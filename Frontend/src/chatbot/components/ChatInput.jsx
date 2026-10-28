@@ -244,7 +244,7 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
                           <div className="cb-schema-popover-item-title-row">
                             <span className="cb-schema-popover-item-name">{dept.name}</span>
                             {dept.badge && (
-                              <span className="cb-schema-badge pension">
+                              <span className={`cb-schema-badge ${dept.id || 'pension'}`}>
                                 {dept.badge}
                               </span>
                             )}

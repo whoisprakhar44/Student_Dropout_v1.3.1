@@ -1628,6 +1628,14 @@ class RBACManager:
             or username
         )
 
+        # DevTools protection resolution: bypass for admin/analyst roles or explicit user overrides
+        user_priv_overrides = user_info.get("privilege_overrides", {}) if user_info else {}
+        is_devtools_override_allowed = user_priv_overrides.get("devtools_protection") == 0 or user_priv_overrides.get("devtools_protection") is False
+        is_role_allowed = str(role_name).strip().lower() in ("super admin", "admin", "data analyst")
+        dev_tools_protected = bool(effective.get("devtools_protection", True))
+        if is_role_allowed or is_devtools_override_allowed:
+            dev_tools_protected = False
+
         return {
             "status": "success",
             "username": username,
@@ -1651,11 +1659,15 @@ class RBACManager:
             "allowCsvExport": effective.get("allow_download", False),
             "allowExcelExport": effective.get("allow_download", False),
             "allowCopyTable": effective.get("allow_copy", False),
-            "copyProtection": effective.get("content_copy_protection", True),
-            "devToolsProtection": effective.get("devtools_protection", True),
+            "copyProtection": bool(effective.get("content_copy_protection", True)),
+            "content_copy_protection": bool(effective.get("content_copy_protection", True)),
+            "devToolsProtection": dev_tools_protected,
+            "devtools_protection": dev_tools_protected,
+            "allowDevTools": not dev_tools_protected,
+            "allow_devtools": not dev_tools_protected,
             "piiAccess": effective.get("pii_access", False),
             "token_props": token_data_dict,
-            "user_overrides": user_info.get("privilege_overrides", {}) if user_info else {},
+            "user_overrides": user_priv_overrides,
             "universal_overrides": universal_states,
         }
 

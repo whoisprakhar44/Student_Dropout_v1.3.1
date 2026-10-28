@@ -42,7 +42,7 @@ export const ChatHeader = ({ isFullscreen = false, onToggleSidebar = null }) => 
             <span className="cb-bot-name">{DEFAULT_BOT_INFO.name}</span>
             {isSchema && (
               <span className="cb-header-layer-badge schema" title="Active Layer: Relational Schema Exploration">
-                {activeDepartment === 'pension' ? 'Schema (Pension)' : 'Schema'}
+                {activeDepartment === 'pension' ? 'Schema (Pension)' : activeDepartment === 'school' ? 'Schema (School)' : 'Schema'}
               </span>
             )}
             {userDisplayName && (

@@ -3,6 +3,7 @@ export const CHAT_LAYERS = {
   SCHEMA: 'schema',
   SCHEMA_CITIZEN360: 'schema_citizen360',
   SCHEMA_PENSION: 'schema_pension',
+  SCHEMA_SCHOOL: 'schema_school',
 };
 
 export const SCHEMA_DEPARTMENTS = [
@@ -15,6 +16,17 @@ export const SCHEMA_DEPARTMENTS = [
     description: 'NTR Pension beneficiaries, monthly additions, unpaid records & transactions',
     badge: 'Pension Data',
     color: '#0284c7',
+    available: true,
+  },
+  {
+    id: 'school',
+    key: 'schema_school',
+    layer: 'schema',
+    name: 'School',
+    shortName: 'School',
+    description: 'School attendance, student demographics, academic performance & dropout risk data',
+    badge: 'School Data',
+    color: '#059669',
     available: true,
   }
 ];
@@ -51,7 +63,7 @@ export const DEFAULT_SDUI_PRIVILEGES = {
   allowExcelExport: false,
   allowCopyTable: false,
   copyProtection: true,
-  devToolsProtection: true,
+  devToolsProtection: false,
   canAccessChatbot: true,
   allowChatbotAccess: true,
   isSchemaEnabled: true,
@@ -59,6 +71,65 @@ export const DEFAULT_SDUI_PRIVILEGES = {
   role: 'Citizen Viewer',
   is_active: true,
   universal_overrides: {},
+};
+
+/**
+ * Determine if DevTools inspection is restricted for the given SDUI privileges.
+ * Returns false if the user is explicitly allowed to use dev tools or has an admin/analyst role.
+ */
+export const isDevToolsRestricted = (privileges) => {
+  if (!privileges || typeof privileges !== 'object') return false;
+
+  // 1. Explicit allow flags take precedence
+  if (
+    privileges.allowDevTools === true ||
+    privileges.allow_devtools === true ||
+    privileges.allowDevtools === true ||
+    privileges.canAccessDevTools === true ||
+    privileges.canUseDevTools === true
+  ) {
+    return false;
+  }
+
+  // 2. Explicit protection disabled flags (boolean false, 0, or string 'false'/'0')
+  if (
+    privileges.devToolsProtection === false ||
+    privileges.devToolsProtection === 0 ||
+    privileges.devToolsProtection === 'false' ||
+    privileges.devToolsProtection === '0' ||
+    privileges.devtools_protection === false ||
+    privileges.devtools_protection === 0 ||
+    privileges.devtools_protection === 'false' ||
+    privileges.devtools_protection === '0'
+  ) {
+    return false;
+  }
+
+  // 3. User privilege overrides from RBAC
+  if (
+    privileges.user_overrides?.devtools_protection === false ||
+    privileges.user_overrides?.devtools_protection === 0
+  ) {
+    return false;
+  }
+
+  // 4. Role-based bypass for administrative or analytics roles
+  const role = String(privileges.role || '').toLowerCase();
+  if (role === 'super admin' || role === 'data analyst' || role === 'admin') {
+    return false;
+  }
+
+  // 5. Only restricted if explicitly set to true or 1
+  return Boolean(
+    privileges.devToolsProtection === true ||
+    privileges.devToolsProtection === 1 ||
+    privileges.devToolsProtection === 'true' ||
+    privileges.devToolsProtection === '1' ||
+    privileges.devtools_protection === true ||
+    privileges.devtools_protection === 1 ||
+    privileges.devtools_protection === 'true' ||
+    privileges.devtools_protection === '1'
+  );
 };
 
 export const SUGGESTION_LAYOUTS = {
@@ -157,6 +228,21 @@ export const WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS = [
   'What is the total monthly amount for new pensioners in Chittoor district?',
   'Show the top 5 mandals with highest added pensioners.',
   'Count unpaid pensioners grouped by scheme type in each district.'
+];
+
+export const INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_school_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! 🎓 Welcome to School & Dropout Schema Mode.\nAsk questions directly about schools (`citizen_school`), students (`citizen_student`), attendance facts (`school_student_attendance_fact`), academic performance (`school_academic_performance_fact`), and welfare benefits.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS = [
+  'How many schools are in each district?',
+  'Find Class 6 students with high absences in Anantapur.',
+  'Which schools have attendance below 55% in 2025-26?',
+  'Show students with both attendance risk and exam failure.',
+  'Find eligible students whose school scheme benefit was not disbursed.'
 ];
 
 export const WELCOME_SCHEMA_FAQ_QUESTIONS = [
