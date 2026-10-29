@@ -80,7 +80,7 @@ def generate_embedding(
 
     elif provider == "sentence_transformers":
         from sentence_transformers import SentenceTransformer
-        emb_model = model or "nomic-ai/nomic-embed-text-v1.5"
+        emb_model = model or "nomic-embed-text-v1.5"
         st_client = SentenceTransformer(emb_model)
         return st_client.encode(text).tolist()
 

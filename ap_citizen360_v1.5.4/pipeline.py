@@ -203,7 +203,7 @@ class EmbeddingGenerator:
             os.getenv("VLLM_EMBEDDING_MODEL")
             if self.provider == "vllm"
             else (os.getenv("OLLAMA_EMBEDDING_MODEL") if self.provider == "ollama" else None)
-        ) or cfg.get("model", "nomic-ai/nomic-embed-text-v1.5")
+        ) or cfg.get("model", "nomic-embed-text-v1.5")
         self.batch_size = int(cfg.get("batch_size", 64))
         self._client    = None
 

@@ -62,7 +62,7 @@ class Embedder:
     def __init__(self, cfg):
         self.provider = os.getenv("EMBEDDING_PROVIDER") or cfg["embedding"].get("provider", "vllm")
         if self.provider == "vllm":
-            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg["embedding"].get("model", "nomic-ai/nomic-embed-text-v1.5")
+            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg["embedding"].get("model", "nomic-embed-text-v1.5")
         elif self.provider == "ollama":
             self.model = os.getenv("OLLAMA_EMBEDDING_MODEL") or cfg["embedding"]["model"]
         else:
