@@ -1205,6 +1205,7 @@ def run_mdf_pipeline(
     mdf_yaml_dir: str = "schema/mdf_datamodels/tables",
     department: str | None = None,
     recreate: bool = False,
+    batch_size: int = 100,
 ):
     cfg    = load_config(config_path)
     logger = get_logger(cfg.get("logging", {}).get("level", "INFO"))
@@ -1215,16 +1216,7 @@ def run_mdf_pipeline(
     if not mdf_records:
         return []
 
-    texts = [r["embedding_text"] for r in mdf_records]
     dim = cfg["vector_db"].get("milvus", {}).get("dim", 768)
-
-    logger.info(
-        f"Generating embeddings using "
-        f"{cfg['embedding']['provider']} / {cfg['embedding']['model']}"
-    )
-    embedder = EmbeddingGenerator(cfg["embedding"])
-    embeddings = embedder.generate(texts)
-    logger.info(f"Generated {len(embeddings)} embedding(s)")
 
     logger.info(f"Connecting to vector DB: {cfg['vector_db']['provider']}")
     vdb = VectorDBClient(cfg["vector_db"])
@@ -1235,17 +1227,60 @@ def run_mdf_pipeline(
         elif not recreate:
             _safe_delete_partition_records(vdb._client, COLLECTION_MDF, PARTITION_MDF, None, logger)
 
-    records = build_mdf_records(mdf_records, embeddings)
-    vdb.insert(records, partition=PARTITION_MDF, collection_name=COLLECTION_MDF)
+    logger.info(
+        f"Initializing embedder: {cfg['embedding']['provider']} / {cfg['embedding']['model']}"
+    )
+    embedder = EmbeddingGenerator(cfg["embedding"])
+
+    total_tables = len(mdf_records)
+    actual_batch_size = max(1, batch_size)
+    total_batches = (total_tables + actual_batch_size - 1) // actual_batch_size
+    total_inserted = 0
+    t_start_all = time.perf_counter()
+
+    logger.info(
+        f"Starting progressive batch ingestion: {total_tables} table(s) in {total_batches} batch(es) "
+        f"(batch_size={actual_batch_size})"
+    )
+
+    all_records = []
+    for b_idx in range(total_batches):
+        start_i = b_idx * actual_batch_size
+        end_i = min(start_i + actual_batch_size, total_tables)
+        chunk_mdf = mdf_records[start_i:end_i]
+        chunk_texts = [r["embedding_text"] for r in chunk_mdf]
+
+        t_b0 = time.perf_counter()
+        chunk_embeddings = embedder.generate(chunk_texts)
+        t_embed = time.perf_counter() - t_b0
+
+        t_i0 = time.perf_counter()
+        chunk_records = build_mdf_records(chunk_mdf, chunk_embeddings)
+        vdb.insert(chunk_records, partition=PARTITION_MDF, collection_name=COLLECTION_MDF)
+        t_insert = time.perf_counter() - t_i0
+
+        total_inserted += len(chunk_records)
+        all_records.extend(chunk_records)
+        pct = (end_i / total_tables) * 100.0
+        logger.info(
+            f"📦 [Batch {b_idx + 1:02d}/{total_batches:02d}] "
+            f"Ingested tables {start_i + 1}–{end_i} / {total_tables} ({pct:5.1f}%) "
+            f"| Embed: {t_embed:.2f}s | Insert: {t_insert:.2f}s"
+        )
+
     if vdb.provider == "milvus":
         try:
             vdb._client.load_collection(COLLECTION_MDF)
         except Exception:
             pass
 
-    logger.info(f"Successfully inserted {len(records)} MDF schema record(s) into '{COLLECTION_MDF}' partition '{PARTITION_MDF}'")
+    total_time = time.perf_counter() - t_start_all
+    logger.info(
+        f"✅ Successfully ingested all {total_inserted} MDF schema record(s) into "
+        f"'{COLLECTION_MDF}' partition '{PARTITION_MDF}' in {total_time:.2f}s"
+    )
     vdb.close()
-    return records
+    return all_records
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1265,6 +1300,8 @@ if __name__ == "__main__":
                         help="Directory containing MDF per-table YAML files (default: schema/mdf_datamodels/tables)")
     parser.add_argument("--department", default=None,
                         help="Department name (e.g. 'ap_citizen360', 'pension', 'school_education') to scope schema or fewshots")
+    parser.add_argument("--batch_size", type=int, default=100,
+                        help="Batch size for progressive MDF embedding & insertion (default: 100)")
     parser.add_argument("--recreate", action="store_true",
                         help="Force recreate collection before inserting")
     parser.add_argument("--generate_mdf_yamls", default=None,
@@ -1274,7 +1311,13 @@ if __name__ == "__main__":
     if args.generate_mdf_yamls:
         load_mdf_csv_schemas(args.generate_mdf_yamls, department=args.department)
     elif args.mdf or (args.mdf_yaml_dir and args.mdf_yaml_dir != "schema/mdf_datamodels/tables"):
-        run_mdf_pipeline(args.config, mdf_yaml_dir=args.mdf_yaml_dir, department=args.department, recreate=args.recreate)
+        run_mdf_pipeline(
+            args.config,
+            mdf_yaml_dir=args.mdf_yaml_dir,
+            department=args.department,
+            recreate=args.recreate,
+            batch_size=args.batch_size,
+        )
     elif args.fewshots:
         run_fewshot_pipeline(args.config, args.fewshots, department=args.department)
     else:

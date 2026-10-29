@@ -280,8 +280,8 @@ HIVE_MCP_ENABLED=true
 # 1. Ingest all curated schemas (Citizen, Community, Pension) from schema/curated_datamodels/tables
 python pipeline.py --config config.yaml
 
-# 2. Ingest all MDF source schemas (all 2,123 tables) from schema/mdf_datamodels/tables
-python pipeline.py --config config.yaml --mdf
+# 2. Ingest all MDF source schemas (all 2,123 tables in progressive batches of 100)
+python pipeline.py --config config.yaml --mdf --batch_size 100
 
 # 3. Ingest all few-shots (Citizen, Community, Pension) in one pass
 python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
