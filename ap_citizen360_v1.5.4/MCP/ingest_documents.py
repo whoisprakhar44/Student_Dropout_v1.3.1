@@ -305,11 +305,15 @@ class DocumentEmbedder:
         self.provider = os.getenv("EMBEDDING_PROVIDER") or cfg.get("embedding", {}).get("provider", "vllm")
         if self.provider == "vllm":
             from openai import OpenAI
-            base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://localhost:8005/v1").rstrip("/")
+            base_url = (
+                os.getenv("VLLM_EMBEDDING_BASE_URL")
+                or cfg.get("embedding", {}).get("base_url")
+                or "http://10.96.172.30:8000/v1"
+            ).rstrip("/")
             if not base_url.endswith("/v1"):
                 base_url = f"{base_url}/v1"
             api_key = os.getenv("VLLM_EMBEDDING_API_KEY", "EMPTY")
-            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg.get("embedding", {}).get("model", "nomic-embed-text-v1.5")
+            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg.get("embedding", {}).get("model", "nomic-ai/nomic-embed-text-v1.5")
             self.client = OpenAI(base_url=base_url, api_key=api_key)
         elif self.provider == "openai":
             from openai import OpenAI

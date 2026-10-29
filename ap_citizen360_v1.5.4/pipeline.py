@@ -191,24 +191,32 @@ def load_yaml_schemas(yaml_dir: str) -> list[dict]:
 class EmbeddingGenerator:
     """
     Supports:
-      provider: vllm                → vLLM embeddings API (port 8005)
+      provider: vllm                → vLLM embeddings API (Server 30 port 8001 or port 8000 router)
       provider: openai              → OpenAI embeddings API
       provider: sentence_transformers → local HuggingFace model
       provider: ollama              → local Ollama server
     """
 
     def __init__(self, cfg: dict):
-        self.provider   = os.getenv("EMBEDDING_PROVIDER") or cfg["provider"]
-        self.model      = os.getenv("VLLM_EMBEDDING_MODEL") if self.provider == "vllm" else cfg["model"]
-        self.batch_size = cfg.get("batch_size", 32)
+        self.provider   = os.getenv("EMBEDDING_PROVIDER") or cfg.get("provider", "vllm")
+        self.model      = (
+            os.getenv("VLLM_EMBEDDING_MODEL")
+            if self.provider == "vllm"
+            else (os.getenv("OLLAMA_EMBEDDING_MODEL") if self.provider == "ollama" else None)
+        ) or cfg.get("model", "nomic-ai/nomic-embed-text-v1.5")
+        self.batch_size = int(cfg.get("batch_size", 64))
         self._client    = None
 
         if self.provider == "vllm":
             from openai import OpenAI
-            base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://localhost:8005/v1").rstrip("/")
+            base_url = (
+                os.getenv("VLLM_EMBEDDING_BASE_URL")
+                or cfg.get("base_url")
+                or "http://10.96.172.30:8000/v1"
+            ).rstrip("/")
             if not base_url.endswith("/v1"):
                 base_url = f"{base_url}/v1"
-            api_key = os.getenv("VLLM_EMBEDDING_API_KEY", "EMPTY")
+            api_key = os.getenv("VLLM_EMBEDDING_API_KEY", cfg.get("api_key", "EMPTY"))
             self._client = OpenAI(base_url=base_url, api_key=api_key)
 
         elif self.provider == "openai":

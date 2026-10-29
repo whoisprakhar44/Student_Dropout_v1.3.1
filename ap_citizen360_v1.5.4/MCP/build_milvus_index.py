@@ -148,7 +148,7 @@ def get_embedding_client(provider: str):
     if _client is None:
         if provider == "vllm":
             from openai import OpenAI
-            base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://localhost:8005/v1").rstrip("/")
+            base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://10.96.172.30:8000/v1").rstrip("/")
             if not base_url.endswith("/v1"):
                 base_url = f"{base_url}/v1"
             api_key = os.getenv("VLLM_EMBEDDING_API_KEY", "EMPTY")

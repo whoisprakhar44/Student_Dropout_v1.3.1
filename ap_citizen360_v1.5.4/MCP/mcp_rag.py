@@ -62,7 +62,7 @@ class Embedder:
     def __init__(self, cfg):
         self.provider = os.getenv("EMBEDDING_PROVIDER") or cfg["embedding"].get("provider", "vllm")
         if self.provider == "vllm":
-            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg["embedding"]["model"]
+            self.model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg["embedding"].get("model", "nomic-ai/nomic-embed-text-v1.5")
         elif self.provider == "ollama":
             self.model = os.getenv("OLLAMA_EMBEDDING_MODEL") or cfg["embedding"]["model"]
         else:
@@ -70,7 +70,11 @@ class Embedder:
 
         if self.provider == "vllm":
             from openai import OpenAI
-            base_url = os.getenv("VLLM_EMBEDDING_BASE_URL", "http://localhost:8005/v1").rstrip("/")
+            base_url = (
+                os.getenv("VLLM_EMBEDDING_BASE_URL")
+                or cfg["embedding"].get("base_url")
+                or "http://10.96.172.30:8000/v1"
+            ).rstrip("/")
             if not base_url.endswith("/v1"):
                 base_url = f"{base_url}/v1"
             api_key = os.getenv("VLLM_EMBEDDING_API_KEY", "EMPTY")

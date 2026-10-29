@@ -10,13 +10,20 @@ logging:
   level: INFO
 
 # ── Embedding ─────────────────────────────────────────────────────────────────
-# Embedding provider: ollama running locally on Server 103 (nomic-embed-text)
+# Embedding provider: vLLM running nomic-embed-text-v1.5 on GPU Server 30 (:8001)
+# routed through Server 30 Port 8000 multiplexer router.
 embedding:
-  provider: ollama
-  model: nomic-embed-text      # 768-dim, matches vector_db.milvus.dim below
-  batch_size: 32
-  options:
-    num_ctx: 8192
+  provider: vllm
+  model: nomic-ai/nomic-embed-text-v1.5      # 768-dim, matches vector_db.milvus.dim below
+  base_url: http://10.96.172.30:8000/v1      # Routes to Server 30 port 8001 vLLM instance
+  batch_size: 64
+
+  # Alternative fallback (local Ollama on Server 103):
+  # provider: ollama
+  # model: nomic-embed-text
+  # batch_size: 32
+  # options:
+  #   num_ctx: 8192
 
 # ── Vector DB ─────────────────────────────────────────────────────────────────
 # Vector DB: Milvus Standalone on Server 30 via Port 8000 multiplexer proxy

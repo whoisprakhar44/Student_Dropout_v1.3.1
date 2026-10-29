@@ -2,16 +2,24 @@
 """
 Server 30 Unified Multiplexing Port Router (route.py)
 =====================================================
-Allows multiple services on Server 30 (PostgreSQL 16, Valkey, Milvus Standalone,
-LiteLLM, and vLLM) to be securely and seamlessly accessed over a SINGLE exposed
-firewall port (port 8000) from Server 103.
+Allows multiple services on Server 30:
+  - PostgreSQL 16 (port 5432)
+  - Valkey / Redis (port 6379)
+  - Milvus Standalone (port 19530)
+  - LiteLLM Proxy (port 4000)
+  - vLLM Embeddings (port 8001, nomic-embed-text-v1.5)
+to be securely and seamlessly accessed over a SINGLE exposed firewall port
+(port 8000) from Server 103 and external clients.
 
-Protocol Detection:
-- PostgreSQL: Sniffs SSLRequest, StartupMessage (v3.0), and CancelRequest packets.
-- Valkey/Redis: Sniffs RESP arrays ('*') and inline commands (PING, AUTH, etc.).
-- Milvus gRPC (HTTP/2): Sniffs connection preface ('PRI * HTTP/2.0').
-- HTTP: Routes by sub-path (/milvus, /vllm, /litellm, /v1, /v2/vectordb) or headers.
-- Self-Health Check: GET /health or /router/status returns diagnostic JSON.
+Protocol & Subpath Routing:
+- PostgreSQL (5432): Sniffs SSLRequest, StartupMessage (v3.0), and CancelRequest packets.
+- Valkey/Redis (6379): Sniffs RESP arrays ('*') and inline commands (PING, AUTH, etc.).
+- Milvus gRPC (19530): Sniffs connection preface ('PRI * HTTP/2.0').
+- Milvus REST: /milvus, /v2/vectordb (rewrites and forwards to port 19530).
+- vLLM Embeddings (8001): /v1/embeddings, /embeddings, /vllm/*, /embedding/*, /tokenize,
+  or header 'X-Target: vllm' / 'X-Target: embedding' (forwards to nomic-embed-text-v1.5 on port 8001).
+- LiteLLM Proxy (4000): /litellm/*, /v1/chat/completions, /v1/models, default HTTP.
+- Self-Health Check: GET /health, /healthz, /router/status returns diagnostic JSON.
 
 Zero external dependencies: runs with standard Python 3.8+ asyncio.
 """
@@ -49,8 +57,8 @@ MILVUS_TARGET_PORT = int(os.getenv("TARGET_MILVUS_PORT", "19530"))
 LLM_TARGET_HOST = os.getenv("TARGET_LLM_HOST", "127.0.0.1")
 LLM_TARGET_PORT = int(os.getenv("TARGET_LLM_PORT", "4000"))  # LiteLLM proxy
 
-VLLM_TARGET_HOST = os.getenv("TARGET_VLLM_HOST", "127.0.0.1")
-VLLM_TARGET_PORT = int(os.getenv("TARGET_VLLM_PORT", "8001"))  # Raw vLLM instance
+VLLM_TARGET_HOST = os.getenv("TARGET_VLLM_HOST", os.getenv("TARGET_EMBEDDING_HOST", "127.0.0.1"))
+VLLM_TARGET_PORT = int(os.getenv("TARGET_VLLM_PORT", os.getenv("TARGET_EMBEDDING_PORT", "8001")))  # vLLM (nomic-embed-text-v1.5)
 
 BUFFER_SIZE = 64 * 1024
 
@@ -136,7 +144,7 @@ async def handle_router_health(writer: asyncio.StreamWriter):
             "valkey": f"{VALKEY_TARGET_HOST}:{VALKEY_TARGET_PORT}",
             "milvus": f"{MILVUS_TARGET_HOST}:{MILVUS_TARGET_PORT}",
             "litellm": f"{LLM_TARGET_HOST}:{LLM_TARGET_PORT}",
-            "vllm": f"{VLLM_TARGET_HOST}:{VLLM_TARGET_PORT}",
+            "vllm_embedding": f"{VLLM_TARGET_HOST}:{VLLM_TARGET_PORT} (nomic-embed-text-v1.5)",
         }
     }
     body = json.dumps(status, indent=2).encode("utf-8")
@@ -189,9 +197,14 @@ async def handle_client(client_reader: asyncio.StreamReader, client_writer: asyn
                 first_line = initial_data[:first_line_end].decode("latin1", errors="replace")
                 parts = first_line.split(" ")
                 method = parts[0] if len(parts) > 0 else ""
-                path = parts[1] if len(parts) > 1 else "/"
+                full_path = parts[1] if len(parts) > 1 else "/"
+                http_ver = parts[2] if len(parts) > 2 else "HTTP/1.1"
             else:
-                method, path = "UNKNOWN", "/"
+                method, full_path, http_ver = "UNKNOWN", "/", "HTTP/1.1"
+
+            # Separate path from query string for routing checks
+            path = full_path.split("?", 1)[0]
+            query_string = ("?" + full_path.split("?", 1)[1]) if "?" in full_path else ""
 
             # Health check on router itself
             if path in ("/router/status", "/router/health", "/healthz") and method == "GET":
@@ -204,42 +217,84 @@ async def handle_client(client_reader: asyncio.StreamReader, client_writer: asyn
             explicit_target = target_header_match.group(1).decode("ascii").lower() if target_header_match else None
 
             # Route by path prefix or header
+            # 3a. Milvus REST API
             if explicit_target == "milvus" or path.startswith("/milvus") or path.startswith("/v2/vectordb"):
                 target_host = MILVUS_TARGET_HOST
                 target_port = MILVUS_TARGET_PORT
                 # Rewrite /milvus/xxx -> /xxx if prefixed
                 if path.startswith("/milvus/"):
-                    new_path = path[7:]  # strip /milvus
-                    rewritten_line = f"{method} {new_path} HTTP/1.1".encode("latin1")
+                    new_path = path[7:] + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
                     forward_data = rewritten_line + initial_data[first_line_end:]
                 elif path == "/milvus":
-                    rewritten_line = f"{method} / HTTP/1.1".encode("latin1")
+                    new_path = "/" + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
                     forward_data = rewritten_line + initial_data[first_line_end:]
                 protocol_desc = f"HTTP_MILVUS ({path}) -> {target_host}:{target_port}"
 
-            elif explicit_target == "vllm" or path.startswith("/vllm"):
+            # 3b. vLLM nomic-embed-text-v1.5 embedding service (Port 8001)
+            elif (
+                explicit_target in ("vllm", "embedding", "embeddings", "nomic", "embed")
+                or path in ("/v1/embeddings", "/embeddings")
+                or path.startswith("/v1/embeddings/")
+                or path.startswith("/embeddings/")
+                or path.startswith("/tokenize")
+                or path.startswith("/detokenize")
+                or path.startswith("/vllm")
+                or path.startswith("/embedding")
+                or path.startswith("/embed/")
+            ):
                 target_host = VLLM_TARGET_HOST
                 target_port = VLLM_TARGET_PORT
-                if path.startswith("/vllm/"):
-                    new_path = path[5:]
-                    rewritten_line = f"{method} {new_path} HTTP/1.1".encode("latin1")
-                    forward_data = rewritten_line + initial_data[first_line_end:]
-                protocol_desc = f"HTTP_VLLM ({path}) -> {target_host}:{target_port}"
 
+                # Subpath rewriting
+                if path.startswith("/vllm/"):
+                    new_path = path[5:] + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
+                    forward_data = rewritten_line + initial_data[first_line_end:]
+                elif path == "/vllm":
+                    new_path = "/" + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
+                    forward_data = rewritten_line + initial_data[first_line_end:]
+                elif path.startswith("/embedding/"):
+                    new_path = path[10:] + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
+                    forward_data = rewritten_line + initial_data[first_line_end:]
+                elif path == "/embedding":
+                    new_path = "/" + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
+                    forward_data = rewritten_line + initial_data[first_line_end:]
+                elif path.startswith("/embed/"):
+                    new_path = path[6:] + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
+                    forward_data = rewritten_line + initial_data[first_line_end:]
+                elif path == "/embeddings":
+                    # Rewrite bare /embeddings -> /v1/embeddings
+                    new_path = "/v1/embeddings" + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
+                    forward_data = rewritten_line + initial_data[first_line_end:]
+
+                protocol_desc = f"HTTP_VLLM_EMBEDDING ({path}) -> {target_host}:{target_port}"
+
+            # 3c. LiteLLM Proxy (Port 4000)
             elif explicit_target == "litellm" or path.startswith("/litellm"):
                 target_host = LLM_TARGET_HOST
                 target_port = LLM_TARGET_PORT
                 if path.startswith("/litellm/"):
-                    new_path = path[8:]
-                    rewritten_line = f"{method} {new_path} HTTP/1.1".encode("latin1")
+                    new_path = path[8:] + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
+                    forward_data = rewritten_line + initial_data[first_line_end:]
+                elif path == "/litellm":
+                    new_path = "/" + query_string
+                    rewritten_line = f"{method} {new_path} {http_ver}".encode("latin1")
                     forward_data = rewritten_line + initial_data[first_line_end:]
                 protocol_desc = f"HTTP_LITELLM ({path}) -> {target_host}:{target_port}"
 
+            # 3d. Default HTTP requests (e.g. /v1/chat/completions, /v1/models -> LiteLLM)
             else:
-                # Default HTTP requests (e.g. /v1/chat/completions, /v1/models, /models)
                 target_host = LLM_TARGET_HOST
                 target_port = LLM_TARGET_PORT
-                protocol_desc = f"HTTP_DEFAULT ({path}) -> {target_host}:{target_port}"
+                protocol_desc = f"HTTP_LITELLM_DEFAULT ({path}) -> {target_host}:{target_port}"
 
         # 4. Valkey / Redis (6379)
         elif is_valkey_redis(initial_data):
@@ -301,11 +356,11 @@ async def main():
     addrs = ", ".join(str(sock.getsockname()) for sock in server.sockets)
     logger.info("=" * 72)
     logger.info(f"🚀 Server 30 Multiplex Router listening on {addrs}")
-    logger.info(f"   Postgres  : {POSTGRES_TARGET_HOST}:{POSTGRES_TARGET_PORT}")
-    logger.info(f"   Valkey    : {VALKEY_TARGET_HOST}:{VALKEY_TARGET_PORT}")
-    logger.info(f"   Milvus    : {MILVUS_TARGET_HOST}:{MILVUS_TARGET_PORT} (REST & gRPC)")
-    logger.info(f"   LiteLLM   : {LLM_TARGET_HOST}:{LLM_TARGET_PORT}")
-    logger.info(f"   vLLM      : {VLLM_TARGET_HOST}:{VLLM_TARGET_PORT}")
+    logger.info(f"   Postgres       : {POSTGRES_TARGET_HOST}:{POSTGRES_TARGET_PORT}")
+    logger.info(f"   Valkey         : {VALKEY_TARGET_HOST}:{VALKEY_TARGET_PORT}")
+    logger.info(f"   Milvus         : {MILVUS_TARGET_HOST}:{MILVUS_TARGET_PORT} (REST & gRPC)")
+    logger.info(f"   LiteLLM (Chat) : {LLM_TARGET_HOST}:{LLM_TARGET_PORT}")
+    logger.info(f"   vLLM (Embed)   : {VLLM_TARGET_HOST}:{VLLM_TARGET_PORT} (nomic-embed-text-v1.5)")
     logger.info("=" * 72)
 
     async with server:
