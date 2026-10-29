@@ -222,6 +222,7 @@ class EmbeddingGenerator:
         elif self.provider == "ollama":
             base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
             self._ollama_url = cfg.get("ollama_url", f"{base_url}/api/embeddings")
+            self.options = cfg.get("options", {"num_ctx": 8192})
 
         else:
             raise ValueError(f"Unsupported embedding provider: {self.provider}")
@@ -235,20 +236,20 @@ class EmbeddingGenerator:
             batch_embeddings: list[list[float]] = []
 
             if self.provider in ("openai", "vllm"):
-                safe_batch = [t[:3500] if len(t) > 3500 else t for t in batch]
                 response = self._client.embeddings.create(
                     model=self.model,
-                    input=safe_batch,
+                    input=batch,
                 )
                 batch_embeddings = [item.embedding for item in response.data]
 
             elif self.provider == "ollama":
                 for text in batch:
-                    # Enforce safe character limit (max 3000 chars) to prevent context length errors in Ollama
-                    safe_prompt = text[:3000] if len(text) > 3000 else text
+                    payload = {"model": self.model, "prompt": text}
+                    if getattr(self, "options", None):
+                        payload["options"] = self.options
                     response = requests.post(
                         self._ollama_url,
-                        json={"model": self.model, "prompt": safe_prompt},
+                        json=payload,
                     )
                     res_json = response.json()
                     emb = res_json.get("embedding") or (res_json.get("embeddings", [[]])[0] if res_json.get("embeddings") else None)
@@ -1164,9 +1165,6 @@ def load_mdf_yaml_schemas(
                 continue
 
         cols_summary = ", ".join(f"{c.get('name', '')} ({c.get('type', '')})" for c in cols)
-        if len(cols_summary) > 2500:
-            cols_summary = cols_summary[:2497] + "..."
-
         parts = [
             f"Table {tbl} in MDF schema {target_schema}.",
             f"Department: {dept_slug}.",
@@ -1175,10 +1173,10 @@ def load_mdf_yaml_schemas(
         if desc:
             parts.append(f"Description: {desc}")
         parts.append(f"Columns ({len(cols)}): {cols_summary}")
+        if raw_ddl:
+            parts.append(f"DDL:\n{raw_ddl}")
 
         embedding_text = "\n".join(parts)
-        if len(embedding_text) > 3000:
-            embedding_text = embedding_text[:2997] + "..."
 
         record = {
             "connection_id": "",

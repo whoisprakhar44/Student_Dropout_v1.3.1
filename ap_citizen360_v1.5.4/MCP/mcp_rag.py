@@ -99,10 +99,9 @@ class Embedder:
             return self.client.encode([text])[0].tolist()
 
         if self.provider == "ollama":
-            prompt_text = text[:3000] if len(text) > 3000 else text
             res = self.requests.post(
                 self.url,
-                json={"model": self.model, "prompt": prompt_text}
+                json={"model": self.model, "prompt": text, "options": {"num_ctx": 8192}}
             )
             emb = res.json()["embedding"]
             import math
