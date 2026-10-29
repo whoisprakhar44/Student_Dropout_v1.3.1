@@ -243,19 +243,37 @@ class EmbeddingGenerator:
                 batch_embeddings = [item.embedding for item in response.data]
 
             elif self.provider == "ollama":
-                for text in batch:
-                    payload = {"model": self.model, "prompt": text}
-                    if getattr(self, "options", None):
-                        payload["options"] = self.options
-                    response = requests.post(
-                        self._ollama_url,
-                        json=payload,
-                    )
-                    res_json = response.json()
-                    emb = res_json.get("embedding") or (res_json.get("embeddings", [[]])[0] if res_json.get("embeddings") else None)
-                    if not emb:
-                        raise RuntimeError(f"Ollama embedding request failed ({response.status_code}): {res_json}")
-                    batch_embeddings.append(emb)
+                # Try modern batch /api/embed first for high throughput with num_ctx=8192
+                embed_url = self._ollama_url.replace("/api/embeddings", "/api/embed")
+                batch_payload = {"model": self.model, "input": batch}
+                if getattr(self, "options", None):
+                    batch_payload["options"] = self.options
+
+                try:
+                    resp = requests.post(embed_url, json=batch_payload, timeout=120)
+                    if resp.status_code == 200:
+                        res_json = resp.json()
+                        embs = res_json.get("embeddings")
+                        if embs and len(embs) == len(batch):
+                            batch_embeddings = embs
+                except Exception:
+                    pass
+
+                # Fallback to legacy single-prompt /api/embeddings if /api/embed is unavailable
+                if not batch_embeddings:
+                    for text in batch:
+                        payload = {"model": self.model, "prompt": text}
+                        if getattr(self, "options", None):
+                            payload["options"] = self.options
+                        response = requests.post(
+                            self._ollama_url,
+                            json=payload,
+                        )
+                        res_json = response.json()
+                        emb = res_json.get("embedding") or (res_json.get("embeddings", [[]])[0] if res_json.get("embeddings") else None)
+                        if not emb:
+                            raise RuntimeError(f"Ollama embedding request failed ({response.status_code}): {res_json}")
+                        batch_embeddings.append(emb)
 
             elif self.provider == "sentence_transformers":
                 batch_embeddings = self._client.encode(
