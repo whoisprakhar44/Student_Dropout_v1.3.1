@@ -1,0 +1,47 @@
+database: gswsonline_mdf_schema
+table: gsws_sec_building_lat_longs
+department: gsws
+description: Schema layer table gsws_sec_building_lat_longs under gswsonline_mdf_schema
+  (GSWS).
+source_file: gswsonline_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE gswsonline_mdf_schema.gsws_sec_building_lat_longs (\n    latitude\
+  \ varchar2,\n    inserted_on timestamp(6),\n    inserted_by varchar2,\n    sec_email\
+  \ varchar2,\n    aadhaar number,\n    flag char,\n    longitude varchar2,\n    image\
+  \ varchar2,\n    gsws_code number\n);"
+columns:
+- name: latitude
+  type: VARCHAR2
+  nullable: true
+  description: Latitude attribute.
+- name: inserted_on
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Inserted on attribute.
+- name: inserted_by
+  type: VARCHAR2
+  nullable: true
+  description: Inserted by attribute.
+- name: sec_email
+  type: VARCHAR2
+  nullable: true
+  description: Sec email attribute.
+- name: aadhaar
+  type: NUMBER
+  nullable: true
+  description: Aadhaar attribute.
+- name: flag
+  type: CHAR
+  nullable: true
+  description: Flag attribute.
+- name: longitude
+  type: VARCHAR2
+  nullable: true
+  description: Longitude attribute.
+- name: image
+  type: VARCHAR2
+  nullable: true
+  description: Image attribute.
+- name: gsws_code
+  type: NUMBER
+  nullable: true
+  description: Gsws code attribute.

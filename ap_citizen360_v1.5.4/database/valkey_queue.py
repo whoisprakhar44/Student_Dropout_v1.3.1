@@ -26,6 +26,8 @@ from datetime import datetime
 from typing import Dict, Any, Optional, Callable, Awaitable
 from dotenv import load_dotenv
 
+from my_agent.utils.error_sanitizer import sanitize_user_error
+
 load_dotenv()
 
 logger = logging.getLogger("valkey_queue")
@@ -510,11 +512,15 @@ class ValkeyQueueManager:
             })
 
             # Emit final completed / failed progress event
+            failed_msg = (
+                sanitize_user_error(result_rows[0].get("error"))
+                if has_error else "Query execution failed."
+            )
             await self.emit_progress(
                 job_id,
                 step="completed" if status == JobStatus.COMPLETED else "failed",
                 status=status,
-                message="Query processing finished successfully." if status == JobStatus.COMPLETED else (result_rows[0].get("error") if has_error else "Query execution failed."),
+                message="Query processing finished successfully." if status == JobStatus.COMPLETED else failed_msg,
                 data={
                     "gen_time": round(gen_time, 2),
                     "exec_time": round(exec_time, 2),
@@ -556,6 +562,7 @@ class ValkeyQueueManager:
         except Exception as exc:
             total_time = time.perf_counter() - t_start
             self.total_failed += 1
+            sanitized_err = sanitize_user_error(str(exc))
             self._update_job(job_id, {
                 "status": JobStatus.FAILED,
                 "completed_at": datetime.now().isoformat(),
@@ -563,7 +570,8 @@ class ValkeyQueueManager:
                 "error": str(exc),
                 "result": {
                     "sql": "",
-                    "result": [{"error": str(exc), "status": "failed"}],
+                    "result": [{"error": sanitized_err, "status": "failed"}],
+                    "summary": sanitized_err,
                     "username": job.get("username", "user")
                 }
             })

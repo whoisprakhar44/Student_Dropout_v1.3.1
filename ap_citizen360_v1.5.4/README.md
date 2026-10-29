@@ -77,45 +77,57 @@ The AP Citizen 360 NL2SQL platform is a multi-layered AI system that makes the `
 │  (mcp_rag.py)       │  │  mcp_sql_execution.py  (SQLite)      │
 │                     │  │  mcp_hive_execution.py (Impala)      │
 │  retrive_schema_rag │  │  execute_sql (read-only SELECT)      │
-│  search_documents   │  └──────────────┬──────────────────────┘
+│  retrive_mdf_schema │  └──────────────┬──────────────────────┘
+│  search_documents   │                 │
 │  search_exact_fewshot                 │
 │  get_column_values  │  ┌──────────────▼─────────────┐
 │  get_current_date   │  │   SQLite  /  Impala CDP    │
 └──────────┬──────────┘  │   ap_citizen360 schema     │
            │             └────────────────────────────┘
-┌──────────▼──────────┐  ┌─────────────────────────────┐
-│  Milvus Standalone  │  │   Valkey Cache & Queue       │
-│  schema_store       │  │  Tier-1: Exact match (hash)  │
-│  few_shot_store     │  │  Tier-2: Semantic (Milvus    │
-│  document_store     │  │          cached_queries)     │
-│  cached_queries ◄───┼──┤  Max 300 queries, LRU evict  │
-│                     │  │  FIFO Query Queue + N Worker │
-└─────────────────────┘  └─────────────────────────────┘
+┌──────────▼──────────────────────────┐  ┌─────────────────────────────┐
+│          Milvus Standalone          │  │   Valkey Cache & Queue       │
+│  • schema_chunks (Curated)          │  │  Tier-1: Exact match (hash)  │
+│    - schema_store                   │  │  Tier-2: Semantic (Milvus    │
+│    - few_shot_store                 │  │          cached_queries)     │
+│    - document_store                 │  │  Max 300 queries, LRU evict  │
+│  • mdf_schema_chunks (MDF Layer)    │  │  FIFO Query Queue + N Worker │
+│    - mdf_store (2,123 tables)       │  └─────────────────────────────┘
+│  • cached_queries ◄─────────────────┼──┘
+└─────────────────────────────────────┘
 ```
 
 ---
 
-## Data Model
+## Data Model & Schema Architecture
 
-The AP Citizen 360 curated data warehouse covers **38 tables** across the following domains:
+The platform strictly segregates schema metadata into two isolated layers: **Curated Datamodels** (consumption/gold layer) and **MDF Datamodels** (source-system raw relational layer).
 
-| Domain | Key Tables |
-|---|---|
-| **Citizen Identity** | `dim_person`, `dim_citizen_identifier`, `dim_driving_licence`, `dim_family_member` |
-| **Health** | `dim_health_profile` |
-| **Education** | `dim_student` |
-| **Household** | `dim_household` |
-| **Land & Agriculture** | `dim_land`, `dim_agriculture_profile`, `dim_crop_sale` |
-| **Property & Tax** | `dim_property`, `dim_property_tax` |
-| **Vehicle** | `dim_vehicle`, `dim_vehicle_compliance` |
-| **Social Welfare** | `dim_social_welfare`, `dim_scheme`, `dim_scheme_main_mapping`, `dim_consent` |
-| **Employment & Finance** | `dim_occupation`, `dim_epfo_contribution`, `dim_tax_profile` |
-| **Utilities** | `dim_utility_connection` |
-| **Geography & Admin** | `dim_district`, `dim_mandal`, `dim_village`, `dim_state` |
-| **Departments** | `dim_department`, `dim_department_client` |
-| **Fact Tables** | `fact_benefit_transaction`, `fact_entitlement`, `fact_scheme_disbursement`, `fact_population_hierarchy`, `fact_event_details`, `fact_event_request_registry`, `fact_event_index`, `fact_event_acknowledgement`, `fact_event_status_update` |
+### 1. Curated Datamodels (`schema/curated_datamodels/tables/`)
 
-A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML join metadata (`schema/curated_datamodels/joins/`) drive both RAG retrieval and SQL correctness.
+High-integrity, analytically curated domain tables with join relationships:
+
+| Domain | Directory | Tables | Description |
+|---|---|---|---|
+| **Citizen 360** | `ap_citizen360/` | 38 tables | Core citizen identity (`dim_person`, `dim_student`, `dim_household`), welfare entitlements, land, agriculture, assets, and event registries |
+| **Community 360** | `community360/` | 33 tables | Public infrastructure and facility access (schools, anganwadis, PHCs, FPS ration shops, electricity, water reservoirs) |
+| **SSP Pension** | `pension/` | 5 tables | Monthly additions, deletions, payorder disbursements, and realtime DBT transaction logs |
+
+Curated table schemas are indexed into the Milvus Standalone `schema_chunks` collection (partition `schema_store`).
+
+### 2. MDF Source Datamodels (`schema/mdf_datamodels/tables/`)
+
+Ingested from **`Filtered_Metadata_DOU`** (2,123 tables total), capturing source relational schemas and fine-grained column attributes:
+
+| Department / Entity | Directory | Tables | Key Source Tables |
+|---|---|---|---|
+| **School Education** | `school_education/` | 45 tables | `student_registry_ap`, `ap_school_mst`, `ap_uid_present_otherstates`, `app_txn_student_attendance_details`, `cse_staff_details` |
+| **GSWS** | `gsws/` | 36 tables | `gsws_hh_volunteer_mapping`, `gsws_sec_secretariat_master`, `gsws_demographic_details`, `gsws_hh_sixstep_cal` |
+| **Civil Supplies** | `civil_supplies_pdsrcms/` | 35 tables | `ration_card_member_detail_master`, `gender_type`, `relationship`, `allocation`, `commodity_code` |
+| **Public Health** | `public_health/` | 13 tables | `birth_data_final_upd`, `death_data_final_upd`, `birth_registrations_data_upd`, `death_registrations_data_upd` |
+| **WDCW** | `women_development_and_child_welfare/` | 1,994 tables | Anganwadi centers, nutrition programs, maternal tracking, beneficiary master logs |
+
+* **Collection**: Indexed into dedicated Milvus collection `mdf_schema_chunks` (partition `mdf_store`) with 17 metadata fields preserving source database/schema, target DB, data types, and column counts.
+* **MDF Cross-Querying**: RAG tool `retrive_mdf_schema_rag` supports seamless cross-querying across any/all MDF departments (joining School Education, Health, Civil Supplies, etc.) without mixing or polluting curated domain models.
 
 ---
 
@@ -130,8 +142,9 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 | **MCP Protocol** | MCP 1.29.0 + langchain-mcp-adapters 0.3.1 | Tool transport between agent and execution servers |
 | **Embedding Model** | Ollama `nomic-embed-text` (768-d) | Schema and document vectorization |
 | **Chat Model** | Ollama (configurable — `qwen3.5` / `llama3.2` / others) | SQL generation and answer synthesis |
-| **Vector Store** | Milvus Standalone | Schema, few-shot, and document index |
-| **Schema Retrieval** | `mcp_rag.py` → `retrive_schema_rag` tool | COSINE similarity search over `schema_store` (DDLs + fewshot exemplars) |
+| **Vector Store** | Milvus Standalone (Strictly Standalone) | Multi-collection vector index (no embedded Milvus Lite) |
+| **Curated Schema RAG** | `mcp_rag.py` → `retrive_schema_rag` tool | COSINE similarity search over `schema_chunks` (`schema_store` + `few_shot_store`) |
+| **MDF Schema RAG** | `mcp_rag.py` → `retrive_mdf_schema_rag` tool | Semantic search & cross-department querying over `mdf_schema_chunks` |
 | **Fast-Path Lookup** | `mcp_rag.py` → `search_exact_fewshot` tool | Dedicated golden question search in `few_shot_store` (>= 0.99 match) |
 | **Distinct Values** | `mcp_rag.py` → `get_column_values` tool | Distinct categorical column lookup for precise SQL filtering |
 | **Date Resolution** | `mcp_rag.py` → `get_current_date` tool | Academic and financial year date calculation |
@@ -139,7 +152,7 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 | **SQL Execution (Dev)** | `mcp_sql_execution.py` → SQLite | Read-only, validated SELECT execution |
 | **SQL Execution (Prod)** | `mcp_hive_execution.py` → Impala via Impyla | Kerberos-authenticated Impala/HiveServer2 queries |
 | **Query Cache** | `database/valkey_cache.py` — Valkey + Milvus Standalone | 2-tier cache: Tier-1 exact hash match (Valkey), Tier-2 semantic similarity (Milvus Standalone `cached_queries` collection) |
-| **Unified Pipeline** | `pipeline.py` | Indexes schema YAMLs (`schema_store`) and NL→SQL exemplars (`few_shot_store`) |
+| **Unified Pipeline** | `pipeline.py` | Ingests Curated Schemas, Few-shots, and MDF Schemas (`Filtered_Metadata_DOU`) |
 | **Document Ingester** | `MCP/ingest_documents.py` | Parses PDF/DOCX/TXT into `document_store` (with OCR) |
 | **Speech-to-Text** | `speech_to_text/` — Faster-Whisper | Live WebSocket PCM transcription |
 | **Chart Generation** | `chart_generator.py` — Vega-Lite + vl-convert | LLM-assisted SVG chart rendering |
@@ -150,14 +163,15 @@ A canonical JSON schema (`citizen360_canonical_schema.json`) and curated YAML jo
 
 ## Vector Store Layout
 
-Milvus Standalone collection (`schema_chunks`) with **three named partitions**, plus a **dedicated collection** (`cached_queries`) for semantic query caching:
+The platform uses **Milvus Standalone** running over HTTP (`http://<host>:8000/milvus`). Local embedded Milvus Lite is strictly disallowed.
 
-| Partition / Collection | Contents | `embedding_text` | `raw_ddl` |
+| Collection | Partition | Contents | Schema & Key Fields |
 |---|---|---|---|
-| `schema_store` | One document per YAML table | Schema prose + columns + relationships | DDL string |
-| `few_shot_store` | NL→SQL exemplars from `new_fewshots.jsonl` | Natural-language question | Gold SQL query + tables |
-| `document_store` | Chunked PDF / DOCX / TXT passages | Plain chunk text | Header-prefixed chunk |
-| `cached_queries` *(Milvus Standalone)* | Verified NL→SQL pairs cached at runtime | Original user query | JSON payload (sql, intent, department_scope) |
+| `schema_chunks` | `schema_store` | Curated domain table YAMLs | `id`, `database_name`, `table_name`, `raw_ddl`, `embedding_text`, `entity_name`, `embedding` |
+| `schema_chunks` | `few_shot_store` | NL→SQL exemplars (`new_fewshots.jsonl`) | Question embeddings mapped to verified golden SQL queries |
+| `schema_chunks` | `document_store` | Chunked policy/guideline documents | Passages from PDF, DOCX, TXT guidelines |
+| `mdf_schema_chunks` | `mdf_store` | 2,123 MDF tables (`Filtered_Metadata_DOU`) | 17 fields: `connection_id`, `db_type`, `source_db_name`, `source_schema_name`, `target_db_name`, `target_schema_db`, `dept_name`, `entity_name`, `table_name`, `column_count`, `columns_summary`, `raw_ddl`, `embedding_text`, `source_file`, `schema_layer`, `embedding` |
+| `cached_queries` | `_default` | Verified query cache | Original query embedding mapped to exact verified SQL payload |
 
 ---
 
@@ -192,24 +206,28 @@ uv pip install -r requirements.txt
 # 3. Build empty SQLite schema database (required for SQL syntax verification)
 python create_schema.py
 
-# 4. Ingest all table schemas into Milvus Standalone schema_store (Citizen, Community, Pension)
-#    Recursively scans ./schema/curated_datamodels/tables in one pass
+# 4. Ingest Curated table schemas into Milvus Standalone schema_store (Citizen, Community, Pension)
+#    Recursively scans ./schema/curated_datamodels/tables
 python pipeline.py --config config.yaml
 
-# 5. Ingest all few-shot exemplars into Milvus Standalone few_shot_store (Citizen, Community, Pension)
+# 5. Ingest MDF Source Datamodels (all 2,123 tables) into Milvus Standalone mdf_store
+#    Recursively scans ./schema/mdf_datamodels/tables
+python pipeline.py --config config.yaml --mdf
+
+# 6. Ingest all few-shot exemplars into Milvus Standalone few_shot_store (Citizen, Community, Pension)
 #    Ingests all 390 exemplars in one pass
 python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
 
-# 6. Ingest few-shot suggestions & warm up Valkey cache
+# 7. Ingest few-shot suggestions & warm up Valkey cache
 python ingest_suggestions.py --force --embed-missing
 
-# 7. (Optional) Ingest unstructured documents (PDF, DOCX, TXT)
+# 8. (Optional) Ingest unstructured documents (PDF, DOCX, TXT)
 python MCP/ingest_documents.py
 python MCP/ingest_documents.py --dry_run     # Preview without writing
 python MCP/ingest_documents.py --disable_ocr # Skip OCR for embedded images
 python MCP/ingest_documents.py --doc_dir /path/to/docs
 
-# 8. Start the server
+# 9. Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
@@ -259,16 +277,19 @@ HIVE_MCP_ENABLED=true
 ### First-Time Server Deployment
 
 ```bash
-# 1. Ingest all schemas (Citizen, Community, Pension) in one pass
+# 1. Ingest all curated schemas (Citizen, Community, Pension) from schema/curated_datamodels/tables
 python pipeline.py --config config.yaml
 
-# 2. Ingest all few-shots (Citizen, Community, Pension) in one pass
+# 2. Ingest all MDF source schemas (all 2,123 tables) from schema/mdf_datamodels/tables
+python pipeline.py --config config.yaml --mdf
+
+# 3. Ingest all few-shots (Citizen, Community, Pension) in one pass
 python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
 
-# 3. Ingest few-shot suggestions & warm up Valkey cache
+# 4. Ingest few-shot suggestions & warm up Valkey cache
 python ingest_suggestions.py --force --embed-missing
 
-# 4. Start the server
+# 5. Start the server
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
@@ -305,7 +326,7 @@ FROM ... GROUP BY district_name HAVING AVG(attendance_pct) < 55
 ## Pipeline Configuration (`config.yaml`)
 
 ```yaml
-yaml_dir: ./schema/curated_datamodels/tables   # recursive YAML scan
+yaml_dir: ./schema/curated_datamodels/tables   # recursive YAML scan for curated models
 
 embedding:
   provider: ollama          # openai | sentence_transformers | ollama
@@ -319,10 +340,27 @@ vector_db:
     collection: schema_chunks
     dim: 768
     metric_type: COSINE
+
+mdf_vector_db:
+  collection_name: mdf_schema_chunks
+  partition_name: mdf_store
 ```
 
-Override `yaml_dir` at runtime without editing the config:
+Pipeline CLI options:
 ```bash
+# Ingest curated tables (from schema/curated_datamodels/tables):
+python pipeline.py --config config.yaml
+
+# Ingest MDF source tables (from schema/mdf_datamodels/tables):
+python pipeline.py --config config.yaml --mdf
+
+# Ingest MDF source tables for a specific department (e.g. school_education):
+python pipeline.py --config config.yaml --mdf --department school_education
+
+# Ingest few-shots:
+python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
+
+# Override curated yaml_dir at runtime:
 python pipeline.py --config config.yaml --yaml_dir ./path/to/other/yamls
 ```
 
@@ -503,10 +541,34 @@ It detects added, removed, and type-changed columns, and generates drift reports
 ```
 ap_citizen360_v1.5.4/
 ├── app.py                          # FastAPI application & session management
-├── pipeline.py                     # Schema injection & few-shot indexing pipeline
-├── config.yaml                     # Pipeline configuration
+├── pipeline.py                     # Schema injection & few-shot indexing pipeline (Milvus Standalone)
+├── config.yaml                     # Pipeline configuration (curated & MDF collections)
 ├── requirements.txt                # Python dependencies
 ├── langgraph.json                  # LangGraph Studio configuration
+│
+├── Filtered_Metadata_DOU/          # Raw metadata CSVs across 5 departments (2,123 tables)
+│   ├── civil_supplies_pdsrcms/     # 35 tables (Ration cards, commodities, allocations)
+│   ├── gsws/                       # 36 tables (Secretariats, volunteers, households)
+│   ├── public_health/              # 13 tables (Births, deaths, registrations)
+│   ├── school_education/           # 45 tables (Students, schools, attendance, teachers)
+│   └── women_development_and_child_welfare/ # 1,994 tables (Anganwadi, nutrition, maternal)
+│
+├── schema/
+│   ├── paths.py                    # Path resolution for curated and MDF directories
+│   ├── curated_datamodels/         # Curated consumption layer (Gold analytical marts)
+│   │   ├── database.yaml           # Database-level metadata
+│   │   ├── joins/                  # Cross-table join definitions
+│   │   └── tables/                 # 76 per-table YAML schemas
+│   │       ├── ap_citizen360/      # 38 tables (Curated Citizen 360)
+│   │       ├── community360/       # 33 tables (Curated Community 360)
+│   │       └── pension/            # 5 tables (Curated SSP Pension)
+│   └── mdf_datamodels/             # MDF source relational layer (2,123 tables)
+│       └── tables/                 # Generated per-table YAML schemas with column metadata
+│           ├── civil_supplies_pdsrcms/
+│           ├── gsws/
+│           ├── public_health/
+│           ├── school_education/
+│           └── women_development_and_child_welfare/
 │
 ├── my_agent/                       # LangGraph agent
 │   ├── agent.py                    # Graph definition & compilation
@@ -518,24 +580,22 @@ ap_citizen360_v1.5.4/
 │       └── ollama_check.py         # Ollama model availability check
 │
 ├── MCP/                            # Model Context Protocol servers
-│   ├── mcp_rag.py                  # Schema + document retrieval tools
+│   ├── mcp_rag.py                  # Schema + document + MDF retrieval tools
 │   ├── mcp_sql_execution.py        # SQLite execution server
 │   ├── mcp_hive_execution.py       # Impala/HiveServer2 execution server
 │   ├── hive_executor.py            # Kerberos-authenticated Impala client
 │   ├── hive_startup_check.py       # 7-check Hadoop environment validator
-│   ├── build_milvus_index.py       # Schema → Milvus indexer
-│   ├── ingest_documents.py         # Document → Milvus ingestion
+│   ├── build_milvus_index.py       # Schema → Milvus Standalone indexer
+│   ├── ingest_documents.py         # Document → Milvus Standalone ingestion
 │   ├── hive_config.yaml            # Hive connection & execution config
 │   └── mcp_rag.yaml                # RAG server config
 │
-├── schema/
-│   └── curated_datamodels/
-│       ├── database.yaml           # Database-level metadata
-│       ├── joins/                  # Cross-table join definitions
-│       └── tables/                 # 76 per-table YAML schemas (recursively ingested)
-│           ├── ap_citizen360/      # 38 tables (Curated Citizen 360)
-│           ├── community360/       # 33 tables (Curated Community 360)
-│           └── pension/            # 5 tables (Schema layer: SSP Pension)
+├── database/
+│   ├── valkey_cache.py             # 2-tier Valkey + Milvus Standalone query cache manager
+│   ├── valkey_queue.py             # Valkey FIFO queue + parallel worker pool
+│   ├── suggestions.py              # Suggestion engine using Milvus Standalone few-shots
+│   ├── redis_cache.py              # Legacy rate-limiting cache
+│   └── schema.db                   # SQLite empty schema database (syntax verification)
 │
 ├── speech_to_text/                 # Live transcription service
 │   ├── live.py                     # WebSocket session management
@@ -544,15 +604,11 @@ ap_citizen360_v1.5.4/
 │
 ├── citizen360_canonical_schema.json # Canonical data model (JSON Schema)
 ├── new_fewshots.jsonl              # 390 exemplars across Citizen, Community, & Pension
+├── inspect_distinct_values.py      # Inspect distinct categorical values in curated models
+├── inspect_mdf_distinct_values.py  # Inspect & inject distinct values in MDF models
 ├── schema_drift_tracker.py         # Schema change detection
 ├── create_schema.py                # SQLite schema creation & sample data
-├── documents/                      # Unstructured documents for RAG
-│
-├── database/
-│   ├── valkey_cache.py             # 2-tier Valkey + Milvus Standalone query cache manager
-│   ├── redis_cache.py              # Legacy rate-limiting cache
-│   └── schema.db                   # SQLite schema database
-└──
+└── documents/                      # Unstructured documents for RAG
 ```
 
 ---
@@ -572,8 +628,11 @@ python test_fewshots_impala.py
 # Inspect Impala schema
 python inspect_remote_schema.py
 
-# Inspect distinct column values
+# Inspect distinct column values (Curated models)
 python inspect_distinct_values.py
+
+# Inspect distinct column values (MDF models)
+python inspect_mdf_distinct_values.py
 
 # Check YAML schema validity
 python check_yamls.py
@@ -587,11 +646,13 @@ python schema_drift_tracker.py
 ## Key Design Decisions
 
 - **MCP (Model Context Protocol)** is used as the tool transport layer between the LangGraph agent and execution backends. This keeps SQL execution servers isolated, composable, and swappable — the agent never directly imports database drivers.
+- **Strict Milvus Standalone Network Architecture**: Embedded Milvus Lite (`.db` SQLite-backed storage) is completely eliminated across the entire codebase. All vector search, schema indexing, and semantic query caching strictly connect to network-accessible Milvus Standalone instances over HTTP/HTTPS (`MILVUS_URI`). In offline development, schema tools fall back cleanly to local YAML parsing without spawning local SQLite vector stores.
+- **Strict Schema Layer Isolation & MDF Cross-Querying**: The platform strictly divides schemas into Curated Datamodels (`schema/curated_datamodels/tables/`) and MDF Source Datamodels (`schema/mdf_datamodels/tables/`). Cross-querying is strictly scoped to the MDF layer — the RAG tool `retrive_mdf_schema_rag` can cross-retrieve and reason across any of the 5 raw source departments (School Education, Health, Civil Supplies, GSWS, WDCW) while keeping curated analytical gold models (`schema_chunks`) pristine and unpolluted.
 - **2-Tier Query Cache** (`valkey_cache_check_node`) sits at the very top of the graph — before `intent_node`. Tier-1 is an exact MD5 hash lookup in Valkey (sub-millisecond). Tier-2 is a cosine-similarity search in Milvus Standalone (`cached_queries` collection). On any cache hit, the entire LLM generation, RAG retrieval, and verification pipeline is bypassed. SQL, `intent`, and `department_scope` are restored from cache and routed directly to `execute_sql`.
 - **Intent classification** runs before any tool call, preventing unnecessary schema lookups for greetings, simple follow-ups, or document queries.
 - **Dual backend support** (`HIVE_MCP_ENABLED`) lets the same agent code serve local development (SQLite) and production (Impala) without code changes — only a `.env` flag flip.
 - **Retry-on-error** in `verify_node` surfaces the actual SQL error back to the LLM context, enabling dialect-aware self-correction rather than generic retry.
-- **Milvus partitioning** (schema / few-shot / document) keeps retrieval semantics clean — the RAG tool targets only the relevant partition per query type.
+- **Milvus partitioning** (schema / few-shot / document / mdf) keeps retrieval semantics clean — each RAG tool targets only its designated collection and partition per query type.
 - **Deterministic fast-path** (`deterministic_search_node`) attempts keyword-based schema lookup before invoking the full LLM generation chain, reducing latency for common queries.
 
 ---

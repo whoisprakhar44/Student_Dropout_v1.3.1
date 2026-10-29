@@ -1,0 +1,38 @@
+database: wdcw_mdf_schema
+table: yb_stock_indent_tmp
+department: women_development_and_child_welfare
+description: Schema layer table yb_stock_indent_tmp under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.yb_stock_indent_tmp (\n    utilized float,\n\
+  \    remaining float,\n    commodityname varchar,\n    open_balance float,\n   \
+  \ awccode varchar,\n    total_stock float,\n    receipts decimal\n);"
+columns:
+- name: utilized
+  type: FLOAT
+  nullable: true
+  description: Utilized attribute.
+- name: remaining
+  type: FLOAT
+  nullable: true
+  description: Remaining attribute.
+- name: commodityname
+  type: VARCHAR
+  nullable: true
+  description: Commodityname attribute.
+- name: open_balance
+  type: FLOAT
+  nullable: true
+  description: Open balance attribute.
+- name: awccode
+  type: VARCHAR
+  nullable: true
+  description: Awccode attribute.
+- name: total_stock
+  type: FLOAT
+  nullable: true
+  description: Total stock attribute.
+- name: receipts
+  type: DECIMAL
+  nullable: true
+  description: Receipts attribute.

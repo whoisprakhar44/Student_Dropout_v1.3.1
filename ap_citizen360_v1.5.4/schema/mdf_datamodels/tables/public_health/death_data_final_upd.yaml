@@ -1,96 +1,61 @@
 database: apsrdh_mdf_schema
 table: death_data_final_upd
 department: public_health
-description: Vital statistics civil death registration master repository from the
-  Andhra Pradesh State Resident Data Hub (APSRDH) and Public Health department. One
-  row per registered death event, recording deceased individual details, age at death,
-  legal date of death (legal_dod), place of death (hospital or home), registration
-  unit, surviving spouse UID, parents' UIDs, and residential address hierarchy.
-source_file: apsrdh_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE apsrdh_mdf_schema.death_data_final_upd (
-      deceasedspouseuid number,
-      legal_perm_house_no varchar2,
-      legal_street_name varchar2,
-      legal_perm_cityvillage_name varchar2,
-      gender_id varchar2,
-      legal_reg_no varchar2,
-      legal_death_place varchar2,
-      mother_res_id number,
-      record_id varchar2,
-      spouse_res_id number,
-      legal_reg_unit varchar2,
-      legal_deceased_age varchar2,
-      legal_app_ref_no varchar2,
-      legal_perm_sub_dist_name varchar2,
-      deceased_res_id number,
-      deceasedmotheruid number,
-      date_of_issue varchar2,
-      legal_perm_postoffice varchar2,
-      legal_sub_district varchar2,
-      legal_cityvillage varchar2,
-      legal_hospital_name varchar2,
-      legal_parent_district_name varchar2,
-      legal_perm_sub_district varchar2,
-      mother_name varchar2,
-      created_date timestamp(6),
-      legal_death_hospital_id varchar2,
-      legal_registration_date date,
-      legal_reg_unit_name varchar2,
-      legal_perm_street_name varchar2,
-      deceaseduid number,
-      legal_perm_cityvillage varchar2,
-      legal_dod date,
-      legal_parent_sub_dist_name varchar2,
-      deceasedfatheruid number,
-      legal_house_no varchar2,
-      died_person_name varchar2,
-      legal_postoffice varchar2,
-      legal_perm_district varchar2,
-      legal_perm_district_name varchar2,
-      legal_perm_pincode varchar2,
-      legal_death_place_name varchar2,
-      legal_district varchar2,
-      legal_death_cityvillage varchar2,
-      father_name varchar2,
-      legal_parent_cityvillage_name varchar2,
-      father_res_id number,
-      gender_value varchar2
-  )
+description: Schema layer table death_data_final_upd under apsrdh_mdf_schema (Health,
+  Medical & Family Welfare).
+source_file: apsrdh_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE apsrdh_mdf_schema.death_data_final_upd (\n    deceasedspouseuid\
+  \ number,\n    legal_perm_house_no varchar2,\n    legal_street_name varchar2,\n\
+  \    legal_perm_cityvillage_name varchar2,\n    gender_id varchar2,\n    legal_reg_no\
+  \ varchar2,\n    legal_death_place varchar2,\n    mother_res_id number,\n    record_id\
+  \ varchar2,\n    spouse_res_id number,\n    legal_reg_unit varchar2,\n    legal_deceased_age\
+  \ varchar2,\n    legal_app_ref_no varchar2,\n    legal_perm_sub_dist_name varchar2,\n\
+  \    deceased_res_id number,\n    deceasedmotheruid number,\n    date_of_issue varchar2,\n\
+  \    legal_perm_postoffice varchar2,\n    legal_sub_district varchar2,\n    legal_cityvillage\
+  \ varchar2,\n    legal_hospital_name varchar2,\n    legal_parent_district_name varchar2,\n\
+  \    legal_perm_sub_district varchar2,\n    mother_name varchar2,\n    created_date\
+  \ timestamp(6),\n    legal_death_hospital_id varchar2,\n    legal_registration_date\
+  \ date,\n    legal_reg_unit_name varchar2,\n    legal_perm_street_name varchar2,\n\
+  \    deceaseduid number,\n    legal_perm_cityvillage varchar2,\n    legal_dod date,\n\
+  \    legal_parent_sub_dist_name varchar2,\n    deceasedfatheruid number,\n    legal_house_no\
+  \ varchar2,\n    died_person_name varchar2,\n    legal_postoffice varchar2,\n  \
+  \  legal_perm_district varchar2,\n    legal_perm_district_name varchar2,\n    legal_perm_pincode\
+  \ varchar2,\n    legal_death_place_name varchar2,\n    legal_district varchar2,\n\
+  \    legal_death_cityvillage varchar2,\n    father_name varchar2,\n    legal_parent_cityvillage_name\
+  \ varchar2,\n    father_res_id number,\n    gender_value varchar2\n);"
 columns:
 - name: deceasedspouseuid
-  type: BIGINT
+  type: NUMBER
   nullable: true
-  description: Aadhaar / UID number of the surviving spouse.
+  description: Deceasedspouseuid attribute.
 - name: legal_perm_house_no
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: House / door number of permanent residence.
+  description: Legal perm house no attribute.
 - name: legal_street_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Street address or residential location.
+  description: Legal street name attribute.
 - name: legal_perm_cityvillage_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Permanent residential village / ward / city of the deceased.
+  description: Legal perm cityvillage name attribute.
 - name: gender_id
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: 'Gender classification identifier. [Value Examples: ''1'', ''2'', ''3'']'
+  description: Gender id attribute.
   distinct:
   - '1'
   - '2'
   - '3'
 - name: legal_reg_no
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Official civil death registration certificate number.
+  description: Legal reg no attribute.
 - name: legal_death_place
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: 'Place of death category (Hospital, Home, etc.). [Value Examples: ''Hospital'',
-    ''Home'', ''Transit'', ''Other'', ''Institution'']'
+  description: Legal death place attribute.
   distinct:
   - Hospital
   - Home
@@ -98,67 +63,65 @@ columns:
   - Other
   - Institution
 - name: mother_res_id
-  type: INT
+  type: NUMBER
   nullable: true
   description: Mother res id attribute.
 - name: record_id
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Record id attribute.
 - name: spouse_res_id
-  type: INT
+  type: NUMBER
   nullable: true
   description: Spouse res id attribute.
 - name: legal_reg_unit
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Civil registration unit code or legal registration certificate number.
+  description: Legal reg unit attribute.
 - name: legal_deceased_age
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Age of deceased individual at time of death.
+  description: Legal deceased age attribute.
 - name: legal_app_ref_no
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Legal app ref no attribute.
 - name: legal_perm_sub_dist_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Permanent residential mandal / sub-district of the deceased.
+  description: Legal perm sub dist name attribute.
 - name: deceased_res_id
-  type: INT
+  type: NUMBER
   nullable: true
   description: Deceased res id attribute.
 - name: deceasedmotheruid
-  type: BIGINT
+  type: NUMBER
   nullable: true
-  description: Aadhaar / UID number of deceased person's mother.
+  description: Deceasedmotheruid attribute.
 - name: date_of_issue
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Date of issue attribute.
 - name: legal_perm_postoffice
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Legal perm postoffice attribute.
 - name: legal_sub_district
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: District name or administrative district code.
+  description: Legal sub district attribute.
 - name: legal_cityvillage
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Village or ward/city name.
+  description: Legal cityvillage attribute.
 - name: legal_hospital_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Name of medical hospital or facility where death occurred.
+  description: Legal hospital name attribute.
 - name: legal_parent_district_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: 'District name or administrative district code. [Value Examples: ''CHITTOOR'',
-    ''SRIKAKULAM'', ''SRI POTTI SRIRAMULU NELLORE'', ''VIZIANAGARAM'', ''PALNADU'',
-    ''TIRUPATI'']'
+  description: Legal parent district name attribute.
   distinct: &id001
   - CHITTOOR
   - SRIKAKULAM
@@ -187,109 +150,106 @@ columns:
   - PARVATHIPURAM MANYAM
   - ALLURI SITHARAMA RAJU
 - name: legal_perm_sub_district
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: District name or administrative district code.
+  description: Legal perm sub district attribute.
 - name: mother_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Name of the individual or entity (mother_name).
+  description: Mother name attribute.
 - name: created_date
-  type: TIMESTAMP
+  type: TIMESTAMP(6)
   nullable: true
-  description: Record creation timestamp.
+  description: Created date attribute.
 - name: legal_death_hospital_id
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Hospital or institutional facility identifier or name.
+  description: Legal death hospital id attribute.
 - name: legal_registration_date
   type: DATE
   nullable: true
-  description: Official civil registration date of the death event.
+  description: Legal registration date attribute.
 - name: legal_reg_unit_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Civil registration unit office name registering the death.
+  description: Legal reg unit name attribute.
 - name: legal_perm_street_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Street address or residential location.
+  description: Legal perm street name attribute.
 - name: deceaseduid
-  type: BIGINT
+  type: NUMBER
   nullable: true
-  description: Aadhaar / UID number of the deceased person.
+  description: Deceaseduid attribute.
 - name: legal_perm_cityvillage
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Village or ward/city name.
+  description: Legal perm cityvillage attribute.
 - name: legal_dod
   type: DATE
   nullable: true
-  description: Official legal date of death (YYYY-MM-DD).
+  description: Legal dod attribute.
 - name: legal_parent_sub_dist_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Name of the individual or entity (legal_parent_sub_dist_name).
+  description: Legal parent sub dist name attribute.
 - name: deceasedfatheruid
-  type: BIGINT
+  type: NUMBER
   nullable: true
-  description: Aadhaar / UID number of deceased person's father.
+  description: Deceasedfatheruid attribute.
 - name: legal_house_no
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Door / house number of the residence.
+  description: Legal house no attribute.
 - name: died_person_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Full legal name of the deceased individual.
+  description: Died person name attribute.
 - name: legal_postoffice
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Legal postoffice attribute.
 - name: legal_perm_district
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: District name or administrative district code.
+  description: Legal perm district attribute.
 - name: legal_perm_district_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: 'Permanent residential district of the deceased. [Value Examples: ''CHITTOOR'',
-    ''SRIKAKULAM'', ''SRI POTTI SRIRAMULU NELLORE'', ''VIZIANAGARAM'', ''PALNADU'',
-    ''TIRUPATI'']'
+  description: Legal perm district name attribute.
   distinct: *id001
 - name: legal_perm_pincode
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Postal PIN code of permanent residence.
+  description: Legal perm pincode attribute.
 - name: legal_death_place_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Name of the individual or entity (legal_death_place_name).
+  description: Legal death place name attribute.
 - name: legal_district
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: District name or administrative district code.
+  description: Legal district attribute.
 - name: legal_death_cityvillage
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Village or ward/city name.
+  description: Legal death cityvillage attribute.
 - name: father_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Name of the individual or entity (father_name).
+  description: Father name attribute.
 - name: legal_parent_cityvillage_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Village or ward/city name.
+  description: Legal parent cityvillage name attribute.
 - name: father_res_id
-  type: INT
+  type: NUMBER
   nullable: true
   description: Father res id attribute.
 - name: gender_value
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: 'Gender classification text (Male / Female / Transgender). [Value Examples:
-    ''Male'', ''Female'', ''Transgender'']'
+  description: Gender value attribute.
   distinct:
   - Male
   - Female

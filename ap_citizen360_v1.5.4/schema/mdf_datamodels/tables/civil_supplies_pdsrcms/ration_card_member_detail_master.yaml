@@ -1,83 +1,52 @@
 database: cs_public_mdf_schema
 table: ration_card_member_detail_master
 department: civil_supplies_pdsrcms
-description: Master roster of family members and individual beneficiaries mapped to
-  Public Distribution System (PDS) ration cards (Rice cards, White cards) under the
-  Civil Supplies department (PDSRCMS). One row per family member, capturing ration
-  card number, member name, relationship to head of household, gender, age, Aadhaar
-  seeding status, and entitlement details.
-source_file: cs_public_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE cs_public_mdf_schema.ration_card_member_detail_master (
-      branch_code character varying,
-      member_age smallint,
-      annual_income integer,
-      rice_card_no character varying,
-      eid_uid_name character varying,
-      active smallint,
-      mapping_id bigint,
-      bank_code character varying,
-      mother_name_en character varying,
-      nationality character varying,
-      member_id character varying,
-      member_name_ll character varying,
-      mother_name_ll character varying,
-      uid_no text,
-      hyd_mem_reason character varying,
-      cidr_reason character varying,
-      fp_matching_weiver smallint,
-      mobile_no character varying,
-      ration_card_id integer,
-      serv_application_id character varying,
-      member_dob date,
-      spouse_ll character varying,
-      father_name_ll character varying,
-      epic_no character varying,
-      occupation_code integer,
-      is_verified boolean,
-      rice_card_member_id character varying,
-      account_number character varying,
-      mtemp character varying,
-      district_code double precision,
-      member_name_en character varying,
-      dob_age_flag smallint,
-      father_name_en character varying,
-      nfsa_rs_code numeric,
-      authorized smallint,
-      relationship_rs_code numeric,
-      spouse_en character varying,
-      gender_type_gt_type_id smallint,
-      individual_photo oid,
-      nfsa_rs character varying,
-      seeding_date date,
-      status character varying
-  )
+description: Schema layer table ration_card_member_detail_master under cs_public_mdf_schema
+  (Consumer Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.ration_card_member_detail_master (\n \
+  \   branch_code character varying,\n    member_age smallint,\n    annual_income\
+  \ integer,\n    rice_card_no character varying,\n    eid_uid_name character varying,\n\
+  \    active smallint,\n    mapping_id bigint,\n    bank_code character varying,\n\
+  \    mother_name_en character varying,\n    nationality character varying,\n   \
+  \ member_id character varying,\n    member_name_ll character varying,\n    mother_name_ll\
+  \ character varying,\n    uid_no text,\n    hyd_mem_reason character varying,\n\
+  \    cidr_reason character varying,\n    fp_matching_weiver smallint,\n    mobile_no\
+  \ character varying,\n    ration_card_id integer,\n    serv_application_id character\
+  \ varying,\n    member_dob date,\n    spouse_ll character varying,\n    father_name_ll\
+  \ character varying,\n    epic_no character varying,\n    occupation_code integer,\n\
+  \    is_verified boolean,\n    rice_card_member_id character varying,\n    account_number\
+  \ character varying,\n    mtemp character varying,\n    district_code double precision,\n\
+  \    member_name_en character varying,\n    dob_age_flag smallint,\n    father_name_en\
+  \ character varying,\n    nfsa_rs_code numeric,\n    authorized smallint,\n    relationship_rs_code\
+  \ numeric,\n    spouse_en character varying,\n    gender_type_gt_type_id smallint,\n\
+  \    individual_photo oid,\n    nfsa_rs character varying,\n    seeding_date date,\n\
+  \    status character varying\n);"
 columns:
 - name: branch_code
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Branch code attribute.
 - name: member_age
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: Age of the family member in years.
+  description: Member age attribute.
 - name: annual_income
-  type: INT
+  type: INTEGER
   nullable: true
-  description: Declared annual household income in INR.
+  description: Annual income attribute.
 - name: rice_card_no
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Unique PDS rice card / ration card number of the household.
+  description: Rice card no attribute.
 - name: eid_uid_name
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Unique Aadhaar / UID identity number.
+  description: Eid uid name attribute.
 - name: active
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Active status flag / enrollment status code. [Value Examples: ''1'',
-    ''0'']'
+  description: Active attribute.
   distinct:
   - 1
   - 0
@@ -86,107 +55,105 @@ columns:
   nullable: true
   description: Mapping id attribute.
 - name: bank_code
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Bank code attribute.
 - name: mother_name_en
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Name of the individual or entity (mother_name_en).
+  description: Mother name en attribute.
 - name: nationality
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: 'Nationality attribute. [Value Examples: ''INDIAN'', ''Indian'']'
+  description: Nationality attribute.
   distinct:
   - INDIAN
   - Indian
 - name: member_id
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Member id attribute.
 - name: member_name_ll
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Full name of the member in local language (Telugu).
+  description: Member name ll attribute.
 - name: mother_name_ll
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Name of the individual or entity (mother_name_ll).
+  description: Mother name ll attribute.
 - name: uid_no
-  type: STRING
+  type: TEXT
   nullable: true
-  description: Aadhaar identity number of the ration card member.
+  description: Uid no attribute.
 - name: hyd_mem_reason
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Hyd mem reason attribute.
 - name: cidr_reason
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Cidr reason attribute.
 - name: fp_matching_weiver
-  type: INT
+  type: SMALLINT
   nullable: true
   description: Fp matching weiver attribute.
 - name: mobile_no
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Contact mobile / telephone number.
+  description: Mobile no attribute.
 - name: ration_card_id
-  type: INT
+  type: INTEGER
   nullable: true
-  description: PDS ration card / rice card number.
+  description: Ration card id attribute.
 - name: serv_application_id
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Serv application id attribute.
 - name: member_dob
   type: DATE
   nullable: true
-  description: Date of birth of the family member.
+  description: Member dob attribute.
 - name: spouse_ll
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Spouse ll attribute.
 - name: father_name_ll
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Name of the individual or entity (father_name_ll).
+  description: Father name ll attribute.
 - name: epic_no
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Epic no attribute.
 - name: occupation_code
-  type: INT
+  type: INTEGER
   nullable: true
-  description: Occupation category classification code.
+  description: Occupation code attribute.
 - name: is_verified
   type: BOOLEAN
   nullable: true
-  description: 'e-KYC biometric authentication verification status. [Value Examples:
-    ''Y'', ''N'', ''True'', ''False'']'
+  description: Is verified attribute.
   distinct:
   - Y
   - N
   - 'True'
   - 'False'
 - name: rice_card_member_id
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Unique member identifier within the rice card.
+  description: Rice card member id attribute.
 - name: account_number
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Account number attribute.
 - name: mtemp
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Mtemp attribute.
 - name: district_code
-  type: DOUBLE
+  type: DOUBLE PRECISION
   nullable: true
-  description: 'District name or administrative district code. [Value Examples: ''502'',
-    ''503'', ''504'', ''505'', ''506'', ''507'']'
+  description: District code attribute.
   distinct:
   - '502'
   - '503'
@@ -215,39 +182,37 @@ columns:
   - '526'
   - '527'
 - name: member_name_en
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Full name of the ration card member in English.
+  description: Member name en attribute.
 - name: dob_age_flag
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Date of birth (YYYY-MM-DD). [Value Examples: ''D'', ''A'', ''Y'',
-    ''N'']'
+  description: Dob age flag attribute.
   distinct:
   - D
   - A
   - Y
   - N
 - name: father_name_en
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Name of the individual or entity (father_name_en).
+  description: Father name en attribute.
 - name: nfsa_rs_code
-  type: DOUBLE
+  type: NUMERIC
   nullable: true
   description: Nfsa rs code attribute.
 - name: authorized
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Authorized attribute. [Value Examples: ''1'', ''0'']'
+  description: Authorized attribute.
   distinct:
   - 1
   - 0
 - name: relationship_rs_code
-  type: DOUBLE
+  type: NUMERIC
   nullable: true
-  description: 'Relationship code to the head of household. [Value Examples: ''1'',
-    ''2'', ''3'', ''4'', ''5'', ''6'']'
+  description: Relationship rs code attribute.
   distinct:
   - 1
   - 2
@@ -260,26 +225,25 @@ columns:
   - 9
   - 10
 - name: spouse_en
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
   description: Spouse en attribute.
 - name: gender_type_gt_type_id
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Gender classification identifier. [Value Examples: ''1'', ''2'', ''3'']'
+  description: Gender type gt type id attribute.
   distinct:
   - 1
   - 2
   - 3
 - name: individual_photo
-  type: BIGINT
+  type: OID
   nullable: true
   description: Individual photo attribute.
 - name: nfsa_rs
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: 'National Food Security Act (NFSA) beneficiary entitlement status.
-    [Value Examples: ''NFSA'', ''NON-NFSA'']'
+  description: Nfsa rs attribute.
   distinct:
   - NFSA
   - NON-NFSA
@@ -288,10 +252,9 @@ columns:
   nullable: true
   description: Seeding date attribute.
 - name: status
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: 'Active enrollment status of member in ration card. [Value Examples:
-    ''A'', ''I'', ''Active'', ''Inactive'']'
+  description: Status attribute.
   distinct:
   - A
   - I

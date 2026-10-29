@@ -1,60 +1,28 @@
 database: gswsonline_mdf_schema
 table: gsws_hh_volunteer_mapping
 department: gsws
-description: Grama/Ward Sachivalayam (GSWS) household-to-volunteer operational mapping
-  table. Maps citizen households (household_id / hh_id) to assigned village/ward volunteers,
-  cluster IDs, and secretariat codes for grassroots welfare delivery and governance.
-source_file: gswsonline_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE gswsonline_mdf_schema.gsws_hh_volunteer_mapping (
-      relation_withhof number,
-      citizen_name varchar2,
-      updated_on timestamp(6),
-      father_aadhaar varchar2,
-      updated_by varchar2,
-      house_image_path varchar2,
-      resident_id number,
-      mandal_code number,
-      care_of_telugu nvarchar2,
-      gender varchar2,
-      is_married number,
-      new_hh_id number,
-      inserted_on timestamp(6),
-      mother_aadhaar varchar2,
-      hh_update_status number,
-      temp_id varchar2,
-      unique_id varchar2,
-      cluster_name varchar2,
-      dob_dt date,
-      gsws_code number,
-      status number,
-      mobile_number number,
-      is_memberdeleted number,
-      is_living_withfamily number,
-      uid_num number,
-      new_mobilenumber number,
-      careof nvarchar2,
-      is_disabled number,
-      citizen_name_telugu nvarchar2,
-      cluster_id number,
-      spouse_aadhaar varchar2,
-      inserted_by varchar2,
-      permanent_gsws_code number,
-      remarks varchar2,
-      district_code number,
-      door_no varchar2,
-      household_id varchar2,
-      hh_id varchar2,
-      is_memberadded number,
-      is_hofamily number,
-      permanent_cluster_id number
-  )
+description: Schema layer table gsws_hh_volunteer_mapping under gswsonline_mdf_schema
+  (GSWS).
+source_file: gswsonline_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE gswsonline_mdf_schema.gsws_hh_volunteer_mapping (\n    relation_withhof\
+  \ number,\n    citizen_name varchar2,\n    updated_on timestamp(6),\n    father_aadhaar\
+  \ varchar2,\n    updated_by varchar2,\n    house_image_path varchar2,\n    resident_id\
+  \ number,\n    mandal_code number,\n    care_of_telugu nvarchar2,\n    gender varchar2,\n\
+  \    is_married number,\n    new_hh_id number,\n    inserted_on timestamp(6),\n\
+  \    mother_aadhaar varchar2,\n    hh_update_status number,\n    temp_id varchar2,\n\
+  \    unique_id varchar2,\n    cluster_name varchar2,\n    dob_dt date,\n    gsws_code\
+  \ number,\n    status number,\n    mobile_number number,\n    is_memberdeleted number,\n\
+  \    is_living_withfamily number,\n    uid_num number,\n    new_mobilenumber number,\n\
+  \    careof nvarchar2,\n    is_disabled number,\n    citizen_name_telugu nvarchar2,\n\
+  \    cluster_id number,\n    spouse_aadhaar varchar2,\n    inserted_by varchar2,\n\
+  \    permanent_gsws_code number,\n    remarks varchar2,\n    district_code number,\n\
+  \    door_no varchar2,\n    household_id varchar2,\n    hh_id varchar2,\n    is_memberadded\
+  \ number,\n    is_hofamily number,\n    permanent_cluster_id number\n);"
 columns:
 - name: relation_withhof
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Relation withhof attribute. [Value Examples: ''Self'', ''Head of Family'',
-    ''Spouse'', ''Wife'', ''Husband'', ''Son'']'
+  description: Relation withhof attribute.
   distinct:
   - Self
   - Head of Family
@@ -70,42 +38,41 @@ columns:
   - Grandson
   - Granddaughter
 - name: citizen_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Full name of the citizen in English.
+  description: Citizen name attribute.
 - name: updated_on
-  type: TIMESTAMP
+  type: TIMESTAMP(6)
   nullable: true
-  description: Record last modification timestamp.
+  description: Updated on attribute.
 - name: father_aadhaar
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Aadhaar / UID number of the father.
+  description: Father aadhaar attribute.
 - name: updated_by
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Record last modification timestamp.
+  description: Updated by attribute.
 - name: house_image_path
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: House image path attribute.
 - name: resident_id
-  type: INT
+  type: NUMBER
   nullable: true
   description: Resident id attribute.
 - name: mandal_code
-  type: INT
+  type: NUMBER
   nullable: true
-  description: Mandal (sub-district) name or administrative code.
+  description: Mandal code attribute.
 - name: care_of_telugu
-  type: STRING
+  type: NVARCHAR2
   nullable: true
   description: Care of telugu attribute.
 - name: gender
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: 'Gender classification identifier. [Value Examples: ''Male'', ''Female'',
-    ''Transgender'', ''M'', ''F'']'
+  description: Gender attribute.
   distinct:
   - Male
   - Female
@@ -113,123 +80,120 @@ columns:
   - M
   - F
 - name: is_married
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Is married attribute. [Value Examples: ''1'', ''0'']'
+  description: Is married attribute.
   distinct:
   - 1
   - 0
 - name: new_hh_id
-  type: INT
+  type: NUMBER
   nullable: true
   description: New hh id attribute.
 - name: inserted_on
-  type: TIMESTAMP
+  type: TIMESTAMP(6)
   nullable: true
-  description: Record creation timestamp.
+  description: Inserted on attribute.
 - name: mother_aadhaar
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Aadhaar / UID number of the mother.
+  description: Mother aadhaar attribute.
 - name: hh_update_status
-  type: INT
+  type: NUMBER
   nullable: true
   description: Hh update status attribute.
 - name: temp_id
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Temp id attribute.
 - name: unique_id
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Unique id attribute.
 - name: cluster_name
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Volunteer cluster name mapped to this household.
+  description: Cluster name attribute.
 - name: dob_dt
   type: DATE
   nullable: true
-  description: Date of birth (YYYY-MM-DD).
+  description: Dob dt attribute.
 - name: gsws_code
-  type: INT
+  type: NUMBER
   nullable: true
-  description: Village/Ward Secretariat (GSWS) code servicing the household.
+  description: Gsws code attribute.
 - name: status
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Active status flag / enrollment status code. [Value Examples: ''1'',
-    ''0'']'
+  description: Status attribute.
   distinct:
   - 1
   - 0
 - name: mobile_number
-  type: BIGINT
+  type: NUMBER
   nullable: true
-  description: Registered mobile telephone number.
+  description: Mobile number attribute.
 - name: is_memberdeleted
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Is memberdeleted attribute. [Value Examples: ''1'', ''0'']'
+  description: Is memberdeleted attribute.
   distinct:
   - 1
   - 0
 - name: is_living_withfamily
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Is living withfamily attribute. [Value Examples: ''1'', ''0'']'
+  description: Is living withfamily attribute.
   distinct:
   - 1
   - 0
 - name: uid_num
-  type: BIGINT
+  type: NUMBER
   nullable: true
-  description: Citizen Aadhaar / resident ID number.
+  description: Uid num attribute.
 - name: new_mobilenumber
-  type: BIGINT
+  type: NUMBER
   nullable: true
-  description: Contact mobile / telephone number.
+  description: New mobilenumber attribute.
 - name: careof
-  type: STRING
+  type: NVARCHAR2
   nullable: true
   description: Careof attribute.
 - name: is_disabled
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Children With Special Needs (CWSN) / disability indicator. [Value
-    Examples: ''1'', ''0'']'
+  description: Is disabled attribute.
   distinct:
   - 1
   - 0
 - name: citizen_name_telugu
-  type: STRING
+  type: NVARCHAR2
   nullable: true
-  description: Full name of the citizen in Telugu script.
+  description: Citizen name telugu attribute.
 - name: cluster_id
-  type: INT
+  type: NUMBER
   nullable: true
-  description: Volunteer cluster identifier mapped to this household.
+  description: Cluster id attribute.
 - name: spouse_aadhaar
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Aadhaar / UID number of the spouse.
+  description: Spouse aadhaar attribute.
 - name: inserted_by
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Record creation timestamp.
+  description: Inserted by attribute.
 - name: permanent_gsws_code
-  type: INT
+  type: NUMBER
   nullable: true
-  description: Village/Ward Secretariat (Grama/Ward Sachivalayam) identifier or name.
+  description: Permanent gsws code attribute.
 - name: remarks
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Remarks attribute.
 - name: district_code
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'District name or administrative district code. [Value Examples: ''502'',
-    ''503'', ''504'', ''505'', ''506'', ''507'']'
+  description: District code attribute.
   distinct:
   - '502'
   - '503'
@@ -258,33 +222,32 @@ columns:
   - '526'
   - '527'
 - name: door_no
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Residential house / door number.
+  description: Door no attribute.
 - name: household_id
-  type: STRING
+  type: VARCHAR2
   nullable: true
-  description: Unique citizen household identifier (GSWS household ID).
+  description: Household id attribute.
 - name: hh_id
-  type: STRING
+  type: VARCHAR2
   nullable: true
   description: Hh id attribute.
 - name: is_memberadded
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Is memberadded attribute. [Value Examples: ''1'', ''0'']'
+  description: Is memberadded attribute.
   distinct:
   - 1
   - 0
 - name: is_hofamily
-  type: INT
+  type: NUMBER
   nullable: true
-  description: 'Flag indicating if citizen is Head of Family (1=Yes, 0=No). [Value
-    Examples: ''1'', ''0'']'
+  description: Is hofamily attribute.
   distinct:
   - 1
   - 0
 - name: permanent_cluster_id
-  type: INT
+  type: NUMBER
   nullable: true
-  description: Volunteer cluster identifier within the secretariat.
+  description: Permanent cluster id attribute.

@@ -1,0 +1,209 @@
+database: sims_schattd_mdf_schema
+table: sims_class_wise_subject_master
+department: school_education
+description: Schema layer table sims_class_wise_subject_master under sims_schattd_mdf_schema
+  (Human Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.sims_class_wise_subject_master (\n\
+  \    paper varchar,\n    modified_dt datetime,\n    question_id int,\n    class\
+  \ int,\n    created_dt datetime,\n    is_active varchar,\n    subject varchar,\n\
+  \    question_name varchar,\n    language_id int,\n    subject_code varchar,\n \
+  \   group_type varchar,\n    subject_code_sa int\n);"
+columns:
+- name: paper
+  type: VARCHAR
+  nullable: true
+  description: 'Paper attribute. [Value Examples: ''Paper-2'', ''Paper-1'']'
+  distinct:
+  - Paper-2
+  - Paper-1
+  - ''
+- name: modified_dt
+  type: DATETIME
+  nullable: true
+  description: Modified dt attribute.
+- name: question_id
+  type: INT
+  nullable: true
+  description: 'Question id attribute. [Value Examples: ''6'', ''1'', ''5'', ''8'',
+    ''3'', ''2'']'
+  distinct:
+  - 6
+  - 1
+  - 5
+  - 8
+  - 3
+  - 2
+  - 7
+  - 10
+  - 9
+  - 4
+- name: class
+  type: INT
+  nullable: true
+  description: Class attribute.
+  distinct: []
+- name: created_dt
+  type: DATETIME
+  nullable: true
+  description: Created dt attribute.
+- name: is_active
+  type: VARCHAR
+  nullable: true
+  description: 'Is active attribute. [Value Examples: ''YES'', ''NO'']'
+  distinct:
+  - 'YES'
+  - 'NO'
+- name: subject
+  type: VARCHAR
+  nullable: true
+  description: 'Subject attribute. [Value Examples: ''N/A'', ''Telugu'', ''Hindi'',
+    ''Urdu'', ''Arabic'', ''Sanskrit'']'
+  distinct:
+  - N/A
+  - Telugu
+  - Hindi
+  - Urdu
+  - Arabic
+  - Sanskrit
+  - Persia
+  - Tamil
+  - Odia
+  - English
+  - Kannada
+  - Mathematics
+  - Composite Telugu
+  - Composite Urdu(Hindi)
+  - Composite Urdu(Arabic)
+  - Composite Telugu(Sanskrit)
+  - Special English
+  - Composite Urdu
+  - Social Studies
+  - Composite Urdu(Persian)
+  - Biological Science
+  - EVS
+  - Physical Science
+  - General Science
+- name: question_name
+  type: VARCHAR
+  nullable: true
+  description: 'Question name attribute. [Value Examples: ''Please Select Language
+    - I in Group -A'', ''Please Select Language - I'', ''Group Subjects'', ''Please
+    Select Language - I in Group-B Paper-2'', ''Please Select Language - II'', ''Please
+    Select Language - III'']'
+  distinct:
+  - Please Select Language - I in Group -A
+  - Please Select Language - I
+  - Group Subjects
+  - Please Select Language - I in Group-B Paper-2
+  - Please Select Language - II
+  - Please Select Language - III
+  - Please Select Language - I in Group-B Paper-1
+  - Please Select Language - IV Paper-1
+  - Please Select Language - IV Paper-2
+  - Please Select Language - IV
+- name: language_id
+  type: INT
+  nullable: true
+  description: 'Language id attribute. [Value Examples: ''1'', ''4'', ''3'', ''2'']'
+  distinct:
+  - 1
+  - 4
+  - 3
+  - 2
+- name: subject_code
+  type: VARCHAR
+  nullable: true
+  description: 'Subject code attribute. [Value Examples: ''13'', ''2'', ''4'', ''3'',
+    ''24'', ''14'']'
+  distinct:
+  - 13
+  - 2
+  - 4
+  - 3
+  - 24
+  - 14
+  - 1
+  - 12
+  - 21
+  - 6
+  - 15
+  - 8
+  - 70
+  - 68
+  - 11
+  - 19
+  - 28
+  - 57
+  - 67
+  - 5
+  - 10
+  - 20
+  - 65
+  - 61
+  - 27
+  - 69
+  - 36
+  - 59
+  - 34
+  - 35
+  - 30
+  - 26
+  - 58
+  - 37
+  - 60
+  - 33
+  - 66
+  - 29
+  - 64
+  - 25
+  - 63
+  - 62
+- name: group_type
+  type: VARCHAR
+  nullable: true
+  description: 'Group type attribute. [Value Examples: ''Group - A'', ''Group - B'']'
+  distinct:
+  - Group - A
+  - Group - B
+- name: subject_code_sa
+  type: INT
+  nullable: true
+  description: 'Subject code sa attribute. [Value Examples: ''4'', ''3'', ''24'',
+    ''2'', ''1'', ''14'']'
+  distinct:
+  - 4
+  - 3
+  - 24
+  - 2
+  - 1
+  - 14
+  - 13
+  - 11
+  - 5
+  - 15
+  - 21
+  - 20
+  - 28
+  - 10
+  - 19
+  - 8
+  - 57
+  - 6
+  - 12
+  - 59
+  - 33
+  - 60
+  - 34
+  - 30
+  - 27
+  - 36
+  - 26
+  - 61
+  - 37
+  - 35
+  - 29
+  - 64
+  - 62
+  - 25
+  - 63

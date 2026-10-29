@@ -1,57 +1,46 @@
 database: wdcw_mdf_schema
 table: sp_mandal_master
 department: women_development_and_child_welfare
-description: Administrative master reference table of Mandals (tehsils/sub-districts)
-  configured within the Women Development and Child Welfare (WDCW) and ICDS management
-  systems. Links mandal codes to corresponding district codes and administrative units.
-source_file: wdcw_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE wdcw_mdf_schema.sp_mandal_master (
-      mandal_name_telugu nvarchar,
-      mandal_code varchar,
-      mandal_type varchar,
-      is_active varchar,
-      mandal_name varchar,
-      district_code varchar,
-      state_code varchar,
-      mandal_type1 varchar
-  )
+description: Schema layer table sp_mandal_master under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.sp_mandal_master (\n    mandal_name_telugu\
+  \ nvarchar,\n    mandal_code varchar,\n    mandal_type varchar,\n    is_active varchar,\n\
+  \    mandal_name varchar,\n    district_code varchar,\n    state_code varchar,\n\
+  \    mandal_type1 varchar\n);"
 columns:
 - name: mandal_name_telugu
-  type: STRING
+  type: NVARCHAR
   nullable: true
-  description: Mandal (sub-district) name or administrative code.
+  description: Mandal name telugu attribute.
 - name: mandal_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Mandal (sub-district) name or administrative code.
+  description: Mandal code attribute.
 - name: mandal_type
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Mandal (sub-district) name or administrative code. [Value Examples:
-    ''Rural'', ''Urban'']'
+  description: Mandal type attribute.
   distinct:
   - Rural
   - Urban
 - name: is_active
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Active status flag / enrollment status code. [Value Examples: ''Y'',
-    ''N'', ''1'', ''0'']'
+  description: Is active attribute.
   distinct:
   - Y
   - N
   - '1'
   - '0'
 - name: mandal_name
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Mandal (sub-district) name or administrative code.
+  description: Mandal name attribute.
 - name: district_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'District name or administrative district code. [Value Examples: ''502'',
-    ''503'', ''504'', ''505'', ''506'', ''507'']'
+  description: District code attribute.
   distinct:
   - '502'
   - '503'
@@ -80,16 +69,15 @@ columns:
   - '526'
   - '527'
 - name: state_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'State classification code. [Value Examples: ''28'']'
+  description: State code attribute.
   distinct:
   - '28'
 - name: mandal_type1
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Mandal (sub-district) name or administrative code. [Value Examples:
-    ''Rural'', ''Urban'']'
+  description: Mandal type1 attribute.
   distinct:
   - Rural
   - Urban

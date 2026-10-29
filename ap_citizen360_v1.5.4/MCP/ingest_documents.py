@@ -394,6 +394,8 @@ def _build_milvus_client(cfg: dict):
     from pymilvus import MilvusClient
 
     uri = os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
+    if not uri.startswith(("http://", "https://")):
+        raise ValueError(f"Invalid MILVUS_URI '{uri}'. Milvus Standalone requires an http:// or https:// URI.")
     token = os.getenv("MILVUS_TOKEN", "")
     return MilvusClient(uri=uri, token=token) if token else MilvusClient(uri=uri)
 

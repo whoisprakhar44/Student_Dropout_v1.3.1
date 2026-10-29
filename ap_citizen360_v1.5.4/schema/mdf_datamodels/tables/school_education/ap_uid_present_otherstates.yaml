@@ -1,24 +1,18 @@
 database: sims_schattd_mdf_schema
 table: ap_uid_present_otherstates
 department: school_education
-description: Inter-state student migration and Aadhaar cross-reference registry. Tracks
-  students holding Andhra Pradesh residence or UID who are currently enrolled or present
-  in educational institutions across other Indian states. Used for tracking interstate
-  educational migration and preventing duplication.
-source_file: sims_schattd_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE sims_schattd_mdf_schema.ap_uid_present_otherstates (
-      student_status tinyint,
-      state_code nvarchar,
-      udise_sch_code nvarchar,
-      uuid bigint
-  )
+description: Schema layer table ap_uid_present_otherstates under sims_schattd_mdf_schema
+  (Human Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.ap_uid_present_otherstates (\n    student_status\
+  \ tinyint,\n    state_code nvarchar,\n    udise_sch_code nvarchar,\n    uuid bigint\n\
+  );"
 columns:
 - name: student_status
-  type: INT
+  type: TINYINT
   nullable: true
-  description: 'Student active enrollment status code in other state institution.
-    [Value Examples: ''1'', ''0'', ''3'', ''2'', ''5'', ''4'']'
+  description: 'Student status attribute. [Value Examples: ''1'', ''0'', ''3'', ''2'',
+    ''5'', ''4'']'
   distinct:
   - 1
   - 0
@@ -27,13 +21,14 @@ columns:
   - 5
   - 4
 - name: state_code
-  type: STRING
+  type: NVARCHAR
   nullable: true
-  description: 'Census state code of the other state where student is studying. [Value
-    Examples: ''36'', ''29'', ''92'', ''33'', ''21'', ''93'']'
+  description: 'State code attribute. [Value Examples: ''36'', ''29'', ''NULL'', ''92'',
+    ''33'', ''21'']'
   distinct:
   - 36
   - 29
+  - 'NULL'
   - 92
   - 33
   - 21
@@ -72,12 +67,12 @@ columns:
   - 15
   - 37
 - name: udise_sch_code
-  type: STRING
+  type: NVARCHAR
   nullable: true
-  description: 'UDISE school code of the out-of-state institution. [Value Examples:
-    ''28132991184'', ''28132991180'', ''28231191665'', ''28161791061'', ''28132991179'',
-    ''28132991181'']'
+  description: 'Udise sch code attribute. [Value Examples: ''NULL'', ''28132991184'',
+    ''28132991180'', ''28231191665'', ''28161791061'', ''28132991179'']'
   distinct:
+  - 'NULL'
   - 28132991184
   - 28132991180
   - 28231191665
@@ -280,8 +275,8 @@ columns:
 - name: uuid
   type: BIGINT
   nullable: true
-  description: 'Unique resident identity / student identifier. [Value Examples: ''388297847049'',
-    ''862962699159'', ''417494924698'', ''369511479115'', ''394958072897'', ''295803403505'']'
+  description: 'Uuid attribute. [Value Examples: ''388297847049'', ''862962699159'',
+    ''417494924698'', ''369511479115'', ''394958072897'', ''295803403505'']'
   distinct:
   - 388297847049
   - 862962699159

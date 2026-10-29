@@ -1,0 +1,39 @@
+database: cs_public_mdf_schema
+table: fps_inspection_commodity
+department: civil_supplies_pdsrcms
+description: Schema layer table fps_inspection_commodity under cs_public_mdf_schema
+  (Consumer Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.fps_inspection_commodity (\n    variation_stock\
+  \ double precision,\n    commodity_code integer,\n    month integer,\n    physically_stock\
+  \ double precision,\n    year integer,\n    shop_no character varying,\n    epos_stock\
+  \ double precision\n);"
+columns:
+- name: variation_stock
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Variation stock attribute.
+- name: commodity_code
+  type: INTEGER
+  nullable: true
+  description: Commodity code attribute.
+- name: month
+  type: INTEGER
+  nullable: true
+  description: Month attribute.
+- name: physically_stock
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Physically stock attribute.
+- name: year
+  type: INTEGER
+  nullable: true
+  description: Year attribute.
+- name: shop_no
+  type: CHARACTER VARYING
+  nullable: true
+  description: Shop no attribute.
+- name: epos_stock
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Epos stock attribute.

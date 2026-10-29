@@ -29,7 +29,10 @@ def load_config():
 
 
 def resolve_milvus_uri(cfg: dict) -> str:
-    return os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
+    uri = os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
+    if not uri.startswith(("http://", "https://")):
+        raise ValueError(f"Invalid MILVUS_URI '{uri}'. Milvus Standalone requires an http:// or https:// URI.")
+    return uri
 
 
 def load_table_chunks(yaml_files: list) -> list[dict]:

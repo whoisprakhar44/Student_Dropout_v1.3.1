@@ -1,0 +1,25 @@
+database: wdcw_mdf_schema
+table: qry_sr_test
+department: women_development_and_child_welfare
+description: Schema layer table qry_sr_test under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.qry_sr_test (\n    reg_xml xml,\n    times\
+  \ datetime,\n    msg varchar,\n    image_xml xml\n);"
+columns:
+- name: reg_xml
+  type: XML
+  nullable: true
+  description: Reg xml attribute.
+- name: times
+  type: DATETIME
+  nullable: true
+  description: Times attribute.
+- name: msg
+  type: VARCHAR
+  nullable: true
+  description: Msg attribute.
+- name: image_xml
+  type: XML
+  nullable: true
+  description: Image xml attribute.

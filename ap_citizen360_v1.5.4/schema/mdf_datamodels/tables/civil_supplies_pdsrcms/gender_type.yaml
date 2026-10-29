@@ -1,29 +1,24 @@
 database: cs_public_mdf_schema
 table: gender_type
 department: civil_supplies_pdsrcms
-description: Reference dimension lookup table defining standard gender classification
-  codes (e.g. Male, Female, Transgender) and textual descriptions used across Civil
-  Supplies and PDS citizen records.
-source_file: cs_public_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE cs_public_mdf_schema.gender_type (
-      gt_type_id smallint,
-      gt_gender character varying
-  )
+description: Schema layer table gender_type under cs_public_mdf_schema (Consumer Affairs
+  Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.gender_type (\n    gt_type_id smallint,\n\
+  \    gt_gender character varying\n);"
 columns:
 - name: gt_type_id
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Gt type id attribute. [Value Examples: ''1'', ''2'', ''3'']'
+  description: Gt type id attribute.
   distinct:
   - 1
   - 2
   - 3
 - name: gt_gender
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: 'Gender classification identifier. [Value Examples: ''Male'', ''Female'',
-    ''Transgender'']'
+  description: Gt gender attribute.
   distinct:
   - Male
   - Female

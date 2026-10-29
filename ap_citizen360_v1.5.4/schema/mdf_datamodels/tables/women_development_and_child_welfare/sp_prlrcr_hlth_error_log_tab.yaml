@@ -1,0 +1,30 @@
+database: wdcw_mdf_schema
+table: sp_prlrcr_hlth_error_log_tab
+department: women_development_and_child_welfare
+description: Schema layer table sp_prlrcr_hlth_error_log_tab under wdcw_mdf_schema
+  (Women Children Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.sp_prlrcr_hlth_error_log_tab (\n    status\
+  \ nvarchar,\n    code varchar,\n    created_date datetime,\n    ben_type varchar,\n\
+  \    msg nvarchar\n);"
+columns:
+- name: status
+  type: NVARCHAR
+  nullable: true
+  description: Status attribute.
+- name: code
+  type: VARCHAR
+  nullable: true
+  description: Code attribute.
+- name: created_date
+  type: DATETIME
+  nullable: true
+  description: Created date attribute.
+- name: ben_type
+  type: VARCHAR
+  nullable: true
+  description: Ben type attribute.
+- name: msg
+  type: NVARCHAR
+  nullable: true
+  description: Msg attribute.

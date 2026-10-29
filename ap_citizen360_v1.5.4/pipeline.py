@@ -30,13 +30,17 @@ import uuid
 import logging
 import argparse
 from pathlib import Path
-# If MILVUS_URI is a local file path, pop it from os.environ before importing pymilvus
-# to prevent pymilvus.orm.connections.Connections() from raising ConnectionConfigException
-_raw_milvus_uri = os.environ.get("MILVUS_URI", "")
+from dotenv import load_dotenv
+
+# Load environment configuration
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+# Milvus Standalone must use an HTTP/HTTPS endpoint
+_raw_milvus_uri = os.environ.get("MILVUS_URI", "").strip()
 if _raw_milvus_uri and not _raw_milvus_uri.startswith(("http://", "https://")):
-    os.environ.pop("MILVUS_URI", None)
-else:
-    _raw_milvus_uri = None
+    raise ValueError(
+        f"Invalid MILVUS_URI: '{_raw_milvus_uri}'. Milvus Standalone requires an http:// or https:// URI (e.g., http://10.96.172.30:8000/milvus). Milvus Lite local paths are disallowed."
+    )
 
 from pymilvus import MilvusClient, DataType
 import requests
@@ -315,7 +319,11 @@ class VectorDBClient:
     # ── Milvus ────────────────────────────────────────────────────────────────
 
     def _init_milvus(self, cfg: dict):
-        uri                   = _raw_milvus_uri or os.getenv("MILVUS_URI") or cfg["uri"]
+        uri                   = os.getenv("MILVUS_URI") or cfg.get("uri", "")
+        if not uri or not uri.startswith(("http://", "https://")):
+            raise ValueError(
+                f"Invalid Milvus URI: '{uri}'. Milvus Standalone requires an http:// or https:// URI (e.g. http://10.96.172.30:8000/milvus). Milvus Lite is strictly disallowed."
+            )
         self._collection_name = cfg.get("collection", "schema_chunks")
         dim                   = cfg.get("dim", 768)
         metric_type           = cfg.get("metric_type", "COSINE")
@@ -408,28 +416,46 @@ class VectorDBClient:
                     partition_name=partition_name,
                 )
 
-    def ensure_mdf_collection(self, dim: int = 768, metric_type: str = "COSINE"):
-        """Creates mdf_schema_chunks collection + mdf_store partition if not exists."""
+    def ensure_mdf_collection(self, dim: int = 768, metric_type: str = "COSINE", force_recreate: bool = False):
+        """Creates mdf_schema_chunks collection + mdf_store partition if not exists with full CSV metadata fields."""
         if not self._client:
             return
 
         if self._client.has_collection(COLLECTION_MDF):
-            if not self._client.has_partition(collection_name=COLLECTION_MDF, partition_name=PARTITION_MDF):
-                self._client.create_partition(collection_name=COLLECTION_MDF, partition_name=PARTITION_MDF)
-            return
+            need_recreate = force_recreate
+            if not need_recreate:
+                try:
+                    desc = self._client.describe_collection(COLLECTION_MDF)
+                    existing_fields = {f["name"] for f in desc.get("fields", [])}
+                    if "connection_id" not in existing_fields:
+                        need_recreate = True
+                except Exception:
+                    pass
+            if need_recreate:
+                print(f"Recreating '{COLLECTION_MDF}' to apply updated MDF schema fields...")
+                self._client.drop_collection(COLLECTION_MDF)
+            else:
+                if not self._client.has_partition(collection_name=COLLECTION_MDF, partition_name=PARTITION_MDF):
+                    self._client.create_partition(collection_name=COLLECTION_MDF, partition_name=PARTITION_MDF)
+                return
 
         schema = MilvusClient.create_schema(
             auto_id=False,
             enable_dynamic_field=False,
         )
         schema.add_field(field_name="id", datatype=DataType.VARCHAR, is_primary=True, max_length=64)
-        schema.add_field(field_name="database_name", datatype=DataType.VARCHAR, max_length=256)
-        schema.add_field(field_name="dept_name", datatype=DataType.VARCHAR, max_length=512)
-        schema.add_field(field_name="entity_name", datatype=DataType.VARCHAR, max_length=256)
+        schema.add_field(field_name="connection_id", datatype=DataType.VARCHAR, max_length=64)
+        schema.add_field(field_name="db_type", datatype=DataType.VARCHAR, max_length=64)
+        schema.add_field(field_name="source_db_name", datatype=DataType.VARCHAR, max_length=256)
+        schema.add_field(field_name="source_schema_name", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="target_db_name", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="target_schema_db", datatype=DataType.VARCHAR, max_length=256)
+        schema.add_field(field_name="dept_name", datatype=DataType.VARCHAR, max_length=512)
+        schema.add_field(field_name="entity_name", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="table_name", datatype=DataType.VARCHAR, max_length=256)
-        schema.add_field(field_name="embedding_text", datatype=DataType.VARCHAR, max_length=10000)
+        schema.add_field(field_name="column_count", datatype=DataType.INT64)
+        schema.add_field(field_name="columns_summary", datatype=DataType.VARCHAR, max_length=10000)
+        schema.add_field(field_name="embedding_text", datatype=DataType.VARCHAR, max_length=65535)
         schema.add_field(field_name="raw_ddl", datatype=DataType.VARCHAR, max_length=65535)
         schema.add_field(field_name="source_file", datatype=DataType.VARCHAR, max_length=512)
         schema.add_field(field_name="schema_layer", datatype=DataType.VARCHAR, max_length=64)
@@ -495,17 +521,20 @@ class VectorDBClient:
         target_col = collection_name or self._collection_name
         data = [dict(r) for r in records]
 
-        res = self._client.insert(
-            collection_name=target_col,
-            partition_name=partition,
-            data=data,
-        )
-        print(f"Milvus insert into '{target_col}' ({partition}) result:", res)
-        # Flush to ensure WAL is written to SQLite before process exit
+        batch_size = 200
+        total_chunks = (len(data) + batch_size - 1) // batch_size
+        for idx, i in enumerate(range(0, len(data), batch_size), 1):
+            chunk = data[i:i + batch_size]
+            res = self._client.insert(
+                collection_name=target_col,
+                partition_name=partition,
+                data=chunk,
+            )
+            print(f"Milvus insert into '{target_col}' ({partition}) chunk {idx}/{total_chunks}: {len(chunk)} records")
         try:
             self._client.flush(collection_name=target_col)
         except Exception:
-            pass  # flush is best-effort; not all MilvusLite versions support it
+            pass
 
     # ── Query ─────────────────────────────────────────────────────────────────
 
@@ -851,6 +880,13 @@ def run_fewshot_pipeline(config_path: str, jsonl_path: str, department: str | No
             target_dept = "ap_citizen360"
 
     # Step 1 — Load JSONL
+    p = Path(jsonl_path)
+    if not p.is_file():
+        if (Path("fewshots") / jsonl_path).is_file():
+            jsonl_path = str(Path("fewshots") / jsonl_path)
+        elif (Path(__file__).parent / "fewshots" / jsonl_path).is_file():
+            jsonl_path = str(Path(__file__).parent / "fewshots" / jsonl_path)
+
     logger.info(f"Loading few-shots from: {jsonl_path} (department={target_dept or 'all'})")
     raw_records = load_fewshot_records(jsonl_path, department=target_dept)
     logger.info(f"Loaded {len(raw_records)} few-shot record(s)")
@@ -913,8 +949,12 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
         with open(fpath, newline="", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for r in reader:
+                connection_id = r.get("x.connection_id", "").strip()
+                db_type = r.get("x.db_type", "").strip()
                 dept_name = r.get("x.dept_name", "").strip()
                 entity_name = r.get("x.entity_name", "").strip()
+                source_db_name = r.get("x.database_1", "").strip()
+                source_schema_name = r.get("x.schema_1", "").strip()
                 target_db_name = r.get("x.target_db_name", "").strip()
                 target_schema_db = r.get("x.target_schema_db", "").strip()
                 table_name = r.get("x.table_name", "").strip()
@@ -927,8 +967,12 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
                 key = (target_schema_db, table_name)
                 if key not in tables_meta:
                     tables_meta[key] = {
+                        "connection_id": connection_id,
+                        "db_type": db_type,
                         "dept_name": dept_name,
                         "entity_name": entity_name,
+                        "source_db_name": source_db_name,
+                        "source_schema_name": source_schema_name,
                         "target_db_name": target_db_name,
                         "target_schema_db": target_schema_db,
                         "table_name": table_name,
@@ -946,12 +990,16 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
         tbl = meta["table_name"]
 
         if department:
-            d_lower = department.lower().strip()
+            d_clean = department.lower().replace("_", "").replace("-", "").replace(" ", "").strip()
+            dept_clean = dept_name.lower().replace("_", "").replace("-", "").replace(" ", "")
+            entity_clean = entity_name.lower().replace("_", "").replace("-", "").replace(" ", "")
+            target_schema_clean = target_schema.lower().replace("_", "").replace("-", "").replace(" ", "")
+            target_db_clean = target_db.lower().replace("_", "").replace("-", "").replace(" ", "")
             match = (
-                d_lower in dept_name.lower()
-                or d_lower in entity_name.lower()
-                or d_lower in target_schema.lower()
-                or d_lower in target_db.lower()
+                d_clean in dept_clean
+                or d_clean in entity_clean
+                or d_clean in target_schema_clean
+                or d_clean in target_db_clean
             )
             if not match:
                 continue
@@ -963,20 +1011,27 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
         embedding_text = (
             f"Table {tbl} in MDF schema {target_schema} (database: {target_db}).\n"
             f"Department: {dept_name}. Entity / Sub-Department: {entity_name}.\n"
+            f"Source System: {meta.get('db_type', '')} ({meta.get('source_db_name', '')}.{meta.get('source_schema_name', '')}).\n"
             f"Schema Layer: MDF (Raw Relational Schema).\n"
             f"Columns ({len(cols)}): {cols_summary}\n"
             f"DDL:\n{raw_ddl}"
         )
 
         record = {
+            "connection_id": meta.get("connection_id", ""),
+            "db_type": meta.get("db_type", ""),
             "dept_name": dept_name,
             "entity_name": entity_name,
+            "source_db_name": meta.get("source_db_name", ""),
+            "source_schema_name": meta.get("source_schema_name", ""),
             "target_db_name": target_db,
             "target_schema_db": target_schema,
             "table_name": tbl,
             "source_file": meta["source_file"],
             "raw_ddl": raw_ddl,
             "embedding_text": embedding_text,
+            "column_count": len(cols),
+            "columns_summary": cols_summary,
             "columns": [{"name": c, "type": t} for c, t in cols],
             "schema_layer": "mdf",
         }
@@ -984,46 +1039,49 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
 
         if write_yamls:
             dept_slug = entity_name.lower().replace(" ", "_").replace("(", "").replace(")", "").replace("-", "_").strip("_")
-            for base_dir in ["schema/curated_datamodels/tables", "schema/mdf_datamodels/tables"]:
-                yaml_out_dir = Path(base_dir) / dept_slug
-                yaml_out_dir.mkdir(parents=True, exist_ok=True)
-                yaml_file = yaml_out_dir / f"{tbl}.yaml"
-                
-                # Check if file exists to preserve any existing distinct values
-                existing_distinct_map = {}
-                if yaml_file.exists():
-                    try:
-                        with open(yaml_file, "r", encoding="utf-8") as existing_f:
-                            ex_data = yaml.safe_load(existing_f) or {}
-                            for ex_col in ex_data.get("columns", []):
-                                if "distinct" in ex_col:
-                                    existing_distinct_map[ex_col.get("name", "").lower()] = ex_col["distinct"]
-                    except Exception:
-                        pass
+            yaml_out_dir = Path("schema/mdf_datamodels/tables") / dept_slug
+            yaml_out_dir.mkdir(parents=True, exist_ok=True)
+            yaml_file = yaml_out_dir / f"{tbl}.yaml"
 
-                col_docs = []
-                for c, t in cols:
-                    cdoc = {
-                        "name": c,
-                        "type": t.upper(),
-                        "nullable": True,
-                        "description": f"{c.replace('_', ' ').strip().capitalize()} attribute."
-                    }
-                    if c.lower() in existing_distinct_map:
-                        cdoc["distinct"] = existing_distinct_map[c.lower()]
-                    col_docs.append(cdoc)
+            # Check if file exists to preserve any existing distinct values
+            existing_distinct_map = {}
+            existing_desc_map = {}
+            if yaml_file.exists():
+                try:
+                    with open(yaml_file, "r", encoding="utf-8") as existing_f:
+                        ex_data = yaml.safe_load(existing_f) or {}
+                        for ex_col in ex_data.get("columns", []):
+                            if "distinct" in ex_col:
+                                existing_distinct_map[ex_col.get("name", "").lower()] = ex_col["distinct"]
+                            if "description" in ex_col and "[Value Examples:" in ex_col["description"]:
+                                existing_desc_map[ex_col.get("name", "").lower()] = ex_col["description"]
+                except Exception:
+                    pass
 
-                yaml_content = {
-                    "database": target_schema,
-                    "table": tbl,
-                    "department": dept_slug,
-                    "description": f"Schema layer table {tbl} under {target_schema} ({dept_name}).",
-                    "source_file": meta["source_file"],
-                    "raw_ddl": raw_ddl,
-                    "columns": col_docs,
+            col_docs = []
+            for c, t in cols:
+                desc = existing_desc_map.get(c.lower()) or f"{c.replace('_', ' ').strip().capitalize()} attribute."
+                cdoc = {
+                    "name": c,
+                    "type": t.upper(),
+                    "nullable": True,
+                    "description": desc
                 }
-                with open(yaml_file, "w", encoding="utf-8") as yf:
-                    yaml.dump(yaml_content, yf, default_flow_style=False, sort_keys=False, allow_unicode=True)
+                if c.lower() in existing_distinct_map:
+                    cdoc["distinct"] = existing_distinct_map[c.lower()]
+                col_docs.append(cdoc)
+
+            yaml_content = {
+                "database": target_schema,
+                "table": tbl,
+                "department": dept_slug,
+                "description": f"Schema layer table {tbl} under {target_schema} ({dept_name}).",
+                "source_file": meta["source_file"],
+                "raw_ddl": raw_ddl,
+                "columns": col_docs,
+            }
+            with open(yaml_file, "w", encoding="utf-8") as yf:
+                yaml.dump(yaml_content, yf, default_flow_style=False, sort_keys=False, allow_unicode=True)
 
     return results
 
@@ -1040,79 +1098,132 @@ def build_mdf_records(
         if norm > 0:
             emb = [x / norm for x in emb]
         rec = {
-            "id":               str(uuid.uuid4()),
-            "database_name":    mr["target_schema_db"],
-            "dept_name":        mr["dept_name"],
-            "entity_name":      mr["entity_name"],
-            "target_db_name":   mr["target_db_name"],
-            "target_schema_db": mr["target_schema_db"],
-            "table_name":       mr["table_name"],
-            "embedding_text":   mr["embedding_text"],
-            "raw_ddl":          mr["raw_ddl"],
-            "source_file":      mr["source_file"],
-            "schema_layer":     "mdf",
-            "embedding":        emb,
+            "id":                 str(uuid.uuid4()),
+            "connection_id":      str(mr.get("connection_id", "")),
+            "db_type":            str(mr.get("db_type", "")),
+            "source_db_name":     str(mr.get("source_db_name", "")),
+            "source_schema_name": str(mr.get("source_schema_name", "")),
+            "target_db_name":     str(mr.get("target_db_name", "")),
+            "target_schema_db":   str(mr.get("target_schema_db", "")),
+            "dept_name":          str(mr.get("dept_name", "")),
+            "entity_name":        str(mr.get("entity_name", "")),
+            "table_name":         str(mr.get("table_name", "")),
+            "column_count":       int(mr.get("column_count", len(mr.get("columns", [])))),
+            "columns_summary":    str(mr.get("columns_summary", ""))[:10000],
+            "embedding_text":     str(mr.get("embedding_text", ""))[:65535],
+            "raw_ddl":            str(mr.get("raw_ddl", ""))[:65535],
+            "source_file":        str(mr.get("source_file", "")),
+            "schema_layer":       "mdf",
+            "embedding":          emb,
         }
         records.append(rec)
     return records
 
 
+def load_mdf_yaml_schemas(
+    yaml_dir: str = "schema/mdf_datamodels/tables",
+    department: str | None = None,
+) -> list[dict]:
+    """
+    Loads all MDF table schemas directly from YAML files on disk.
+    Each YAML represents one MDF table with its raw_ddl, metadata, and column definitions.
+    """
+    base_dir = Path(yaml_dir)
+    if not base_dir.is_dir():
+        raise FileNotFoundError(f"MDF YAML directory not found: {yaml_dir}")
+
+    yaml_files = sorted(base_dir.glob("**/*.yaml"))
+    if not yaml_files:
+        raise FileNotFoundError(f"No YAML files found in {yaml_dir}")
+
+    results = []
+    d_clean = department.lower().replace("_", "").replace("-", "").replace(" ", "").strip() if department else None
+
+    for ypath in yaml_files:
+        with open(ypath, "r", encoding="utf-8") as yf:
+            d = yaml.safe_load(yf) or {}
+
+        tbl = d.get("table", "")
+        target_schema = d.get("database", "")
+        dept_slug = d.get("department", "")
+        raw_ddl = d.get("raw_ddl", "")
+        cols = d.get("columns", [])
+        desc = d.get("description", "")
+        source_file = d.get("source_file", "")
+
+        if d_clean:
+            match = (
+                d_clean in dept_slug.lower().replace("_", "").replace("-", "").replace(" ", "")
+                or d_clean in target_schema.lower().replace("_", "").replace("-", "").replace(" ", "")
+                or d_clean in tbl.lower().replace("_", "").replace("-", "").replace(" ", "")
+            )
+            if not match:
+                continue
+
+        cols_summary = ", ".join(f"{c.get('name', '')} ({c.get('type', '')})" for c in cols)
+        embedding_text = (
+            f"Table {tbl} in MDF schema {target_schema}.\n"
+            f"Department: {dept_slug}.\n"
+            f"Schema Layer: MDF (Raw Relational Schema).\n"
+            f"Columns ({len(cols)}): {cols_summary}\n"
+            f"DDL:\n{raw_ddl}"
+        )
+
+        record = {
+            "connection_id": "",
+            "db_type": "",
+            "source_db_name": "",
+            "source_schema_name": "",
+            "target_db_name": target_schema,
+            "target_schema_db": target_schema,
+            "dept_name": dept_slug,
+            "entity_name": dept_slug,
+            "table_name": tbl,
+            "column_count": len(cols),
+            "columns_summary": cols_summary,
+            "raw_ddl": raw_ddl,
+            "embedding_text": embedding_text,
+            "source_file": source_file,
+            "schema_layer": "mdf",
+        }
+        results.append(record)
+
+    return results
+
+
 def run_mdf_pipeline(
     config_path: str,
-    mdf_dir: str,
+    mdf_yaml_dir: str = "schema/mdf_datamodels/tables",
     department: str | None = None,
-    offline: bool = False,
+    recreate: bool = False,
 ):
     cfg    = load_config(config_path)
     logger = get_logger(cfg.get("logging", {}).get("level", "INFO"))
 
-    logger.info(f"Loading MDF metadata CSVs from: {mdf_dir} (department={department or 'all'})")
-    mdf_records = load_mdf_csv_schemas(mdf_dir, department=department)
-    logger.info(f"Loaded {len(mdf_records)} MDF table schema(s)")
+    logger.info(f"Loading MDF table schemas from YAMLs: {mdf_yaml_dir} (department={department or 'all'})")
+    mdf_records = load_mdf_yaml_schemas(mdf_yaml_dir, department=department)
+    logger.info(f"Loaded {len(mdf_records)} MDF table schema(s) from YAML files")
     if not mdf_records:
         return []
 
     texts = [r["embedding_text"] for r in mdf_records]
     dim = cfg["vector_db"].get("milvus", {}).get("dim", 768)
 
-    if offline:
-        import hashlib, math
-        logger.info(f"Generating offline deterministic embeddings (dim={dim})")
-        embeddings = []
-        for t in texts:
-            h = hashlib.sha256(t.encode("utf-8")).digest()
-            vec = [(h[i % len(h)] - 128.0) / 128.0 for i in range(dim)]
-            norm = math.sqrt(sum(x * x for x in vec))
-            vec = [x / norm for x in vec]
-            embeddings.append(vec)
-    else:
-        logger.info(
-            f"Generating embeddings using "
-            f"{cfg['embedding']['provider']} / {cfg['embedding']['model']}"
-        )
-        try:
-            embedder = EmbeddingGenerator(cfg["embedding"])
-            embeddings = embedder.generate(texts)
-        except Exception as e:
-            logger.warning(f"Could not connect to embedding server ({e}). Falling back to deterministic embeddings.")
-            import hashlib, math
-            embeddings = []
-            for t in texts:
-                h = hashlib.sha256(t.encode("utf-8")).digest()
-                vec = [(h[i % len(h)] - 128.0) / 128.0 for i in range(dim)]
-                norm = math.sqrt(sum(x * x for x in vec))
-                vec = [x / norm for x in vec]
-                embeddings.append(vec)
-
+    logger.info(
+        f"Generating embeddings using "
+        f"{cfg['embedding']['provider']} / {cfg['embedding']['model']}"
+    )
+    embedder = EmbeddingGenerator(cfg["embedding"])
+    embeddings = embedder.generate(texts)
     logger.info(f"Generated {len(embeddings)} embedding(s)")
 
     logger.info(f"Connecting to vector DB: {cfg['vector_db']['provider']}")
     vdb = VectorDBClient(cfg["vector_db"])
     if vdb.provider == "milvus":
-        vdb.ensure_mdf_collection(dim=dim)
+        vdb.ensure_mdf_collection(dim=dim, force_recreate=recreate)
         if department:
             _safe_delete_partition_records(vdb._client, COLLECTION_MDF, PARTITION_MDF, department, logger)
-        else:
+        elif not recreate:
             _safe_delete_partition_records(vdb._client, COLLECTION_MDF, PARTITION_MDF, None, logger)
 
     records = build_mdf_records(mdf_records, embeddings)
@@ -1136,19 +1247,25 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Schema / Few-shot / MDF Injection Pipeline")
     parser.add_argument("--config",   default="config.yaml", help="Path to config.yaml")
     parser.add_argument("--yaml_dir", default=None,
-                        help="Override yaml_dir from config (schema pipeline)")
+                        help="Override yaml_dir from config (curated schema pipeline)")
     parser.add_argument("--fewshots", default=None,
                         help="Path to .jsonl few-shot file — runs the few-shot pipeline instead")
-    parser.add_argument("--mdf_metadata", default=None,
-                        help="Path to Filtered_MDF_Metadata directory containing CSV files")
+    parser.add_argument("--mdf", action="store_true",
+                        help="Ingest MDF schemas from schema/mdf_datamodels/tables into Milvus Standalone")
+    parser.add_argument("--mdf_yaml_dir", default="schema/mdf_datamodels/tables",
+                        help="Directory containing MDF per-table YAML files (default: schema/mdf_datamodels/tables)")
     parser.add_argument("--department", default=None,
                         help="Department name (e.g. 'ap_citizen360', 'pension', 'school_education') to scope schema or fewshots")
-    parser.add_argument("--offline", action="store_true",
-                        help="Generate deterministic normalized embeddings offline without Ollama")
+    parser.add_argument("--recreate", action="store_true",
+                        help="Force recreate collection before inserting")
+    parser.add_argument("--generate_mdf_yamls", default=None,
+                        help="One-time local utility: path to Filtered_Metadata_DOU directory to generate YAMLs")
     args = parser.parse_args()
 
-    if args.mdf_metadata:
-        run_mdf_pipeline(args.config, args.mdf_metadata, department=args.department, offline=args.offline)
+    if args.generate_mdf_yamls:
+        load_mdf_csv_schemas(args.generate_mdf_yamls, department=args.department)
+    elif args.mdf or (args.mdf_yaml_dir and args.mdf_yaml_dir != "schema/mdf_datamodels/tables"):
+        run_mdf_pipeline(args.config, mdf_yaml_dir=args.mdf_yaml_dir, department=args.department, recreate=args.recreate)
     elif args.fewshots:
         run_fewshot_pipeline(args.config, args.fewshots, department=args.department)
     else:

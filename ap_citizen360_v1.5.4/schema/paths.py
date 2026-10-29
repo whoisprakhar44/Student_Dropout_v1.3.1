@@ -14,6 +14,27 @@ JOIN_RELATIONS_YAML = JOINS_DIR / "join_relations.yaml"
 FULL_SCHEMA_YAML = DATABASE_DIR / "full_schema.yaml"
 DATABASE_META_YAML = DATABASE_DIR / "database.yaml"
 
+MDF_DATABASE_SLUG = "mdf_datamodels"
+MDF_DATABASE_DIR = SCHEMA_ROOT / MDF_DATABASE_SLUG
+MDF_TABLES_DIR = MDF_DATABASE_DIR / "tables"
+
+
+def list_mdf_table_yaml_files(department: str | None = None) -> list[Path]:
+    """Lists YAML schema files specifically under schema/mdf_datamodels/tables."""
+    if not MDF_TABLES_DIR.is_dir():
+        return []
+    if department:
+        dept_norm = department.lower().strip().replace(" ", "_").replace("-", "_")
+        target_dir = MDF_TABLES_DIR / dept_norm
+        if target_dir.is_dir():
+            return sorted(target_dir.glob("*.yaml"))
+        # Match substring
+        for d in sorted(MDF_TABLES_DIR.iterdir()):
+            if d.is_dir() and dept_norm in d.name.lower():
+                return sorted(d.glob("*.yaml"))
+        return []
+    return sorted(MDF_TABLES_DIR.rglob("*.yaml"))
+
 
 def list_table_yaml_files(department: str | None = None) -> list[Path]:
     if department:

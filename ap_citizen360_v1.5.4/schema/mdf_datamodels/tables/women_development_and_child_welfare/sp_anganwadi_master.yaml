@@ -1,61 +1,47 @@
 database: wdcw_mdf_schema
 table: sp_anganwadi_master
 department: women_development_and_child_welfare
-description: Master directory of Anganwadi Centres (AWC) administered by the Department
-  of Women Development and Child Welfare (WDCW) under the Integrated Child Development
-  Services (ICDS) program. One row per Anganwadi centre, specifying center code, name,
-  sector, project, mandal, district, center type, and operational status.
-source_file: wdcw_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE wdcw_mdf_schema.sp_anganwadi_master (
-      frs_flag varchar,
-      parliament_code varchar,
-      mandal_code varchar,
-      anganwadi_code varchar,
-      sector_code varchar,
-      assembly_code varchar,
-      district_code varchar,
-      bio_type varchar,
-      project_code varchar,
-      adolescent_flag varchar,
-      sachivalayam_code varchar,
-      download_flag nvarchar,
-      anganwadi_name varchar,
-      anganwadi_type varchar
-  )
+description: Schema layer table sp_anganwadi_master under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.sp_anganwadi_master (\n    frs_flag varchar,\n\
+  \    parliament_code varchar,\n    mandal_code varchar,\n    anganwadi_code varchar,\n\
+  \    sector_code varchar,\n    assembly_code varchar,\n    district_code varchar,\n\
+  \    bio_type varchar,\n    project_code varchar,\n    adolescent_flag varchar,\n\
+  \    sachivalayam_code varchar,\n    download_flag nvarchar,\n    anganwadi_name\
+  \ varchar,\n    anganwadi_type varchar\n);"
 columns:
 - name: frs_flag
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Frs flag attribute. [Value Examples: ''Y'', ''N'']'
+  description: Frs flag attribute.
   distinct:
   - Y
   - N
 - name: parliament_code
-  type: STRING
+  type: VARCHAR
   nullable: true
   description: Parliament code attribute.
 - name: mandal_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Administrative mandal code.
+  description: Mandal code attribute.
 - name: anganwadi_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Unique Anganwadi Centre (AWC) identification code.
+  description: Anganwadi code attribute.
 - name: sector_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: ICDS administrative sector code.
+  description: Sector code attribute.
 - name: assembly_code
-  type: STRING
+  type: VARCHAR
   nullable: true
   description: Assembly code attribute.
 - name: district_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Administrative district code. [Value Examples: ''502'', ''503'', ''504'',
-    ''505'', ''506'', ''507'']'
+  description: District code attribute.
   distinct:
   - '502'
   - '503'
@@ -84,46 +70,45 @@ columns:
   - '526'
   - '527'
 - name: bio_type
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Bio type attribute. [Value Examples: ''IRIS'', ''FINGERPRINT'', ''FACE'']'
+  description: Bio type attribute.
   distinct:
   - IRIS
   - FINGERPRINT
   - FACE
 - name: project_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: ICDS project code.
+  description: Project code attribute.
 - name: adolescent_flag
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Adolescent flag attribute. [Value Examples: ''Y'', ''N'']'
+  description: Adolescent flag attribute.
   distinct:
   - Y
   - N
 - name: sachivalayam_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Mapped Grama/Ward Secretariat code.
+  description: Sachivalayam code attribute.
 - name: download_flag
-  type: STRING
+  type: NVARCHAR
   nullable: true
-  description: 'Download flag attribute. [Value Examples: ''Y'', ''N'', ''1'', ''0'']'
+  description: Download flag attribute.
   distinct:
   - Y
   - N
   - '1'
   - '0'
 - name: anganwadi_name
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Official name of the Anganwadi Centre.
+  description: Anganwadi name attribute.
 - name: anganwadi_type
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Anganwadi centre category (Main, Mini). [Value Examples: ''Main'',
-    ''Mini'']'
+  description: Anganwadi type attribute.
   distinct:
   - Main
   - Mini

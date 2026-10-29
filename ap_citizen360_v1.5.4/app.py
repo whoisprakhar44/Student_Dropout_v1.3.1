@@ -157,6 +157,7 @@ from my_agent.utils.ollama_check import chat_model_name, check_ollama
 from my_agent.utils.tools import cleanup_tools
 from my_agent.utils.guardrails import ContentGuardrailManager
 from pii_masking import mask_pii_rows, extract_pii_aliases_from_sql
+from my_agent.utils.error_sanitizer import sanitize_user_error, is_user_friendly
 
 guardrail_manager: ContentGuardrailManager | None = None
 
@@ -305,6 +306,7 @@ class AskResponse(BaseModel):
     username: str = Field(..., description="The username associated with this chat.")
     timings: dict[str, float] | None = None
     summary: str | None = None
+    raw_error: str | None = Field(default=None, exclude=True)
 
 class SessionSummary(BaseModel):
     id: str
@@ -443,9 +445,22 @@ def _extract_sql_and_result(
         sql = ""
 
     # If result was not found (meaning failure or no execution), build a fallback explanation result
+    raw_error = None
     if result is None:
-        error_msg = None
-        # Try to find an error status in execute_sql ToolMessages
+        # 1. First check if the agent emitted a user-friendly verbal explanation in an AIMessage
+        ai_explanation = None
+        for message in reversed(messages):
+            msg_class = message.__class__.__name__
+            if msg_class == "AIMessage" or getattr(message, "content", None):
+                if not getattr(message, "tool_calls", None):
+                    content = getattr(message, "content", None)
+                    if content and isinstance(content, str) and content.strip():
+                        trimmed = content.strip()
+                        if is_user_friendly(trimmed):
+                            ai_explanation = trimmed
+                            break
+
+        # 2. Extract technical error from execute_sql ToolMessages (retained for logs/audit)
         for message in reversed(messages):
             is_tool_msg = isinstance(message, LCToolMessage) or (
                 message.__class__.__name__ == "ToolMessage"
@@ -456,28 +471,21 @@ def _extract_sql_and_result(
                     try:
                         payload = json.loads(raw_content)
                         if payload.get("status") == "error":
-                            error_msg = payload.get("error_msg") or payload.get("error_type")
-                            if error_msg:
+                            raw_error = payload.get("error_msg") or payload.get("error_type")
+                            if raw_error:
                                 break
                     except Exception:
                         pass
 
-        # If no tool error, look for any final explanation AIMessage
-        if not error_msg:
-            for message in reversed(messages):
-                msg_class = message.__class__.__name__
-                if msg_class == "AIMessage" or getattr(message, "content", None):
-                    # Make sure it's not a tool call message
-                    if not getattr(message, "tool_calls", None):
-                        content = getattr(message, "content", None)
-                        if content and isinstance(content, str) and content.strip():
-                            error_msg = content.strip()
-                            break
+        # 3. Determine the user-facing message (clean, polite, no stack traces or raw SQL errors)
+        if ai_explanation:
+            user_error_msg = ai_explanation
+        elif raw_error:
+            user_error_msg = sanitize_user_error(raw_error)
+        else:
+            user_error_msg = "I was unable to retrieve data for this query. Please try rephrasing your question."
 
-        if not error_msg:
-            error_msg = "The agent did not return an executed SQL query."
-
-        result = [{"error": error_msg, "status": "failed"}]
+        result = [{"error": user_error_msg, "status": "failed"}]
 
     # ── PII masking gate (API response boundary) ─────────────────────────────
     # Defence-in-depth: mask structured rows before they leave the server,
@@ -499,7 +507,7 @@ def _extract_sql_and_result(
         result = masked_rows
     # ─────────────────────────────────────────────────────────────────────────
 
-    return AskResponse(sql=sql, result=result, username=username)
+    return AskResponse(sql=sql, result=result, username=username, raw_error=raw_error)
 
 
 
@@ -551,20 +559,25 @@ async def _execute_graph_query(job: dict) -> dict:
 
     backend_info = check_ollama()
     if not backend_info.get("model_available"):
+        logger.warning(
+            "VLLM model '%s' is not available. Please ensure vLLM is running on port 8000 with model '%s'.",
+            chat_model_name(), chat_model_name()
+        )
+        user_model_msg = "The AI query assistant service is temporarily unavailable. Please try again in a few moments."
         await queue_manager.emit_progress(
             job_id,
             step="model_error",
             status="failed",
-            message=f"VLLM model '{chat_model_name()}' is not available."
+            message=user_model_msg
         )
         return {
             "sql": "",
             "result": [{
-                "error": f"VLLM model '{chat_model_name()}' is not available. Please ensure vLLM is running on port 8000 with model '{chat_model_name()}'.",
+                "error": user_model_msg,
                 "status": "failed"
             }],
             "username": username,
-            "summary": "VLLM model not available.",
+            "summary": user_model_msg,
             "gen_time": 0.0,
             "exec_time": 0.0,
             "total_time": 0.0,
@@ -643,11 +656,13 @@ async def _execute_graph_query(job: dict) -> dict:
     for msg in reversed(state.get("messages", [])):
         if msg.__class__.__name__ == "AIMessage" or getattr(msg, "type", None) == "ai":
             if not getattr(msg, "tool_calls", None) and getattr(msg, "content", ""):
-                response_text = msg.content
-                break
+                candidate = str(msg.content).strip()
+                if is_user_friendly(candidate):
+                    response_text = candidate
+                    break
     if not response_text:
         if response_obj.result and isinstance(response_obj.result, list) and len(response_obj.result) > 0 and "error" in response_obj.result[0]:
-            response_text = response_obj.result[0]["error"]
+            response_text = sanitize_user_error(response_obj.result[0]["error"])
         else:
             response_text = "Here is the query result."
 
@@ -686,7 +701,7 @@ async def _execute_graph_query(job: dict) -> dict:
             and response_obj.result[0].get("status") in ("failed", "cancelled")
         )
         excel_status = response_obj.result[0].get("status", "success") if is_error else "success"
-        excel_error = response_obj.result[0].get("error", "") if is_error else ""
+        excel_error = getattr(response_obj, "raw_error", None) or (response_obj.result[0].get("error", "") if is_error else "")
         _append_excel_log(
             username=username,
             session_id=session_id,
@@ -1752,21 +1767,33 @@ async def ask(payload: AskRequest, request: Request):
                 if status == JobStatus.CANCELLED:
                     yield json.dumps({
                         "sql": "",
-                        "result": [{"error": "Request cancelled.", "status": "cancelled"}],
+                        "result": [{"error": "Query execution was cancelled.", "status": "cancelled"}],
+                        "summary": "Query execution was cancelled.",
                         "username": username
                     }).encode()
                 elif job.get("result"):
-                    yield json.dumps(job["result"]).encode()
+                    res = job["result"]
+                    if isinstance(res, dict) and isinstance(res.get("result"), list) and len(res["result"]) > 0:
+                        first_row = res["result"][0]
+                        if isinstance(first_row, dict) and first_row.get("error"):
+                            first_row["error"] = sanitize_user_error(first_row["error"])
+                        if res.get("summary") and not is_user_friendly(res.get("summary", "")):
+                            res["summary"] = sanitize_user_error(res["summary"])
+                    yield json.dumps(res).encode()
                 elif job.get("error"):
+                    sanitized_err = sanitize_user_error(job["error"])
                     yield json.dumps({
                         "sql": "",
-                        "result": [{"error": job["error"], "status": "failed"}],
+                        "result": [{"error": sanitized_err, "status": "failed"}],
+                        "summary": sanitized_err,
                         "username": username
                     }).encode()
                 else:
+                    fallback_err = "I was unable to retrieve data for this query. Please try rephrasing your question."
                     yield json.dumps({
                         "sql": "",
-                        "result": [{"error": "The agent did not return an executed SQL query.", "status": "failed"}],
+                        "result": [{"error": fallback_err, "status": "failed"}],
+                        "summary": fallback_err,
                         "username": username
                     }).encode()
 
@@ -1774,14 +1801,17 @@ async def ask(payload: AskRequest, request: Request):
                 await queue_manager.cancel_job(job_id)
                 yield json.dumps({
                     "sql": "",
-                    "result": [{"error": "Request cancelled.", "status": "cancelled"}],
+                    "result": [{"error": "Query execution was cancelled.", "status": "cancelled"}],
+                    "summary": "Query execution was cancelled.",
                     "username": username
                 }).encode()
             except Exception as exc:
                 logger.error("Error in streaming response for job %s: %s", job_id, exc, exc_info=True)
+                sanitized_exc = sanitize_user_error(str(exc))
                 yield json.dumps({
                     "sql": "",
-                    "result": [{"error": str(exc), "status": "failed"}],
+                    "result": [{"error": sanitized_exc, "status": "failed"}],
+                    "summary": sanitized_exc,
                     "username": username
                 }).encode()
 
@@ -2323,7 +2353,8 @@ class WebSocketSessionHandler:
                             "status": "cancelled",
                             "data": {
                                 "sql": "",
-                                "result": [{"error": "Request cancelled.", "status": "cancelled"}],
+                                "result": [{"error": "Query execution was cancelled.", "status": "cancelled"}],
+                                "summary": "Query execution was cancelled.",
                                 "username": username
                             }
                         })
@@ -2337,6 +2368,7 @@ class WebSocketSessionHandler:
                             "data": job["result"]
                         })
                     elif job.get("error"):
+                        sanitized_err = sanitize_user_error(job["error"])
                         await self.send_json({
                             "type": "result",
                             "action": action,
@@ -2345,11 +2377,13 @@ class WebSocketSessionHandler:
                             "status": "failed",
                             "data": {
                                 "sql": "",
-                                "result": [{"error": job["error"], "status": "failed"}],
+                                "result": [{"error": sanitized_err, "status": "failed"}],
+                                "summary": sanitized_err,
                                 "username": username
                             }
                         })
                     else:
+                        fallback_err = "I was unable to retrieve data for this query. Please try rephrasing your question."
                         await self.send_json({
                             "type": "result",
                             "action": action,
@@ -2358,7 +2392,8 @@ class WebSocketSessionHandler:
                             "status": "failed",
                             "data": {
                                 "sql": "",
-                                "result": [{"error": "The agent did not return an executed SQL query.", "status": "failed"}],
+                                "result": [{"error": fallback_err, "status": "failed"}],
+                                "summary": fallback_err,
                                 "username": username
                             }
                         })
@@ -2379,7 +2414,7 @@ class WebSocketSessionHandler:
                 "type": "error",
                 "action": action,
                 "request_id": request_id,
-                "detail": str(exc)
+                "detail": sanitize_user_error(str(exc))
             })
 
     async def cancel_all(self):

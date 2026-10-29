@@ -154,7 +154,7 @@ columns:
 - name: vehicles
   type: BIGINT
   nullable: true
-  description: Total registered vehicles in the district.
+  description: 'District vehicle series / RTO registration code identifier (e.g. AP-02 code). WARNING: This column represents an administrative RTO/district code, NOT the count or number of vehicles in the district. NEVER use this column for counting vehicles or in district profiles. To get the count of registered vehicles in a district, join dim_vehicle to dim_person on person_id, and dim_person to dim_district on district_id, then COUNT(v.vehicle_id).'
 - name: land_acres
   type: BIGINT
   nullable: true
@@ -203,6 +203,8 @@ primary_key:
 - district_id
 relationships:
 - dim_district.state_id is a foreign key to dim_state.state_id.
+- dim_district joins to dim_person via district_id.
+- To count registered vehicles in a district, join dim_district -> dim_person (on district_id) -> dim_vehicle (on person_id) and aggregate COUNT(v.vehicle_id). Do NOT use dim_district.vehicles as it is an RTO code.
 business_terms:
 - ap_citizen360
 - geography
@@ -212,5 +214,6 @@ business_terms:
 - ICEBERG
 common_operations:
 - profile records in dim_district
-- join dim_district to dim_person via person_id
-- filter dim_district by district_id or mandal_id
+- join dim_district to dim_person via district_id
+- to count vehicles in a district join dim_district to dim_person on district_id and dim_vehicle on person_id
+- filter dim_district by district_id or district_name

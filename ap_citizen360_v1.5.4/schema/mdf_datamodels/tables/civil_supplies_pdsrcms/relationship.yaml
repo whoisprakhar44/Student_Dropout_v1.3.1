@@ -1,29 +1,22 @@
 database: cs_public_mdf_schema
 table: relationship
 department: civil_supplies_pdsrcms
-description: Reference dimension lookup table defining household relationship codes
-  and descriptions (e.g. Head of Household, Wife, Husband, Son, Daughter, Mother,
-  Father) used for mapping family member hierarchies in PDS ration cards.
-source_file: cs_public_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE cs_public_mdf_schema.relationship (
-      rs_name_ll character varying,
-      rs_code numeric,
-      gender_type_gt_type_id smallint,
-      rs_active smallint,
-      rs_name_en character varying,
-      impds_relationship_code smallint
-  )
+description: Schema layer table relationship under cs_public_mdf_schema (Consumer
+  Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.relationship (\n    rs_name_ll character\
+  \ varying,\n    rs_code numeric,\n    gender_type_gt_type_id smallint,\n    rs_active\
+  \ smallint,\n    rs_name_en character varying,\n    impds_relationship_code smallint\n\
+  );"
 columns:
 - name: rs_name_ll
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: Name of the individual or entity (rs_name_ll).
+  description: Rs name ll attribute.
 - name: rs_code
-  type: DOUBLE
+  type: NUMERIC
   nullable: true
-  description: 'Rs code attribute. [Value Examples: ''1'', ''2'', ''3'', ''4'', ''5'',
-    ''6'']'
+  description: Rs code attribute.
   distinct:
   - 1
   - 2
@@ -38,25 +31,24 @@ columns:
   - 11
   - 12
 - name: gender_type_gt_type_id
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Gender classification identifier. [Value Examples: ''1'', ''2'', ''3'']'
+  description: Gender type gt type id attribute.
   distinct:
   - 1
   - 2
   - 3
 - name: rs_active
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Rs active attribute. [Value Examples: ''1'', ''0'']'
+  description: Rs active attribute.
   distinct:
   - 1
   - 0
 - name: rs_name_en
-  type: STRING
+  type: CHARACTER VARYING
   nullable: true
-  description: 'Name of the individual or entity (rs_name_en). [Value Examples: ''Self
-    / Head of Family'', ''Spouse / Wife'', ''Husband'', ''Son'', ''Daughter'', ''Mother'']'
+  description: Rs name en attribute.
   distinct:
   - Self / Head of Family
   - Spouse / Wife
@@ -72,10 +64,9 @@ columns:
   - Brother
   - Sister
 - name: impds_relationship_code
-  type: INT
+  type: SMALLINT
   nullable: true
-  description: 'Impds relationship code attribute. [Value Examples: ''01'', ''02'',
-    ''03'', ''04'', ''05'', ''06'']'
+  description: Impds relationship code attribute.
   distinct:
   - '01'
   - '02'

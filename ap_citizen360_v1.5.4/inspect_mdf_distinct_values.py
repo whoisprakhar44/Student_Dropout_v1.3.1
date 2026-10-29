@@ -26,6 +26,7 @@ import argparse
 import csv
 import glob
 import os
+import re
 import sys
 import yaml
 from pathlib import Path
@@ -149,46 +150,95 @@ def filter_categorical_columns(columns: list[tuple[str, str]], all_columns: bool
 
 
 def update_yaml_distinct_values(dept_slug: str, table_name: str, distinct_dict: dict[str, list[str]]):
-    """Updates distinct: lists in both curated_datamodels and mdf_datamodels tables."""
-    target_paths = [
-        PROJECT_ROOT / "schema" / "curated_datamodels" / "tables" / dept_slug / f"{table_name}.yaml",
-        PROJECT_ROOT / "schema" / "mdf_datamodels" / "tables" / dept_slug / f"{table_name}.yaml",
-    ]
-    any_updated = False
-    for yaml_path in target_paths:
-        if not yaml_path.exists():
+    """Updates distinct: lists in schema/mdf_datamodels tables."""
+    yaml_path = PROJECT_ROOT / "schema" / "mdf_datamodels" / "tables" / dept_slug / f"{table_name}.yaml"
+    if not yaml_path.exists():
+        return False
+    try:
+        with open(yaml_path, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+
+        if not data or "columns" not in data:
+            return False
+
+        updated = False
+        for col_item in data["columns"]:
+            cname = col_item.get("name")
+            if cname in distinct_dict:
+                col_item["distinct"] = distinct_dict[cname]
+                # Also update [Value Examples: ...] in description if present
+                examples = [str(v) for v in distinct_dict[cname][:6] if v is not None and str(v).strip() != ""]
+                if examples:
+                    ex_str = ", ".join(f"'{e}'" for e in examples)
+                    desc = col_item.get("description", "")
+                    if " [Value Examples:" in desc:
+                        base = desc.split(" [Value Examples:")[0]
+                        col_item["description"] = f"{base} [Value Examples: {ex_str}]"
+                    elif desc:
+                        col_item["description"] = f"{desc} [Value Examples: {ex_str}]"
+                updated = True
+
+        if updated:
+            with open(yaml_path, "w", encoding="utf-8") as f:
+                yaml.dump(data, f, Dumper=CuratedYamlDumper, sort_keys=False, allow_unicode=True)
+            return True
+    except Exception as e:
+        print(f"  [YAML Update Error] Could not update {yaml_path}: {e}")
+    return False
+
+
+def parse_report_file(path: Path) -> dict:
+    """
+    Parses an MDF distinct values report file (e.g. mdf_distinct_values.txt).
+    Returns a mapping:
+      {
+         (dept_slug, table_name): {
+             col_name: [val1, val2, ...]
+         }
+      }
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+
+    data = {}
+    current_key = None
+    current_col = None
+
+    for line in lines:
+        line_str = line.strip()
+        tbl_match = re.search(r"Table:\s+([^\s]+)\s+\(Dept:[^/]+/\s*([^)]+)\)", line_str)
+        if tbl_match:
+            full_table = tbl_match.group(1)
+            dept_name = tbl_match.group(2).strip()
+            dept_slug = dept_name.lower().replace(" ", "_").replace("(", "").replace(")", "").replace("-", "_").strip("_")
+            table_name = full_table.split(".", 1)[-1]
+            current_key = (dept_slug, table_name)
+            if current_key not in data:
+                data[current_key] = {}
+            current_col = None
             continue
-        try:
-            with open(yaml_path, "r", encoding="utf-8") as f:
-                data = yaml.safe_load(f)
 
-            if not data or "columns" not in data:
-                continue
+        col_match = re.search(r"Column:\s+([^\s—]+)", line_str)
+        if col_match:
+            current_col = col_match.group(1).strip()
+            if current_key:
+                data[current_key][current_col] = []
+            continue
 
-            updated = False
-            for col_item in data["columns"]:
-                cname = col_item.get("name")
-                if cname in distinct_dict:
-                    col_item["distinct"] = distinct_dict[cname]
-                    # Also update [Value Examples: ...] in description if present
-                    examples = [str(v) for v in distinct_dict[cname][:6] if v is not None and str(v).strip() != ""]
-                    if examples:
-                        ex_str = ", ".join(f"'{e}'" for e in examples)
-                        desc = col_item.get("description", "")
-                        if " [Value Examples:" in desc:
-                            base = desc.split(" [Value Examples:")[0]
-                            col_item["description"] = f"{base} [Value Examples: {ex_str}]"
-                        elif desc:
-                            col_item["description"] = f"{desc} [Value Examples: {ex_str}]"
-                    updated = True
+        val_match = re.match(r"^-\s+(.*?):\s+(\d+)$", line_str)
+        if val_match and current_key and current_col:
+            val_str = val_match.group(1).strip()
+            if val_str not in ("null", "None"):
+                try:
+                    if "." not in val_str:
+                        parsed_val = int(val_str)
+                    else:
+                        parsed_val = float(val_str)
+                except ValueError:
+                    parsed_val = val_str
+                data[current_key][current_col].append(parsed_val)
 
-            if updated:
-                with open(yaml_path, "w", encoding="utf-8") as f:
-                    yaml.dump(data, f, Dumper=CuratedYamlDumper, sort_keys=False, allow_unicode=True)
-                any_updated = True
-        except Exception as e:
-            print(f"  [YAML Update Error] Could not update {yaml_path}: {e}")
-    return any_updated
+    return data
 
 
 def main():
@@ -224,14 +274,49 @@ def main():
         help="Update the distinct: list in schema/mdf_datamodels/tables/*.yaml"
     )
     parser.add_argument(
+        "--from-file", type=str, default=None,
+        help="Parse an existing distinct values report file (e.g. mdf_distinct_values.txt) and optionally update YAMLs"
+    )
+    parser.add_argument(
         "--output", type=str, default="mdf_distinct_values.txt",
         help="Output report text file path (default: mdf_distinct_values.txt)"
     )
     args = parser.parse_args()
 
-    csv_dir = PROJECT_ROOT / "Filtered_MDF_Metadata"
+    if args.from_file:
+        report_file = Path(args.from_file)
+        if not report_file.exists():
+            print(f"Error: Report file not found at {report_file}")
+            sys.exit(1)
+
+        print(f"Parsing distinct values report from: {report_file}")
+        parsed_data = parse_report_file(report_file)
+        print(f"Found {len(parsed_data)} table(s) in report.")
+
+        if args.update_yamls:
+            updated_count = 0
+            for (dept_slug, table_name), dist_map in parsed_data.items():
+                if args.department and args.department.lower() not in ("all", "*"):
+                    df = args.department.lower().replace("-", "").replace("_", "")
+                    if df not in dept_slug.lower().replace("-", "").replace("_", ""):
+                        continue
+                if args.table and args.table.lower() != table_name.lower():
+                    continue
+
+                if update_yaml_distinct_values(dept_slug, table_name, dist_map):
+                    print(f"  ✅ Updated distinct values in YAML: schema/mdf_datamodels/tables/{dept_slug}/{table_name}.yaml ({len(dist_map)} columns)")
+                    updated_count += 1
+
+            print(f"\nFinished. Successfully updated {updated_count} YAML file(s).")
+        else:
+            print("To apply these distinct values to YAMLs, add the --update-yamls flag.")
+        return
+
+    csv_dir = PROJECT_ROOT / "Filtered_Metadata_DOU"
     if not csv_dir.exists():
-        print(f"Error: Filtered_MDF_Metadata directory not found at {csv_dir}")
+        csv_dir = PROJECT_ROOT / "Filtered_MDF_Metadata"
+    if not csv_dir.exists():
+        print(f"Error: Metadata directory not found (checked Filtered_Metadata_DOU and Filtered_MDF_Metadata)")
         sys.exit(1)
 
     tables_map = load_mdf_columns_from_csv(csv_dir, department_filter=args.department, table_filter=args.table)

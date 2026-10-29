@@ -1,0 +1,43 @@
+database: wdcw_mdf_schema
+table: stock_management_insert_tab
+department: women_development_and_child_welfare
+description: Schema layer table stock_management_insert_tab under wdcw_mdf_schema
+  (Women Children Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.stock_management_insert_tab (\n    remaining\
+  \ float,\n    total_stock float,\n    open_balance float,\n    opening_date date,\n\
+  \    receipts decimal,\n    awccode varchar,\n    utilized float,\n    commodityname\
+  \ varchar\n);"
+columns:
+- name: remaining
+  type: FLOAT
+  nullable: true
+  description: Remaining attribute.
+- name: total_stock
+  type: FLOAT
+  nullable: true
+  description: Total stock attribute.
+- name: open_balance
+  type: FLOAT
+  nullable: true
+  description: Open balance attribute.
+- name: opening_date
+  type: DATE
+  nullable: true
+  description: Opening date attribute.
+- name: receipts
+  type: DECIMAL
+  nullable: true
+  description: Receipts attribute.
+- name: awccode
+  type: VARCHAR
+  nullable: true
+  description: Awccode attribute.
+- name: utilized
+  type: FLOAT
+  nullable: true
+  description: Utilized attribute.
+- name: commodityname
+  type: VARCHAR
+  nullable: true
+  description: Commodityname attribute.

@@ -129,6 +129,8 @@ class VectorDB:
 
         elif self.provider == "milvus":
             _uri = os.getenv("MILVUS_URI") or cfg["vector_db"]["milvus"]["uri"]
+            if not _uri or not _uri.startswith(("http://", "https://")):
+                raise ValueError(f"Invalid Milvus Standalone URI: '{_uri}'. Milvus Standalone requires an http:// or https:// URI.")
             _token = os.getenv("MILVUS_TOKEN", "")
             from pymilvus import MilvusClient
             self.collection = cfg["vector_db"]["milvus"]["collection"]
@@ -143,27 +145,21 @@ class VectorDB:
                 except Exception:
                     pass
             except Exception as e:
-                logger.warning(f"Could not connect to primary Milvus at {_uri}: {e}")
-                local_db = Path("milvus_schemas.db")
-                if not local_db.exists():
-                    local_db = Path(__file__).parent.parent / "milvus_schemas.db"
-                if local_db.exists():
-                    try:
-                        self.client = MilvusClient(uri=str(local_db))
-                        logger.info(f"Connected to local MilvusLite at {local_db}")
-                    except Exception as le:
-                        logger.warning(f"Could not connect to local MilvusLite: {le}")
-                        self.client = None
-                else:
-                    self.client = None
+                logger.error(f"Could not connect to Milvus Standalone at {_uri}: {e}")
+                self.client = None
         else:
             raise ValueError(f"Unsupported vector_db provider: {self.provider}")
 
-    def _load_mdf_from_disk(self, department: str, query: str = "") -> list[dict]:
-        """Loads MDF table YAML definitions directly from schema/curated_datamodels/tables as fallback."""
+    def _load_mdf_from_disk(self, department: str | None = None, query: str = "") -> list[dict]:
+        """Loads MDF table YAML definitions directly from schema/mdf_datamodels/tables as fallback."""
         import yaml
         from pathlib import Path
-        dept_slug = department.lower().strip()
+
+        base_mdf = Path(__file__).parent.parent / "schema" / "mdf_datamodels" / "tables"
+        if not base_mdf.is_dir():
+            return []
+
+        dept_slug = (department or "").lower().strip()
         if dept_slug in ("school", "education", "sims_schattd_mdf_schema"):
             dept_slug = "school_education"
         elif dept_slug in ("health", "apsrdh_mdf_schema"):
@@ -173,46 +169,63 @@ class VectorDB:
         elif dept_slug in ("women_and_child", "wdcw", "wdcw_mdf_schema"):
             dept_slug = "women_development_and_child_welfare"
 
-        candidates = [
-            Path(__file__).parent.parent / "schema" / "curated_datamodels" / "tables" / dept_slug,
-            Path(__file__).parent.parent / "schema" / "mdf_datamodels" / "tables" / dept_slug,
-        ]
+        candidates = []
+        if dept_slug and dept_slug not in ("all", "*", "cross", "cross_dept"):
+            target_dir = base_mdf / dept_slug
+            if target_dir.is_dir():
+                candidates = [target_dir]
+            else:
+                for d in base_mdf.iterdir():
+                    if d.is_dir() and dept_slug in d.name.lower():
+                        candidates = [d]
+                        break
+        else:
+            # Cross-querying across all MDF departments
+            candidates = [d for d in sorted(base_mdf.iterdir()) if d.is_dir()]
+
         hits = []
+        q_tokens = [w for w in query.lower().split() if len(w) > 2]
         for cdir in candidates:
-            if cdir.is_dir():
-                for yf in sorted(cdir.glob("*.yaml")):
-                    try:
-                        with open(yf, "r", encoding="utf-8") as f:
-                            data = yaml.safe_load(f) or {}
-                        tname = data.get("table", yf.stem)
-                        db_name = data.get("database", dept_slug)
-                        raw_ddl = data.get("raw_ddl", "")
-                        desc = data.get("description", "")
-                        hits.append({
-                            "database_name": db_name,
-                            "table_name": tname,
-                            "raw_ddl": raw_ddl,
-                            "embedding_text": f"Table {tname} in database {db_name}.\n{desc}\nDDL:\n{raw_ddl}",
-                            "dept_name": dept_slug,
-                            "entity_name": dept_slug,
-                            "score": 0.88,
-                            "chunk_type": "mdf_schema_ddl",
-                        })
-                    except Exception as e:
-                        logger.warning(f"Error loading MDF YAML from {yf}: {e}")
-                if hits:
-                    break
+            for yf in sorted(cdir.glob("*.yaml")):
+                try:
+                    with open(yf, "r", encoding="utf-8") as f:
+                        data = yaml.safe_load(f) or {}
+                    tname = data.get("table", yf.stem)
+                    db_name = data.get("database", cdir.name)
+                    raw_ddl = data.get("raw_ddl", "")
+                    desc = data.get("description", "")
+                    text = f"Table {tname} in database {db_name}.\n{desc}\nDDL:\n{raw_ddl}"
+                    score = 0.88
+                    if q_tokens:
+                        matched = sum(1 for tok in q_tokens if tok in text.lower())
+                        score = 0.5 + (0.5 * matched / len(q_tokens))
+                    hits.append({
+                        "database_name": db_name,
+                        "table_name": tname,
+                        "raw_ddl": raw_ddl,
+                        "embedding_text": text,
+                        "dept_name": cdir.name,
+                        "entity_name": cdir.name,
+                        "score": round(score, 3),
+                        "chunk_type": "mdf_schema_ddl",
+                    })
+                except Exception as e:
+                    logger.warning(f"Error loading MDF YAML from {yf}: {e}")
+        hits.sort(key=lambda x: x["score"], reverse=True)
         return hits
 
-    def search_mdf(self, embedding, top_k: int = 5, department: str | None = None, query: str = ""):
-        """Search schema-layer MDF metadata collection (e.g. School Education, GSWS, Public Health)."""
+    def search_mdf(self, embedding, top_k: int = 10, department: str | None = None, query: str = "", cross_query: bool = False):
+        """
+        Search schema-layer MDF metadata collection (e.g. School Education, GSWS, Public Health, Civil Supplies, WDCW).
+        Supports cross-querying across any/all MDF departments when cross_query=True or department is None.
+        """
         mdf_hits = []
         if self.provider == "milvus" and self.client:
             try:
                 if self.client.has_collection(self.mdf_collection):
                     self.client.load_collection(self.mdf_collection)
                     filter_expr = None
-                    if department:
+                    if department and not cross_query:
                         d = department.lower().strip()
                         if d in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
                             filter_expr = 'database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema"'
@@ -224,14 +237,18 @@ class VectorDB:
                             filter_expr = 'database_name == "gswsonline_mdf_schema" or target_schema_db == "gswsonline_mdf_schema"'
                         elif d in ("wdcw", "women_and_child", "wdcw_mdf_schema"):
                             filter_expr = 'database_name == "wdcw_mdf_schema" or target_schema_db == "wdcw_mdf_schema"'
-                        elif d not in ("all", "*"):
-                            filter_expr = f'database_name == "{department}"'
+                        elif d not in ("all", "*", "cross"):
+                            filter_expr = f'target_schema_db == "{department}" or database_name == "{department}"'
 
                     mdf_kwargs = {
                         "collection_name": self.mdf_collection,
                         "data": [embedding],
                         "limit": top_k,
-                        "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text", "dept_name", "entity_name", "schema_layer"],
+                        "output_fields": [
+                            "target_schema_db", "target_db_name", "table_name", "raw_ddl",
+                            "embedding_text", "dept_name", "entity_name", "db_type",
+                            "column_count", "columns_summary", "schema_layer"
+                        ],
                         "search_params": {"metric_type": "COSINE"},
                         "partition_names": ["mdf_store"],
                     }
@@ -241,12 +258,15 @@ class VectorDB:
                     mdf_res = self.client.search(**mdf_kwargs)
                     mdf_hits = [
                         {
-                            "database_name": hit["entity"]["database_name"],
+                            "database_name": hit["entity"].get("target_schema_db") or hit["entity"].get("database_name", ""),
                             "table_name":    hit["entity"]["table_name"],
                             "raw_ddl":       hit["entity"]["raw_ddl"],
                             "embedding_text":hit["entity"]["embedding_text"],
                             "dept_name":     hit["entity"].get("dept_name", ""),
                             "entity_name":   hit["entity"].get("entity_name", ""),
+                            "db_type":       hit["entity"].get("db_type", ""),
+                            "column_count":  hit["entity"].get("column_count", 0),
+                            "columns_summary": hit["entity"].get("columns_summary", ""),
                             "score":         hit["distance"],
                             "chunk_type":    "mdf_schema_ddl",
                         }
@@ -255,9 +275,9 @@ class VectorDB:
             except Exception as e:
                 logger.error(f"Error searching mdf_schema_chunks in Milvus: {e}")
 
-        # Fallback to curated table YAML definitions on disk if Milvus search yields no hits
-        if not mdf_hits and department:
-            mdf_hits = self._load_mdf_from_disk(department, query)
+        # Fallback to MDF table YAML definitions on disk if Milvus search yields no hits
+        if not mdf_hits:
+            mdf_hits = self._load_mdf_from_disk(department, query)[:top_k]
 
         return mdf_hits
 
@@ -414,17 +434,6 @@ class VectorDB:
             schema_hits = _ensure_fewshot_tables_in_schema(
                 self, fewshot_hits, schema_hits
             )
-
-            # If query mentions MDF table keywords, supplement with mdf_schema_chunks
-            mdf_keywords = (
-                "student_registry", "student_registry_ap", "otherstates", "ap_uid_present_otherstates",
-                "attendance", "attendence", "dropout", "oosc", "apaar_id", "birth_data", "death_data",
-                "anganwadi", "sp_anganwadi", "volunteer_mapping", "ration_card_member", "gender_type"
-            )
-            if any(k in q_lower for k in mdf_keywords):
-                extra_mdf = self.search_mdf(embedding, top_k=max(2, top_k // 3), department=department, query=query)
-                if extra_mdf:
-                    schema_hits.extend(extra_mdf)
 
             # Few-shot examples first (highest semantic signal),
             # then schema DDLs so the LLM sees exact column names after examples.

@@ -68,6 +68,8 @@ class ValkeyCacheManager:
                 
             from pymilvus import MilvusClient
             milvus_uri = os.getenv("MILVUS_URI") or cfg.get("vector_db", {}).get("milvus", {}).get("uri", "http://10.96.172.30:8000/milvus")
+            if not milvus_uri.startswith(("http://", "https://")):
+                raise ValueError(f"Invalid MILVUS_URI '{milvus_uri}'. Milvus Standalone requires an http:// or https:// URI. Milvus Lite is disallowed.")
             milvus_token = os.getenv("MILVUS_TOKEN", "")
             self.milvus_client = MilvusClient(uri=milvus_uri, token=milvus_token) if milvus_token else MilvusClient(uri=milvus_uri)
             self.milvus_collection = os.getenv("MILVUS_CACHE_COLLECTION", "cached_queries")

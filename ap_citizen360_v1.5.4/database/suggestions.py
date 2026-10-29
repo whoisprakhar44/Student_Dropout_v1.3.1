@@ -26,15 +26,11 @@ _CACHE_UPDATED_AT: str | None = None
 
 
 def get_parquet_dirs() -> list[Path]:
-    """Finds any local parquet cache directories if provided, with local fallback."""
+    """Finds any local parquet cache directories if explicitly configured via FEWSHOT_PARQUET_DIR."""
     env_dir = os.getenv("FEWSHOT_PARQUET_DIR")
     if env_dir and Path(env_dir).is_dir():
         return [Path(env_dir)]
-    candidates = [
-        APP_ROOT / "milvus_schemas.db" / "collections" / "schema_chunks" / "partitions" / "few_shot_store" / "data",
-        APP_ROOT.parent / "milvus_schemas.db" / "collections" / "schema_chunks" / "partitions" / "few_shot_store" / "data",
-    ]
-    return [p for p in candidates if p.is_dir()]
+    return []
 
 
 def get_fewshots_jsonl_path(custom_path: str | Path | None = None) -> Path | None:
@@ -88,6 +84,9 @@ def load_fewshot_embeddings_from_milvus() -> dict[str, list[float]]:
     try:
         from pymilvus import MilvusClient
         milvus_uri = os.getenv("MILVUS_URI", "http://10.96.172.30:8000/milvus")
+        if not milvus_uri.startswith(("http://", "https://")):
+            logger.warning(f"Invalid MILVUS_URI: {milvus_uri}. Milvus Standalone HTTP endpoint required.")
+            return embeddings_map
         milvus_token = os.getenv("MILVUS_TOKEN", "")
         client = MilvusClient(uri=milvus_uri, token=milvus_token) if milvus_token else MilvusClient(uri=milvus_uri)
         collection = "schema_chunks"

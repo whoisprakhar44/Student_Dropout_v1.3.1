@@ -1,0 +1,31 @@
+database: cs_public_mdf_schema
+table: spandana_application_type
+department: civil_supplies_pdsrcms
+description: Schema layer table spandana_application_type under cs_public_mdf_schema
+  (Consumer Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.spandana_application_type (\n    ekyc_application_type_id\
+  \ integer,\n    is_app_through_service boolean,\n    application_description character\
+  \ varying,\n    is_vro_authentication_required boolean,\n    application_type_id\
+  \ integer\n);"
+columns:
+- name: ekyc_application_type_id
+  type: INTEGER
+  nullable: true
+  description: Ekyc application type id attribute.
+- name: is_app_through_service
+  type: BOOLEAN
+  nullable: true
+  description: Is app through service attribute.
+- name: application_description
+  type: CHARACTER VARYING
+  nullable: true
+  description: Application description attribute.
+- name: is_vro_authentication_required
+  type: BOOLEAN
+  nullable: true
+  description: Is vro authentication required attribute.
+- name: application_type_id
+  type: INTEGER
+  nullable: true
+  description: Application type id attribute.

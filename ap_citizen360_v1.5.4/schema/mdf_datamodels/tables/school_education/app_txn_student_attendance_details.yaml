@@ -1,0 +1,942 @@
+database: sims_schattd_mdf_schema
+table: app_txn_student_attendance_details
+department: school_education
+description: Schema layer table app_txn_student_attendance_details under sims_schattd_mdf_schema
+  (Human Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.app_txn_student_attendance_details\
+  \ (\n    studying_class int,\n    inserted_time datetime,\n    reasonid int,\n \
+  \   attendance_date date,\n    child_id varchar,\n    gender varchar,\n    child_name\
+  \ varchar,\n    school_code varchar,\n    created_by varchar,\n    meals_flag varchar,\n\
+  \    attendance_flag varchar,\n    section_id varchar,\n    medium_id varchar\n\
+  );"
+columns:
+- name: studying_class
+  type: INT
+  nullable: true
+  description: 'Studying class attribute. [Value Examples: ''8'', ''9'', ''7'', ''10'',
+    ''3'', ''2'']'
+  distinct:
+  - 8
+  - 9
+  - 7
+  - 10
+  - 3
+  - 2
+  - 1
+  - 4
+  - 6
+  - 5
+  - 11
+  - 12
+- name: inserted_time
+  type: DATETIME
+  nullable: true
+  description: Inserted time attribute.
+- name: reasonid
+  type: INT
+  nullable: true
+  description: 'Reasonid attribute. [Value Examples: ''0'', ''1'', ''3'', ''4'', ''2'']'
+  distinct:
+  - 0
+  - 1
+  - 3
+  - 4
+  - 2
+- name: attendance_date
+  type: DATE
+  nullable: true
+  description: Attendance date attribute.
+- name: child_id
+  type: VARCHAR
+  nullable: true
+  description: 'Child id attribute. [Value Examples: ''3002409975'', ''3001475200'',
+    ''1903112542'', ''1904004232'', ''3001193895'', ''3000113797'']'
+  distinct:
+  - 3002409975
+  - 3001475200
+  - 1903112542
+  - 1904004232
+  - 3001193895
+  - 3000113797
+  - 2013041479
+  - 4001027982
+  - 4004560217
+  - 1703008319
+  - 1808002705
+  - 3000880314
+  - 1906022831
+  - 3000721748
+  - 4000531525
+  - 2033165300
+  - 4000937172
+  - 4000104713
+  - 3000807491
+  - 4004419463
+  - 2036146985
+  - 1907011227
+  - 4000188118
+  - 1808052998
+  - 3000265866
+  - 3000590526
+  - 3000593657
+  - 3001496989
+  - 4003615211
+  - 3000757109
+  - 3001734582
+  - 4004988336
+  - 1904097918
+  - 4000519077
+  - 2013023704
+  - 2041164760
+  - 1901015557
+  - 1909005048
+  - 3000801273
+  - 1913077454
+  - 2034166564
+  - 1807073703
+  - 2133109239
+  - 4000900901
+  - 4003470385
+  - 2033151802
+  - 4000168073
+  - 4000981866
+  - 1708049421
+  - 3001108140
+  - 4000416042
+  - 1904045593
+  - 1705013948
+  - 3001282819
+  - 3001255892
+  - 4003524530
+  - 3000344270
+  - 3000738518
+  - 4000727763
+  - 4000852956
+  - 1813065840
+  - 3001621496
+  - 4000415333
+  - 1707001849
+  - 3002631110
+  - 3001403441
+  - 1912037403
+  - 3000163734
+  - 3000019231
+  - 1905000057
+  - 4004546358
+  - 1811007071
+  - 2132103441
+  - 4003651023
+  - 4003966355
+  - 2033166071
+  - 1803009612
+  - 3000941869
+  - 3000931159
+  - 1904040000
+  - 2038130897
+  - 1803086368
+  - 3000404555
+  - 3001635839
+  - 3001290254
+  - 4003476567
+  - 1805025430
+  - 3002695249
+  - 3000912585
+  - 4004563166
+  - 4000308474
+  - 1805050893
+  - 2042113408
+  - 1904088439
+  - 3001343364
+  - 3000973589
+  - 2134104040
+  - 3002754934
+  - 4003873241
+  - 1910078560
+  - 2041125952
+  - 4000973340
+  - 4000941733
+  - 4000682981
+  - 1807084025
+  - 4004513856
+  - 1808018624
+  - 1705079159
+  - 2143108486
+  - 3000342492
+  - 1707007738
+  - 4000857556
+  - 2137108205
+  - 3002089126
+  - 3002771299
+  - 3000690505
+  - 3001315288
+  - 4004399580
+  - 1603012461
+  - 4003627662
+  - 1903108463
+  - 3001820228
+  - 4000064337
+  - 2033110630
+  - 2041112121
+  - 4000888722
+  - 2013037238
+  - 1901009294
+  - 1904091669
+  - 3001289997
+  - 4002759102
+  - 4000331189
+  - 3000623982
+  - 2038127749
+  - 4004482425
+  - 3002215389
+  - 4004597531
+  - 4003548250
+  - 4003755198
+  - 1604020507
+  - 3000370972
+  - 3000465559
+  - 1606082263
+  - 1805020830
+  - 1906063603
+  - 3000102738
+  - 2036102224
+  - 2035125642
+  - 3000735274
+  - 2140101350
+  - 1911013314
+  - 2013089040
+  - 3000152036
+  - 1909006339
+  - 3001679167
+  - 4004371614
+  - 4000550529
+  - 4003712948
+  - 4000192039
+  - 3002448747
+  - 1906038910
+  - 1810011859
+  - 1805017043
+  - 1808029126
+  - 3002600612
+  - 2040101509
+  - 4000299807
+  - 3000098356
+  - 1903015788
+  - 1711067576
+  - 3000780182
+  - 4000661208
+  - 4004677479
+  - 4002923691
+  - 2142109370
+  - 4003731407
+  - 4003708869
+  - 3000967926
+  - 3001284768
+  - 4000681363
+  - 3001255101
+  - 3001444502
+  - 3000435257
+  - 3000511441
+  - 3000319212
+  - 1713047997
+  - 2013039625
+  - 1704075850
+  - 3001239661
+  - 1704087376
+  - 3000612713
+  - 4000797895
+  - 4004706961
+  - 4000274793
+  - 4003434824
+  - 4000272171
+  - 3001646278
+  - 3000990793
+  - 3001371717
+  - 1803052092
+- name: gender
+  type: VARCHAR
+  nullable: true
+  description: 'Gender attribute. [Value Examples: ''Boy'', ''Girl'', ''3'']'
+  distinct:
+  - Boy
+  - Girl
+  - 3
+- name: child_name
+  type: VARCHAR
+  nullable: true
+  description: 'Child name attribute. [Value Examples: ''Shaik Suhana'', ''Shaik Ayesha'',
+    ''Shaik Sana'', ''Shaik Sameera'', ''Shaik Arshiya'', ''Shaik Sameer'']'
+  distinct:
+  - Shaik Suhana
+  - Shaik Ayesha
+  - Shaik Sana
+  - Shaik Sameera
+  - Shaik Arshiya
+  - Shaik Sameer
+  - Shaik Saniya
+  - Shaik Ayaan
+  - Shaik Afreen
+  - Shaik Afrin
+  - Shaik Asma
+  - Shaik Arshad
+  - Shaik Rehan
+  - Shaik Sadiya
+  - Shaik Irfan
+  - Shaik Muskan
+  - Shaik Aliya
+  - Shaik Karishma
+  - Shaik Ayan
+  - Shaik Shahid
+  - Shaik Imran
+  - Shaik Afiya
+  - Shaik Safiya
+  - Shaik Reshma
+  - Shaik Rizwana
+  - Shaik Madiha
+  - Shaik Salma
+  - Shaik Asif
+  - Shaik Jasmin
+  - Shaik Rihan
+  - Shaik Hafsa
+  - Shaik Farhan
+  - Shaik Asifa
+  - Shaik Asiya
+  - Shaik Samreen
+  - Shaik Ruksana
+  - Shaik Mohammad Ayaan
+  - Shaik Mahira
+  - Shaik Afifa
+  - Shaik Yasmin
+  - Shaik Farhana
+  - Shaik Zoya
+  - Shaik Mohammed Ayaan
+  - Shaik Riyaz
+  - Shaik Fathima
+  - Shaik Shafiya
+  - Shaik Sofiya
+  - Shaik Arif
+  - Shaik Abdulla
+  - Shaik Apsana
+  - Shaik Ameena
+  - Shaik Mohammad Ayan
+  - Shaik Mahaboob Basha
+  - Boya Karthik
+  - Shaik Sabiha
+  - Shaik Ashraf
+  - Shaik Moulali
+  - Shaik Afsana
+  - Shaik Mohammed Ayan
+  - Shaik Nasreen
+  - Shaik Haseena
+  - Shaik Shabana
+  - Shaik Sumiya
+  - Boya Vaishnavi
+  - Shaik Salman
+  - Shaik Abdul Rehaman
+  - Shaik Sohel
+  - Shaik Sameena
+  - Shaik Aafiya
+  - Shaik Sumaya
+  - Shaik Fayaz
+  - Shaik Naziya
+  - Shaik Rizwan
+  - Shaik Maheera
+  - Shaik Aahil
+  - Shaik Chandini
+  - Shaik Alfiya
+  - Shaik Arfa
+  - Boya Manasa
+  - Shaik Yasin
+  - Shaik Usman
+  - Shaik Ayesha Siddiqa
+  - Shaik Yasmeen
+  - Shaik Faiza
+  - Shaik Ismail
+  - Boya Mounika
+  - Shaik Mubeena
+  - Shaik Hussain Basha
+  - Shaik Mansoor
+  - Shaik Rehana
+  - Shaik Humera
+  - Shaik Sahil
+  - Shaik Manha
+  - Shaik Arifa
+  - Shaik Rihana
+  - Boya Manoj
+  - Shaik Abubakar Siddiq
+  - Shaik Sohail
+  - Shaik Yaseen
+  - Boya Mahesh
+  - Shaik Maheen
+  - Shaik Mastan Vali
+  - Boya Mahendra
+  - Shaik Subhani
+  - Shaik Sajida
+  - Shaik Baji
+  - K Karthik
+  - Shaik Umar Farooq
+  - Boya Veerendra
+  - Boya Nandini
+  - Shaik Karimulla
+  - Shaik Mohammad
+  - Boya Abhiram
+  - Shaik Hussain
+  - Boya Charan
+  - Boya Mallikarjuna
+  - Shaik Roshini
+  - Shaik Umar
+  - Boya Lavanya
+  - Boya Indu
+  - Shaik Mohammed Rehan
+  - Shaik Sadik
+  - Kuruva Mallikarjuna
+  - Shaik Aman
+  - Shaik Ayisha
+  - Shaik Affan
+  - Shaik Abdul Rehman
+  - Shaik Ibrahim
+  - Shaik Rayan
+  - Shaik Althaf
+  - Shaik Abdul Samad
+  - Shaik Mohammad Asif
+  - K Dhanush
+  - Boya Aravind
+  - Shaik Nazeer
+  - M Karthik
+  - Shaik Nazma
+  - Shaik Harshad
+  - Boya Amrutha
+  - K Charan
+  - Shaik Sufiyan
+  - Boya Pallavi
+  - Shaik Zainab
+  - Shaik Anas
+  - Boya Meghana
+  - Shaik Mohammad Ali
+  - Shaik Aisha
+  - Shaik Shaheed
+  - Shaik Mahaboob Subhani
+  - Shaik Afsheen
+  - Shaik Madeeha
+  - Boya Anjali
+  - Shaik Alisha
+  - Shaik Afroz
+  - Shaik Roshan
+  - Shaik Sumayya
+  - Shaik Mohammad Rehan
+  - K Mokshitha
+  - Shaik Harshiya
+  - Shaik Nayab Rasool
+  - K Harshitha
+  - Shaik Mohammad Anas
+  - Shaik Faizan
+  - Shaik Adil
+  - Shaik Abdul Raheem
+  - Boya Sravani
+  - Shaik Sajid
+  - Boya Akhila
+  - K Jahnavi
+  - Boya Shiva
+  - K Harshavardhan
+  - Shaik Sufiya
+  - Shaik Mohammed
+  - M Charan
+  - Shaik Farheen
+  - Shaik Mohammad Arshad
+  - M Keerthana
+  - Boya Ganesh
+  - Boya Vishnu
+  - Shaik Abdul Azeez
+  - Shaik Shahin
+  - Shaik Aaliya
+  - Boya Harika
+  - Boya Harshavardhan
+  - Shaik Nagul Meera
+  - M Dhanush
+  - Shaik Shahina
+  - Shaik Abdul Rahaman
+  - Shaik Parveen
+  - Shaik Jasmine
+  - Syed Ayesha
+  - Shaik Nafisa
+  - Shaik Umera
+  - Shaik Ameer
+  - Shaik Afra
+  - K Keerthana
+  - Shaik Sadiq
+  - Shaik Samrin
+  - Shaik Shaheen
+  - Shaik Mohammed Anas
+- name: school_code
+  type: VARCHAR
+  nullable: true
+  description: 'School code attribute. [Value Examples: ''28142990402'', ''28211890582'',
+    ''28153690259'', ''28172601011'', ''28210791473'', ''28133090379'']'
+  distinct:
+  - 28142990402
+  - 28211890582
+  - 28153690259
+  - 28172601011
+  - 28210791473
+  - 28133090379
+  - 28132502205
+  - 28212191053
+  - 28161790838
+  - 28132502408
+  - 28132991186
+  - 28172691306
+  - 28132800310
+  - 28161791015
+  - 28142495538
+  - 28132701805
+  - 28132991122
+  - 28163791111
+  - 28157100378
+  - 28161791074
+  - 28177100178
+  - 28161791062
+  - 28223201107
+  - 28172691317
+  - 28164290155
+  - 28152890860
+  - 28161601907
+  - 28143095663
+  - 28133800121
+  - 28111995150
+  - 28213490658
+  - 28161791511
+  - 28172691301
+  - 28147102045
+  - 28213491417
+  - 28161791035
+  - 28157101351
+  - 28151890786
+  - 28162102013
+  - 28143100223
+  - 28132991151
+  - 28133201518
+  - 28132401031
+  - 28173990694
+  - 28132800118
+  - 28210791263
+  - 28224490667
+  - 28132991152
+  - 28150600606
+  - 28231191654
+  - 28232601424
+  - 28182390251
+  - 28162000812
+  - 28147101429
+  - 28210791208
+  - 28132790262
+  - 28235100305
+  - 28132800704
+  - 28161791410
+  - 28212401007
+  - 28172600946
+  - 28213100904
+  - 28132991155
+  - 28152391060
+  - 28161000929
+  - 28132702507
+  - 28161791576
+  - 28232601005
+  - 28173291127
+  - 28172691292
+  - 28212390198
+  - 28133190339
+  - 28133090385
+  - 28132991187
+  - 28132900113
+  - 28173901828
+  - 28132991156
+  - 28132991170
+  - 28132502411
+  - 28141801632
+  - 28214900637
+  - 28210702316
+  - 28173900507
+  - 28132991190
+  - 28161791412
+  - 28152000321
+  - 28161601514
+  - 28151101135
+  - 28137100531
+  - 28162800473
+  - 28164000905
+  - 28201500411
+  - 28145401713
+  - 28111995144
+  - 28132991153
+  - 28142495540
+  - 28212000511
+  - 28212700206
+  - 28185090412
+  - 28133201510
+  - 28167100074
+  - 28210202411
+  - 28160801715
+  - 28201301612
+  - 28161791016
+  - 28222390714
+  - 28142501109
+  - 28160400581
+  - 28213100617
+  - 28134100857
+  - 28152391061
+  - 28210202410
+  - 28132991158
+  - 28175701723
+  - 28212391301
+  - 28142495501
+  - 28132991390
+  - 28170901011
+  - 28174391105
+  - 28132800108
+  - 28153301333
+  - 28153690174
+  - 28111901911
+  - 28201591640
+  - 28142900108
+  - 28167100119
+  - 28133090336
+  - 28232700151
+  - 28221890948
+  - 28132890924
+  - 28171700366
+  - 28161791059
+  - 28143095670
+  - 28172691576
+  - 28203191535
+  - 28163791233
+  - 28172691297
+  - 28132991553
+  - 28235492081
+  - 28151800614
+  - 28222501219
+  - 28367101569
+  - 28201100317
+  - 28117100350
+  - 28134100854
+  - 28212390199
+  - 28222591240
+  - 28152890864
+  - 28161790961
+  - 28171200416
+  - 28210791184
+  - 28132991157
+  - 28122291116
+  - 28161791047
+  - 28132991189
+  - 28192501505
+  - 28173200889
+  - 28132991160
+  - 28212901015
+  - 28217100113
+  - 28132991475
+  - 28161300722
+  - 28132891005
+  - 28192590766
+  - 28160600512
+  - 28142190798
+  - 28182300435
+  - 28152391067
+  - 28170701407
+  - 28164290189
+  - 28213491514
+  - 28204991647
+  - 28172691485
+  - 28171701202
+  - 28172691585
+  - 28210791238
+  - 28142391030
+  - 28235491825
+  - 28172600389
+  - 28153690253
+  - 28277102230
+  - 28133090363
+  - 28132800355
+  - 28143701107
+  - 28192590826
+  - 28152391069
+  - 28235302103
+  - 28172691589
+  - 28192590708
+  - 28211290808
+  - 28161800222
+  - 28133090416
+  - 28213491505
+  - 28132991161
+  - 28142495539
+  - 28143095682
+  - 28203191629
+  - 28204200715
+  - 28161790974
+  - 28210702318
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: 'Created by attribute. [Value Examples: ''28142990402'', ''28211890582'',
+    ''28153690259'', ''28172601011'', ''28210791473'', ''28133090379'']'
+  distinct:
+  - 28142990402
+  - 28211890582
+  - 28153690259
+  - 28172601011
+  - 28210791473
+  - 28133090379
+  - 28132502205
+  - 28161790838
+  - 28132502408
+  - 28132991186
+  - 28172691306
+  - 28161791015
+  - 28142495538
+  - 28132701805
+  - 28132991122
+  - 28163791111
+  - 28157100378
+  - 28161791074
+  - 28177100178
+  - 28161791062
+  - 28223201107
+  - 28172691317
+  - 28164290155
+  - 28152890860
+  - 28143095663
+  - 28161601907
+  - 28133800121
+  - 28111995150
+  - 28213490658
+  - 28161791511
+  - 28172691301
+  - 28147102045
+  - 28213491417
+  - 28161791035
+  - 28157101351
+  - 28151890786
+  - 28162102013
+  - 28143100223
+  - 28132991151
+  - 28133201518
+  - 28132401031
+  - 28173990694
+  - 28132800118
+  - 28210791263
+  - 28224490667
+  - 28132991152
+  - 28150600606
+  - 28231191654
+  - 28232601424
+  - 28182390251
+  - 28162000812
+  - 28147101429
+  - 28210791208
+  - 28132790262
+  - 28235100305
+  - 28132800704
+  - 28161791410
+  - 28172600946
+  - 28213100904
+  - 28132991155
+  - 28152391060
+  - 28161000929
+  - 28132702507
+  - 28161791576
+  - 28232601005
+  - 28173291127
+  - 28172691292
+  - 28133090385
+  - 28132991187
+  - 28132900113
+  - 28173901828
+  - 28132991156
+  - 28132991170
+  - 28132502411
+  - 28141801632
+  - 28210702316
+  - 28173900507
+  - 28132991190
+  - 28161791412
+  - 28152000321
+  - 28161601514
+  - 28151101135
+  - 28137100531
+  - 28162800473
+  - 28164000905
+  - 28201500411
+  - 28145401713
+  - 28111995144
+  - 28132991153
+  - 28142495540
+  - 28185090412
+  - 28133201510
+  - 28167100074
+  - 28160801715
+  - 28201301612
+  - 28161791016
+  - 28160400581
+  - 28142501109
+  - 28213100617
+  - 28134100857
+  - 28152391061
+  - 28132991158
+  - 28175701723
+  - 28142495501
+  - 28132991390
+  - 28170901011
+  - 28174391105
+  - 28132800108
+  - 28153301333
+  - 28153690174
+  - 28111901911
+  - 28201591640
+  - 28142900108
+  - 28167100119
+  - 28133090336
+  - 28232700151
+  - 28132890924
+  - 28171700366
+  - 28161791059
+  - 28143095670
+  - 28172691576
+  - 28203191535
+  - 28163791233
+  - 28172691297
+  - 28132991553
+  - 28235492081
+  - 28151800614
+  - 28222501219
+  - 28367101569
+  - 28117100350
+  - 28134100854
+  - 28152890864
+  - 28171200416
+  - 28132991157
+  - 28122291116
+  - 28161791047
+  - 28192501505
+  - 28132991189
+  - 28173200889
+  - 28132991160
+  - 28217100113
+  - 28132991475
+  - 28132891005
+  - 28161300722
+  - 28192590766
+  - 28160600512
+  - 28142190798
+  - 28182300435
+  - 28152391067
+  - 28170701407
+  - 28164290189
+  - 28213491514
+  - 28204991647
+  - 28172691485
+  - 28171701202
+  - 28172691585
+  - 28210791238
+  - 28142391030
+  - 28235491825
+  - 28172600389
+  - 28153690253
+  - 28277102230
+  - 28132800355
+  - 28143701107
+  - 28192590826
+  - 28152391069
+  - 28172691589
+  - 28235302103
+  - 28161800222
+  - 28133090416
+  - 28213491505
+  - 28132991161
+  - 28142495539
+  - 28143095682
+  - 28203191629
+  - 28210702318
+  - 28161801008
+  - 28111990688
+  - 28192503207
+  - 28221102203
+  - 28201590955
+  - 28132490816
+  - 28133090320
+  - 28112203145
+  - 28210800951
+  - 28222591554
+  - 28142501409
+  - 28134200603
+  - 28171200406
+  - 28152391401
+  - 28151890752
+  - 28184490853
+  - 28133190435
+  - 28132402330
+  - 28167100125
+  - 28120602307
+  - 28157100336
+  - 28203201409
+  - 28132991019
+  - 28161700740
+- name: meals_flag
+  type: VARCHAR
+  nullable: true
+  description: 'Meals flag attribute. [Value Examples: ''NO'', ''YES'']'
+  distinct:
+  - 'NO'
+  - 'YES'
+- name: attendance_flag
+  type: VARCHAR
+  nullable: true
+  description: 'Attendance flag attribute. [Value Examples: ''YES'', ''NO'']'
+  distinct:
+  - 'YES'
+  - 'NO'
+- name: section_id
+  type: VARCHAR
+  nullable: true
+  description: 'Section id attribute. [Value Examples: ''1'', ''2'', ''3'', ''4'',
+    ''5'', ''6'']'
+  distinct:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 22
+  - 19
+  - 20
+  - 18
+  - 21
+  - 23
+  - 25
+  - 24
+- name: medium_id
+  type: VARCHAR
+  nullable: true
+  description: 'Medium id attribute. [Value Examples: ''19'', ''17'', ''18'', ''5'',
+    ''12'', ''16'']'
+  distinct:
+  - 19
+  - 17
+  - 18
+  - 5
+  - 12
+  - 16
+  - 4
+  - 14
+  - 0
+  - 8

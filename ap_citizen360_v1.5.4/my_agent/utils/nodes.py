@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from pii_masking import mask_pii_rows, extract_pii_aliases_from_sql
+from my_agent.utils.error_sanitizer import sanitize_user_error
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
@@ -636,8 +637,11 @@ def llm_node(state: AgentState) -> dict:
         if current_rag_calls >= _MAX_RAG_CALLS:
             fallback_msg = "I do not have data present in the database to answer this question."
         else:
-            error_hint = f" (Last error: {last_sql_error})" if last_sql_error else ""
-            fallback_msg = f"I encountered multiple issues or errors while trying to query the database. Please try rephrasing your request.{error_hint}"
+            fallback_msg = (
+                sanitize_user_error(last_sql_error)
+                if last_sql_error
+                else "I was unable to retrieve data to answer your question. Please try rephrasing your request."
+            )
         return {
             "messages": [AIMessage(content=fallback_msg)],
             "llm_calls": current_calls,
@@ -1041,7 +1045,7 @@ def verify_node(state: AgentState) -> dict:
         verify_duration_ms = (time.perf_counter() - t0) * 1000
         logger.info("⚖️  [VERIFY SKIPPED] No SQL query was executed; skipping verification | duration=%.2fms", verify_duration_ms)
         return {
-            "messages": [AIMessage(content="No query result was returned.")],
+            "messages": [AIMessage(content="I was unable to retrieve data for this query. Please try rephrasing your question.")],
             "verify_calls": verify_calls + 1,
             "verified": True,
         }

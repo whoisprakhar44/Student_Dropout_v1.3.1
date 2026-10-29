@@ -1,119 +1,46 @@
 database: sims_schattd_mdf_schema
 table: student_registry_ap
 department: school_education
-description: Unified state student registry for Andhra Pradesh under SIMS (Student
-  Information Management System). One row per student enrolled in recognized schools
-  across Andhra Pradesh. Captures academic stream, class ID, section, UDISE school
-  code, APAAR ID, Aadhaar, attendance percentage, medium of instruction, welfare scholarships,
-  CWSN disability indicators, and demographic attributes.
-source_file: sims_schattd_mdf_schema-metadata-filtered.csv
-raw_ddl: |
-  CREATE TABLE sims_schattd_mdf_schema.student_registry_ap (
-      acdemic_stream int,
-      father_aadhar varchar,
-      mother_aadhar varchar,
-      is_bpl_yn int,
-      nat_ind_yn int,
-      cwsn_yn int,
-      state_cd varchar,
-      status int,
-      is_name_verified int,
-      enr_type_cy int,
-      student_dob date,
-      oosc_yn int,
-      apaaridstatus varchar,
-      ac_year_id int,
-      mother_name varchar,
-      exam_marks_py float,
-      modified_on datetime,
-      apaar_id varchar,
-      child_aadhar varchar,
-      is_cwsn_fac_prov int,
-      roll_no int,
-      class_py int,
-      nurturance_cmps_national int,
-      address varchar,
-      enrolment_id bigint,
-      fac_provided varchar,
-      name_as_uuid varchar,
-      created_on datetime,
-      scrnd_fr_adhd int,
-      gifted_children varchar,
-      mentor_prov int,
-      father_name varchar,
-      is_orphan tinyint,
-      student_height_cm int,
-      oosc_mainstreamed_yn int,
-      centrl_schlrshp_id int,
-      is_fac_prov int,
-      is_gifted int,
-      class_id int,
-      scrnd_fr_sld int,
-      admn_number varchar,
-      medium_of_instruction int,
-      exam_appeared_py_yn int,
-      fac_provided_cwsn varchar,
-      impairment_type varchar,
-      uuid_validate_status int,
-      gender int,
-      mobile_no_1 varchar,
-      email_id varchar,
-      year_id int,
-      student_weight_kg int,
-      centrl_schlrshp_yn int,
-      status_level_1 int,
-      section_id int,
-      udise_sch_code varchar,
-      student_name varchar,
-      minority_id int,
-      admn_start_date date,
-      voc_yn int,
-      app_voc_py int,
-      job_role int,
-      sector int,
-      schlrshp_amount float,
-      attendence_py float,
-      ncc_nss_yn int,
-      sld_type int,
-      nurturance_cmps_state int,
-      guardian_aadhar varchar,
-      guardian_name varchar,
-      merged_dt datetime,
-      is_ec_activity int,
-      student_code_state varchar,
-      blood_group int,
-      aay_bpl_yn int,
-      marks_obt float,
-      ews_yn int,
-      tc_issued int,
-      exam_result_py int,
-      mbu_status varchar,
-      is_uuid_verified int,
-      apiversion varchar,
-      mother_tongue bigint,
-      impairment_percent float,
-      apicode int,
-      is_childid_generated varchar,
-      is_uuid_provided int,
-      olympds_nlc int,
-      status_level_2 int,
-      other_schlrshp_yn int,
-      mobile_no_2 varchar,
-      digital_device_capable_yn int,
-      form_status int,
-      scrnd_fr_asd int,
-      enr_status_py int,
-      pincode int,
-      student_pen varchar,
-      soc_cat_id int,
-      state_schlrshp_yn int
-  )
+description: Schema layer table student_registry_ap under sims_schattd_mdf_schema
+  (Human Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.student_registry_ap (\n    acdemic_stream\
+  \ int,\n    father_aadhar varchar,\n    mother_aadhar varchar,\n    is_bpl_yn int,\n\
+  \    nat_ind_yn int,\n    cwsn_yn int,\n    state_cd varchar,\n    status int,\n\
+  \    is_name_verified int,\n    enr_type_cy int,\n    student_dob date,\n    oosc_yn\
+  \ int,\n    apaaridstatus varchar,\n    ac_year_id int,\n    mother_name varchar,\n\
+  \    exam_marks_py float,\n    modified_on datetime,\n    apaar_id varchar,\n  \
+  \  child_aadhar varchar,\n    is_cwsn_fac_prov int,\n    roll_no int,\n    class_py\
+  \ int,\n    nurturance_cmps_national int,\n    address varchar,\n    enrolment_id\
+  \ bigint,\n    fac_provided varchar,\n    name_as_uuid varchar,\n    created_on\
+  \ datetime,\n    scrnd_fr_adhd int,\n    gifted_children varchar,\n    mentor_prov\
+  \ int,\n    father_name varchar,\n    is_orphan tinyint,\n    student_height_cm\
+  \ int,\n    oosc_mainstreamed_yn int,\n    centrl_schlrshp_id int,\n    is_fac_prov\
+  \ int,\n    is_gifted int,\n    class_id int,\n    scrnd_fr_sld int,\n    admn_number\
+  \ varchar,\n    medium_of_instruction int,\n    exam_appeared_py_yn int,\n    fac_provided_cwsn\
+  \ varchar,\n    impairment_type varchar,\n    uuid_validate_status int,\n    gender\
+  \ int,\n    mobile_no_1 varchar,\n    email_id varchar,\n    year_id int,\n    student_weight_kg\
+  \ int,\n    centrl_schlrshp_yn int,\n    status_level_1 int,\n    section_id int,\n\
+  \    udise_sch_code varchar,\n    student_name varchar,\n    minority_id int,\n\
+  \    admn_start_date date,\n    voc_yn int,\n    app_voc_py int,\n    job_role int,\n\
+  \    sector int,\n    schlrshp_amount float,\n    attendence_py float,\n    ncc_nss_yn\
+  \ int,\n    sld_type int,\n    nurturance_cmps_state int,\n    guardian_aadhar varchar,\n\
+  \    guardian_name varchar,\n    merged_dt datetime,\n    is_ec_activity int,\n\
+  \    student_code_state varchar,\n    blood_group int,\n    aay_bpl_yn int,\n  \
+  \  marks_obt float,\n    ews_yn int,\n    tc_issued int,\n    exam_result_py int,\n\
+  \    mbu_status varchar,\n    is_uuid_verified int,\n    apiversion varchar,\n \
+  \   mother_tongue bigint,\n    impairment_percent float,\n    apicode int,\n   \
+  \ is_childid_generated varchar,\n    is_uuid_provided int,\n    olympds_nlc int,\n\
+  \    status_level_2 int,\n    other_schlrshp_yn int,\n    mobile_no_2 varchar,\n\
+  \    digital_device_capable_yn int,\n    form_status int,\n    scrnd_fr_asd int,\n\
+  \    enr_status_py int,\n    pincode int,\n    student_pen varchar,\n    soc_cat_id\
+  \ int,\n    state_schlrshp_yn int\n);"
 columns:
 - name: acdemic_stream
   type: INT
   nullable: true
-  description: 'Academic educational stream classification (e.g. 0=General, 1=Vocational).
-    [Value Examples: ''0'', ''2'', ''1'', ''4'', ''3'', ''5'']'
+  description: 'Acdemic stream attribute. [Value Examples: ''0'', ''2'', ''1'', ''4'',
+    ''3'', ''5'']'
   distinct:
   - 0
   - 2
@@ -122,18 +49,18 @@ columns:
   - 3
   - 5
 - name: father_aadhar
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Aadhaar number of student's father (sensitive/protected).
+  description: Father aadhar attribute.
 - name: mother_aadhar
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Aadhaar number of student's mother (sensitive/protected).
+  description: Mother aadhar attribute.
 - name: is_bpl_yn
   type: INT
   nullable: true
-  description: 'Below Poverty Line (BPL) household flag (1=Yes, 0=No). [Value Examples:
-    ''1'', ''2'', ''9'', ''7'', ''6'', ''3'']'
+  description: 'Is bpl yn attribute. [Value Examples: ''1'', ''2'', ''9'', ''7'',
+    ''6'', ''3'']'
   distinct:
   - 1
   - 2
@@ -152,23 +79,22 @@ columns:
 - name: cwsn_yn
   type: INT
   nullable: true
-  description: 'Children With Special Needs (CWSN) disability indicator (1=Yes, 0=No).
-    [Value Examples: ''2'', ''1'', ''9'']'
+  description: 'Cwsn yn attribute. [Value Examples: ''2'', ''1'', ''9'']'
   distinct:
   - 2
   - 1
   - 9
 - name: state_cd
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'State classification code. [Value Examples: ''28'']'
+  description: 'State cd attribute. [Value Examples: ''28'']'
   distinct:
   - 28
 - name: status
   type: INT
   nullable: true
-  description: 'Enrollment active status code. [Value Examples: ''1'', ''5'', ''2'',
-    ''3'', ''4'', ''888'']'
+  description: 'Status attribute. [Value Examples: ''1'', ''5'', ''2'', ''3'', ''4'',
+    ''888'']'
   distinct:
   - 1
   - 5
@@ -180,8 +106,7 @@ columns:
 - name: is_name_verified
   type: INT
   nullable: true
-  description: 'Name of the individual or entity (is_name_verified). [Value Examples:
-    ''2'', ''1'']'
+  description: 'Is name verified attribute. [Value Examples: ''2'', ''1'']'
   distinct:
   - 2
   - 1
@@ -201,25 +126,22 @@ columns:
 - name: student_dob
   type: DATE
   nullable: true
-  description: Date of birth of the student (YYYY-MM-DD).
+  description: Student dob attribute.
 - name: oosc_yn
   type: INT
   nullable: true
-  description: 'Out of School Child (OOSC) identification flag (1=Yes, 0=No). [Value
-    Examples: ''2'', ''1'', ''9'']'
+  description: 'Oosc yn attribute. [Value Examples: ''2'', ''1'', ''9'']'
   distinct:
   - 2
   - 1
   - 9
 - name: apaaridstatus
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Automated Permanent Academic Account Registry (APAAR) ID / EduLocker
-    ID. [Value Examples: ''1'', ''9'', ''null'']'
+  description: 'Apaaridstatus attribute. [Value Examples: ''1'', ''9'']'
   distinct:
   - 1
   - 9
-  - 'null'
 - name: ac_year_id
   type: INT
   nullable: true
@@ -236,14 +158,14 @@ columns:
   - 11
   - 5
 - name: mother_name
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Full legal name of student's mother.
+  description: Mother name attribute.
 - name: exam_marks_py
-  type: DOUBLE
+  type: FLOAT
   nullable: true
-  description: 'Total marks percentage obtained in previous academic year examination.
-    [Value Examples: ''90.0'', ''0.0'', ''89.0'', ''85.0'', ''999.0'', ''95.0'']'
+  description: 'Exam marks py attribute. [Value Examples: ''90.0'', ''0.0'', ''89.0'',
+    ''85.0'', ''999.0'', ''95.0'']'
   distinct:
   - 90.0
   - 0.0
@@ -349,225 +271,222 @@ columns:
   - 3.0
   - 55.54
 - name: modified_on
-  type: TIMESTAMP
+  type: DATETIME
   nullable: true
-  description: Record last modification timestamp.
+  description: Modified on attribute.
 - name: apaar_id
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Automated Permanent Academic Account Registry (APAAR) ID / EduLocker
-    ID. [Value Examples: ''null'', ''108352512646'', ''804120889238'', ''621855612026'',
-    ''754223970941'', ''226769543943'']'
+  description: 'Apaar id attribute. [Value Examples: ''975726428755'', ''806867877279'',
+    ''497432763345'', ''241670781773'', ''570660545637'', ''692226912420'']'
   distinct:
-  - 'null'
-  - 108352512646
-  - 804120889238
-  - 621855612026
-  - 754223970941
-  - 226769543943
-  - 333589986636
-  - 365231911591
-  - 920703491306
-  - 569308651008
+  - 975726428755
+  - 806867877279
+  - 497432763345
+  - 241670781773
+  - 570660545637
+  - 692226912420
+  - 584243708181
+  - 896498330881
+  - 598202439440
   - 688475662112
-  - 670287249922
-  - 247971911200
-  - 305189847294
-  - 361996428101
-  - 674181866442
-  - 603473521273
-  - 700196866639
-  - 448573362983
-  - 659846763244
-  - 421211080018
-  - 805468163832
-  - 388875802076
-  - 974559333655
-  - 872178103910
-  - 924593683592
-  - 502840711869
-  - 512844080212
-  - 603515728623
-  - 479476576779
-  - 484855834844
-  - 346754905938
-  - 584682561411
-  - 220798559440
-  - 316820049974
-  - 673405751477
-  - 480983217116
-  - 766508932992
+  - 292648241497
+  - 551917308896
+  - 722796346291
+  - 488478372293
+  - 323992678005
+  - 131590948647
+  - 672348393365
+  - 912858966432
+  - 734166792672
+  - 129425521555
+  - 627039413374
+  - 528308389818
+  - 996088571893
+  - 725370012867
+  - 939398380851
+  - 183484415865
+  - 259846152822
+  - 806048439689
+  - 316178578360
+  - 217878985777
+  - 544117100205
+  - 226769543943
+  - 900750939094
+  - 930044444138
+  - 306346145722
+  - 427823293099
+  - 500909537246
+  - 225044865688
+  - 668692932420
   - 719544748954
   - 453992515067
-  - 967891349503
-  - 946838872365
-  - 174267044577
-  - 913278773453
-  - 748830506774
-  - 497432763345
-  - 544378514838
-  - 333076848369
-  - 960797463285
-  - 261586602405
-  - 211725088678
-  - 832383409912
-  - 468260754624
-  - 779115970025
-  - 399118369162
-  - 567220643439
-  - 292648241497
-  - 918015850956
-  - 377113416787
-  - 290647903745
-  - 901144808273
-  - 643105033763
-  - 733092686575
-  - 842753052469
-  - 947908952146
-  - 323992678005
-  - 684993792179
-  - 596503760235
-  - 935472215507
-  - 372899418853
-  - 816639918309
-  - 799106050315
-  - 236478320419
-  - 584243708181
-  - 274120017431
-  - 439231492507
-  - 625291071569
-  - 279181041819
-  - 562242168500
-  - 890821646770
-  - 596475361097
-  - 903128314185
-  - 459756205054
-  - 985157118747
-  - 225842156211
-  - 973491260053
-  - 484286686039
-  - 570865160036
-  - 289356922731
-  - 904549792669
-  - 760232654318
-  - 937133381840
-  - 170167928794
-  - 225984534600
-  - 869865369115
-  - 630594176905
-  - 820009436128
-  - 549506520379
-  - 164730854621
-  - 247576457317
-  - 310668846783
-  - 252093322306
-  - 480396070025
-  - 594192192502
-  - 721185598507
-  - 554333564478
-  - 536388444354
-  - 810043388291
-  - 146740609017
-  - 498097686587
-  - 620724191954
-  - 593721287152
-  - 645188070531
-  - 124722395703
-  - 342618865545
-  - 810350732682
-  - 902287920021
-  - 491662999217
-  - 297299104610
-  - 468404322812
-  - 750848574933
-  - 722796346291
-  - 588277316499
-  - 283399062579
-  - 130071849000
-  - 480238074840
-  - 577842337762
-  - 313086846608
-  - 194906874444
-  - 892940022464
-  - 524938598997
-  - 182683292175
-  - 728939148418
-  - 687586029895
-  - 679075425033
-  - 154256388896
-  - 784436640338
-  - 870132359780
-  - 432190612213
-  - 147122165262
-  - 953581866593
-  - 472752530788
-  - 159882516870
-  - 222711696568
-  - 815127425097
-  - 535818955917
-  - 164508130174
-  - 984007730101
-  - 372019769173
-  - 489212509733
-  - 805135544455
-  - 705670299763
-  - 534772581380
-  - 543952390587
-  - 834183356360
-  - 417743523436
-  - 161135022815
-  - 147929676592
-  - 253318429673
-  - 980460095356
-  - 235011055889
-  - 703435380845
-  - 769201473888
-  - 135617020022
-  - 625920669349
-  - 566508263976
-  - 694989000612
-  - 431438173055
-  - 303809814079
-  - 811960178743
-  - 734256079899
-  - 938271967062
-  - 810599292291
-  - 247141396661
-  - 450367273462
-  - 424414851797
-  - 962994084646
-  - 463236536257
-  - 152955738961
-  - 929947990224
-  - 975716790222
-  - 531347243407
-  - 435206890974
-  - 807655306699
-  - 833199552358
-  - 252073842325
-  - 794884685638
-  - 916797292876
-  - 911628210608
+  - 898854233603
+  - 260454025912
+  - 923529307181
   - 649234354146
-  - 163324046656
-  - 584111318251
-  - 273570324697
-  - 346877393946
-  - 341897528745
+  - 221656446903
+  - 941702286448
+  - 554333564478
+  - 700565630112
+  - 657902068733
+  - 785755217831
+  - 564355490832
+  - 498097686587
+  - 831915914087
+  - 630594176905
+  - 745389448342
+  - 491662999217
+  - 771234479198
+  - 768889842790
+  - 486696616329
+  - 218586397181
+  - 508887043362
+  - 954677809853
+  - 690304845808
+  - 463742470009
+  - 813736387566
+  - 613285600058
+  - 305189847294
+  - 156705022928
+  - 514054865092
+  - 840695089840
+  - 920470936961
+  - 686185515883
+  - 845181625623
+  - 572577581397
+  - 459896843174
+  - 220798559440
+  - 848843143543
+  - 292846465604
+  - 162909017952
+  - 179819813516
+  - 807655306699
+  - 799219090300
+  - 945867882673
+  - 497252210567
+  - 749439475725
+  - 656033509840
+  - 689761351195
+  - 973491260053
+  - 720758018986
+  - 810965863830
+  - 224293809801
+  - 771817804419
+  - 926216907494
+  - 357431863854
+  - 828947887221
+  - 307523966168
+  - 302069462091
+  - 825741077688
+  - 526170528505
+  - 319546934332
+  - 480396070025
+  - 845409899192
+  - 310668846783
+  - 655584638438
+  - 242558824713
+  - 615537149353
+  - 901529278742
+  - 291680027314
+  - 739471801491
+  - 392339621901
+  - 588880288673
+  - 480370176212
+  - 769201473888
+  - 347130931548
+  - 956048433665
+  - 117434474916
+  - 217351113382
   - 971046658826
-  - 498616362167
-  - 733776489679
-  - 362460554498
-  - 618943490948
+  - 450266069974
+  - 725971626482
+  - 997947212576
+  - 577737937505
+  - 765303830307
+  - 431612930019
+  - 522044061611
+  - 339969063531
+  - 401932902155
+  - 603335288268
+  - 409190848540
+  - 783374175372
+  - 861193943688
+  - 757205687549
+  - 691964298215
+  - 953581866593
+  - 774264278828
+  - 263078622264
+  - 508759320827
+  - 161135022815
+  - 790253688642
+  - 544378514838
+  - 607490945700
+  - 332616054865
+  - 983126717647
+  - 186134231043
+  - 854648604528
+  - 928881474828
+  - 320570536320
+  - 175737625813
+  - 690810157606
+  - 547331788594
+  - 621099532566
+  - 696826317679
+  - 620441369967
+  - 755554038715
+  - 810599292291
+  - 944958262991
+  - 461358874298
+  - 789412243773
+  - 160013354400
+  - 916797292876
+  - 617797554440
+  - 610117462420
+  - 584111318251
+  - 655020322573
+  - 601483298144
+  - 934510760982
+  - 243561552276
+  - 560541199543
+  - 905168804492
+  - 484286686039
+  - 964256746954
+  - 596475361097
+  - 594584518972
+  - 333682807537
+  - 424414851797
+  - 991514788062
+  - 219815497339
+  - 394663556701
+  - 276766638448
+  - 192363040156
+  - 388720573359
+  - 385393358983
+  - 520571025607
+  - 872924792388
+  - 368227001788
+  - 164730854621
+  - 715270968872
+  - 511865999346
+  - 253318429673
+  - 376022497923
+  - 591268748611
+  - 479168783161
+  - 648683176907
+  - 817144434699
+  - 297363262354
+  - 170976478563
+  - 944624015470
+  - 974559333655
 - name: child_aadhar
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Aadhaar number of the enrolled student (sensitive/protected).
+  description: Child aadhar attribute.
 - name: is_cwsn_fac_prov
   type: INT
   nullable: true
-  description: 'Children With Special Needs (CWSN) / disability indicator. [Value
-    Examples: ''9'', ''2'', ''1'']'
+  description: 'Is cwsn fac prov attribute. [Value Examples: ''9'', ''2'', ''1'']'
   distinct:
   - 9
   - 2
@@ -579,8 +498,8 @@ columns:
 - name: class_py
   type: INT
   nullable: true
-  description: 'Standard / class grade level. [Value Examples: ''12'', ''10'', ''9'',
-    ''7'', ''8'', ''6'']'
+  description: 'Class py attribute. [Value Examples: ''12'', ''10'', ''9'', ''7'',
+    ''8'', ''6'']'
   distinct:
   - 12
   - 10
@@ -594,11 +513,11 @@ columns:
   - 11
   - 3
   - 4
-  - -1.0
+  - -1
   - 99
-  - -2.0
+  - -2
   - 0
-  - -3.0
+  - -3
 - name: nurturance_cmps_national
   type: INT
   nullable: true
@@ -609,20 +528,19 @@ columns:
   - 2
   - 1
 - name: address
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Street address or residential location.
+  description: Address attribute.
 - name: enrolment_id
   type: BIGINT
   nullable: true
   description: Enrolment id attribute.
 - name: fac_provided
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Fac provided attribute. [Value Examples: ''null'', ''[1, 2]'', ''[1,
-    2, 8]'', ''[1, 2, 5]'', ''[1]'', ''[1, 2, 5, 8]'']'
+  description: 'Fac provided attribute. [Value Examples: ''[1, 2]'', ''[1, 2, 8]'',
+    ''[1, 2, 5]'', ''[1]'', ''[1, 2, 5, 8]'', ''[1, 2, 3]'']'
   distinct:
-  - 'null'
   - '[1, 2]'
   - '[1, 2, 8]'
   - '[1, 2, 5]'
@@ -703,8 +621,8 @@ columns:
   - '{1,2}'
   - '[4]'
   - '[1, 2, 4, 5, 8]'
-  - '[2, 5, 6, 8]'
   - '[1, 2, 4, 5, 7, 8]'
+  - '[2, 5, 6, 8]'
   - '[1, 3, 5, 6]'
   - '[2, 5, 7]'
   - '[1, 2, 3, 6, 7]'
@@ -717,8 +635,8 @@ columns:
   - '[1, 4, 7]'
   - '[1, 2, 3, 4, 6, 8]'
   - '[2, 5, 6]'
-  - '[1, 6]'
   - '[2, 4, 8]'
+  - '[1, 6]'
   - '[3, 8]'
   - '[2, 7, 8]'
   - '[1, 2, 4, 6]'
@@ -727,8 +645,8 @@ columns:
   - '[5, 6]'
   - '[1, 2, 4, 5, 6, 7, 8]'
   - '[1, 2, 3, 4, 7, 8]'
-  - 1,2,8
   - 1
+  - 1,2,8
   - '[1, 4, 5, 8]'
   - '[1, 6, 8]'
   - '[1, 3, 7, 8]'
@@ -752,82 +670,81 @@ columns:
   - '[2, 3, 5, 8]'
   - 8
   - '[3, 4]'
-  - '[2, 3, 5, 6, 8]'
   - '[2, 5, 7, 8]'
+  - '[2, 3, 5, 6, 8]'
   - '[1, 2, 4, 5, 6, 8]'
-  - '[2, 4, 6, 8]'
   - '[1, 6, 7]'
+  - '[2, 4, 6, 8]'
   - '[1, 3, 4, 5, 6, 7, 8]'
-  - '[1, 3, 5, 7, 8]'
   - '[1, 3, 5, 6, 7]'
+  - '[1, 3, 5, 7, 8]'
+  - '[2, 5, 6, 7, 8]'
   - 1,8
   - '[5, 7]'
   - '[2, 3, 5, 6, 7]'
-  - '[2, 5, 6, 7, 8]'
   - '[2, 6]'
   - '[1, 3, 6, 8]'
   - '[5, 6, 8]'
   - '[2, 4, 6]'
   - '[3, 5]'
-  - '[2, 3, 7, 8]'
-  - '[2, 3, 5, 7]'
   - '[2, 6, 8]'
-  - '[2, 3, 6]'
+  - '[2, 3, 5, 7]'
+  - '[2, 3, 7, 8]'
   - '[4, 8]'
+  - '[2, 3, 6]'
   - '[1, 4, 7, 8]'
   - '[6, 8]'
   - '[2, 5, 6, 7]'
-  - '[1, 3, 4, 5, 6, 7]'
-  - '[2, 3, 5, 6, 7, 8]'
-  - '[1, 2, 4, 6, 7]'
   - '[2, 3, 4]'
   - '[1, 3, 6, 7]'
+  - '[1, 3, 4, 5, 6, 7]'
+  - '[1, 2, 4, 6, 7]'
+  - '[2, 3, 5, 6, 7, 8]'
   - '[1, 4, 6]'
   - '[1, 3, 4, 5]'
   - '[4, 5]'
   - '[2, 3, 4, 5, 6, 7, 8]'
   - '[5, 7, 8]'
   - '[1, 3, 4, 8]'
-  - '[2, 3, 6, 8]'
   - '[3, 6]'
+  - '[2, 3, 6, 8]'
+  - '[1, 3, 4, 5, 6]'
   - '[1, 3, 4, 7]'
   - '[2, 3, 5, 7, 8]'
-  - '[1, 3, 4, 5, 6]'
-  - '[1, 4, 5, 6, 8]'
-  - '[1, 4, 5, 6]'
-  - '[1, 3, 4, 5, 6, 8]'
-  - '[1, 3, 6, 7, 8]'
   - 1,2,5
+  - '[1, 4, 5, 6, 8]'
   - '[3, 4, 8]'
-  - '[2, 4, 7]'
+  - '[1, 4, 5, 6]'
+  - '[1, 3, 6, 7, 8]'
   - '[2, 4, 5, 7]'
+  - '[1, 3, 4, 5, 6, 8]'
+  - '[2, 4, 7]'
+  - '[3, 4, 7]'
   - '[2, 3, 6, 7]'
-  - '{1}'
-  - '[2, 3, 4, 6, 7, 8]'
-  - '[3, 5, 6, 8]'
   - '[3, 5, 8]'
   - '[1, 4, 6, 8]'
+  - '[2, 3, 4, 5]'
+  - '[2, 3, 4, 6, 7, 8]'
   - '[3, 4, 6, 7]'
   - '[2, 4, 5, 6]'
+  - '[2, 3, 4, 8]'
+  - '{1}'
+  - '[2, 4, 5, 6, 7, 8]'
+  - 6
   - '[3, 7]'
   - '[1, 3, 4, 6]'
-  - '[2, 4, 5, 6, 7, 8]'
-  - '[3, 4, 7]'
-  - '[2, 3, 4, 8]'
-  - '[2, 3, 4, 5]'
-  - 6
-  - '[2, 3, 6, 7, 8]'
-  - '[3, 4, 5]'
+  - '[3, 5, 6, 8]'
   - '[2, 3, 4, 6]'
-  - '[2, 4, 5, 8]'
-  - 1,2,5,8
-  - 1,6
+  - '[3, 7, 8]'
+  - '[4, 5, 8]'
+  - '[1, 2, 4, 6, 7, 8]'
+  - '[2, 3, 6, 7, 8]'
+  - '[1, 3, 4, 5, 7]'
 - name: name_as_uuid
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Unique Aadhaar / UID identity number. [Value Examples: ''SHAIK AYESHA'',
-    ''SHAIK SAMEER'', ''SHAIK SUHANA'', ''SHAIK SANIYA'', ''SHAIK RESHMA'', ''SHAIK
-    AFREEN'']'
+  description: 'Name as uuid attribute. [Value Examples: ''SHAIK AYESHA'', ''SHAIK
+    SAMEER'', ''SHAIK SUHANA'', ''SHAIK SANIYA'', ''SHAIK RESHMA'', ''SHAIK AFREEN'']'
   distinct:
   - SHAIK AYESHA
   - SHAIK SAMEER
@@ -840,8 +757,8 @@ columns:
   - SHAIK SHAHID
   - SHAIK MAHIRA
   - SHAIK YASMIN
-  - SHAIK SAFIYA
   - SHAIK ARSHAD
+  - SHAIK SAFIYA
   - SHAIK MADIHA
   - SHAIK JASMIN
   - SHAIK SUMIYA
@@ -859,180 +776,180 @@ columns:
   - SHAIK AFSANA
   - SHAIK SOFIYA
   - SHAIK ISMAIL
-  - SHAIK AAFIYA
   - SHAIK RIZWAN
+  - SHAIK AAFIYA
   - BOYA ABHIRAM
   - BOYA PALLAVI
-  - SHAIK ALTHAF
   - SHAIK ALISHA
-  - SHAIK SOHAIL
+  - SHAIK ALTHAF
   - BOYA LAVANYA
+  - SHAIK SOHAIL
   - BOYA SHIVANI
-  - SHAIK SAJIDA
   - SHAIK ALFIYA
+  - SHAIK SAJIDA
   - SHAIK AALIYA
   - SHAIK NAZEER
   - BOYA MEGHANA
-  - SHAIK RIHANA
-  - SHAIK RASOOL
   - SHAIK YASEEN
+  - SHAIK RASOOL
   - SHAIK MAHERA
+  - SHAIK RIHANA
   - BOYA AMRUTHA
   - BOYA ARAVIND
   - SHAIK MAHEEN
   - SHAIK FAIZAN
   - BOYA NANDINI
   - BOYA BHARATH
-  - SHAIK ROSHAN
   - BOYA VENNELA
   - SHAIK NAFISA
-  - BOYA AKSHAYA
-  - BOYA LAKSHMI
+  - SHAIK ROSHAN
   - SHAIK SALEEM
   - K DEEKSHITHA
+  - BOYA AKSHAYA
+  - BOYA LAKSHMI
   - SHAIK SADHIK
   - BOYA VEERESH
-  - SHAIK AYISHA
   - SHAIK HUMERA
-  - SHAIK SUHAIL
+  - SHAIK AYISHA
   - SHAIK NAJIYA
   - SHAIK RABIYA
+  - SHAIK SUHAIL
+  - BOYA SRAVANI
   - SHAIK AMREEN
   - SHAIK SUFIYA
-  - SHAIK ZAINAB
   - SHAIK NASRIN
+  - SHAIK ZAINAB
   - SHAIK RAJIYA
-  - BOYA SRAVANI
   - S DEEKSHITHA
   - SHAIK JUNAID
-  - BOYA RADHIKA
-  - SHAIK JUBEDA
   - SHAIK SHAHUL
-  - SHAIK AFEEFA
   - SHAIK RAFIYA
+  - SHAIK JUBEDA
+  - SHAIK AFEEFA
+  - BOYA RADHIKA
   - SHAIK MAHEER
   - SHAIK SHEEMA
-  - BOYA SAILAJA
   - SHAIK MASTAN
-  - BOYA DHARANI
   - SYED SAMEERA
+  - BOYA SAILAJA
+  - BOYA DHARANI
   - G DEEKSHITHA
-  - BOYA MANOHAR
   - SHAIK AFREED
+  - SHAIK SHAHIN
+  - BOYA MANOHAR
+  - BOYA DEEPIKA
   - SHAIK BUSHRA
   - B DEEKSHITHA
-  - SHAIK SHAHIN
-  - BOYA DEEPIKA
   - SYED ARSHIYA
   - SHAIK JAVEED
-  - VADDE MANASA
   - BOYA UPENDRA
+  - VADDE MANASA
+  - M DEEKSHITHA
   - SHAIK HANEEF
   - MALLIKARJUNA
-  - M DEEKSHITHA
-  - SHAIK ARHAAN
   - SHAIK SUBHAN
-  - SHAIK KOUSAR
+  - SHAIK ARHAAN
   - SHAIK RAYYAN
-  - SHAIK REEHAN
-  - SHAIK HABEEB
+  - SHAIK KOUSAR
   - SHAIK SAMRIN
-  - SHAIK SIDDIQ
-  - BOYA DHANUSH
   - SHAIK HANIYA
+  - SHAIK SIDDIQ
   - BOYA BHAVANI
+  - SHAIK HABEEB
+  - SHAIK REEHAN
+  - BOYA DHANUSH
   - BOYA MAMATHA
-  - SHAIK ALEENA
-  - KURUVA SHIVA
   - KURUVA ASHOK
-  - SHAIK HAFEEZ
-  - SHAIK SAFURA
-  - SHAIK NASEER
-  - PRINCE KUMAR
   - SHAIK JAHEER
   - BOYA KAVITHA
+  - SHAIK NASEER
+  - SHAIK HAFEEZ
+  - SHAIK ALEENA
+  - SHAIK SAFURA
+  - PRINCE KUMAR
+  - KURUVA SHIVA
   - SHAIK KHASIM
-  - SHAIK KOWSAR
-  - SHAIK MAHIYA
-  - SHAIK RAZIYA
-  - SHAIK HAMEED
   - SAVARA DIVYA
-  - SHAIK SABIYA
-  - P DEEKSHITHA
+  - SHAIK MAHIYA
+  - SHAIK KOWSAR
   - ADITYA KUMAR
-  - SHAIK HANIFA
-  - SHAIK NADIYA
-  - SHAIK HAJIRA
-  - DASARI DIVYA
-  - BOYA ANKITHA
-  - SHAIK IRSHAD
-  - SHAIK SIDDIK
-  - SHAIK MOBINA
-  - SHIVAM KUMAR
+  - SHAIK SABIYA
+  - SHAIK HAMEED
+  - SHAIK RAZIYA
+  - P DEEKSHITHA
   - BOYA SHANTHI
   - SHAIK ROSHNI
+  - SHAIK IRSHAD
+  - SHAIK HAJIRA
+  - SHAIK NADIYA
+  - SHAIK SIDDIK
+  - SHAIK HANIFA
+  - SHIVAM KUMAR
+  - BOYA ANKITHA
+  - SHAIK MOBINA
+  - DASARI DIVYA
+  - NAVEEN KUMAR
+  - V DEEKSHITHA
+  - BOYA SANDEEP
+  - SHAIK IRFANA
+  - SHAIK MUBINA
+  - SHAIK REHAAN
+  - BOYA MANJULA
+  - SHAIK ASHIYA
+  - C DEEKSHITHA
+  - SHAIK JAMEER
   - N DEEKSHITHA
   - PIYUSH KUMAR
+  - BOYA SUPRIYA
+  - SHAIKSAMEERA
+  - SHAIK SAMIRA
   - DASARI LASYA
-  - V DEEKSHITHA
-  - BOYA MANJULA
   - SHAIK NAYEEM
   - SHAIK MANSUR
-  - SHAIKSAMEERA
-  - SHAIK MUBINA
-  - SHAIK IRFANA
-  - SHAIK SAMIRA
-  - NAVEEN KUMAR
-  - BOYA SANDEEP
-  - BOYA SUPRIYA
-  - SHAIK ASHIYA
-  - SHAIK JAMEER
-  - SHAIK REHAAN
-  - C DEEKSHITHA
-  - DHANALAKSHMI
-  - SHAIK SHAYAN
-  - K CHAITHANYA
-  - BHUVANESWARI
-  - KORRA ANITHA
   - BOYA PRAVEEN
-  - SHAIK ABUZAR
-  - SHAIK JILANI
-  - SHAIK PARVIN
-  - VADDE GANESH
-  - SHAIK REHMAN
-  - SAVARA VARUN
-  - DASARI KAVYA
-  - SHAIK FAREED
-  - SHAIK FARIDA
+  - DHANALAKSHMI
   - T DEEKSHITHA
-  - BOYA MYTHILI
-  - BOYA GOWTHAM
-  - GOLLA MAHESH
-  - BOYA PUJITHA
+  - BHUVANESWARI
+  - SAVARA VARUN
+  - K CHAITHANYA
+  - SHAIK SHAYAN
+  - DASARI KAVYA
+  - KORRA ANITHA
+  - SHAIK REHMAN
+  - SHAIK FARIDA
+  - SHAIK PARVIN
+  - SHAIK FAREED
+  - SHAIK JILANI
+  - SHAIK ABUZAR
+  - VADDE GANESH
   - SHAIK VAHIDA
-  - VADDE NAVEEN
-  - GOLLA NAVEEN
-  - G CHAITHANYA
-  - PATAN AYESHA
-  - KURUVA VIJAY
-  - SHAIK RAHEEM
-  - SHAIK ASFIYA
-  - SHAIK KHALID
   - SHAIK SABEER
+  - BOYA MALLIKA
+  - BOYA MYTHILI
+  - GOLLA MAHESH
   - SHAIK TASLIM
   - SHAIK MUNEER
+  - G CHAITHANYA
+  - VADDE NAVEEN
+  - PATAN AYESHA
+  - BOYA GOWTHAM
+  - GOLLA NAVEEN
   - SHAIK HAFIZA
-  - BOYA MALLIKA
-  - BOYA SUJATHA
-  - VADDE HARIKA
-  - SHAIKRIZWANA
-  - PANGI ANITHA
+  - KURUVA VIJAY
+  - BOYA PUJITHA
+  - SHAIK RAHEEM
+  - SHAIK KHALID
+  - SHAIK ASFIYA
+  - PANGI NAVEEN
+  - KORRA ANJALI
+  - DASARI VINAY
   - SHAIK SHAKIR
   - GOLLA MANASA
+  - SHAIK ANEESA
 - name: created_on
-  type: TIMESTAMP
+  type: DATETIME
   nullable: true
-  description: Record creation timestamp.
+  description: Created on attribute.
 - name: scrnd_fr_adhd
   type: INT
   nullable: true
@@ -1042,12 +959,11 @@ columns:
   - 2
   - 1
 - name: gifted_children
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Gifted children attribute. [Value Examples: ''null'', ''[5]'', ''[1]'',
-    ''[2]'', ''[3]'', ''[1, 3]'']'
+  description: 'Gifted children attribute. [Value Examples: ''[5]'', ''[1]'', ''[2]'',
+    ''[3]'', ''[1, 3]'', ''[6]'']'
   distinct:
-  - 'null'
   - '[5]'
   - '[1]'
   - '[2]'
@@ -1115,61 +1031,61 @@ columns:
   - '{1,2}'
   - '{1}'
   - '{3}'
-  - '{1,3}'
   - '{1,2,3,5}'
-  - '{6}'
   - '{5}'
+  - '{6}'
+  - '{1,3}'
   - '{2,5}'
   - '{1,2,3}'
   - '{1,2,3,4,5,6}'
   - '{5,6}'
-  - '[I@64b9441'
-  - '{4,6}'
-  - '{2,5,6}'
-  - '[I@17e70432'
-  - '[I@637d967'
-  - '[I@e81c2a3'
-  - '{1,3,6}'
-  - '[I@17dd713b'
-  - '[I@60e9a5a'
-  - '[I@34bf2aeb'
-  - '[I@1a987526'
-  - '[I@1e73d52a'
-  - '{1,6}'
-  - '[I@458ccea5'
-  - '[I@787d15cd'
-  - '[I@1513b9c5'
-  - '[I@761c27a4'
-  - '{1,2,3,6}'
-  - '[I@3d9dc75d'
   - '[I@35556e58'
-  - '[I@3a64779d'
-  - '{1,5}'
-  - '[I@6573dcdc'
-  - '[I@28423b8c'
-  - '[I@7486ad89'
-  - '[I@7e2e56bb'
-  - '[I@42f5e11f'
-  - '[I@655dedf7'
-  - '[I@7f3dfd'
-  - '[I@7b150c4f'
-  - '{1,2,6}'
-  - '[I@4d0d433d'
-  - '[I@cb626e2'
+  - '[I@637d967'
   - '[I@6e11a524'
-  - '[I@5b401bb7'
-  - '[I@5da03f55'
   - '[I@6ff996c2'
-  - '[I@6f84dc54'
-  - '[I@10b37374'
-  - '[I@23e46850'
-  - '[I@4b5bbc1c'
-  - '[I@6f4ec202'
-  - '[I@9063642'
+  - '[I@60e9a5a'
+  - '{1,2,6}'
+  - '{1,3,6}'
   - '[I@4dd468ec'
+  - '[I@1e73d52a'
+  - '[I@17dd713b'
+  - '[I@1a987526'
+  - '[I@6573dcdc'
+  - '[I@23e46850'
+  - '[I@3a64779d'
+  - '[I@17e70432'
+  - '[I@7e2e56bb'
+  - '[I@e81c2a3'
+  - '{4,6}'
+  - '[I@10b37374'
+  - '[I@42f5e11f'
+  - '{2,5,6}'
+  - '[I@4b5bbc1c'
   - '[I@4fbc2265'
-  - '[I@79e5ccb0'
+  - '[I@34bf2aeb'
+  - '{1,2,3,6}'
+  - '[I@7f3dfd'
+  - '[I@4d0d433d'
+  - '[I@761c27a4'
+  - '[I@28423b8c'
+  - '[I@6f4ec202'
+  - '[I@5da03f55'
+  - '[I@1513b9c5'
+  - '[I@6f84dc54'
+  - '[I@3d9dc75d'
   - '[I@510fcdbb'
+  - '[I@9063642'
+  - '{1,5}'
+  - '[I@458ccea5'
+  - '[I@7486ad89'
+  - '{1,6}'
+  - '[I@7b150c4f'
+  - '[I@79e5ccb0'
+  - '[I@787d15cd'
+  - '[I@64b9441'
+  - '[I@5b401bb7'
+  - '[I@655dedf7'
+  - '[I@cb626e2'
 - name: mentor_prov
   type: INT
   nullable: true
@@ -1179,11 +1095,11 @@ columns:
   - 2
   - 1
 - name: father_name
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Full legal name of student's father.
+  description: Father name attribute.
 - name: is_orphan
-  type: INT
+  type: TINYINT
   nullable: true
   description: 'Is orphan attribute. [Value Examples: ''0'', ''1'', ''3'', ''2'']'
   distinct:
@@ -1194,8 +1110,8 @@ columns:
 - name: student_height_cm
   type: INT
   nullable: true
-  description: 'Recorded height measurement in cm. [Value Examples: ''0'', ''145'',
-    ''150'', ''140'', ''120'', ''135'']'
+  description: 'Student height cm attribute. [Value Examples: ''0'', ''145'', ''150'',
+    ''140'', ''120'', ''135'']'
   distinct:
   - 0
   - 145
@@ -1364,8 +1280,8 @@ columns:
   - 249
   - 246
   - 202
-  - 223
   - 206
+  - 223
   - 251
   - 232
   - 218
@@ -1398,8 +1314,8 @@ columns:
 - name: oosc_mainstreamed_yn
   type: INT
   nullable: true
-  description: 'Academic educational stream classification code. [Value Examples:
-    ''9'', ''2'', ''0'', ''1'']'
+  description: 'Oosc mainstreamed yn attribute. [Value Examples: ''9'', ''2'', ''0'',
+    ''1'']'
   distinct:
   - 9
   - 2
@@ -1408,8 +1324,8 @@ columns:
 - name: centrl_schlrshp_id
   type: INT
   nullable: true
-  description: 'Welfare scholarship entitlement indicator or amount. [Value Examples:
-    ''0'', ''15'', ''1'', ''10'', ''2'', ''8'']'
+  description: 'Centrl schlrshp id attribute. [Value Examples: ''0'', ''15'', ''1'',
+    ''10'', ''2'', ''8'']'
   distinct:
   - 0
   - 15
@@ -1446,8 +1362,8 @@ columns:
 - name: class_id
   type: INT
   nullable: true
-  description: 'Current standard / class grade level currently enrolled (e.g. 1 to
-    12). [Value Examples: ''13'', ''11'', ''10'', ''9'', ''8'', ''7'']'
+  description: 'Class id attribute. [Value Examples: ''13'', ''11'', ''10'', ''9'',
+    ''8'', ''7'']'
   distinct:
   - 13
   - 11
@@ -1462,9 +1378,9 @@ columns:
   - 6
   - 4
   - 5
-  - -1.0
-  - -2.0
-  - -3.0
+  - -1
+  - -2
+  - -3
 - name: scrnd_fr_sld
   type: INT
   nullable: true
@@ -1474,14 +1390,14 @@ columns:
   - 2
   - 1
 - name: admn_number
-  type: STRING
+  type: VARCHAR
   nullable: true
   description: Admn number attribute.
 - name: medium_of_instruction
   type: INT
   nullable: true
-  description: 'Instruction medium language code (e.g. 1=Telugu, 19=English). [Value
-    Examples: ''19'', ''17'', ''0'', ''18'', ''5'', ''12'']'
+  description: 'Medium of instruction attribute. [Value Examples: ''19'', ''17'',
+    ''0'', ''18'', ''5'', ''12'']'
   distinct:
   - 19
   - 17
@@ -1501,12 +1417,11 @@ columns:
   distinct:
   - 9
 - name: fac_provided_cwsn
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Children With Special Needs (CWSN) / disability indicator. [Value
-    Examples: ''null'', ''[12]'', ''[11]'', ''[5]'', ''[9]'', ''[10]'']'
+  description: 'Fac provided cwsn attribute. [Value Examples: ''[12]'', ''[11]'',
+    ''[5]'', ''[9]'', ''[10]'', ''[8]'']'
   distinct:
-  - 'null'
   - '[12]'
   - '[11]'
   - '[5]'
@@ -1530,8 +1445,8 @@ columns:
   - '[5, 10]'
   - '[4, 10]'
   - '[6]'
-  - '[4, 12]'
   - '[1, 2, 8]'
+  - '[4, 12]'
   - '[4, 11]'
   - '[10, 11, 12]'
   - '[9, 11]'
@@ -1542,177 +1457,176 @@ columns:
   - '[1, 3]'
   - '[3]'
   - '[5, 10, 11]'
-  - '[1, 12]'
   - '[1, 2, 11]'
+  - '[1, 12]'
   - '[4, 10, 11]'
   - '[4, 11, 12]'
-  - '[5, 8]'
-  - '[1, 2, 5]'
   - '[9, 11, 12]'
+  - '[5, 8]'
   - '[4, 5, 11]'
+  - '[1, 2, 5]'
   - '[1, 2, 5, 11]'
   - '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]'
-  - '[1, 2, 5, 12]'
   - '[8, 9, 12]'
-  - '[9, 10]'
+  - '[1, 2, 5, 12]'
   - '[2, 8]'
+  - '[9, 10]'
   - '[4, 7]'
   - '[1, 9]'
-  - '[5, 9, 12]'
   - '[5, 10, 12]'
+  - '[5, 9, 12]'
+  - '[2, 11]'
+  - '[1, 8, 12]'
+  - '[4, 5, 12]'
   - '[8, 11]'
   - '[2, 12]'
-  - '[2, 11]'
-  - '[4, 5, 12]'
-  - '[1, 8, 12]'
+  - '[1, 8]'
   - '[8, 10]'
   - '[7, 11]'
-  - '[1, 8]'
   - '[7, 12]'
-  - '[4, 9]'
   - '[4, 10, 12]'
+  - '[4, 9]'
   - '[9, 10, 12]'
   - '[1, 2, 11, 12]'
   - '[4, 5, 10]'
   - '[5, 6]'
+  - '[1, 2, 3, 4]'
+  - '[6, 7]'
   - '[1, 4]'
   - '[3, 5]'
-  - '[6, 7]'
-  - '[4, 5, 10, 11, 12]'
   - '[4, 9, 10, 11, 12]'
   - '[4, 8]'
-  - '[1, 2, 3, 4]'
-  - '[4, 5, 10, 11]'
   - '[5, 10, 11, 12]'
-  - '[6, 10, 11, 12]'
-  - '[6, 10]'
-  - '[8, 9, 11]'
-  - '[3, 12]'
-  - '[2, 10]'
-  - '[1, 5, 12]'
-  - '[9, 10, 11, 12]'
+  - '[4, 5, 10, 11, 12]'
+  - '[4, 5, 10, 11]'
   - '[2, 5]'
+  - '[2, 10]'
+  - '[3, 12]'
+  - '[6, 10]'
+  - '[6, 10, 11, 12]'
+  - '[8, 9, 11]'
   - '[4, 5, 11, 12]'
-  - '[3, 6]'
-  - '[2, 8, 9]'
-  - '[7, 10]'
-  - '[1, 11, 12]'
-  - '[9, 10, 11]'
-  - '[1, 2, 8, 11]'
-  - '[1, 2, 10]'
+  - '[9, 10, 11, 12]'
+  - '[1, 5, 12]'
   - '[5, 9, 11]'
   - '[1, 11]'
+  - '[1, 2, 10]'
   - '[2, 9]'
-  - '[2, 3]'
   - '[5, 9, 11, 12]'
-  - '[1, 2, 4]'
+  - '[3, 6]'
+  - '[9, 10, 11]'
+  - '[7, 10]'
+  - '[1, 11, 12]'
+  - '[8, 9, 10, 12]'
+  - '[2, 3]'
   - '[3, 8]'
   - '[2, 4]'
-  - '[8, 9, 10, 12]'
+  - '[2, 8, 9]'
+  - '[1, 2, 4]'
+  - '[1, 2, 8, 11]'
   - '[8, 9, 10, 11]'
-  - '[1, 4, 7, 10]'
-  - '[6, 10, 11]'
-  - '[1, 4, 10, 11]'
-  - '[4, 5, 7, 10, 11]'
-  - '[8, 9, 10]'
-  - '[7, 10, 12]'
-  - '[1, 9, 10]'
-  - '[4, 6, 11]'
-  - '[6, 12]'
-  - '[6, 11, 12]'
-  - '[4, 9, 11]'
-  - '[1, 2, 3, 12]'
-  - '[4, 5, 9, 10]'
-  - '[1, 10]'
-  - '[5, 8, 12]'
-  - '[7, 11, 12]'
-  - '[8, 10, 12]'
-  - '[6, 7, 11, 12]'
-  - '[3, 11, 12]'
-  - '[1, 4, 12]'
-  - '[1, 2, 8, 12]'
-  - '[8, 11, 12]'
-  - '[4, 10, 11, 12]'
-  - '[2, 9, 11]'
-  - '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]'
-  - '[5, 9, 10, 11, 12]'
-  - '[1, 2, 3, 5]'
-  - '[2, 7]'
-  - '[2, 4, 12]'
   - '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]'
-  - '[4, 5, 8]'
-  - '[3, 4]'
-  - '[1, 2, 5, 8]'
+  - '[2, 4, 12]'
+  - '[5, 9, 10, 11, 12]'
+  - '[8, 10, 12]'
+  - '[1, 2, 8, 12]'
+  - '[1, 4, 7, 10]'
   - '[1, 7]'
   - '[4, 9, 12]'
-  - '[5, 7, 11]'
-  - '[5, 7]'
-  - '[1, 5, 6, 8, 9]'
-  - '[5, 8, 9, 10]'
-  - '[1, 2, 4, 5, 12]'
-  - '[1, 3, 4, 5, 7, 10]'
-  - '[1, 8, 9, 10, 12]'
-  - '[4, 6]'
-  - '[4, 5, 8, 9, 10, 11]'
-  - '[3, 7, 10, 12]'
-  - '[1, 7, 8]'
-  - '[3, 6, 7, 9, 11, 12]'
-  - '[5, 7, 12]'
-  - '[4, 7, 10]'
-  - '[1, 3, 5, 7, 9, 12]'
-  - '[2, 8, 11]'
-  - '[4, 8, 12]'
-  - '[1, 2, 4, 5]'
-  - '[1, 5, 8]'
-  - '[3, 10, 11]'
-  - '[1, 2, 5, 10]'
-  - '[1, 2, 4, 7, 10]'
-  - '[1, 3, 7, 12]'
-  - '[8, 10, 11]'
-  - '[4, 8, 11]'
-  - '[5, 8, 9, 11, 12]'
-  - '[3, 5, 6, 8, 9, 10, 11]'
-  - '[5, 6, 10, 11]'
-  - '[2, 6, 8]'
-  - '[1, 2, 4, 8]'
+  - '[8, 11, 12]'
+  - '[1, 4, 10, 11]'
+  - '[6, 11, 12]'
+  - '[5, 8, 12]'
+  - '[3, 11, 12]'
+  - '[1, 10]'
+  - '[1, 9, 10]'
+  - '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]'
+  - '[4, 5, 8]'
+  - '[4, 9, 11]'
+  - '[2, 9, 11]'
+  - '[1, 2, 3, 12]'
+  - '[1, 2, 3, 5]'
+  - '[1, 4, 12]'
+  - '[6, 7, 11, 12]'
+  - '[8, 9, 10]'
+  - '[7, 11, 12]'
+  - '[7, 10, 12]'
+  - '[6, 12]'
+  - '[6, 10, 11]'
+  - '[4, 5, 7, 10, 11]'
+  - '[3, 4]'
+  - '[4, 5, 9, 10]'
+  - '[1, 2, 5, 8]'
+  - '[4, 10, 11, 12]'
+  - '[4, 6, 11]'
+  - '[2, 7]'
   - '[1, 2, 5, 8, 11, 12]'
-  - '[1, 10, 11, 12]'
-  - '[2, 6]'
-  - '[3, 7, 8]'
-  - '[7, 9, 11, 12]'
-  - '[3, 4, 5, 8, 9, 10, 11]'
-  - '[8, 9, 11, 12]'
-  - '[3, 5, 8, 9, 11]'
-  - '[5, 7, 9]'
-  - '[1, 2, 4, 9, 10]'
-  - '[5, 6, 11]'
-  - '[3, 4, 5, 6, 10, 11, 12]'
+  - '[1, 8, 10, 12]'
+  - '[1, 3, 5, 7, 9, 11]'
+  - '[2, 9, 10, 12]'
+  - '[4, 5, 9, 10, 11]'
   - '[1, 2, 4, 12]'
-  - '[4, 5, 6, 10, 11]'
-  - '[5, 8, 9, 11]'
-  - '[2, 5, 8, 11, 12]'
-  - '[1, 8, 9, 10]'
-  - '[2, 3, 5, 6, 8, 9, 11, 12]'
-  - '[5, 9, 10, 11]'
-  - '[1, 2, 10, 12]'
-  - '[1, 2, 5, 10, 12]'
+  - '[3, 5, 6]'
+  - '[7, 8, 9, 11]'
+  - '[1, 8, 10, 11, 12]'
+  - '[3, 5, 6, 8, 9, 10, 11]'
+  - '[4, 8, 11]'
+  - '[2, 8, 12]'
+  - '[4, 8, 9, 10, 11, 12]'
+  - '[1, 2, 5, 6, 7]'
+  - '[2, 4, 10, 11]'
+  - '[4, 8, 12]'
+  - '[4, 5, 6]'
+  - '[7, 8, 9]'
+  - '[1, 2, 4, 9]'
+  - '[3, 5, 8, 9, 11]'
   - '[4, 8, 9]'
-  - '[6, 9, 12]'
-  - '[1, 2, 3, 5, 9]'
-  - '[5, 6, 8, 9, 12]'
-  - '[6, 9, 10, 11]'
-  - '[1, 2, 4, 5, 7]'
-  - '[3, 7]'
-  - '[4, 8, 10]'
-  - '[6, 7, 11]'
-  - '[1, 2, 3, 5, 8, 9, 12]'
+  - '[7, 10, 11]'
+  - '[3, 5, 8, 9, 10, 11]'
+  - '[2, 3, 5, 12]'
+  - '[2, 4, 7, 9, 11, 12]'
+  - '[2, 3, 11, 12]'
+  - '[5, 7]'
+  - '[1, 3, 7, 12]'
+  - '[4, 9, 10, 12]'
+  - '[2, 8, 10]'
+  - '[6, 9, 11, 12]'
+  - '[3, 5, 6, 9, 10, 12]'
+  - '[1, 3, 12]'
+  - '[5, 6, 7, 11, 12]'
+  - '[5, 8, 10, 11]'
+  - '[3, 6, 7, 9, 11, 12]'
+  - '[2, 3, 6, 7, 9, 12]'
+  - '[1, 3, 5, 8, 9, 11]'
+  - '[1, 2, 3, 8, 12]'
+  - '[5, 8, 9, 10]'
+  - '[1, 2, 3, 4, 12]'
+  - '[1, 5, 6, 8, 9]'
+  - '[2, 5, 8, 11, 12]'
+  - '[3, 5, 11]'
+  - '[5, 8, 11]'
+  - '[4, 5, 8, 9, 10, 11]'
+  - '[2, 3, 12]'
+  - '[2, 3, 8]'
+  - '[4, 7, 10, 11, 12]'
+  - '[4, 5, 9]'
+  - '[1, 2, 4, 9, 10]'
+  - '[1, 3, 4, 5, 7, 10]'
+  - '[1, 2, 10, 12]'
+  - '[1, 2, 3, 4, 6, 10, 11]'
+  - '[2, 5, 11]'
+  - '[1, 9, 10, 11]'
+  - '[7, 9]'
+  - '[1, 4, 5, 6, 8, 10]'
+  - '[5, 8, 9, 11, 12]'
+  - '[1, 2, 8, 9, 10, 11, 12]'
+  - '[3, 7, 8]'
 - name: impairment_type
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Impairment type attribute. [Value Examples: ''null'', ''[13]'', ''[6]'',
-    ''[7]'', ''[5]'', ''[3]'']'
+  description: 'Impairment type attribute. [Value Examples: ''[13]'', ''[6]'', ''[7]'',
+    ''[5]'', ''[3]'', ''[2]'']'
   distinct:
-  - 'null'
   - '[13]'
   - '[6]'
   - '[7]'
@@ -1756,14 +1670,14 @@ columns:
   - '[11]'
   - '[13, 7]'
   - '[5, 14]'
-  - '[4, 6, 7]'
   - '[4, 5, 6]'
+  - '[4, 6, 7]'
   - '[10, 6]'
   - '[13, 5]'
   - '[9, 13]'
   - '[7, 6]'
-  - '[6, 8]'
   - '[3, 4, 6]'
+  - '[6, 8]'
   - '[2, 4]'
   - '[4, 9]'
   - '[6, 10]'
@@ -1773,8 +1687,8 @@ columns:
   - '[3, 4, 7]'
   - '[4, 7, 13]'
   - '[3, 4, 5]'
-  - '[13, 9]'
   - '[14, 5]'
+  - '[13, 9]'
   - '[2, 7]'
   - '[1, 2]'
   - '[10, 13]'
@@ -1782,34 +1696,34 @@ columns:
   - '[2, 1]'
   - '[4, 2]'
   - '[3, 6]'
-  - '[5, 4, 6]'
   - '[7, 5]'
-  - '[2, 6]'
+  - '[5, 4, 6]'
   - '[6, 5, 4]'
   - '[6, 4, 7]'
-  - '[2, 3]'
-  - '[2, 3, 4]'
+  - '[2, 6]'
   - '{1}'
-  - '[7, 2]'
+  - '[2, 3, 4]'
+  - '[2, 3]'
   - '[10, 8]'
+  - '[7, 2]'
   - '[2, 13]'
-  - '[7, 3]'
   - '[20]'
   - '[9, 6]'
+  - '[7, 3]'
   - '[8, 14]'
+  - '[3, 13]'
   - '[5, 10]'
   - '[10, 3]'
-  - '[3, 13]'
   - '[4, 6, 9]'
   - '[4, 6, 13]'
-  - '[6, 4, 5]'
-  - '[10, 4]'
   - '[15, 5]'
+  - '[6, 4, 5]'
   - '[6, 14]'
-  - '[3, 7]'
-  - '[13, 10]'
+  - '[10, 4]'
   - '[6, 7, 4]'
+  - '[13, 10]'
   - '[5, 6, 4]'
+  - '[3, 7]'
   - '[5, 6, 8]'
   - '[13, 2]'
   - '[2, 5]'
@@ -1817,120 +1731,120 @@ columns:
   - '[3, 5]'
   - '[9, 4]'
   - '[2, 4, 6]'
-  - '[4, 5, 7]'
-  - '[13, 4, 6]'
-  - '[6, 3]'
-  - '[8, 10]'
   - '[3, 2]'
+  - '[8, 10]'
+  - '[6, 3]'
   - '[12, 5]'
-  - '[4, 7, 6]'
+  - '[13, 4, 6]'
+  - '[4, 5, 7]'
   - '[12, 13]'
+  - '[4, 7, 6]'
   - '[4, 3, 6]'
   - '[4, 8]'
-  - '[3, 4, 9]'
+  - '[6, 4, 13]'
   - '[14, 15]'
   - '[10, 3, 4]'
-  - '[6, 4, 13]'
   - '[5, 15]'
+  - '[3, 4, 9]'
   - '[9, 7]'
   - '[10, 15]'
-  - '[5, 6, 7]'
   - '[6, 15]'
-  - '[6, 2]'
   - '[5, 12]'
+  - '[6, 2]'
+  - '[5, 6, 7]'
+  - '[4, 7, 9]'
   - '[10, 16]'
   - '[1, 2, 3]'
-  - '[4, 7, 9]'
   - '[6, 13, 4]'
   - '[6, 4, 9]'
   - '[5, 4, 7]'
   - '[15, 6]'
+  - '[13, 14]'
+  - '[5, 9]'
   - '[4, 10]'
   - '[4, 6, 5]'
-  - '[13, 5, 6]'
-  - '[13, 14]'
   - '[14, 6]'
-  - '[5, 9]'
-  - '[6, 3, 4]'
-  - '[6, 7, 13]'
-  - '[6, 4, 3]'
+  - '[13, 5, 6]'
   - '[13, 3]'
   - '[15, 13]'
-  - '[13, 12]'
+  - '[6, 4, 3]'
   - '[5, 3]'
-  - '[4, 3, 5]'
   - '[13, 6, 4]'
-  - '[10, 7]'
-  - '[4, 14]'
-  - '[7, 6, 4]'
-  - '[13, 4, 7]'
+  - '[6, 3, 4]'
+  - '[13, 12]'
+  - '[4, 3, 5]'
+  - '[6, 7, 13]'
   - '[4, 3, 7]'
-  - '[6, 16]'
   - '[4, 5, 13]'
-  - '[10, 2]'
+  - '[13, 4, 7]'
   - '[7, 9]'
-  - '[2, 10]'
-  - '[6, 5, 8]'
-  - '[9, 5]'
-  - '[14, 13]'
   - '[5, 2]'
-  - '[5, 16]'
-  - '[14, 4]'
-  - '[3, 2, 4]'
-  - '[3, 4, 10]'
-  - '[4, 5, 8]'
-  - '[13, 15]'
-  - '[5, 4, 3]'
-  - '[13, 7, 4]'
+  - '[10, 2]'
+  - '[2, 10]'
+  - '[6, 16]'
+  - '[10, 7]'
+  - '[7, 6, 4]'
+  - '[4, 14]'
+  - '[6, 5, 8]'
+  - '[14, 13]'
+  - '[9, 5]'
   - '[4, 3, 2]'
+  - '[5, 16]'
+  - '[13, 15]'
+  - '[4, 5, 8]'
+  - '[14, 4]'
+  - '[5, 4, 3]'
+  - '[3, 4, 10]'
+  - '[3, 2, 4]'
+  - '[13, 7, 4]'
   - '[4, 15]'
   - '[8, 4]'
-  - '[5, 6, 10]'
-  - '[1, 6]'
-  - '[15, 14]'
-  - '[16, 6]'
-  - '[10, 4, 6]'
-  - '[4, 5, 14]'
-  - '[7, 4, 13]'
-  - '[6, 5, 7]'
   - '[8, 15]'
-  - '{3}'
   - '[6, 5, 13]'
-  - '[4, 13, 7]'
+  - '{3}'
   - '[5, 6, 13]'
-  - '[7, 15]'
+  - '[5, 6, 10]'
+  - '[6, 5, 7]'
+  - '[15, 14]'
+  - '[7, 4, 13]'
+  - '[4, 5, 14]'
   - '[3, 4, 13]'
-  - '[10, 14]'
-  - '[4, 6, 3]'
-  - '[3, 4, 2]'
+  - '[1, 6]'
+  - '[16, 6]'
+  - '[4, 13, 7]'
+  - '[10, 4, 6]'
+  - '[7, 15]'
   - '{2}'
-  - '{5}'
-  - '[4, 9, 13]'
-  - '[13, 4, 5]'
+  - '[3, 4, 2]'
+  - '[4, 6, 3]'
   - '[13, 3, 4]'
-  - '[4, 7, 3]'
-  - '[6, 1]'
   - '[7, 13, 4]'
+  - '[4, 9, 13]'
+  - '[1, 10]'
+  - '[4, 6, 8]'
+  - '[10, 14]'
+  - '[4, 7, 3]'
+  - '[2, 4, 7]'
   - '[5, 8, 14]'
 - name: uuid_validate_status
-  type: BIGINT
+  type: INT
   nullable: true
-  description: Unique Aadhaar / UID identity number.
+  description: Uuid validate status attribute.
+  distinct: []
 - name: gender
   type: INT
   nullable: true
-  description: 'Gender of the student (1=Male, 2=Female, 3=Transgender). [Value Examples:
-    ''1'', ''2'', ''3'']'
+  description: 'Gender attribute. [Value Examples: ''1'', ''2'', ''3'']'
   distinct:
   - 1
   - 2
   - 3
 - name: mobile_no_1
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Contact mobile / telephone number.
+  description: Mobile no 1 attribute.
 - name: email_id
-  type: STRING
+  type: VARCHAR
   nullable: true
   description: Email id attribute.
 - name: year_id
@@ -1945,8 +1859,8 @@ columns:
 - name: student_weight_kg
   type: INT
   nullable: true
-  description: 'Recorded weight measurement in kg. [Value Examples: ''0'', ''45'',
-    ''35'', ''30'', ''25'', ''40'']'
+  description: 'Student weight kg attribute. [Value Examples: ''0'', ''45'', ''35'',
+    ''30'', ''25'', ''40'']'
   distinct:
   - 0
   - 45
@@ -2062,13 +1976,13 @@ columns:
   - 122
   - 105
   - 128
-  - 149
-  - 136
   - 143
+  - 136
+  - 149
   - 146
   - 129
-  - 147
   - 112
+  - 147
   - 101
   - 116
   - 119
@@ -2086,15 +2000,14 @@ columns:
   - 103
   - 137
   - 133
-  - 113
   - 109
+  - 113
   - 107
   - 111
 - name: centrl_schlrshp_yn
   type: INT
   nullable: true
-  description: 'Welfare scholarship entitlement indicator or amount. [Value Examples:
-    ''2'', ''1'']'
+  description: 'Centrl schlrshp yn attribute. [Value Examples: ''2'', ''1'']'
   distinct:
   - 2
   - 1
@@ -2121,8 +2034,8 @@ columns:
 - name: section_id
   type: INT
   nullable: true
-  description: 'Class section identifier (e.g. A, B, C). [Value Examples: ''1'', ''2'',
-    ''3'', ''4'', ''5'', ''6'']'
+  description: 'Section id attribute. [Value Examples: ''1'', ''2'', ''3'', ''4'',
+    ''5'', ''6'']'
   distinct:
   - 1
   - 2
@@ -2150,15 +2063,13 @@ columns:
   - 23
   - 25
   - 24
-  - -1.0
+  - -1
 - name: udise_sch_code
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Unified District Information System for Education (UDISE+) school
-    identification code. [Value Examples: ''null'', ''28211890582'', ''28210791473'',
-    ''28142990402'', ''28172601011'', ''28162800473'']'
+  description: 'Udise sch code attribute. [Value Examples: ''28211890582'', ''28210791473'',
+    ''28142990402'', ''28172601011'', ''28162800473'', ''28132991186'']'
   distinct:
-  - 'null'
   - 28211890582
   - 28210791473
   - 28142990402
@@ -2200,8 +2111,8 @@ columns:
   - 28142495223
   - 28210791316
   - 28152391049
-  - 28163791111
   - 28161791378
+  - 28163791111
   - 28192590925
   - 28213490658
   - 28223201107
@@ -2236,9 +2147,9 @@ columns:
   - 28222590135
   - 28212401007
   - 28172691317
-  - 28142495213
-  - 28221800102
   - 28161791589
+  - 28221800102
+  - 28142495213
   - 28133001307
   - 28161791062
   - 28185090393
@@ -2263,8 +2174,8 @@ columns:
   - 28222591351
   - 28161791381
   - 28153600108
-  - 28133090562
   - 28152890860
+  - 28133090562
   - 28222300104
   - 28145490323
   - 28232600813
@@ -2287,8 +2198,8 @@ columns:
   - 28173901897
   - 28222501442
   - 28132800342
-  - 28192590914
   - 28192590922
+  - 28192590914
   - 28154000208
   - 28143200120
   - 28172600680
@@ -2312,8 +2223,8 @@ columns:
   - 28153600506
   - 28162000814
   - 28161890316
-  - 28151790582
   - 28161791590
+  - 28151790582
   - 28177100183
   - 28231191926
   - 28184491015
@@ -2326,8 +2237,8 @@ columns:
   - 28143095729
   - 28111995150
   - 28143100223
-  - 28212302815
   - 28211700116
+  - 28212302815
   - 28184490779
   - 28172600717
   - 28235800136
@@ -2350,8 +2261,8 @@ columns:
   - 28161700772
   - 28173901843
   - 28177100323
-  - 28184491024
   - 28132800314
+  - 28184491024
   - 28232601424
   - 28231191934
   - 28177100644
@@ -2359,14 +2270,14 @@ columns:
   - 28234400909
   - 28236690448
 - name: student_name
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Full legal name of the student.
+  description: Student name attribute.
 - name: minority_id
   type: INT
   nullable: true
-  description: 'Religious or linguistic minority classification code. [Value Examples:
-    ''7'', ''1'', ''2'', ''0'', ''6'', ''4'']'
+  description: 'Minority id attribute. [Value Examples: ''7'', ''1'', ''2'', ''0'',
+    ''6'', ''4'']'
   distinct:
   - 7
   - 1
@@ -2455,10 +2366,10 @@ columns:
   - 68
   - 71
 - name: schlrshp_amount
-  type: DOUBLE
+  type: FLOAT
   nullable: true
-  description: 'Welfare scholarship financial amount sanctioned in INR. [Value Examples:
-    ''15000.0'', ''13000.0'', ''14000.0'', ''12000.0'', ''1500.0'', ''13500.0'']'
+  description: 'Schlrshp amount attribute. [Value Examples: ''15000.0'', ''13000.0'',
+    ''14000.0'', ''12000.0'', ''1500.0'', ''13500.0'']'
   distinct:
   - 15000.0
   - 13000.0
@@ -2478,8 +2389,8 @@ columns:
   - 5000.0
   - 6000.0
   - 15009.0
-  - 9000.0
   - 15.0
+  - 9000.0
   - 14500.0
   - 13550.0
   - 3000.0
@@ -2520,151 +2431,151 @@ columns:
   - 7200.0
   - 49000.0
   - 1100.0
-  - 100.0
   - 2500.0
+  - 100.0
+  - 3500.0
   - 15008.0
   - 125.0
-  - 3500.0
   - 11.0
   - 16500.0
   - 142.0
-  - 135.0
-  - 2200.0
   - 15090.0
+  - 2200.0
+  - 135.0
   - 6500.0
   - 15200.0
   - 115.0
   - 13008.0
   - 14009.0
-  - 2600.0
   - 158.0
-  - 165.0
   - 155.0
+  - 165.0
+  - 2600.0
   - 132.0
   - 23000.0
   - 152.0
-  - 500.0
   - 15800.0
   - 5200.0
-  - 134.0
+  - 500.0
   - 120.0
-  - 5.0
-  - 124.0
-  - 154.0
-  - 146.0
+  - 134.0
   - 11500.0
-  - 128.0
-  - 200.0
+  - 5.0
+  - 154.0
+  - 124.0
+  - 146.0
   - 15700.0
+  - 200.0
   - 15400.0
-  - 159.0
-  - 18800.0
-  - 156.0
+  - 128.0
   - 13099.0
-  - 12650.0
+  - 156.0
   - 15600.0
-  - 12.0
-  - 25.0
-  - 18150.0
-  - 9.0
-  - 24000.0
-  - 123.0
+  - 18800.0
+  - 12650.0
+  - 159.0
   - 149.0
   - 43000.0
+  - 12.0
   - 126.0
+  - 9.0
+  - 25.0
+  - 123.0
+  - 18150.0
+  - 24000.0
   - 121.0
-  - 13900.0
   - 7.0
-  - 139.0
+  - 13900.0
   - 143.0
+  - 139.0
   - 147.0
-  - 153.0
-  - 133.0
-  - 22000.0
   - 3600.0
+  - 22000.0
+  - 153.0
   - 137.0
-  - 15500.0
   - 2019.0
+  - 133.0
+  - 15500.0
+  - 15999.0
   - 2022.0
-  - 4200.0
-  - 28000.0
-  - 136.0
+  - 9500.0
   - 2300.0
+  - 3200.0
+  - 136.0
   - 18500.0
   - 148.0
+  - 4200.0
   - 127.0
-  - 3200.0
-  - 15999.0
-  - 9500.0
-  - 112.0
   - 3.0
   - 4.0
-  - 22.0
-  - 15099.0
+  - 112.0
+  - 28000.0
   - 151.0
-  - 144.0
-  - 141.0
+  - 22.0
   - 42000.0
-  - 110.0
   - 26000.0
-  - 6.0
+  - 141.0
   - 8.0
+  - 15099.0
+  - 144.0
+  - 110.0
+  - 6.0
   - 2023.0
-  - 157.0
-  - 56.0
-  - 2.0
-  - 168.0
+  - 131.0
+  - 129.0
   - 27.0
+  - 168.0
+  - 138.0
+  - 5700.0
+  - 157.0
+  - 2.0
   - 167.0
+  - 1509.0
+  - 56.0
   - 13300.0
   - 14900.0
-  - 1509.0
-  - 138.0
-  - 129.0
-  - 5700.0
-  - 131.0
-  - 300.0
   - 46000.0
-  - 162.0
-  - 2015.0
-  - 163.0
-  - 13090.0
   - 13200.0
-  - 1800.0
+  - 20.0
+  - 169.0
+  - 119.0
   - 2100.0
   - 15990.0
-  - 119.0
-  - 3800.0
   - 21.0
-  - 169.0
-  - 20.0
+  - 3800.0
+  - 2015.0
+  - 1800.0
+  - 13090.0
   - 2800.0
-  - 18600.0
-  - 2700.0
-  - 1350.0
-  - 24.0
-  - 12300.0
-  - 14008.0
-  - 13999.0
-  - 1600.0
-  - 3900.0
+  - 163.0
+  - 162.0
+  - 300.0
   - 35.0
-  - 37000.0
-  - 122.0
-  - 15100.0
-  - 166.0
-  - 160.0
-  - 11300.0
-  - 1234.0
   - 10500.0
-  - 12345.0
-  - 2021.0
-  - 2400.0
+  - 160.0
+  - 1600.0
+  - 18600.0
+  - 166.0
+  - 13999.0
+  - 37000.0
+  - 24.0
+  - 122.0
+  - 2700.0
+  - 14008.0
+  - 1350.0
+  - 3900.0
+  - 11300.0
+  - 15100.0
+  - 12300.0
+  - 1234.0
+  - 116.0
+  - 65.0
+  - 19.0
 - name: attendence_py
-  type: DOUBLE
+  type: FLOAT
   nullable: true
-  description: 'Recorded attendance percentage in the previous academic year. [Value
-    Examples: ''210.0'', ''200.0'', ''0.0'', ''220.0'', ''201.0'', ''215.0'']'
+  description: 'Attendence py attribute. [Value Examples: ''210.0'', ''200.0'', ''0.0'',
+    ''220.0'', ''201.0'', ''215.0'']'
   distinct:
   - 210.0
   - 200.0
@@ -2844,8 +2755,8 @@ columns:
   - 101.0
   - 76.0
   - 55.0
-  - 56.0
   - 83.0
+  - 56.0
   - 3.0
   - 81.0
   - 35.0
@@ -2893,15 +2804,15 @@ columns:
   - 2
   - 1
 - name: guardian_aadhar
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Aadhaar number of student's guardian (sensitive/protected).
+  description: Guardian aadhar attribute.
 - name: guardian_name
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Full legal name of student's legal guardian.
+  description: Guardian name attribute.
 - name: merged_dt
-  type: TIMESTAMP
+  type: DATETIME
   nullable: true
   description: Merged dt attribute.
 - name: is_ec_activity
@@ -2913,216 +2824,216 @@ columns:
   - 1
   - 9
 - name: student_code_state
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Student code state attribute. [Value Examples: ''4005057082'', ''4005057083'',
-    ''4003564269'', ''4003905598'', ''1511202494'', ''1512666485'']'
+  description: 'Student code state attribute. [Value Examples: ''4005057083'', ''4005057082'',
+    ''2031128879'', ''1604029700'', ''4000952415'', ''4004587566'']'
   distinct:
-  - 4005057082
   - 4005057083
-  - 4003564269
-  - 4003905598
-  - 1511202494
-  - 1512666485
-  - 1605034735
-  - 3000450730
-  - 1502077027
-  - 2042117163
-  - 1613072434
-  - 4000289850
-  - 1704015137
-  - 3001503091
-  - 3001658632
-  - 3002295216
-  - 4000139785
-  - 1512338319
-  - 1811032218
-  - 1806049681
-  - 1707019372
-  - 3000411902
-  - 2041102176
-  - 4003567118
-  - 3001361740
-  - 3001285790
-  - 1512156303
-  - 1907072831
-  - 3002099171
-  - 1512663885
-  - 2034131470
-  - 1613016838
-  - 4003710352
-  - 3001172095
-  - 4004684634
-  - 4003277133
-  - 1506492444
-  - 3002329737
-  - 3002313828
-  - 4003129203
-  - 1911032441
-  - 3000270431
-  - 1611001539
-  - 1804089298
-  - 4003506114
-  - 1607135851
-  - 1712017004
-  - 4003558207
-  - 1506218001
-  - 3000643976
-  - 1513480962
-  - 1603024579
-  - 1611097213
-  - 2041118057
-  - 3002719092
-  - 3001436628
-  - 1605070507
-  - 3001506502
-  - 1603112922
-  - 1906087203
-  - 1610039732
-  - 1904067824
-  - 3001367831
-  - 1612028542
-  - 1506314345
-  - 2033158396
-  - 4004838810
-  - 1906032866
-  - 4003995118
-  - 1704033078
-  - 1813044686
-  - 4000683979
-  - 4003506887
-  - 4004860472
-  - 3000411091
-  - 3001768518
-  - 1506587550
-  - 1809030478
-  - 3000198786
-  - 3000392203
-  - 1501151069
-  - 4000262126
-  - 3000502767
-  - 3001025551
-  - 4003658224
-  - 4002940514
-  - 1604120844
-  - 1801005359
-  - 4001073274
-  - 1808053960
-  - 1511204276
-  - 1511308132
-  - 3002048718
-  - 4003505265
-  - 4000100278
-  - 1513523162
-  - 3000904330
-  - 4004865872
-  - 1507530221
+  - 4005057082
+  - 2031128879
+  - 1604029700
+  - 4000952415
+  - 4004587566
+  - 2034137292
+  - 3000287317
+  - 3001067181
+  - 4001166360
+  - 1606091145
+  - 2139101751
+  - 4003448680
+  - 1512249792
+  - 1912045729
   - 4003642305
-  - 3001135845
-  - 1509080798
-  - 4000195623
-  - 1607129601
-  - 1712050147
-  - 1509144976
-  - 1509057713
-  - 1607039286
-  - 1704048155
-  - 1506576494
-  - 4003754160
-  - 1508246441
-  - 2042153351
-  - 1907033603
-  - 4000948534
-  - 1612031712
-  - 3000284066
-  - 4003233301
-  - 1811056787
-  - 3001326603
-  - 1604074762
-  - 4001037046
-  - 2013092199
-  - 3001236284
-  - 1510051316
-  - 3001133734
-  - 1510200980
-  - 1909030221
-  - 4003285386
-  - 3000027845
-  - 3000546555
-  - 1904026616
-  - 4000442227
-  - 4004676481
-  - 3001410767
-  - 4003815457
-  - 1512592962
-  - 1511584395
-  - 1805007987
-  - 4000800442
-  - 1504661025
-  - 1510052067
-  - 4003996269
-  - 4000126337
-  - 1811049335
-  - 3000543955
-  - 1913089175
-  - 4003903632
-  - 4004349311
-  - 1502036786
+  - 1513410139
+  - 1708059476
+  - 1911032441
+  - 3002458710
+  - 1605069757
+  - 4000405364
+  - 4003061375
+  - 4002922669
+  - 2031111417
+  - 1911098305
+  - 2037127714
+  - 3000066677
+  - 4003942800
+  - 1512663885
+  - 4004532690
+  - 1803034684
+  - 1513300881
+  - 1813044686
+  - 1702006999
+  - 3000001099
+  - 1502074356
+  - 4000262126
+  - 3000538878
+  - 1610062821
+  - 3001713435
+  - 1811008494
+  - 4003830669
+  - 3002706420
+  - 4002855400
+  - 1702003599
+  - 3000175812
+  - 4003062997
+  - 3000717650
+  - 3002719092
+  - 4004573131
+  - 1904042389
+  - 4005010135
+  - 3000060095
+  - 3002403190
+  - 1905024291
+  - 3002405772
+  - 3001777839
+  - 4001987019
+  - 1903017401
+  - 2005000162
+  - 1704052074
+  - 1812045170
+  - 4000936819
+  - 3000392203
+  - 4002808462
+  - 1712049317
+  - 1604072180
+  - 1802033790
+  - 3001174677
   - 4001165982
-  - 1902015915
-  - 1706004347
-  - 1603108803
-  - 3000360925
-  - 4003457232
-  - 1501435179
-  - 3000040738
-  - 3001062412
-  - 3002225473
-  - 4004937825
-  - 3001544841
-  - 4002902857
-  - 1609020785
-  - 1613085312
-  - 3001096045
-  - 1911031730
-  - 1501078113
-  - 1903102515
-  - 3000237572
-  - 1912097231
-  - 3001183151
-  - 1903101664
-  - 3000391172
-  - 1912094140
-  - 3001325572
+  - 4000723208
+  - 1613077834
+  - 1809030478
+  - 2037145469
+  - 4000720179
+  - 3001061763
+  - 3002313828
+  - 4004791720
+  - 3000232972
+  - 3001541441
+  - 4003919713
+  - 3001067812
+  - 3001396066
+  - 2138105534
+  - 4004479497
+  - 1805065369
+  - 4000244069
+  - 1712012597
+  - 2041102176
+  - 2013045112
+  - 1811014357
+  - 3000366654
+  - 4001160582
+  - 2032107773
+  - 2136106116
+  - 1707041683
+  - 4000467019
+  - 3000855985
+  - 1507700128
+  - 1813039149
+  - 1709047732
+  - 3000679669
+  - 3000092220
+  - 1502083470
+  - 3001733398
+  - 3000907041
+  - 4004956829
   - 2033144455
-  - 4002904726
-  - 1612082206
-  - 4000033223
-  - 1507400898
-  - 3000022445
-  - 1809009185
-  - 3002336385
-  - 4000247318
-  - 4004822931
-  - 4004387859
-  - 1608027691
-  - 1808049841
-  - 1801006028
-  - 4004721145
-  - 1512321149
-  - 1703024320
-  - 2038120153
-  - 1902015086
+  - 1903012801
+  - 1707047061
+  - 3002223291
+  - 1512481707
+  - 1611024707
+  - 4004827531
+  - 1907036390
+  - 1913039710
+  - 1803028147
+  - 3001503091
+  - 3001209808
+  - 3000324284
+  - 3002080321
+  - 4000399544
+  - 1601057474
+  - 4004766995
+  - 3000959352
+  - 1913020540
+  - 3001229636
+  - 3000046849
+  - 3000184045
+  - 3000453441
+  - 3000755280
+  - 4003283564
+  - 4003785709
+  - 3001413416
   - 1805043226
+  - 1906082790
+  - 1706038329
+  - 1813023068
+  - 4000803733
+  - 1504367248
   - 1605028965
-  - 1813005127
-  - 3000663748
-  - 1503581478
+  - 4000896368
+  - 4003816726
+  - 3001020951
+  - 1807052056
+  - 1913089175
+  - 1909029071
+  - 1810010132
+  - 1512524076
+  - 1907029722
+  - 3001233717
+  - 1607062406
+  - 1504499715
+  - 1813041315
+  - 4003619585
+  - 4003319899
+  - 3000546555
+  - 1706043204
+  - 1713057053
+  - 3002657706
+  - 2038120153
+  - 4003905943
+  - 1811028339
+  - 4004932425
+  - 4003786478
+  - 1708065418
+  - 2036139450
+  - 4002938748
+  - 3001257288
+  - 1601013646
+  - 4004897354
+  - 3000811224
+  - 1512040166
+  - 1608065241
+  - 1702020145
+  - 1606038570
+  - 3001752394
+  - 1503779348
+  - 1701036221
+  - 4003096453
+  - 1808049841
+  - 4000933419
+  - 1907030572
+  - 1709019421
+  - 4002904726
+  - 1703060112
+  - 4000858820
+  - 2037160657
+  - 4004953429
+  - 3001361740
+  - 4003815457
+  - 1905021702
+  - 4000193952
+  - 4002732078
+  - 3000027845
+  - 4000948534
+  - 3001641462
+  - 4003067597
+  - 1801039337
 - name: blood_group
   type: INT
   nullable: true
-  description: 'Student blood group classification code. [Value Examples: ''9'', ''3'',
-    ''5'', ''1'', ''0'', ''7'']'
+  description: 'Blood group attribute. [Value Examples: ''9'', ''3'', ''5'', ''1'',
+    ''0'', ''7'']'
   distinct:
   - 9
   - 3
@@ -3144,7 +3055,7 @@ columns:
   - 1
   - 0
 - name: marks_obt
-  type: DOUBLE
+  type: FLOAT
   nullable: true
   description: 'Marks obt attribute. [Value Examples: ''999.0'', ''80.0'', ''85.0'',
     ''75.0'', ''70.0'', ''90.0'']'
@@ -3237,25 +3148,24 @@ columns:
   - 7.0
   - 33.0
   - 16.0
-  - 10.0
   - 34.0
-  - 12.0
+  - 10.0
   - 31.0
   - 13.0
+  - 12.0
   - 14.0
   - 11.0
-  - 4.0
   - 8.0
+  - 4.0
   - 2.0
   - 1.0
-  - 3.0
-  - 5.0
   - 6.0
+  - 5.0
+  - 3.0
 - name: ews_yn
   type: INT
   nullable: true
-  description: 'Economically Weaker Section (EWS) reservation flag (1=Yes, 0=No).
-    [Value Examples: ''1'', ''2'', ''9'']'
+  description: 'Ews yn attribute. [Value Examples: ''1'', ''2'', ''9'']'
   distinct:
   - 1
   - 2
@@ -3263,7 +3173,7 @@ columns:
 - name: tc_issued
   type: INT
   nullable: true
-  description: 'Transfer Certificate (TC) issuance status flag. [Value Examples: ''9'']'
+  description: 'Tc issued attribute. [Value Examples: ''9'']'
   distinct:
   - 9
 - name: exam_result_py
@@ -3282,27 +3192,26 @@ columns:
   - 6
   - 9
 - name: mbu_status
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Mbu status attribute. [Value Examples: ''A318'', ''null'', ''A315'',
-    ''A316'', ''A317'']'
+  description: 'Mbu status attribute. [Value Examples: ''A318'', ''A315'', ''A316'',
+    ''A317'']'
   distinct:
   - A318
-  - 'null'
   - A315
   - A316
   - A317
 - name: is_uuid_verified
-  type: BIGINT
+  type: INT
   nullable: true
-  description: Unique Aadhaar / UID identity number.
+  description: Is uuid verified attribute.
+  distinct: []
 - name: apiversion
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Apiversion attribute. [Value Examples: ''1.1'', ''null'', ''1.2'']'
+  description: 'Apiversion attribute. [Value Examples: ''1.1'', ''1.2'']'
   distinct:
   - 1.1
-  - 'null'
   - 1.2
   - ''
 - name: mother_tongue
@@ -3354,12 +3263,12 @@ columns:
   - 346
   - 4
   - 122
-  - 21
   - 261
+  - 21
   - 108
   - 17
-  - 111
   - 79
+  - 111
   - 110
   - 120
   - 218
@@ -3377,8 +3286,8 @@ columns:
   - 134
   - 93
   - 29
-  - 101
   - 5
+  - 101
   - 25
   - 53
   - 26
@@ -3388,131 +3297,131 @@ columns:
   - 77
   - 146
   - 135
-  - 128
   - 57
+  - 128
+  - 117
   - 30
   - 204
-  - 117
   - 12
   - 149
   - 240
   - 38
-  - 43
   - 39
-  - 11
+  - 43
   - 262
+  - 11
   - 34
   - 88
-  - 109
   - 332
-  - 116
+  - 109
   - 36
   - 46
+  - 116
   - 8
-  - 27
-  - 45
   - 18
+  - 45
+  - 27
   - 150
   - 136
   - 75
   - 59
   - 48
-  - 62
   - 201
-  - 54
+  - 62
   - 15
-  - 40
-  - 47
+  - 54
   - 148
-  - 13
+  - 47
+  - 40
   - 32
   - 72
-  - 74
-  - 16
   - 63
+  - 13
+  - 16
+  - 74
   - 327
-  - 37
-  - 119
-  - 231
-  - 147
   - 305
-  - 83
+  - 231
+  - 119
   - 97
+  - 147
+  - 37
+  - 83
   - 96
   - 52
-  - 35
-  - 55
-  - 103
-  - 233
-  - 61
   - 58
   - 271
+  - 103
+  - 35
+  - 61
+  - 55
+  - 233
   - 44
   - 105
-  - 203
   - 94
+  - 203
+  - 216
   - 341
   - 112
-  - 216
   - 133
   - 80
   - 99
-  - 68
   - 253
+  - 68
+  - 161
   - 9
-  - 66
+  - 64
   - 10
   - 100
-  - 64
-  - 161
-  - 60
-  - 126
-  - 342
-  - 282
-  - 308
-  - 333
+  - 66
   - 306
+  - 333
+  - 342
+  - 60
+  - 308
+  - 282
+  - 126
   - 224
+  - 209
+  - 129
   - 130
   - 71
-  - 209
-  - 67
-  - 129
-  - 70
-  - 155
-  - 164
-  - 287
   - 339
+  - 70
+  - 67
   - 265
-  - 331
-  - 170
+  - 287
+  - 164
+  - 155
   - 309
-  - 168
-  - 321
-  - 343
-  - 357
-  - 125
-  - 92
+  - 299
+  - 331
   - 337
   - 131
-  - 247
-  - 49
-  - 299
-  - 167
+  - 343
+  - 125
+  - 92
+  - 321
+  - 170
   - 160
   - 211
-  - 330
+  - 49
+  - 167
+  - 357
+  - 247
+  - 168
+  - 307
   - 228
   - 65
-  - 162
-  - 344
+  - 242
   - 221
   - 302
-  - 242
+  - 330
+  - 51
+  - 344
   - 206
-  - 340
 - name: impairment_percent
-  type: DOUBLE
+  type: FLOAT
   nullable: true
   description: 'Impairment percent attribute. [Value Examples: ''0.0'', ''100.0'',
     ''90.0'', ''50.0'', ''75.0'', ''80.0'']'
@@ -3570,8 +3479,8 @@ columns:
   - 66.0
   - 43.0
   - 59.0
-  - 15.0
   - 51.0
+  - 15.0
   - 69.0
   - 77.0
   - 5.0
@@ -3595,11 +3504,11 @@ columns:
   - 97.0
   - 34.0
   - 4.0
-  - 33.0
   - 23.0
+  - 33.0
   - 37.0
-  - 24.0
   - 3.0
+  - 24.0
   - 21.0
   - 22.0
   - 28.0
@@ -3608,12 +3517,12 @@ columns:
   - 6.0
   - 26.0
   - 29.0
-  - 17.0
   - 31.0
+  - 17.0
   - 14.0
   - 18.0
-  - 27.0
   - 9.0
+  - 27.0
   - 11.0
   - 19.0
   - 13.0
@@ -3627,17 +3536,17 @@ columns:
   - 3041
   - 0
 - name: is_childid_generated
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: 'Is childid generated attribute. [Value Examples: ''YES'', ''null'']'
+  description: 'Is childid generated attribute. [Value Examples: ''YES'']'
   distinct:
   - ''
   - 'YES'
-  - 'null'
 - name: is_uuid_provided
-  type: BIGINT
+  type: INT
   nullable: true
-  description: Unique Aadhaar / UID identity number.
+  description: Is uuid provided attribute.
+  distinct: []
 - name: olympds_nlc
   type: INT
   nullable: true
@@ -3685,14 +3594,13 @@ columns:
 - name: other_schlrshp_yn
   type: INT
   nullable: true
-  description: 'Welfare scholarship entitlement indicator or amount. [Value Examples:
-    ''2'']'
+  description: 'Other schlrshp yn attribute. [Value Examples: ''2'']'
   distinct:
   - 2
 - name: mobile_no_2
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Contact mobile / telephone number.
+  description: Mobile no 2 attribute.
 - name: digital_device_capable_yn
   type: INT
   nullable: true
@@ -3736,8 +3644,8 @@ columns:
 - name: pincode
   type: INT
   nullable: true
-  description: 'Postal index number (PIN code). [Value Examples: ''517501'', ''515001'',
-    ''518360'', ''516360'', ''518002'', ''517325'']'
+  description: 'Pincode attribute. [Value Examples: ''517501'', ''515001'', ''518360'',
+    ''516360'', ''518002'', ''517325'']'
   distinct:
   - 517501
   - 515001
@@ -3900,8 +3808,8 @@ columns:
   - 531036
   - 535183
   - 523357
-  - 534350
   - 518464
+  - 534350
   - 517644
   - 522005
   - 534460
@@ -3940,14 +3848,14 @@ columns:
   - 523331
   - 533105
 - name: student_pen
-  type: STRING
+  type: VARCHAR
   nullable: true
-  description: Permanent Education Number (PEN) assigned under national student registry.
+  description: Student pen attribute.
 - name: soc_cat_id
   type: INT
   nullable: true
-  description: 'Social category classification code (General, SC, ST, BC). [Value
-    Examples: ''4'', ''1'', ''2'', ''3'', ''0'']'
+  description: 'Soc cat id attribute. [Value Examples: ''4'', ''1'', ''2'', ''3'',
+    ''0'']'
   distinct:
   - 4
   - 1
@@ -3957,8 +3865,7 @@ columns:
 - name: state_schlrshp_yn
   type: INT
   nullable: true
-  description: 'Welfare scholarship entitlement indicator or amount. [Value Examples:
-    ''2'', ''1'']'
+  description: 'State schlrshp yn attribute. [Value Examples: ''2'', ''1'']'
   distinct:
   - 2
   - 1

@@ -87,16 +87,17 @@ Response:
 ```
 
 #### Failures / Fallback Response
-If SQL generation or execution fails, a `failed` status will be included in the results object rather than throwing an HTTP 500 error:
+If SQL generation or execution fails, a `failed` status with a sanitized, user-friendly error sentence will be included in the results object rather than exposing raw engine stack traces or throwing an HTTP 500 error:
 ```json
 {
   "sql": "",
   "result": [
     {
-      "error": "The agent did not return an executed SQL query.",
+      "error": "The requested information or attributes could not be located in the current database schema. Please try rephrasing your question or specifying different criteria.",
       "status": "failed"
     }
   ],
+  "summary": "The requested information or attributes could not be located in the current database schema. Please try rephrasing your question or specifying different criteria.",
   "username": "test_user"
 }
 ```
