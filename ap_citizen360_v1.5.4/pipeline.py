@@ -235,17 +235,20 @@ class EmbeddingGenerator:
             batch_embeddings: list[list[float]] = []
 
             if self.provider in ("openai", "vllm"):
+                safe_batch = [t[:3500] if len(t) > 3500 else t for t in batch]
                 response = self._client.embeddings.create(
                     model=self.model,
-                    input=batch,
+                    input=safe_batch,
                 )
                 batch_embeddings = [item.embedding for item in response.data]
 
             elif self.provider == "ollama":
                 for text in batch:
+                    # Enforce safe character limit (max 3000 chars) to prevent context length errors in Ollama
+                    safe_prompt = text[:3000] if len(text) > 3000 else text
                     response = requests.post(
                         self._ollama_url,
-                        json={"model": self.model, "prompt": text},
+                        json={"model": self.model, "prompt": safe_prompt},
                     )
                     res_json = response.json()
                     emb = res_json.get("embedding") or (res_json.get("embeddings", [[]])[0] if res_json.get("embeddings") else None)
@@ -1161,13 +1164,21 @@ def load_mdf_yaml_schemas(
                 continue
 
         cols_summary = ", ".join(f"{c.get('name', '')} ({c.get('type', '')})" for c in cols)
-        embedding_text = (
-            f"Table {tbl} in MDF schema {target_schema}.\n"
-            f"Department: {dept_slug}.\n"
-            f"Schema Layer: MDF (Raw Relational Schema).\n"
-            f"Columns ({len(cols)}): {cols_summary}\n"
-            f"DDL:\n{raw_ddl}"
-        )
+        if len(cols_summary) > 2500:
+            cols_summary = cols_summary[:2497] + "..."
+
+        parts = [
+            f"Table {tbl} in MDF schema {target_schema}.",
+            f"Department: {dept_slug}.",
+            f"Schema Layer: MDF (Raw Relational Schema).",
+        ]
+        if desc:
+            parts.append(f"Description: {desc}")
+        parts.append(f"Columns ({len(cols)}): {cols_summary}")
+
+        embedding_text = "\n".join(parts)
+        if len(embedding_text) > 3000:
+            embedding_text = embedding_text[:2997] + "..."
 
         record = {
             "connection_id": "",
