@@ -1,7 +1,7 @@
 """
 AP Citizen 360 — Role-Based Access Control (RBAC) & SDUI Governance Manager
-Provides SQLite database initialization, JWT authentication, role management,
-universal master kill-switches, audit logging, and privilege resolution.
+Persists RBAC configuration, roles, users, and audit logs to PostgreSQL 16
+(citizen360 database) on Server 30, with automatic SQLite fallback for local offline development.
 """
 
 from __future__ import annotations
@@ -11,12 +11,33 @@ import re
 import json
 import sqlite3
 import threading
+import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import quote_plus
 
 import bcrypt
 import jwt
+
+logger = logging.getLogger("rbac_manager")
+if not logger.handlers:
+    logging.basicConfig(level=logging.INFO)
+
+# ── Optional PostgreSQL Driver Import ─────────────────────────────────────────
+try:
+    import psycopg
+    from psycopg.rows import dict_row
+    PSYCOPG_AVAILABLE = True
+except ImportError:
+    try:
+        import psycopg2 as psycopg
+        from psycopg2.extras import RealDictCursor as dict_row
+        PSYCOPG_AVAILABLE = True
+    except ImportError:
+        psycopg = None
+        dict_row = None
+        PSYCOPG_AVAILABLE = False
 
 # Paths & Settings
 DB_DIR = Path(__file__).resolve().parent
@@ -25,10 +46,24 @@ JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "ap-citizen360-rbac-super-secret-ke
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 
+# PostgreSQL Settings from .env
+POSTGRES_HOST = os.getenv("POSTGRES_HOST", "10.96.172.30")
+POSTGRES_PORT = int(os.getenv("POSTGRES_PORT", "8000"))
+POSTGRES_USER = os.getenv("POSTGRES_USER", "prakhars")
+POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "Welcome@123")
+POSTGRES_DB = os.getenv("POSTGRES_DB", "citizen360")
+POSTGRES_ADMIN_DB = os.getenv("POSTGRES_ADMIN_DB", "postgres")
+
+_DEFAULT_URL = (
+    f"postgresql://{POSTGRES_USER}:{quote_plus(POSTGRES_PASSWORD)}"
+    f"@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
+)
+POSTGRES_URL = os.getenv("POSTGRES_URL", _DEFAULT_URL)
+USE_POSTGRES_FOR_RBAC = os.getenv("USE_POSTGRES_FOR_RBAC", "true").strip().lower() in ("true", "1", "yes")
+
 _lock = threading.Lock()
 
 # SQL injection patterns and common safe username regex:
-# Must start with alphanumeric, followed by alphanumeric, ., _, -, @ (2 to 64 chars)
 SAFE_USERNAME_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._@-]{1,63}$")
 SUSPICIOUS_SQLI_PATTERN = re.compile(
     r"(\b(SELECT|UNION|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE)\b"
@@ -205,8 +240,174 @@ DEFAULT_ROLES = [
 ]
 
 
+# ── Smart Row & Database Abstraction ─────────────────────────────────────────
+
+class SmartRow(dict):
+    """Dictionary subclass supporting both key access row['col'] and index access row[0]."""
+    def __init__(self, mapping, seq):
+        super().__init__(mapping)
+        self._seq = tuple(seq)
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._seq[key]
+        return super().__getitem__(key)
+
+
+def smart_row_factory(cursor):
+    """psycopg row factory that constructs SmartRow instances."""
+    names = [c.name for c in cursor.description] if cursor.description else []
+    def make_row(values):
+        return SmartRow(zip(names, values), values)
+    return make_row
+
+
+class PGCursorWrapper:
+    """Wraps psycopg cursor to provide uniform execute, fetchone, fetchall."""
+    def __init__(self, cur):
+        self.cur = cur
+
+    def execute(self, sql: str, params: Optional[Any] = None):
+        if params is not None:
+            return self.cur.execute(sql, tuple(params))
+        return self.cur.execute(sql)
+
+    def executescript(self, sql_script: str):
+        return self.cur.execute(sql_script)
+
+    def executemany(self, sql: str, seq_of_params):
+        return self.cur.executemany(sql, seq_of_params)
+
+    def fetchone(self) -> Optional[SmartRow]:
+        return self.cur.fetchone()
+
+    def fetchall(self) -> List[SmartRow]:
+        return self.cur.fetchall()
+
+    @property
+    def rowcount(self) -> int:
+        return self.cur.rowcount
+
+    @property
+    def description(self):
+        return self.cur.description
+
+
+class PGConnectionWrapper:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def cursor(self) -> PGCursorWrapper:
+        return PGCursorWrapper(self.conn.cursor(row_factory=smart_row_factory))
+
+    def commit(self):
+        self.conn.commit()
+
+    def rollback(self):
+        self.conn.rollback()
+
+    def close(self):
+        self.conn.close()
+
+
+class SQLiteCursorWrapper:
+    """Wraps sqlite3 cursor, converting PostgreSQL %s placeholders to ?."""
+    def __init__(self, cur):
+        self.cur = cur
+
+    def execute(self, sql: str, params: Optional[Any] = None):
+        sqlite_sql = sql.replace("%s", "?")
+        if params is not None:
+            return self.cur.execute(sqlite_sql, tuple(params))
+        statements = [s.strip() for s in sqlite_sql.split(";") if s.strip()]
+        if len(statements) > 1:
+            return self.cur.executescript(sqlite_sql)
+        return self.cur.execute(sqlite_sql)
+
+    def executescript(self, sql_script: str):
+        return self.cur.executescript(sql_script)
+
+    def executemany(self, sql: str, seq_of_params):
+        sqlite_sql = sql.replace("%s", "?")
+        return self.cur.executemany(sqlite_sql, seq_of_params)
+
+    def fetchone(self) -> Optional[SmartRow]:
+        row = self.cur.fetchone()
+        if row is None:
+            return None
+        return SmartRow(dict(row), tuple(row))
+
+    def fetchall(self) -> List[SmartRow]:
+        rows = self.cur.fetchall()
+        return [SmartRow(dict(r), tuple(r)) for r in rows]
+
+    @property
+    def rowcount(self) -> int:
+        return self.cur.rowcount
+
+    @property
+    def description(self):
+        return self.cur.description
+
+
+class SQLiteConnectionWrapper:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def cursor(self) -> SQLiteCursorWrapper:
+        return SQLiteCursorWrapper(self.conn.cursor())
+
+    def commit(self):
+        self.conn.commit()
+
+    def rollback(self):
+        self.conn.rollback()
+
+    def close(self):
+        self.conn.close()
+
+
+class DBConnectionContext:
+    """Context manager yielding a database connection wrapper."""
+    def __init__(self, backend: str, pg_url: Optional[str] = None, sqlite_path: Optional[Path] = None):
+        self.backend = backend
+        self.pg_url = pg_url
+        self.sqlite_path = sqlite_path
+        self.conn = None
+
+    def __enter__(self):
+        if self.backend == "postgres":
+            if not PSYCOPG_AVAILABLE:
+                raise RuntimeError("psycopg driver is required for PostgreSQL RBAC backend.")
+            self.conn = psycopg.connect(self.pg_url, connect_timeout=5)
+            return PGConnectionWrapper(self.conn)
+        else:
+            self.conn = sqlite3.connect(str(self.sqlite_path), timeout=20.0)
+            self.conn.row_factory = sqlite3.Row
+            self.conn.execute("PRAGMA journal_mode=WAL;")
+            self.conn.execute("PRAGMA foreign_keys=ON;")
+            return SQLiteConnectionWrapper(self.conn)
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.conn:
+            try:
+                if exc_type is None:
+                    self.conn.commit()
+                else:
+                    self.conn.rollback()
+            except Exception:
+                pass
+            finally:
+                self.conn.close()
+
+
+# ── RBAC Manager Implementation ──────────────────────────────────────────────
+
 class RBACManager:
-    """Singleton manager for Role-Based Access Control, Universal Controls, and Audit Logs."""
+    """
+    Singleton manager for Role-Based Access Control, Universal Controls, and Audit Logs.
+    Persists data to PostgreSQL 16 (citizen360) on Server 30, with graceful SQLite fallback.
+    """
 
     _instance: Optional[RBACManager] = None
 
@@ -214,207 +415,294 @@ class RBACManager:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance._db_path = db_path or RBAC_DB_PATH
+            cls._instance._backend = "sqlite"
             cls._instance._init_db()
         return cls._instance
 
-    def _get_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(self._db_path), timeout=20.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode=WAL;")
-        conn.execute("PRAGMA foreign_keys=ON;")
-        return conn
+    @property
+    def backend(self) -> str:
+        return self._backend
+
+    def _get_connection(self) -> DBConnectionContext:
+        """Obtain a managed database connection context for current backend."""
+        return DBConnectionContext(
+            backend=self._backend,
+            pg_url=POSTGRES_URL,
+            sqlite_path=self._db_path,
+        )
 
     def _init_db(self) -> None:
-        """Create tables and seed default admin, roles, and privileges if not already present."""
-        os.makedirs(self._db_path.parent, exist_ok=True)
+        """
+        Check database connectivity, create RBAC tables if not available,
+        migrate existing SQLite data if fresh PostgreSQL, and ensure default admin/admin.
+        """
         with _lock:
+            # 1. Determine storage backend: PostgreSQL first, SQLite fallback
+            if USE_POSTGRES_FOR_RBAC and PSYCOPG_AVAILABLE:
+                try:
+                    # Provision target database if needed
+                    try:
+                        admin_conn = psycopg.connect(
+                            host=POSTGRES_HOST,
+                            port=POSTGRES_PORT,
+                            user=POSTGRES_USER,
+                            password=POSTGRES_PASSWORD,
+                            dbname=POSTGRES_ADMIN_DB,
+                            connect_timeout=3,
+                        )
+                        admin_conn.autocommit = True
+                        with admin_conn.cursor() as cur:
+                            cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (POSTGRES_DB,))
+                            if not cur.fetchone():
+                                cur.execute(f'CREATE DATABASE "{POSTGRES_DB}";')
+                                logger.info(f"[RBAC] Created PostgreSQL database '{POSTGRES_DB}'")
+                        admin_conn.close()
+                    except Exception as adm_err:
+                        logger.debug(f"[RBAC] Admin DB check: {adm_err}")
+
+                    # Test target citizen360 database
+                    test_conn = psycopg.connect(POSTGRES_URL, connect_timeout=4)
+                    test_conn.close()
+                    self._backend = "postgres"
+                    logger.info(f"[RBAC] Using PostgreSQL storage at {POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}")
+                except Exception as pg_err:
+                    self._backend = "sqlite"
+                    logger.warning(
+                        f"[RBAC] PostgreSQL unavailable ({pg_err}). Falling back to local SQLite: {self._db_path}"
+                    )
+            else:
+                self._backend = "sqlite"
+
+            if self._backend == "sqlite":
+                os.makedirs(self._db_path.parent, exist_ok=True)
+
+            # 2. Provision Schema
             with self._get_connection() as conn:
                 cursor = conn.cursor()
 
-                # 1. Admin Users Table (for dashboard login)
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS admin_users (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        username TEXT UNIQUE NOT NULL,
-                        password_hash TEXT NOT NULL,
-                        full_name TEXT,
-                        role TEXT DEFAULT 'admin',
-                        is_active INTEGER DEFAULT 1,
-                        created_at TEXT NOT NULL,
-                        last_login TEXT
-                    );
-                """)
+                if self._backend == "postgres":
+                    # PostgreSQL Schema
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS admin_users (
+                            id SERIAL PRIMARY KEY,
+                            username VARCHAR(255) UNIQUE NOT NULL,
+                            password_hash TEXT NOT NULL,
+                            full_name TEXT,
+                            role VARCHAR(64) DEFAULT 'admin',
+                            is_active INTEGER DEFAULT 1,
+                            created_at TEXT NOT NULL,
+                            last_login TEXT
+                        );
 
-                # 2. Universal Controls Table (Master Kill-Switch)
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS universal_controls (
-                        privilege_key TEXT PRIMARY KEY,
-                        name TEXT NOT NULL,
-                        category TEXT NOT NULL,
-                        description TEXT,
-                        is_enabled INTEGER DEFAULT 1,
-                        updated_at TEXT NOT NULL,
-                        updated_by TEXT DEFAULT 'admin'
-                    );
-                """)
+                        CREATE TABLE IF NOT EXISTS universal_controls (
+                            privilege_key VARCHAR(128) PRIMARY KEY,
+                            name VARCHAR(255) NOT NULL,
+                            category VARCHAR(128) NOT NULL,
+                            description TEXT,
+                            is_enabled INTEGER DEFAULT 1,
+                            updated_at TEXT NOT NULL,
+                            updated_by VARCHAR(255) DEFAULT 'admin'
+                        );
 
-                # 3. Roles Table
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS roles (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        name TEXT UNIQUE NOT NULL,
-                        description TEXT,
-                        is_system INTEGER DEFAULT 0,
-                        is_active INTEGER DEFAULT 1,
-                        created_at TEXT NOT NULL,
-                        updated_at TEXT NOT NULL
-                    );
-                """)
+                        CREATE TABLE IF NOT EXISTS roles (
+                            id SERIAL PRIMARY KEY,
+                            name VARCHAR(255) UNIQUE NOT NULL,
+                            description TEXT,
+                            is_system INTEGER DEFAULT 0,
+                            is_active INTEGER DEFAULT 1,
+                            created_at TEXT NOT NULL,
+                            updated_at TEXT NOT NULL
+                        );
 
-                # 4. Role Privileges Mapping Table
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS role_privileges (
-                        role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-                        privilege_key TEXT NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
-                        is_enabled INTEGER DEFAULT 1,
-                        PRIMARY KEY (role_id, privilege_key)
-                    );
-                """)
+                        CREATE TABLE IF NOT EXISTS role_privileges (
+                            role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+                            privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+                            is_enabled INTEGER DEFAULT 1,
+                            PRIMARY KEY (role_id, privilege_key)
+                        );
 
-                # 5. End Users & Assigned Roles
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS users (
-                        username TEXT PRIMARY KEY,
-                        display_name TEXT,
-                        email TEXT,
-                        role_id INTEGER NOT NULL REFERENCES roles(id),
-                        is_active INTEGER DEFAULT 1,
-                        token_data TEXT,
-                        created_at TEXT NOT NULL,
-                        updated_at TEXT NOT NULL
-                    );
-                """)
+                        CREATE TABLE IF NOT EXISTS users (
+                            username VARCHAR(255) PRIMARY KEY,
+                            display_name TEXT,
+                            email TEXT,
+                            role_id INTEGER NOT NULL REFERENCES roles(id),
+                            is_active INTEGER DEFAULT 1,
+                            token_data TEXT,
+                            is_deleted INTEGER DEFAULT 0,
+                            deleted_at TEXT,
+                            delete_reason TEXT,
+                            created_at TEXT NOT NULL,
+                            updated_at TEXT NOT NULL
+                        );
 
-                # Check and run migration for token_data, is_deleted, deleted_at, delete_reason
-                cursor.execute("PRAGMA table_info(users)")
-                u_cols = [r["name"] for r in cursor.fetchall()]
-                if "token_data" not in u_cols:
-                    cursor.execute("ALTER TABLE users ADD COLUMN token_data TEXT")
-                if "is_deleted" not in u_cols:
-                    cursor.execute("ALTER TABLE users ADD COLUMN is_deleted INTEGER DEFAULT 0")
-                if "deleted_at" not in u_cols:
-                    cursor.execute("ALTER TABLE users ADD COLUMN deleted_at TEXT")
-                if "delete_reason" not in u_cols:
-                    cursor.execute("ALTER TABLE users ADD COLUMN delete_reason TEXT")
+                        CREATE TABLE IF NOT EXISTS user_privileges (
+                            username VARCHAR(255) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+                            privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+                            is_enabled INTEGER NOT NULL,
+                            updated_at TEXT NOT NULL,
+                            updated_by VARCHAR(255) DEFAULT 'admin',
+                            PRIMARY KEY (username, privilege_key)
+                        );
 
-                # Scan existing users and quarantine any suspicious SQL injection usernames
-                cursor.execute("SELECT username FROM users WHERE is_deleted = 0 OR is_deleted IS NULL")
-                for u_row in cursor.fetchall():
-                    u_nm = u_row["username"]
-                    is_valid, _ = validate_username_syntax(u_nm)
-                    if not is_valid:
-                        now_iso = datetime.now(timezone.utc).isoformat()
-                        cursor.execute(
-                            """
-                            UPDATE users SET 
-                                is_deleted = 1,
-                                deleted_at = ?,
-                                delete_reason = 'Suspicious username syntax not following common rules (potential SQL injection attempt)'
-                            WHERE username = ?
-                            """,
-                            (now_iso, u_nm),
-                        )
+                        CREATE TABLE IF NOT EXISTS audit_logs (
+                            id SERIAL PRIMARY KEY,
+                            timestamp TEXT NOT NULL,
+                            admin_username VARCHAR(255) NOT NULL,
+                            action VARCHAR(128) NOT NULL,
+                            target_type VARCHAR(128) NOT NULL,
+                            target_id TEXT,
+                            details TEXT
+                        );
 
+                        CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);
+                        CREATE INDEX IF NOT EXISTS idx_users_is_deleted ON users(is_deleted);
+                        CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp DESC);
+                        CREATE INDEX IF NOT EXISTS idx_role_privileges_role_id ON role_privileges(role_id);
+                        CREATE INDEX IF NOT EXISTS idx_user_privileges_username ON user_privileges(username);
+                    """)
+                else:
+                    # SQLite Schema
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS admin_users (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            username TEXT UNIQUE NOT NULL,
+                            password_hash TEXT NOT NULL,
+                            full_name TEXT,
+                            role TEXT DEFAULT 'admin',
+                            is_active INTEGER DEFAULT 1,
+                            created_at TEXT NOT NULL,
+                            last_login TEXT
+                        );
 
-                # 6. User Privileges Table (Per-user privilege overrides)
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS user_privileges (
-                        username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
-                        privilege_key TEXT NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
-                        is_enabled INTEGER NOT NULL,
-                        updated_at TEXT NOT NULL,
-                        updated_by TEXT DEFAULT 'admin',
-                        PRIMARY KEY (username, privilege_key)
-                    );
-                """)
+                        CREATE TABLE IF NOT EXISTS universal_controls (
+                            privilege_key TEXT PRIMARY KEY,
+                            name TEXT NOT NULL,
+                            category TEXT NOT NULL,
+                            description TEXT,
+                            is_enabled INTEGER DEFAULT 1,
+                            updated_at TEXT NOT NULL,
+                            updated_by TEXT DEFAULT 'admin'
+                        );
 
-                # 7. Audit Logs Table
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS audit_logs (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        timestamp TEXT NOT NULL,
-                        admin_username TEXT NOT NULL,
-                        action TEXT NOT NULL,
-                        target_type TEXT NOT NULL,
-                        target_id TEXT,
-                        details TEXT
-                    );
-                """)
+                        CREATE TABLE IF NOT EXISTS roles (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            name TEXT UNIQUE NOT NULL,
+                            description TEXT,
+                            is_system INTEGER DEFAULT 0,
+                            is_active INTEGER DEFAULT 1,
+                            created_at TEXT NOT NULL,
+                            updated_at TEXT NOT NULL
+                        );
+
+                        CREATE TABLE IF NOT EXISTS role_privileges (
+                            role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+                            privilege_key TEXT NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+                            is_enabled INTEGER DEFAULT 1,
+                            PRIMARY KEY (role_id, privilege_key)
+                        );
+
+                        CREATE TABLE IF NOT EXISTS users (
+                            username TEXT PRIMARY KEY,
+                            display_name TEXT,
+                            email TEXT,
+                            role_id INTEGER NOT NULL REFERENCES roles(id),
+                            is_active INTEGER DEFAULT 1,
+                            token_data TEXT,
+                            is_deleted INTEGER DEFAULT 0,
+                            deleted_at TEXT,
+                            delete_reason TEXT,
+                            created_at TEXT NOT NULL,
+                            updated_at TEXT NOT NULL
+                        );
+
+                        CREATE TABLE IF NOT EXISTS user_privileges (
+                            username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+                            privilege_key TEXT NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+                            is_enabled INTEGER NOT NULL,
+                            updated_at TEXT NOT NULL,
+                            updated_by TEXT DEFAULT 'admin',
+                            PRIMARY KEY (username, privilege_key)
+                        );
+
+                        CREATE TABLE IF NOT EXISTS audit_logs (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            timestamp TEXT NOT NULL,
+                            admin_username TEXT NOT NULL,
+                            action TEXT NOT NULL,
+                            target_type TEXT NOT NULL,
+                            target_id TEXT,
+                            details TEXT
+                        );
+                    """)
 
                 conn.commit()
 
-                # Seed Default Admin (admin / admin)
-                cursor.execute("SELECT id FROM admin_users WHERE username = 'admin'")
-                if not cursor.fetchone():
-                    admin_hash = bcrypt.hashpw(b"admin", bcrypt.gensalt()).decode("utf-8")
-                    now = datetime.now(timezone.utc).isoformat()
-                    cursor.execute(
-                        """
-                        INSERT INTO admin_users (username, password_hash, full_name, role, is_active, created_at)
-                        VALUES (?, ?, ?, ?, 1, ?)
-                        """,
-                        ("admin", admin_hash, "System Administrator", "admin", now),
-                    )
+                # 3. If PostgreSQL and newly created, migrate existing SQLite rbac.db data
+                if self._backend == "postgres":
+                    cursor.execute("SELECT COUNT(*) FROM roles")
+                    role_cnt = cursor.fetchone()[0]
+                    if role_cnt == 0 and RBAC_DB_PATH.exists():
+                        self._migrate_sqlite_to_postgres(cursor)
+                        conn.commit()
 
-                # Seed Universal Controls
+                # 4. Guarantee Default Admin (admin / admin) for Dashboard Access
+                self.ensure_default_admin(cursor)
+                conn.commit()
+
+                # 5. Seed Universal Controls if missing
                 now = datetime.now(timezone.utc).isoformat()
                 for priv in CORE_PRIVILEGES:
-                    cursor.execute("SELECT privilege_key FROM universal_controls WHERE privilege_key = ?", (priv["key"],))
+                    cursor.execute("SELECT privilege_key FROM universal_controls WHERE privilege_key = %s", (priv["key"],))
                     if not cursor.fetchone():
                         cursor.execute(
                             """
                             INSERT INTO universal_controls (privilege_key, name, category, description, is_enabled, updated_at, updated_by)
-                            VALUES (?, ?, ?, ?, ?, ?, 'system')
+                            VALUES (%s, %s, %s, %s, %s, %s, 'system')
                             """,
                             (priv["key"], priv["name"], priv["category"], priv["description"], priv["default_enabled"], now),
                         )
 
-                # Seed Default Roles and Privileges
+                # 6. Seed Default Roles and Privileges if roles table is still empty
                 for role_data in DEFAULT_ROLES:
-                    cursor.execute("SELECT id FROM roles WHERE name = ?", (role_data["name"],))
+                    cursor.execute("SELECT id FROM roles WHERE name = %s", (role_data["name"],))
                     row = cursor.fetchone()
                     if not row:
                         cursor.execute(
                             """
                             INSERT INTO roles (name, description, is_system, is_active, created_at, updated_at)
-                            VALUES (?, ?, ?, ?, ?, ?)
+                            VALUES (%s, %s, %s, %s, %s, %s)
+                            RETURNING id
                             """,
                             (role_data["name"], role_data["description"], role_data["is_system"], role_data["is_active"], now, now),
                         )
-                        role_id = cursor.lastrowid
+                        role_id = cursor.fetchone()["id"]
                         for priv_key, is_en in role_data["privileges"].items():
                             cursor.execute(
                                 """
                                 INSERT INTO role_privileges (role_id, privilege_key, is_enabled)
-                                VALUES (?, ?, ?)
+                                VALUES (%s, %s, %s)
+                                ON CONFLICT (role_id, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
                                 """,
                                 (role_id, priv_key, is_en),
                             )
                     else:
                         role_id = row["id"]
-                        # Ensure any missing privileges (e.g. pii_access) are seeded for existing role
                         for priv_key, is_en in role_data["privileges"].items():
                             cursor.execute(
-                                "SELECT is_enabled FROM role_privileges WHERE role_id = ? AND privilege_key = ?",
+                                "SELECT is_enabled FROM role_privileges WHERE role_id = %s AND privilege_key = %s",
                                 (role_id, priv_key),
                             )
                             if not cursor.fetchone():
                                 cursor.execute(
-                                    "INSERT INTO role_privileges (role_id, privilege_key, is_enabled) VALUES (?, ?, ?)",
+                                    """
+                                    INSERT INTO role_privileges (role_id, privilege_key, is_enabled)
+                                    VALUES (%s, %s, %s)
+                                    ON CONFLICT (role_id, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
+                                    """,
                                     (role_id, priv_key, is_en),
                                 )
 
-                # Seed standard sample end users if users table is empty
+                # 7. Seed standard sample end users if users table is empty
                 cursor.execute("SELECT COUNT(*) FROM users")
                 if cursor.fetchone()[0] == 0:
                     cursor.execute("SELECT id, name FROM roles")
@@ -431,12 +719,172 @@ class RBACManager:
                     for u_name, d_name, email, r_id in sample_users:
                         cursor.execute(
                             """
-                            INSERT INTO users (username, display_name, email, role_id, is_active, created_at, updated_at)
-                            VALUES (?, ?, ?, ?, 1, ?, ?)
+                            INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
+                            VALUES (%s, %s, %s, %s, 1, 0, %s, %s)
+                            ON CONFLICT (username) DO NOTHING
                             """,
                             (u_name, d_name, email, r_id, now, now),
                         )
 
+                conn.commit()
+
+    def _migrate_sqlite_to_postgres(self, pg_cursor) -> None:
+        """Migrate all data from SQLite rbac.db into PostgreSQL."""
+        try:
+            logger.info(f"[RBAC] Migrating data from SQLite ({RBAC_DB_PATH}) to PostgreSQL...")
+            s_conn = sqlite3.connect(str(RBAC_DB_PATH))
+            s_conn.row_factory = sqlite3.Row
+            s_cur = s_conn.cursor()
+
+            # 1. Admin Users
+            s_cur.execute("SELECT id, username, password_hash, full_name, role, is_active, created_at, last_login FROM admin_users")
+            for r in s_cur.fetchall():
+                pg_cursor.execute(
+                    """
+                    INSERT INTO admin_users (id, username, password_hash, full_name, role, is_active, created_at, last_login)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (username) DO NOTHING
+                    """,
+                    (r["id"], r["username"], r["password_hash"], r["full_name"], r["role"], r["is_active"], r["created_at"], r["last_login"]),
+                )
+
+            # 2. Universal Controls
+            s_cur.execute("SELECT privilege_key, name, category, description, is_enabled, updated_at, updated_by FROM universal_controls")
+            for r in s_cur.fetchall():
+                pg_cursor.execute(
+                    """
+                    INSERT INTO universal_controls (privilege_key, name, category, description, is_enabled, updated_at, updated_by)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (privilege_key) DO UPDATE SET
+                        is_enabled = EXCLUDED.is_enabled,
+                        updated_at = EXCLUDED.updated_at
+                    """,
+                    (r["privilege_key"], r["name"], r["category"], r["description"], r["is_enabled"], r["updated_at"], r["updated_by"]),
+                )
+
+            # 3. Roles
+            s_cur.execute("SELECT id, name, description, is_system, is_active, created_at, updated_at FROM roles")
+            for r in s_cur.fetchall():
+                pg_cursor.execute(
+                    """
+                    INSERT INTO roles (id, name, description, is_system, is_active, created_at, updated_at)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (id) DO NOTHING
+                    """,
+                    (r["id"], r["name"], r["description"], r["is_system"], r["is_active"], r["created_at"], r["updated_at"]),
+                )
+
+            # Reset serial sequence for roles
+            pg_cursor.execute("SELECT setval(pg_get_serial_sequence('roles', 'id'), COALESCE((SELECT MAX(id) FROM roles), 1));")
+            pg_cursor.execute("SELECT setval(pg_get_serial_sequence('admin_users', 'id'), COALESCE((SELECT MAX(id) FROM admin_users), 1));")
+
+            # 4. Role Privileges
+            s_cur.execute("SELECT role_id, privilege_key, is_enabled FROM role_privileges")
+            for r in s_cur.fetchall():
+                pg_cursor.execute(
+                    """
+                    INSERT INTO role_privileges (role_id, privilege_key, is_enabled)
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (role_id, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
+                    """,
+                    (r["role_id"], r["privilege_key"], r["is_enabled"]),
+                )
+
+            # 5. Users
+            s_cur.execute("PRAGMA table_info(users)")
+            u_cols = {col["name"] for col in s_cur.fetchall()}
+            has_is_deleted = "is_deleted" in u_cols
+            has_token_data = "token_data" in u_cols
+
+            if has_is_deleted and has_token_data:
+                s_cur.execute("SELECT username, display_name, email, role_id, is_active, token_data, is_deleted, deleted_at, delete_reason, created_at, updated_at FROM users")
+                for r in s_cur.fetchall():
+                    pg_cursor.execute(
+                        """
+                        INSERT INTO users (username, display_name, email, role_id, is_active, token_data, is_deleted, deleted_at, delete_reason, created_at, updated_at)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        ON CONFLICT (username) DO NOTHING
+                        """,
+                        (r["username"], r["display_name"], r["email"], r["role_id"], r["is_active"], r["token_data"], r["is_deleted"], r["deleted_at"], r["delete_reason"], r["created_at"], r["updated_at"]),
+                    )
+            else:
+                s_cur.execute("SELECT username, display_name, email, role_id, is_active, created_at, updated_at FROM users")
+                for r in s_cur.fetchall():
+                    pg_cursor.execute(
+                        """
+                        INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
+                        VALUES (%s, %s, %s, %s, %s, 0, %s, %s)
+                        ON CONFLICT (username) DO NOTHING
+                        """,
+                        (r["username"], r["display_name"], r["email"], r["role_id"], r["is_active"], r["created_at"], r["updated_at"]),
+                    )
+
+            # 6. User Privileges
+            s_cur.execute("SELECT username, privilege_key, is_enabled, updated_at, updated_by FROM user_privileges")
+            for r in s_cur.fetchall():
+                pg_cursor.execute(
+                    """
+                    INSERT INTO user_privileges (username, privilege_key, is_enabled, updated_at, updated_by)
+                    VALUES (%s, %s, %s, %s, %s)
+                    ON CONFLICT (username, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
+                    """,
+                    (r["username"], r["privilege_key"], r["is_enabled"], r["updated_at"], r["updated_by"]),
+                )
+
+            # 7. Audit Logs
+            s_cur.execute("SELECT id, timestamp, admin_username, action, target_type, target_id, details FROM audit_logs")
+            for r in s_cur.fetchall():
+                pg_cursor.execute(
+                    """
+                    INSERT INTO audit_logs (id, timestamp, admin_username, action, target_type, target_id, details)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (id) DO NOTHING
+                    """,
+                    (r["id"], r["timestamp"], r["admin_username"], r["action"], r["target_type"], r["target_id"], r["details"]),
+                )
+
+            pg_cursor.execute("SELECT setval(pg_get_serial_sequence('audit_logs', 'id'), COALESCE((SELECT MAX(id) FROM audit_logs), 1));")
+            s_conn.close()
+            logger.info("[RBAC] Successfully migrated SQLite RBAC data to PostgreSQL.")
+        except Exception as mig_err:
+            logger.error(f"[RBAC] Error migrating SQLite data to PostgreSQL: {mig_err}")
+
+    def ensure_default_admin(self, cursor=None) -> None:
+        """Ensure default administrator user 'admin' exists with password 'admin' and active status."""
+        admin_hash = bcrypt.hashpw(b"admin", bcrypt.gensalt()).decode("utf-8")
+        now = datetime.now(timezone.utc).isoformat()
+
+        def _run(cur):
+            cur.execute("SELECT id, password_hash, is_active FROM admin_users WHERE username = %s", ("admin",))
+            row = cur.fetchone()
+            if not row:
+                cur.execute(
+                    """
+                    INSERT INTO admin_users (username, password_hash, full_name, role, is_active, created_at)
+                    VALUES (%s, %s, %s, %s, 1, %s)
+                    """,
+                    ("admin", admin_hash, "System Administrator", "admin", now),
+                )
+                logger.info("[RBAC] Created default admin credentials: admin / admin")
+            else:
+                current_hash = row["password_hash"]
+                pw_valid = False
+                try:
+                    pw_valid = bcrypt.checkpw(b"admin", current_hash.encode("utf-8"))
+                except Exception:
+                    pw_valid = False
+                if not pw_valid or not row["is_active"]:
+                    cur.execute(
+                        "UPDATE admin_users SET password_hash = %s, is_active = 1, role = 'admin' WHERE username = %s",
+                        (admin_hash, "admin"),
+                    )
+                    logger.info("[RBAC] Verified / refreshed default admin credentials: admin / admin")
+
+        if cursor:
+            _run(cursor)
+        else:
+            with self._get_connection() as conn:
+                _run(conn.cursor())
                 conn.commit()
 
     # =========================================================================
@@ -448,21 +896,18 @@ class RBACManager:
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT id, username, password_hash, full_name, role, is_active FROM admin_users WHERE username = ?",
+                "SELECT id, username, password_hash, full_name, role, is_active FROM admin_users WHERE username = %s",
                 (username.strip(),),
             )
             row = cursor.fetchone()
-            if not row:
-                return None
-            if not row["is_active"]:
+            if not row or not row["is_active"]:
                 return None
 
             pw_bytes = password.encode("utf-8")
             hash_bytes = row["password_hash"].encode("utf-8")
             if bcrypt.checkpw(pw_bytes, hash_bytes):
-                # Update last login
                 now = datetime.now(timezone.utc).isoformat()
-                cursor.execute("UPDATE admin_users SET last_login = ? WHERE id = ?", (now, row["id"]))
+                cursor.execute("UPDATE admin_users SET last_login = %s WHERE id = %s", (now, row["id"]))
                 conn.commit()
                 return {
                     "id": row["id"],
@@ -480,7 +925,7 @@ class RBACManager:
 
         new_hash = bcrypt.hashpw(new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
         with self._get_connection() as conn:
-            conn.execute("UPDATE admin_users SET password_hash = ? WHERE username = ?", (new_hash, username))
+            conn.cursor().execute("UPDATE admin_users SET password_hash = %s WHERE username = %s", (new_hash, username))
             conn.commit()
             self.log_audit_event(username, "CHANGE_ADMIN_PASSWORD", "admin_users", username, "Password updated successfully")
         return True, "Password updated successfully."
@@ -498,15 +943,14 @@ class RBACManager:
         return jwt.encode(payload, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
 
     def verify_jwt_token(self, token: str) -> Optional[Dict[str, Any]]:
-        """Validate an admin JWT token. Returns payload dict if valid, None if expired/invalid."""
+        """Verify and decode HS256 JWT access token."""
         try:
-            payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
-            return payload
-        except Exception:
+            return jwt.decode(token, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
             return None
 
     # =========================================================================
-    # Universal Master Controls (Global Kill-Switch)
+    # Universal Master Controls (Kill-Switches)
     # =========================================================================
 
     def get_universal_controls(self) -> List[Dict[str, Any]]:
@@ -538,7 +982,7 @@ class RBACManager:
         privilege_key = self._normalize_privilege_key(privilege_key)
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT is_enabled FROM universal_controls WHERE privilege_key = ?", (privilege_key,))
+            cursor.execute("SELECT is_enabled FROM universal_controls WHERE privilege_key = %s", (privilege_key,))
             row = cursor.fetchone()
             if row is not None:
                 return bool(row["is_enabled"])
@@ -554,8 +998,8 @@ class RBACManager:
                 cursor.execute(
                     """
                     UPDATE universal_controls
-                    SET is_enabled = ?, updated_at = ?, updated_by = ?
-                    WHERE privilege_key = ?
+                    SET is_enabled = %s, updated_at = %s, updated_by = %s
+                    WHERE privilege_key = %s
                     """,
                     (1 if is_enabled else 0, now, admin_username, privilege_key),
                 )
@@ -587,26 +1031,24 @@ class RBACManager:
                     r.id, r.name, r.description, r.is_system, r.is_active, r.created_at, r.updated_at,
                     COUNT(u.username) AS user_count
                 FROM roles r
-                LEFT JOIN users u ON u.role_id = r.id
-                GROUP BY r.id
+                LEFT JOIN users u ON u.role_id = r.id AND (u.is_deleted = 0 OR u.is_deleted IS NULL)
+                GROUP BY r.id, r.name, r.description, r.is_system, r.is_active, r.created_at, r.updated_at
                 ORDER BY r.is_system DESC, r.id ASC
             """)
             roles_list = []
             for row in cursor.fetchall():
                 role_dict = dict(row)
-                # Fetch privileges for this role
                 cursor.execute(
-                    "SELECT privilege_key, is_enabled FROM role_privileges WHERE role_id = ?",
+                    "SELECT privilege_key, is_enabled FROM role_privileges WHERE role_id = %s",
                     (role_dict["id"],),
                 )
                 role_dict["privileges"] = {p["privilege_key"]: bool(p["is_enabled"]) for p in cursor.fetchall()}
 
-                # Fetch users assigned to this role along with token details
                 cursor.execute(
                     """
                     SELECT username, display_name, email, is_active, token_data, created_at
                     FROM users
-                    WHERE role_id = ?
+                    WHERE role_id = %s AND (is_deleted = 0 OR is_deleted IS NULL)
                     ORDER BY created_at DESC
                     """,
                     (role_dict["id"],),
@@ -642,7 +1084,7 @@ class RBACManager:
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT id, name, description, is_system, is_active, created_at, updated_at FROM roles WHERE id = ?",
+                "SELECT id, name, description, is_system, is_active, created_at, updated_at FROM roles WHERE id = %s",
                 (role_id,),
             )
             row = cursor.fetchone()
@@ -650,7 +1092,7 @@ class RBACManager:
                 return None
             role_dict = dict(row)
             cursor.execute(
-                "SELECT privilege_key, is_enabled FROM role_privileges WHERE role_id = ?",
+                "SELECT privilege_key, is_enabled FROM role_privileges WHERE role_id = %s",
                 (role_id,),
             )
             role_dict["privileges"] = {p["privilege_key"]: bool(p["is_enabled"]) for p in cursor.fetchall()}
@@ -672,18 +1114,19 @@ class RBACManager:
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id FROM roles WHERE name = ?", (name,))
+                cursor.execute("SELECT id FROM roles WHERE name = %s", (name,))
                 if cursor.fetchone():
                     return False, f"Role with name '{name}' already exists.", None
 
                 cursor.execute(
                     """
                     INSERT INTO roles (name, description, is_system, is_active, created_at, updated_at)
-                    VALUES (?, ?, 0, 1, ?, ?)
+                    VALUES (%s, %s, 0, 1, %s, %s)
+                    RETURNING id
                     """,
                     (name, description, now, now),
                 )
-                role_id = cursor.lastrowid
+                role_id = cursor.fetchone()["id"]
 
                 # Insert privilege mappings
                 for priv in CORE_PRIVILEGES:
@@ -692,7 +1135,8 @@ class RBACManager:
                     cursor.execute(
                         """
                         INSERT INTO role_privileges (role_id, privilege_key, is_enabled)
-                        VALUES (?, ?, ?)
+                        VALUES (%s, %s, %s)
+                        ON CONFLICT (role_id, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
                         """,
                         (role_id, priv_key, is_en),
                     )
@@ -723,23 +1167,21 @@ class RBACManager:
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id, is_system, name FROM roles WHERE id = ?", (role_id,))
+                cursor.execute("SELECT id, is_system, name FROM roles WHERE id = %s", (role_id,))
                 role = cursor.fetchone()
                 if not role:
                     return False, "Role not found."
 
-                # Cannot rename system role
                 final_name = role["name"] if role["is_system"] else name
                 cursor.execute(
                     """
                     UPDATE roles
-                    SET name = ?, description = ?, is_active = ?, updated_at = ?
-                    WHERE id = ?
+                    SET name = %s, description = %s, is_active = %s, updated_at = %s
+                    WHERE id = %s
                     """,
                     (final_name, description, 1 if is_active else 0, now, role_id),
                 )
 
-                # Update privileges
                 for priv in CORE_PRIVILEGES:
                     priv_key = priv["key"]
                     if priv_key in privileges:
@@ -747,10 +1189,10 @@ class RBACManager:
                         cursor.execute(
                             """
                             INSERT INTO role_privileges (role_id, privilege_key, is_enabled)
-                            VALUES (?, ?, ?)
-                            ON CONFLICT(role_id, privilege_key) DO UPDATE SET is_enabled = ?
+                            VALUES (%s, %s, %s)
+                            ON CONFLICT (role_id, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
                             """,
-                            (role_id, priv_key, is_en, is_en),
+                            (role_id, priv_key, is_en),
                         )
 
                 conn.commit()
@@ -775,13 +1217,13 @@ class RBACManager:
                 cursor.execute(
                     """
                     INSERT INTO role_privileges (role_id, privilege_key, is_enabled)
-                    VALUES (?, ?, ?)
-                    ON CONFLICT(role_id, privilege_key) DO UPDATE SET is_enabled = ?
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (role_id, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
                     """,
-                    (role_id, privilege_key, 1 if is_enabled else 0, 1 if is_enabled else 0),
+                    (role_id, privilege_key, 1 if is_enabled else 0),
                 )
                 now = datetime.now(timezone.utc).isoformat()
-                cursor.execute("UPDATE roles SET updated_at = ? WHERE id = ?", (now, role_id))
+                cursor.execute("UPDATE roles SET updated_at = %s WHERE id = %s", (now, role_id))
                 conn.commit()
 
         self.log_audit_event(
@@ -794,24 +1236,23 @@ class RBACManager:
         return True
 
     def delete_role(self, role_id: int, admin_username: str = "admin") -> Tuple[bool, str]:
-        """Delete a custom role. System roles and roles with assigned users cannot be deleted."""
+        """Delete a custom role. System roles and roles with assigned active users cannot be deleted."""
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id, name, is_system FROM roles WHERE id = ?", (role_id,))
+                cursor.execute("SELECT id, name, is_system FROM roles WHERE id = %s", (role_id,))
                 role = cursor.fetchone()
                 if not role:
                     return False, "Role not found."
                 if role["is_system"]:
                     return False, f"Role '{role['name']}' is a protected system role and cannot be deleted."
 
-                # Check if any users have this role
-                cursor.execute("SELECT COUNT(*) FROM users WHERE role_id = ?", (role_id,))
+                cursor.execute("SELECT COUNT(*) FROM users WHERE role_id = %s AND (is_deleted = 0 OR is_deleted IS NULL)", (role_id,))
                 user_count = cursor.fetchone()[0]
                 if user_count > 0:
                     return False, f"Cannot delete role '{role['name']}' because {user_count} user(s) are assigned to it. Reassign users first."
 
-                cursor.execute("DELETE FROM roles WHERE id = ?", (role_id,))
+                cursor.execute("DELETE FROM roles WHERE id = %s", (role_id,))
                 conn.commit()
 
         self.log_audit_event(
@@ -828,7 +1269,7 @@ class RBACManager:
     # =========================================================================
 
     def get_users(self, search: Optional[str] = None) -> List[Dict[str, Any]]:
-        """Return list of active managed users with their assigned role, decoded SSO properties, and effective privileges."""
+        """Return list of active managed users with their assigned role and effective privileges."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
             query = """
@@ -842,7 +1283,7 @@ class RBACManager:
             """
             params: List[Any] = []
             if search:
-                query += " AND (u.username LIKE ? OR u.display_name LIKE ? OR u.email LIKE ? OR u.token_data LIKE ?)"
+                query += " AND (u.username LIKE %s OR u.display_name LIKE %s OR u.email LIKE %s OR u.token_data LIKE %s)"
                 like_term = f"%{search.strip()}%"
                 params = [like_term, like_term, like_term, like_term]
 
@@ -873,7 +1314,6 @@ class RBACManager:
                 user_dict["dept_id"] = tp.get("dept_id") or tp.get("deptId") or tp.get("department") or ""
                 user_dict["token_role"] = tp.get("role") or tp.get("userRole") or ""
 
-                # Compute effective privileges and per-user overrides
                 user_dict["privilege_overrides"] = self.get_user_privilege_overrides(user_dict["username"])
                 user_dict["effective_privileges"] = self.get_user_effective_privileges(user_dict["username"])
                 users_list.append(user_dict)
@@ -894,7 +1334,7 @@ class RBACManager:
             """
             params: List[Any] = []
             if search:
-                query += " AND (u.username LIKE ? OR u.display_name LIKE ? OR u.email LIKE ? OR u.delete_reason LIKE ?)"
+                query += " AND (u.username LIKE %s OR u.display_name LIKE %s OR u.email LIKE %s OR u.delete_reason LIKE %s)"
                 like_term = f"%{search.strip()}%"
                 params = [like_term, like_term, like_term, like_term]
 
@@ -928,7 +1368,7 @@ class RBACManager:
             return deleted_list
 
     def get_user(self, username: str) -> Optional[Dict[str, Any]]:
-        """Get single user information by username including decoded SSO token properties and deletion status."""
+        """Get single user information by username including decoded SSO properties and deletion status."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -939,7 +1379,7 @@ class RBACManager:
                     r.id AS role_id, r.name AS role_name, r.is_active AS role_active
                 FROM users u
                 JOIN roles r ON r.id = u.role_id
-                WHERE u.username = ?
+                WHERE u.username = %s
                 """,
                 (username,),
             )
@@ -980,7 +1420,7 @@ class RBACManager:
         admin_username: str = "admin",
         token_data: Optional[Dict[str, Any]] = None,
     ) -> Tuple[bool, str]:
-        """Create or update an end user and assign their role. Enforces common username rules."""
+        """Create or update an end user and assign their role. Enforces username syntax rules."""
         username = username.strip()
         if not username:
             return False, "Username cannot be empty."
@@ -990,7 +1430,6 @@ class RBACManager:
         token_json = json.dumps(token_data) if token_data else None
 
         if not is_valid:
-            # Add directly to deleted/quarantined users with security note
             quarantine_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
             with _lock:
                 with self._get_connection() as conn:
@@ -998,12 +1437,12 @@ class RBACManager:
                     cursor.execute(
                         """
                         INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, deleted_at, delete_reason, token_data, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?)
-                        ON CONFLICT(username) DO UPDATE SET
+                        VALUES (%s, %s, %s, %s, 0, 1, %s, %s, %s, %s, %s)
+                        ON CONFLICT (username) DO UPDATE SET
                             is_deleted = 1,
-                            deleted_at = excluded.deleted_at,
-                            delete_reason = excluded.delete_reason,
-                            updated_at = excluded.updated_at
+                            deleted_at = EXCLUDED.deleted_at,
+                            delete_reason = EXCLUDED.delete_reason,
+                            updated_at = EXCLUDED.updated_at
                         """,
                         (username, display_name or username, email, role_id, now, quarantine_reason, token_json, now, now),
                     )
@@ -1020,8 +1459,7 @@ class RBACManager:
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                # Verify role exists
-                cursor.execute("SELECT id, name FROM roles WHERE id = ?", (role_id,))
+                cursor.execute("SELECT id, name FROM roles WHERE id = %s", (role_id,))
                 role_row = cursor.fetchone()
                 if not role_row:
                     return False, f"Role ID {role_id} does not exist."
@@ -1029,17 +1467,17 @@ class RBACManager:
                 cursor.execute(
                     """
                     INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, token_data, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)
-                    ON CONFLICT(username) DO UPDATE SET
-                        display_name = excluded.display_name,
-                        email = excluded.email,
-                        role_id = excluded.role_id,
-                        is_active = excluded.is_active,
+                    VALUES (%s, %s, %s, %s, %s, 0, %s, %s, %s)
+                    ON CONFLICT (username) DO UPDATE SET
+                        display_name = EXCLUDED.display_name,
+                        email = EXCLUDED.email,
+                        role_id = EXCLUDED.role_id,
+                        is_active = EXCLUDED.is_active,
                         is_deleted = 0,
                         deleted_at = NULL,
                         delete_reason = NULL,
-                        token_data = COALESCE(excluded.token_data, users.token_data),
-                        updated_at = excluded.updated_at
+                        token_data = COALESCE(EXCLUDED.token_data, users.token_data),
+                        updated_at = EXCLUDED.updated_at
                     """,
                     (username, display_name, email, role_id, 1 if is_active else 0, token_json, now, now),
                 )
@@ -1062,8 +1500,8 @@ class RBACManager:
         reason: str = "Deleted by administrator",
     ) -> Tuple[bool, str]:
         """
-        Delete a user. If permanent=False, marks user as deleted and moves them to bottom deleted users.
-        If permanent=True, completely purges the user row and per-user overrides from the database.
+        Delete a user. If permanent=False, marks user as deleted (soft delete).
+        If permanent=True, completely purges the user row and per-user overrides.
         """
         username = (username or "").strip()
         if not username:
@@ -1072,14 +1510,14 @@ class RBACManager:
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT username, display_name FROM users WHERE username = ?", (username,))
+                cursor.execute("SELECT username, display_name FROM users WHERE username = %s", (username,))
                 user_row = cursor.fetchone()
                 if not user_row:
                     return False, f"User '{username}' not found."
 
                 if permanent:
-                    cursor.execute("DELETE FROM user_privileges WHERE username = ?", (username,))
-                    cursor.execute("DELETE FROM users WHERE username = ?", (username,))
+                    cursor.execute("DELETE FROM user_privileges WHERE username = %s", (username,))
+                    cursor.execute("DELETE FROM users WHERE username = %s", (username,))
                     conn.commit()
                     self.log_audit_event(
                         admin_username,
@@ -1095,9 +1533,9 @@ class RBACManager:
                         """
                         UPDATE users SET 
                             is_deleted = 1,
-                            deleted_at = ?,
-                            delete_reason = ?
-                        WHERE username = ?
+                            deleted_at = %s,
+                            delete_reason = %s
+                        WHERE username = %s
                         """,
                         (now_iso, reason, username),
                     )
@@ -1124,7 +1562,7 @@ class RBACManager:
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT username FROM users WHERE username = ?", (username,))
+                cursor.execute("SELECT username FROM users WHERE username = %s", (username,))
                 if not cursor.fetchone():
                     return False, f"User '{username}' not found."
 
@@ -1134,7 +1572,7 @@ class RBACManager:
                         is_deleted = 0,
                         deleted_at = NULL,
                         delete_reason = NULL
-                    WHERE username = ?
+                    WHERE username = %s
                     """,
                     (username,),
                 )
@@ -1157,12 +1595,9 @@ class RBACManager:
     ) -> Dict[str, Any]:
         """
         Ensure a user exists in the RBAC users directory with Default Role.
-        - If username syntax is suspicious or violates common rules, adds them directly in the deleted users with a security note.
-        - If user does not exist: creates user with 'Default Role' and saves all SSO token decoded data as prop and value in token_data.
-        - If user already exists: preserves assigned role, but updates token_data if new token payload is given.
+        Saves decoded SSO token claims into token_data.
         """
         username = (username or "").strip()
-        # Strictly verify/decode token and extract unique username: cfmsId (unique)
         if token_payload and isinstance(token_payload, dict):
             token_cfms = token_payload.get("cfmsId") or token_payload.get("cfms_id")
             if token_cfms and str(token_cfms).strip():
@@ -1173,7 +1608,6 @@ class RBACManager:
         now = datetime.now(timezone.utc).isoformat()
         token_json = json.dumps(token_payload) if token_payload else None
 
-        # Check common username syntax rules
         is_valid_syntax, syntax_err = validate_username_syntax(username)
         if not is_valid_syntax:
             quarantine_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
@@ -1186,13 +1620,13 @@ class RBACManager:
                     cursor.execute(
                         """
                         INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, deleted_at, delete_reason, token_data, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?)
-                        ON CONFLICT(username) DO UPDATE SET
+                        VALUES (%s, %s, %s, %s, 0, 1, %s, %s, %s, %s, %s)
+                        ON CONFLICT (username) DO UPDATE SET
                             is_deleted = 1,
-                            deleted_at = excluded.deleted_at,
-                            delete_reason = excluded.delete_reason,
-                            token_data = COALESCE(excluded.token_data, users.token_data),
-                            updated_at = excluded.updated_at
+                            deleted_at = EXCLUDED.deleted_at,
+                            delete_reason = EXCLUDED.delete_reason,
+                            token_data = COALESCE(EXCLUDED.token_data, users.token_data),
+                            updated_at = EXCLUDED.updated_at
                         """,
                         (username, username, None, default_role_id, now, quarantine_reason, token_json, now, now),
                     )
@@ -1209,24 +1643,17 @@ class RBACManager:
         display_name = username
         email = None
         if token_payload and isinstance(token_payload, dict):
-            # Display name is strictly 'name' (e.g. "name": "Kishore")
             token_name = token_payload.get("name")
             if token_name and str(token_name).strip():
                 display_name = str(token_name).strip()
-
-            # Legitimate email only from token payload
             token_email = token_payload.get("email")
             if token_email and str(token_email).strip():
                 email = str(token_email).strip()
-        else:
-            display_name = username
 
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-
-                # Get Default Role ID (fallback to Citizen Viewer or lowest role id)
-                cursor.execute("SELECT id FROM roles WHERE name = ?", (default_role_name,))
+                cursor.execute("SELECT id FROM roles WHERE name = %s", (default_role_name,))
                 def_role = cursor.fetchone()
                 if not def_role:
                     cursor.execute("SELECT id FROM roles WHERE name = 'Citizen Viewer'")
@@ -1236,15 +1663,14 @@ class RBACManager:
                     def_role = cursor.fetchone()
                 default_role_id = def_role["id"] if def_role else 1
 
-                # Check existing user
-                cursor.execute("SELECT username, role_id, display_name, token_data, is_deleted FROM users WHERE username = ?", (username,))
+                cursor.execute("SELECT username, role_id, display_name, token_data, is_deleted FROM users WHERE username = %s", (username,))
                 existing = cursor.fetchone()
 
                 if not existing:
                     cursor.execute(
                         """
                         INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, token_data, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, 1, 0, ?, ?, ?)
+                        VALUES (%s, %s, %s, %s, 1, 0, %s, %s, %s)
                         """,
                         (username, display_name, email, default_role_id, token_json, now, now),
                     )
@@ -1254,18 +1680,18 @@ class RBACManager:
                         "AUTO_REGISTER_USER",
                         "users",
                         username,
-                        f"Auto-registered new user '{username}' with default role '{default_role_name}' and SSO claims: {list(token_payload.keys()) if token_payload else 'None'}",
+                        f"Auto-registered new user '{username}' with default role '{default_role_name}'",
                     )
                 else:
                     if token_json:
                         cursor.execute(
                             """
                             UPDATE users 
-                            SET token_data = ?,
-                                display_name = CASE WHEN ? != '' AND ? IS NOT NULL THEN ? ELSE display_name END,
-                                email = CASE WHEN ? IS NOT NULL THEN ? ELSE email END,
-                                updated_at = ?
-                            WHERE username = ?
+                            SET token_data = %s,
+                                display_name = CASE WHEN %s != '' AND %s IS NOT NULL THEN %s ELSE display_name END,
+                                email = CASE WHEN %s IS NOT NULL THEN %s ELSE email END,
+                                updated_at = %s
+                            WHERE username = %s
                             """,
                             (token_json, display_name, display_name, display_name, email, email, now, username),
                         )
@@ -1279,13 +1705,13 @@ class RBACManager:
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT name FROM roles WHERE id = ?", (role_id,))
+                cursor.execute("SELECT name FROM roles WHERE id = %s", (role_id,))
                 r_row = cursor.fetchone()
                 if not r_row:
                     return False, "Role does not exist."
 
                 cursor.execute(
-                    "UPDATE users SET role_id = ?, updated_at = ? WHERE username = ?",
+                    "UPDATE users SET role_id = %s, updated_at = %s WHERE username = %s",
                     (role_id, now, username),
                 )
                 if cursor.rowcount == 0:
@@ -1308,7 +1734,7 @@ class RBACManager:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
                 cursor.execute(
-                    "UPDATE users SET is_active = ?, updated_at = ? WHERE username = ?",
+                    "UPDATE users SET is_active = %s, updated_at = %s WHERE username = %s",
                     (1 if is_active else 0, now, username),
                 )
                 if cursor.rowcount == 0:
@@ -1330,7 +1756,7 @@ class RBACManager:
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT privilege_key, is_enabled FROM user_privileges WHERE username = ?",
+                "SELECT privilege_key, is_enabled FROM user_privileges WHERE username = %s",
                 (username,),
             )
             return {row["privilege_key"]: bool(row["is_enabled"]) for row in cursor.fetchall()}
@@ -1344,21 +1770,20 @@ class RBACManager:
     ) -> Tuple[bool, str]:
         """
         Set or clear a per-user privilege override.
-        If is_enabled is None: removes the override so the user inherits from their assigned role.
-        If is_enabled is a bool: upserts the override (1 or 0).
+        If is_enabled is None: removes the override so the user inherits from role.
         """
         privilege_key = self._normalize_privilege_key(privilege_key)
         now = datetime.now(timezone.utc).isoformat()
         with _lock:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT username FROM users WHERE username = ?", (username,))
+                cursor.execute("SELECT username FROM users WHERE username = %s", (username,))
                 if not cursor.fetchone():
                     self.auto_register_or_update_user(username)
 
                 if is_enabled is None:
                     cursor.execute(
-                        "DELETE FROM user_privileges WHERE username = ? AND privilege_key = ?",
+                        "DELETE FROM user_privileges WHERE username = %s AND privilege_key = %s",
                         (username, privilege_key),
                     )
                     action = "REMOVE_USER_PRIVILEGE_OVERRIDE"
@@ -1367,11 +1792,11 @@ class RBACManager:
                     cursor.execute(
                         """
                         INSERT INTO user_privileges (username, privilege_key, is_enabled, updated_at, updated_by)
-                        VALUES (?, ?, ?, ?, ?)
-                        ON CONFLICT(username, privilege_key) DO UPDATE SET
-                            is_enabled = excluded.is_enabled,
-                            updated_at = excluded.updated_at,
-                            updated_by = excluded.updated_by
+                        VALUES (%s, %s, %s, %s, %s)
+                        ON CONFLICT (username, privilege_key) DO UPDATE SET
+                            is_enabled = EXCLUDED.is_enabled,
+                            updated_at = EXCLUDED.updated_at,
+                            updated_by = EXCLUDED.updated_by
                         """,
                         (username, privilege_key, 1 if is_enabled else 0, now, admin_username),
                     )
@@ -1414,43 +1839,37 @@ class RBACManager:
 
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id FROM roles WHERE name = ?", (default_role_name,))
+                cursor.execute("SELECT id FROM roles WHERE name = %s", (default_role_name,))
                 role_row = cursor.fetchone()
                 default_role_id = role_row["id"] if role_row else 3
 
                 now = datetime.now(timezone.utc).isoformat()
                 for u in session_users:
-                    cursor.execute("SELECT username FROM users WHERE username = ?", (u,))
+                    cursor.execute("SELECT username FROM users WHERE username = %s", (u,))
                     if not cursor.fetchone():
                         is_valid_u, syntax_err = validate_username_syntax(u)
                         if not is_valid_u:
-                            del_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
-                            cursor.execute(
-                                """
-                                INSERT INTO deleted_users (username, deleted_by, reason, snapshot, deleted_at)
-                                VALUES (?, 'system_sync', ?, ?, ?)
-                                """,
-                                (u, del_reason, json.dumps({"username": u, "source": "postgres_sync_quarantine"}), now)
-                            )
                             continue
 
                         cursor.execute(
                             """
-                            INSERT INTO users (username, display_name, email, role_id, is_active, created_at, updated_at)
-                            VALUES (?, ?, ?, ?, 1, ?, ?)
+                            INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
+                            VALUES (%s, %s, %s, %s, 1, 0, %s, %s)
+                            ON CONFLICT (username) DO NOTHING
                             """,
                             (u, u, None, default_role_id, now, now),
                         )
                         synced_count += 1
                 conn.commit()
             return synced_count
-        except Exception:
+        except Exception as e:
+            logger.debug(f"[RBAC] Session user sync skipped: {e}")
             return 0
 
     def sync_users_from_chat_history(
         self, chat_history_db_path: Path, default_role_name: str = "Department Officer"
     ) -> int:
-        """Scan sessions table in chat_history.db and automatically register any new users into RBAC."""
+        """Scan sessions table in legacy chat_history.db and register new users into RBAC."""
         if not chat_history_db_path.exists():
             return 0
 
@@ -1467,35 +1886,27 @@ class RBACManager:
 
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id FROM roles WHERE name = ?", (default_role_name,))
+                cursor.execute("SELECT id FROM roles WHERE name = %s", (default_role_name,))
                 role_row = cursor.fetchone()
                 default_role_id = role_row["id"] if role_row else 3
 
                 now = datetime.now(timezone.utc).isoformat()
                 for u in session_users:
-                    cursor.execute("SELECT username FROM users WHERE username = ?", (u,))
+                    cursor.execute("SELECT username FROM users WHERE username = %s", (u,))
                     if not cursor.fetchone():
                         is_valid_u, syntax_err = validate_username_syntax(u)
                         if not is_valid_u:
-                            del_reason = "Suspicious username syntax not following common rules (potential SQL injection attempt)"
-                            cursor.execute(
-                                """
-                                INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, deleted_at, delete_reason, created_at, updated_at)
-                                VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?)
-                                """,
-                                (u, u, None, default_role_id, now, del_reason, now, now),
-                            )
-                        else:
-                            cursor.execute(
-                                """
-                                INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
-                                VALUES (?, ?, ?, ?, 1, 0, ?, ?)
-                                """,
-                                (u, u.capitalize(), None, default_role_id, now, now),
-                            )
+                            continue
+                        cursor.execute(
+                            """
+                            INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
+                            VALUES (%s, %s, %s, %s, 1, 0, %s, %s)
+                            ON CONFLICT (username) DO NOTHING
+                            """,
+                            (u, u.capitalize(), None, default_role_id, now, now),
+                        )
                         synced_count += 1
                 conn.commit()
-
 
             if synced_count > 0:
                 self.log_audit_event(
@@ -1506,7 +1917,7 @@ class RBACManager:
                     f"Auto-discovered and registered {synced_count} user(s) from chat history",
                 )
         except Exception as e:
-            print(f"[RBAC] Error syncing users from chat history: {e}")
+            logger.debug(f"[RBAC] Error syncing users from chat history: {e}")
 
         return synced_count
 
@@ -1525,11 +1936,9 @@ class RBACManager:
           5. Role privilege mapping: Returns mapped role value.
         """
         privilege_key = self._normalize_privilege_key(privilege_key)
-        # Step 1: Universal Control Check
         if not self.get_universal_status(privilege_key):
             return False
 
-        # Step 2 & 3 & 4 & 5: User & Role Resolution
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -1541,15 +1950,14 @@ class RBACManager:
                     rp.is_enabled AS role_priv_enabled
                 FROM users u
                 JOIN roles r ON r.id = u.role_id
-                LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = ?
-                LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = ?
-                WHERE u.username = ?
+                LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = %s
+                LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = %s
+                WHERE u.username = %s
                 """,
                 (privilege_key, privilege_key, username),
             )
             row = cursor.fetchone()
             if not row:
-                # If user is not yet registered, auto-register with Default Role
                 self.auto_register_or_update_user(username)
                 cursor.execute(
                     """
@@ -1560,9 +1968,9 @@ class RBACManager:
                         rp.is_enabled AS role_priv_enabled
                     FROM users u
                     JOIN roles r ON r.id = u.role_id
-                    LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = ?
-                    LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = ?
-                    WHERE u.username = ?
+                    LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = %s
+                    LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = %s
+                    WHERE u.username = %s
                     """,
                     (privilege_key, privilege_key, username),
                 )
@@ -1573,7 +1981,6 @@ class RBACManager:
             if not row["user_active"] or not row["role_active"]:
                 return False
 
-            # If user has an explicit override set in user_privileges, use it!
             if row["user_override_enabled"] is not None:
                 return bool(row["user_override_enabled"])
 
@@ -1586,11 +1993,9 @@ class RBACManager:
     def get_user_sdui_config(self, username: str, token_payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Construct the complete Server-Driven UI (SDUI) configuration payload
-        strictly aligned with Frontend `DEFAULT_SDUI_PRIVILEGES` and `chatbotApi.js`.
-        If the user does not exist yet, auto-registers them with Default Role and stores token_payload.
+        strictly aligned with Frontend DEFAULT_SDUI_PRIVILEGES and chatbotApi.js.
         """
         username = (username or "").strip()
-        # Strictly verify/decode token and extract unique username: cfmsId / cfms_id only (do not take others)
         if token_payload:
             token_cfms = (
                 token_payload.get("cfmsId")
@@ -1605,13 +2010,10 @@ class RBACManager:
         if not username or username.lower() in ("user", "undefined", "null"):
             username = "user"
 
-        # Auto register or update user with Default Role and store SSO claims
         self.auto_register_or_update_user(username, token_payload=token_payload)
 
         user_info = self.get_user(username)
         effective = self.get_user_effective_privileges(username)
-
-        # Universal control states for telemetry
         universal_states = {p["privilege_key"]: bool(p["is_enabled"]) for p in self.get_universal_controls()}
 
         role_name = user_info["role_name"] if user_info else "Default Role"
@@ -1628,7 +2030,6 @@ class RBACManager:
             or username
         )
 
-        # DevTools protection resolution: bypass for admin/analyst roles or explicit user overrides
         user_priv_overrides = user_info.get("privilege_overrides", {}) if user_info else {}
         is_devtools_override_allowed = user_priv_overrides.get("devtools_protection") == 0 or user_priv_overrides.get("devtools_protection") is False
         is_role_allowed = str(role_name).strip().lower() in ("super admin", "admin", "data analyst")
@@ -1649,7 +2050,6 @@ class RBACManager:
             "token_role": token_data_dict.get("role") or token_data_dict.get("userRole") or "",
             "role": role_name,
             "is_active": 1 if is_active else 0,
-            # SDUI Gating Flags matching Frontend & User specifications:
             "allowChatbotAccess": effective.get("allow_chatbot_access", True),
             "canAccessChatbot": effective.get("allow_chatbot_access", True),
             "showChatbot": effective.get("allow_chatbot_access", True),
@@ -1687,16 +2087,16 @@ class RBACManager:
         now = datetime.now(timezone.utc).isoformat()
         try:
             with self._get_connection() as conn:
-                conn.execute(
+                conn.cursor().execute(
                     """
                     INSERT INTO audit_logs (timestamp, admin_username, action, target_type, target_id, details)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    VALUES (%s, %s, %s, %s, %s, %s)
                     """,
                     (now, admin_username, action, target_type, target_id or "", details or ""),
                 )
                 conn.commit()
         except Exception as e:
-            print(f"[RBAC Audit Error]: {e}")
+            logger.debug(f"[RBAC Audit Error]: {e}")
 
     def get_audit_logs(self, limit: int = 100) -> List[Dict[str, Any]]:
         """Retrieve recent audit logs in descending chronological order."""
@@ -1707,7 +2107,7 @@ class RBACManager:
                 SELECT id, timestamp, admin_username, action, target_type, target_id, details
                 FROM audit_logs
                 ORDER BY id DESC
-                LIMIT ?
+                LIMIT %s
                 """,
                 (limit,),
             )
@@ -1717,10 +2117,10 @@ class RBACManager:
         """Aggregate statistical metrics for the dashboard header cards."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT COUNT(*) FROM users")
+            cursor.execute("SELECT COUNT(*) FROM users WHERE is_deleted = 0 OR is_deleted IS NULL")
             total_users = cursor.fetchone()[0]
 
-            cursor.execute("SELECT COUNT(*) FROM users WHERE is_active = 1")
+            cursor.execute("SELECT COUNT(*) FROM users WHERE is_active = 1 AND (is_deleted = 0 OR is_deleted IS NULL)")
             active_users = cursor.fetchone()[0]
 
             cursor.execute("SELECT COUNT(*) FROM roles")
@@ -1743,4 +2143,26 @@ class RBACManager:
                 "total_universal": total_universal,
                 "universal_all_green": (active_universal == total_universal),
                 "total_audits": total_audits,
+                "backend": self._backend,
             }
+
+
+# Singleton Instance
+rbac_manager = RBACManager()
+
+
+def init_rbac_database(ensure_admin: bool = True) -> bool:
+    """
+    Idempotent check and provisioner for RBAC database.
+    Checks if PostgreSQL/SQLite tables are available, creates them if not,
+    migrates SQLite data if PostgreSQL is fresh, and verifies default admin/admin.
+    """
+    try:
+        manager = RBACManager()
+        if ensure_admin:
+            manager.ensure_default_admin()
+        logger.info(f"[RBAC] Database verified successfully using '{manager.backend}' backend.")
+        return True
+    except Exception as exc:
+        logger.error(f"[RBAC] Database initialization failed: {exc}")
+        return False

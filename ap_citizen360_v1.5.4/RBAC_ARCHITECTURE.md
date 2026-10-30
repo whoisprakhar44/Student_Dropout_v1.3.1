@@ -163,20 +163,22 @@ In addition to frontend SDUI rendering restrictions, the backend strictly interc
 
 ---
 
-## 7. Database Architecture (`database/rbac.db`)
+## 7. Database Architecture (PostgreSQL 16 & SQLite Fallback)
 
-All RBAC tables are stored in `database/rbac.db` using SQLite with WAL (Write-Ahead Logging) for high concurrency and isolation from vector databases and chat history.
+RBAC tables and permissions are persisted centrally in **PostgreSQL 16** (`citizen360` database) via the Server 30 port 8000 multiplexer proxy. This ensures all administrative users, universal switches, configured roles, per-user overrides, and audit trails remain permanently preserved across code deployments and application updates.
 
-### Relational Schema
+For offline local development where Server 30 is unreachable, the system automatically falls back to `database/rbac.db` (SQLite with WAL mode).
+
+### PostgreSQL Relational Schema
 
 ```sql
 -- Admin Users for Dashboard Login
 CREATE TABLE IF NOT EXISTS admin_users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT UNIQUE NOT NULL,
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(255) UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     full_name TEXT,
-    role TEXT DEFAULT 'admin',
+    role VARCHAR(64) DEFAULT 'admin',
     is_active INTEGER DEFAULT 1,
     created_at TEXT NOT NULL,
     last_login TEXT
@@ -184,19 +186,19 @@ CREATE TABLE IF NOT EXISTS admin_users (
 
 -- Universal Controls (Master Kill-Switch)
 CREATE TABLE IF NOT EXISTS universal_controls (
-    privilege_key TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    category TEXT NOT NULL,
+    privilege_key VARCHAR(128) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    category VARCHAR(128) NOT NULL,
     description TEXT,
     is_enabled INTEGER DEFAULT 1,
     updated_at TEXT NOT NULL,
-    updated_by TEXT DEFAULT 'admin'
+    updated_by VARCHAR(255) DEFAULT 'admin'
 );
 
 -- Defined Roles
 CREATE TABLE IF NOT EXISTS roles (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT UNIQUE NOT NULL,
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL,
     description TEXT,
     is_system INTEGER DEFAULT 0,
     is_active INTEGER DEFAULT 1,
@@ -207,27 +209,46 @@ CREATE TABLE IF NOT EXISTS roles (
 -- Role Privileges Mapping
 CREATE TABLE IF NOT EXISTS role_privileges (
     role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-    privilege_key TEXT NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+    privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
     is_enabled INTEGER DEFAULT 1,
     PRIMARY KEY (role_id, privilege_key)
 );
 
 -- End Users & Role Assignments
 CREATE TABLE IF NOT EXISTS users (
-    username TEXT PRIMARY KEY,
+    username VARCHAR(255) PRIMARY KEY,
     display_name TEXT,
     email TEXT,
     role_id INTEGER NOT NULL REFERENCES roles(id),
     is_active INTEGER DEFAULT 1,
+    token_data TEXT,
+    is_deleted INTEGER DEFAULT 0,
+    deleted_at TEXT,
+    delete_reason TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
 
+-- Per-User Privilege Overrides
+CREATE TABLE IF NOT EXISTS user_privileges (
+    username VARCHAR(255) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+    privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+    is_enabled INTEGER NOT NULL,
+    updated_at TEXT NOT NULL,
+    updated_by VARCHAR(255) DEFAULT 'admin',
+    PRIMARY KEY (username, privilege_key)
+);
+
 -- Administrative Audit Logs
 CREATE TABLE IF NOT EXISTS audit_logs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     timestamp TEXT NOT NULL,
-    admin_username TEXT NOT NULL,
+    admin_username VARCHAR(255) NOT NULL,
+    action VARCHAR(128) NOT NULL,
+    target_type VARCHAR(128) NOT NULL,
+    target_id TEXT,
+    details TEXT
+);
     action TEXT NOT NULL,
     target_type TEXT NOT NULL,
     target_id TEXT,

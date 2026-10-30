@@ -176,7 +176,7 @@ INDEX_HTML_PATH = TEMPLATES_DIR / "index.html"
 DASHBOARD_HTML_PATH = TEMPLATES_DIR / "dashboard.html"
 DASHBOARD_LOGIN_HTML_PATH = TEMPLATES_DIR / "dashboard_login.html"
 
-from database.rbac_manager import RBACManager
+from database.rbac_manager import RBACManager, init_rbac_database
 from database.chat_history_pg import (
     init_history_database,
     get_session_messages,
@@ -730,6 +730,7 @@ async def lifespan(app: FastAPI):
     install_litellm_log_filter()
     init_database()
     init_history_database()
+    init_rbac_database(ensure_admin=True)
     _init_excel_log()
     global guardrail_manager
     try:
