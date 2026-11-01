@@ -1,0 +1,722 @@
+SELECT  
+COUNT(1),COUNT(DISTINCT concat(motheruid,'-' ,NEW_DOB)),COUNT(DISTINCT FATHERUID),count(distinct childuid)
+FROM(
+SELECT sec.district_name,sec.mandal_name,sec.secretariat_code,sec.secretariat_name
+,FATHERUID,motheruid,childuid,
+to_date(from_unixtime(unix_timestamp(
+substring(legal_dob,1,11),'dd-MMM-yyyy'))) NEW_DOB,legal_app_ref_no,
+date_of_issue,gender_value,child_name,father_name,mother_name
+,floor(
+    months_between(
+      CAST('2026-08-31' AS DATE),
+      to_date(
+        from_unixtime(
+          unix_timestamp(substring(legal_dob,1,11),'dd-MMM-yyyy')
+        )
+      )
+    ) / 12
+  ) new_age,'CRS' AS SOURCE_TYPE,a.record_id,v.temp_id as hh_id,
+  row_number() over(partition by concat(motheruid,'-' ,legal_dob) ORDER BY record_id desc) rn 
+FROM apsrdh_mdf_schema.birth_data_final_upd a
+join gswsonline_mdf_schema.gsws_hh_volunteer_mapping v 
+on  ( coalesce(motheruid,fatheruid,a.childuid)=v.uid_num )
+join gswsonline_mdf_schema.gsws_sec_secretariat_master sec on v.gsws_code=sec.secretariat_code 
+WHERE  ( LENGTH(childuid)=12 or LENGTH(motheruid)=12 or LENGTH(FATHERUID)=12 )
+)A WHERE new_age BETWEEN 5 AND 16 and rn=1
+
+2565493	2565493	1945123	154606
+
+
+--step 2: creating temp table for CRS 
+ 
+create table development_testing.temp_crs_age_5_16
+	as
+	SELECT  
+	district_name,mandal_name,secretariat_code,secretariat_name,
+	childuid,child_name,NEW_DOB,new_age,a.gender,motheruid,FATHERUID,father_name,mother_name,legal_app_ref_no,
+	date_of_issue,SOURCE_TYPE,record_id
+	FROM(
+	SELECT sec.district_name,sec.mandal_name,sec.secretariat_code,sec.secretariat_name
+	,childuid,motheruid,FATHERUID,
+	to_date(from_unixtime(unix_timestamp(
+	substring(legal_dob,1,11),'dd-MMM-yyyy'))) NEW_DOB,legal_app_ref_no,
+	date_of_issue,gender_value as gender,child_name,father_name,mother_name
+	,floor(
+		months_between(
+		  CAST('2026-08-31' AS DATE),
+		  to_date(
+			from_unixtime(
+			  unix_timestamp(substring(legal_dob,1,11),'dd-MMM-yyyy')
+			)
+		  )
+		) / 12
+	  ) new_age,'CRS' AS SOURCE_TYPE,a.record_id,
+	  row_number() over(partition by concat(motheruid,'-' ,legal_dob) ORDER BY record_id desc) rn 
+	FROM apsrdh_mdf_schema.birth_data_final_upd a
+	join gswsonline_mdf_schema.gsws_hh_volunteer_mapping v 
+	on  ( coalesce(motheruid,fatheruid,a.childuid)=v.uid_num )
+	join gswsonline_mdf_schema.gsws_sec_secretariat_master sec on v.gsws_code=sec.secretariat_code 
+	WHERE  ( LENGTH(childuid)=12 or LENGTH(motheruid)=12 or LENGTH(FATHERUID)=12 )
+	)A WHERE new_age BETWEEN 5 AND 16 and rn=1
+
+
+select count(1) from development_testing.temp_crs_age_5_16 --2565493
+
+
+--match with schools  childuid or motheruid+dob or fatheruid
+
+--mother uid not matched
+ 
+create table development_testing.mother_uid_not_matched_schools
+as
+
+	with cte_crs as
+	(
+	select * from development_testing.temp_crs_age_5_16
+	),cte_schools as 
+	(
+	select child_aadhar,mother_aadhar,father_aadhar,
+	to_date(from_unixtime(unix_timestamp(substring(student_dob,1,11),'yyyy-MM-dd'))) new_dob
+	from sims_schattd_mdf_schema.student_registry_ap s  
+	where (length(s.child_aadhar)=12 or length(s.mother_aadhar)=12 or length(s.father_aadhar)=12)
+
+	)
+	select * from cte_crs a 
+	where not exists (select 1 from cte_schools b where a.motheruid=b.mother_aadhar and a.new_dob=b.new_dob )
+
+
+----father uid noth mathched
+
+
+	create table development_testing.father_uid_not_matched_schools
+	as
+	with cte_crs as
+	(
+	select * from development_testing.temp_crs_age_5_16
+	),cte_schools as 
+	(
+	select child_aadhar,mother_aadhar,father_aadhar,
+	to_date(from_unixtime(unix_timestamp(substring(student_dob,1,11),'yyyy-MM-dd'))) new_dob
+	from sims_schattd_mdf_schema.student_registry_ap s  
+	where (length(s.child_aadhar)=12 or length(s.mother_aadhar)=12 or length(s.father_aadhar)=12)
+
+	)
+	select * from cte_crs a 
+	where not exists (select 1 from cte_schools b where a.fatheruid=b.father_aadhar and a.new_dob=b.new_dob )
+
+select count(1) from development_testing.father_uid_not_matched_schools--703461
+
+--childuid not matched schools
+	 
+	create table development_testing.child_uid_not_matched_schools
+	as
+	with cte_crs as
+	(
+	select * from development_testing.temp_crs_age_5_16
+	),cte_schools as 
+	(
+	select child_aadhar,mother_aadhar,father_aadhar,
+	to_date(from_unixtime(unix_timestamp(substring(student_dob,1,11),'yyyy-MM-dd'))) new_dob
+	from sims_schattd_mdf_schema.student_registry_ap s  
+	where (length(s.child_aadhar)=12 or length(s.mother_aadhar)=12 or length(s.father_aadhar)=12)
+	)
+	select * from cte_crs a 
+	where not exists (select 1 from cte_schools b where a.childuid=b.child_aadhar and a.new_dob=b.new_dob)
+
+select count(1) from development_testing.child_uid_not_matched_schools --68207
+
+--remove duplicate records
+ 
+	create table development_testing.cr_schools_not_matched
+	as
+	with cte as
+	(
+	select *,row_number() over(partition by record_id order by record_id desc)rn from 
+	(
+	select * from development_testing.mother_uid_not_matched_schools
+	union all
+	select * from development_testing.father_uid_not_matched_schools
+	union all
+	select * from development_testing.child_uid_not_matched_schools
+	) a --where concat(motheruid,'-',new_dob)='111122223333-2017-08-12'
+
+	) select * from cte where rn=1
+
+
+select count(1) from development_testing.cr_schools_not_matched --833039
+
+
+--getting child uid from gsws based on father uid 
+
+	create table development_testing.father_child_uid_gsws
+	as
+	with cte as 
+	(
+	select a.*,v.temp_id as father_hh_id from development_testing.cr_schools_not_matched a
+	join gswsonline_mdf_schema.gsws_hh_volunteer_mapping v on a.fatheruid=v.uid_num
+	),cte_b as 
+	(
+	select 
+	to_date(from_unixtime(unix_timestamp(substring(v.dob_dt,1,11),'dd-MMM-yyyy'))) as new_dob ,
+	v.temp_id as hh_id,uid_num,v.citizen_name
+	from gswsonline_mdf_schema.gsws_hh_volunteer_mapping v
+	)
+	select a.*,uid_num as gsws_child_uid,citizen_name as gsws_child_name
+	from cte a 
+	join cte_b b on a.father_hh_id=b.hh_id and a.new_dob=b.new_dob
+ 
+ select count(1) from  development_testing.father_child_uid_gsws  --376559
+
+
+--getting child uid from gsws based on mother uid 
+
+create table development_testing.mother_child_uid_gsws
+as
+with cte as 
+(
+select m.*,temp_id as mother_hh_id from (
+select a.*,b.gsws_child_uid,upper(gsws_child_name) from development_testing.cr_schools_not_matched a 
+left join development_testing.father_child_uid_gsws b on a.fatheruid=b.fatheruid and a.new_dob=b.new_dob
+--and upper(a.child_name)=upper(b.gsws_child_name)
+)m
+join gswsonline_mdf_schema.gsws_hh_volunteer_mapping v on m.motheruid=v.uid_num
+where gsws_child_uid is  null
+
+--where a.fatheruid='216947944044'
+),cte_b as 
+(
+select 
+to_date(from_unixtime(unix_timestamp(substring(v.dob_dt,1,11),'dd-MMM-yyyy'))) as new_dob ,
+v.temp_id as hh_id,uid_num,v.citizen_name
+from gswsonline_mdf_schema.gsws_hh_volunteer_mapping v
+--where temp_id='HH78299029798620221014083913759'
+)
+select a.*,uid_num as gsws_child_uid_m,citizen_name as gsws_child_name_m
+from cte a 
+ join cte_b b on a.mother_hh_id=b.hh_id and a.new_dob=b.new_dob
+ 
+ select count(1) from development_testing.mother_child_uid_gsws --96697
+
+
+ --final uids from gsws
+	create table development_testing.final_crs_child_uid
+	as
+	select a.*,
+	case when a.childuid ='null' then nvl(b.gsws_child_uid,gsws_child_uid_m) else a.childuid end as gsws_childuid  ,
+	case when a.child_name ='null' then nvl(upper(b.gsws_child_name),upper(gsws_child_name_m)) else a.child_name end as gsws_childname
+	from development_testing.cr_schools_not_matched a 
+	left join development_testing.father_child_uid_gsws b on a.fatheruid=b.fatheruid and a.new_dob=b.new_dob
+	left join development_testing.mother_child_uid_gsws m on a.motheruid=m.motheruid and a.new_dob=m.new_dob
+
+select count(1) from development_testing.final_crs_child_uid --837564
+
+
+
+--CHECKING RICE CARD
+
+	create table development_testing.CHILD_UID_RICE_CARD
+	as
+	WITH CTE AS
+	(
+	SELECT RC.uid_no AS CHILD_UID,rc.member_name_en,rc.father_name_en,rc.mother_name_en,g.gt_gender as child_gender,
+	to_date(from_unixtime(unix_timestamp(substring(member_dob,1,11),'dd-MMM-yyyy'))) NEW_DOB,
+	floor(
+		months_between( 
+		  cast('2026-08-31' as date),
+		  to_date(
+			from_unixtime(
+			  unix_timestamp(substring(rc.member_dob,1,11),'dd-MMM-yyyy')
+			)
+		  )
+		) / 12
+	  ) new_age,'Rice_card' AS source_type,rc.rice_card_no
+	from cs_public_mdf_schema.ration_card_member_detail_master rc
+	join cs_public_mdf_schema.gender_type g on rc.gender_type_gt_type_id =g.gt_type_id 
+	left join (select distinct rs_code,rs_name_en from cs_public_mdf_schema.relationship) rs on rs.rs_code=rc.relationship_rs_code
+	where rC.active =1 AND LENGTH(uid_no)=12 
+	--AND to_date(from_unixtime(unix_timestamp(substring(RC.MEMBER_DOB,1,11),'dd-MMM-yyyy')))
+	--BETWEEN '2019-09-01' AND '2020-08-31' 
+	),Cte_SELF AS 
+	(
+	SELECT  B.*,RC.rice_card_no
+	from 
+	 development_testing.final_crs_child_uid B
+	 JOIN cs_public_mdf_schema.ration_card_member_detail_master rc
+	ON (RC.uid_no=B.MOTHERUID OR RC.uid_no=B.FATHERUID)
+	WHERE B.gsws_childuid IS NULL AND (LENGTH(MOTHERUID) =12 OR LENGTH(FATHERUID)=12)
+	)
+	SELECT B.*,A.CHILD_UID AS CHILD_RICE_CARD,a.member_name_en AS CHILD_NAME_RICE_CARD 
+	FROM Cte_SELF  B 
+	 JOIN CTE A
+	ON a.rice_card_no=b.rice_card_no AND A.NEW_DOB=B.NEW_DOB
+	WHERE  a.new_age BETWEEN 5 AND 16
+
+
+SELECT COUNT(1),COUNT(DISTINCT CHILD_RICE_CARD) FROM development_testing.CHILD_UID_RICE_CARD
+--70837	39090
+
+	CREATE TABLE apdl_models_curated.final_crs_child_uid_NEW
+	AS
+	 WITH CTE AS 
+	(
+	SELECT * FROM(
+	SELECT *,ROW_NUMBER()OVER(PARTITION BY CHILD_RICE_CARD ORDER BY CHILD_RICE_CARD) RN_RICE
+	FROM apdl_models_curated.CHILD_UID_RICE_CARD
+	)B WHERE RN_RICE=1
+	)SELECT 
+	A.*,
+	NVL(A.gsws_childuid,CHILD_RICE_CARD) AS gsws_childuid_NEW,NVL(A.gsws_childname,CHILD_NAME_RICE_CARD) AS gsws_childname_NEW
+	FROM apdl_models_curated.final_crs_child_uid A  
+	LEFT JOIN CTE B ON A.RECORD_ID=B.RECORD_ID;
+
+select count(1) from development_testing.final_crs_child_uid_NEW  --837762
+
+ 
+--CHECKING DEATH REOCRDS
+
+select count(1),count(distinct gsws_childuid_NEW) from development_testing.final_crs_child_uid_NEW
+--837762	532260
+
+
+CREATE TABLE development_testing.curated_death
+AS 
+SELECT * FROM (
+select *,row_number()over(partition by deceaseduid order by record_id) as rn
+from apsrdh_mdf_schema.death_data_final_upd where length(deceaseduid)=12
+)A WHERE RN=1
+
+
+
+	create table development_testing.final_crs_schools_not_matched
+	as
+	WITH CTE AS 
+	(
+	SELECT * FROM development_testing.final_crs_child_uid_NEW  
+	WHERE NOT EXISTS (SELECT 1 FROM development_testing.curated_death WHERE deceaseduid=gsws_childuid_NEW)
+	),CTE_SCHOOLS AS 
+	(
+	SELECT child_aadhar,to_date(from_unixtime(unix_timestamp(substring(student_dob,1,11),'yyyy-MM-dd'))) new_dob
+	FROM sims_schattd_mdf_schema.student_registry_ap s 
+	)SELECT * FROM CTE A 
+	WHERE not EXISTS (SELECT 1 FROM CTE_SCHOOLS WHERE A.gsws_childuid_NEW=child_aadhar )
+
+
+select count(1) from development_testing.FINAL_CRS_SCHOOLS_NOT_MATCHED A --580449
+
+
+	create table development_testing.final_schools_not_matched_5_16years
+	as
+	SELECT 
+	A.district_name,A.mandal_name,A.secretariat_code,A.secretariat_name,
+	A.gsws_childname_new,A.gsws_childuid_new,A.new_dob,A.gender,
+	A.motheruid,A.mother_name,A.father_name,A.fatheruid,A.legal_app_ref_no,
+	A.date_of_issue,A.new_age,A.source_type ,record_id
+	FROM development_testing.FINAL_CRS_SCHOOLS_NOT_MATCHED A
+
+SELECT COUNT(1) FROM development_testing.final_schools_not_matched_5_16years
+--580449
+
+
+--GSWS NOT MATCHED SCHOOLS AND REMOVING DEATH CHILD DATA ALSO
+
+	CREATE TABLE development_testing.gsws_not_matched_schools
+	AS
+	WITH CTE_GSWS AS
+	(
+	SELECT * FROM (
+	SELECT SEC.district_name,SEC.mandal_name,SEC.secretariat_code,SEC.secretariat_name
+	,v.uid_num,v.citizen_name,v.gender,
+	floor(
+		months_between(
+		  cast('2026-08-31'as date),
+		  to_date(
+			from_unixtime(
+			  unix_timestamp(substring(dob_dt,1,11),'dd-MMM-yyyy')
+			)
+		  )
+		) / 12
+	  ) new_age,
+	to_date(from_unixtime(unix_timestamp(
+	substring(v.dob_dt,1,11),'dd-MMM-yyyy'))) NEW_DOB,v.temp_id,v.resident_id,dob_dt
+	FROM gswsonline_mdf_schema.gsws_hh_volunteer_mapping v 
+	JOIN gswsonline_mdf_schema.gsws_sec_secretariat_master SEC ON V.gsws_code=SEC.secretariat_code
+	WHERE  LENGTH(uid_num)=12 
+	 ) C WHERE new_age BETWEEN 5 AND 16 AND uid_num NOT IN (SELECT deceaseduid FROM development_testing.curated_death)
+	)
+	,CTE_SCHOOLS AS 
+	(
+	SELECT child_aadhar,to_date(from_unixtime(unix_timestamp(substring(student_dob,1,11),'yyyy-MM-dd'))) new_dob
+	FROM sims_schattd_mdf_schema.student_registry_ap s 
+	)
+	select* from CTE_GSWS b
+	 where NOT exists (
+	select 1 from CTE_SCHOOLS a where a.child_aadhar=b.UID_NUM --and a.new_dob=b.new_dob
+	 )
+ 
+
+ select count(1) from development_testing.GSWS_NOT_MATCHED_SCHOOLS --758129
+ 
+ --VERFIYING THE CRS CHILD DATA
+
+ SELECT COUNT(1) FROM development_testing.GSWS_NOT_MATCHED_SCHOOLS A 
+WHERE  not EXISTS(SELECT 1 FROM development_testing.final_schools_not_matched_5_16years B
+WHERE A.uid_num=B.gsws_childuid_new)
+
+--501776
+
+	INSERT INTO development_testing.final_schools_not_matched_5_16years
+	SELECT A.district_name,A.mandal_name,A.secretariat_code,A.secretariat_name,
+	A.citizen_name,A.uid_num,A.new_dob,A.gender,NULL AS motheruid
+	,NULL AS mother_name,NULL AS father_name,NULL AS fatheruid,NULL AS legal_app_ref_no
+	,NULL AS date_of_issue,A.new_age,'SGSW' AS source_type,NULL AS REOCRD_ID
+	FROM development_testing.GSWS_NOT_MATCHED_SCHOOLS A 
+	WHERE  not EXISTS(SELECT 1 FROM development_testing.final_schools_not_matched_5_16years B
+	WHERE A.uid_num=B.gsws_childuid_new)
+
+SELECT source_type,COUNT(1)
+FROM development_testing.final_schools_not_matched_5_16years 
+GROUP BY source_type WITH ROLLUP
+
+SGSW	501776
+3	CRS	580449
+2	NULL	1082225
+
+--rice card
+
+	CREATE TABLE development_testing.rice_not_matched_schools
+	AS
+	WITH CTE_RICE AS
+	(
+	SELECT * FROM (
+	SELECT 
+	RC.uid_no AS CHILD_UID,rc.member_name_en AS CHILD_NAME
+	,rc.father_name_en,rc.mother_name_en,g.gt_gender as child_gender,
+	to_date(from_unixtime(unix_timestamp(substring(member_dob,1,11),'dd-MMM-yyyy'))) NEW_DOB,
+	floor(
+		months_between(
+		  CAST('2026-08-31' AS DATE),
+		  to_date(
+			from_unixtime(
+			  unix_timestamp(substring(rc.member_dob,1,11),'dd-MMM-yyyy')
+			)
+		  )
+		) / 12
+	  ) new_age,'Rice_card' AS source_type,rc.rice_card_no
+	from cs_public_mdf_schema.ration_card_member_detail_master rc
+	join cs_public_mdf_schema.gender_type g on rc.gender_type_gt_type_id =g.gt_type_id 
+	) R WHERE new_age BETWEEN 5 AND 16
+	),CTE_SCHOOLS AS 
+	(
+	SELECT *,to_date(from_unixtime(unix_timestamp(substring(student_dob,1,11),'yyyy-MM-dd'))) new_dob
+	FROM sims_schattd_mdf_schema.student_registry_ap s 
+	)
+	select * from CTE_RICE b
+	 where NOT exists (
+	select 1 from CTE_SCHOOLS a where a.child_aadhar=b.CHILD_UID )
+
+
+--DEATH remove
+
+SELECT COUNT(1) FROM development_testing.RICE_NOT_MATCHED_SCHOOLS R
+JOIN gswsonline_mdf_schema.gsws_hh_volunteer_mapping v ON R.CHILD_UID=V.uid_num
+JOIN gswsonline_mdf_schema.gsws_sec_secretariat_master SEC ON V.gsws_code=SEC.secretariat_code
+WHERE 
+ r.CHILD_UID NOT IN (SELECT deceaseduid FROM development_testing.curated_death)
+ --585112
+ 
+ 
+ 
+;WITH CTE AS
+(
+SELECT SEC.district_name,SEC.mandal_name,SEC.secretariat_code,SEC.secretariat_name,
+CHILD_NAME,CHILD_UID,NEW_DOB,child_gender,mother_name_en,father_name_en,new_age,source_type
+FROM development_testing.RICE_NOT_MATCHED_SCHOOLS R
+JOIN gswsonline_mdf_schema.gsws_hh_volunteer_mapping v ON R.CHILD_UID=V.uid_num
+JOIN gswsonline_mdf_schema.gsws_sec_secretariat_master SEC ON V.gsws_code=SEC.secretariat_code
+WHERE  r.CHILD_UID NOT IN (SELECT deceaseduid FROM development_testing.curated_death)
+
+)
+INSERT INTO development_testing.final_schools_not_matched_5_16years
+SELECT district_name,mandal_name,secretariat_code,secretariat_name,
+CHILD_NAME,CHILD_UID,NEW_DOB,child_gender
+,NULL AS motheruid
+,mother_name_en AS mother_name,father_name_en AS father_name,NULL AS fatheruid,NULL AS legal_app_ref_no
+,NULL AS date_of_issue,new_age,source_type,NULL AS RECORD_ID
+FROM CTE WHERE 
+NOT EXISTS(SELECT 1 FROM development_testing.final_schools_not_matched_5_16years B WHERE CHILD_UID=gsws_childuid_new)
+
+
+
+
+SELECT SOURCE_TYPE,COUNT(1)
+FROM development_testing.final_schools_not_matched_5_16years A
+WHERE new_age BETWEEN 5 AND 14
+GROUP BY SOURCE_TYPE WITH ROLLUP;
+
+Rice_card	46209
+2	SGSW	387122
+4	CRS	576372
+3	NULL	1009703
+
+
+--removing WDCW data in above 3 data sets 
+
+	CREATE TABLE development_testing.WDCW_DATA
+	as
+	WITH CTE_WDCW AS 
+	(
+
+	SELECT m.district_name,mm.mandal_name,m.sachivalayam_name,M.sachivalayam_code,
+	a.uid_no AS CHILD_UID,s.ben_name,S.dob,(CASE WHEN s.gender='Gril' then 'FEMALE' else 'MALE' END) gender ,
+	FLOOR(months_between(CAST('2026-08-31' AS DATE),  dob) / 12) AS NEW_age,
+	  a.mother_uid_no,S.ben_mother_name,S.ben_father_name
+	   FROM wdcw_mdf_schema.SP_BENE_DTLS_TAB S
+	   join wdcw_mdf_schema.sp_bene_aadhaar_data a on s.beneficiary_code=a.beneficiary_code
+	   join apdl_models_curated.wcdw_master_portal m on S.anganwadi_code=m.anganwadi_code
+	join wdcw_mdf_schema.sp_anganwadi_master am on S.anganwadi_code=am.anganwadi_code
+	join wdcw_mdf_schema.sp_mandal_master mm on am.district_code=mm.district_code
+	and am.mandal_code=mm.mandal_code
+	WHERE 
+	S.IS_ACTIVE IN('Y') AND
+	 S.ANGANWADI_CODE<>'2001001'
+	AND S.BEN_TYPE='CR' 
+	AND LENGTH(uid_no)=12 AND uid_no NOT IN  (select deceaseduid from development_testing.curated_death) 
+	--AND dob BETWEEN '2019-09-01' AND '2020-08-31'
+	)
+	SELECT *FROM CTE_WDCW W
+
+
+	CREATE  TABLE development_testing.final_not_matched_child
+	 AS
+	WITH CTE 
+	AS(
+	SELECT *,row_number() OVER(PARTITION BY f.gsws_childuid_new,f.legal_app_ref_no ORDER BY f.legal_app_ref_no) RN
+	FROM development_testing.final_schools_not_matched_5_16years f
+	WHERE  NOT EXISTS (SELECT 1 FROM development_testing.WDCW_DATA w 
+	WHERE  W.CHILD_UID=F.gsws_childuid_new)
+	--and length( F.gsws_childuid_new)=12 --AND gsws_childuid_new='570008307579'
+	)SELECT * FROM CTE WHERE new_age BETWEEN 5 AND 14 AND RN=1
+
+
+SELECT SOURCE_TYPE,COUNT(1),COUNT(DISTINCT gsws_childuid_new)
+FROM development_testing.FINAL_NOT_MATCHED_CHILD A
+WHERE new_age BETWEEN 5 AND 14
+GROUP BY SOURCE_TYPE WITH ROLLUP;
+
+Rice_card	45761	45761
+1	SGSW	358891	358891
+4	CRS	511094	208144
+3	NULL	915746	612796
+
+select 885896-915746 =29850
+
+ 
+--CHECKING THE CHILD PERSENT IN OTHER STATES
+
+
+SELECT COUNT(1)
+FROM development_testing.FINAL_NOT_MATCHED_CHILD A
+WHERE new_age BETWEEN 5 AND 14 AND 
+EXISTS (SELECT 1 FROM sims_schattd_mdf_schema.ap_uid_present_otherstates B
+WHERE A.gsws_childuid_new =B.uuid)
+
+--267221
+
+SELECT COUNT(1)
+FROM development_testing.FINAL_NOT_MATCHED_CHILD A
+WHERE new_age BETWEEN 5 AND 14 AND 
+NOT EXISTS (SELECT 1 FROM sims_schattd_mdf_schema.ap_uid_present_otherstates B
+WHERE A.gsws_childuid_new =B.uuid)
+
+--648525
+
+ALTER TABLE development_testing.FINAL_NOT_MATCHED_CHILD ADD COLUMNS (REMARKS STRING)
+
+UPDATE development_testing.FINAL_NOT_MATCHED_CHILD
+SET REMARKS='CHILD PRESENT IN OTHER STATES'
+WHERE new_age BETWEEN 5 AND 14 AND 
+  EXISTS (SELECT 1 FROM sims_schattd_mdf_schema.ap_uid_present_otherstates
+WHERE uuid=FINAL_NOT_MATCHED_CHILD.gsws_childuid_new )
+
+SELECT COUNT(1) FROM development_testing.FINAL_NOT_MATCHED_CHILD
+WHERE REMARKS='CHILD PRESENT IN OTHER STATES'
+
+CREATE TABLE APDL_MODELS_CURATED.identify_child_not_persent_schools_age_5_16years_15JUL
+AS
+	SELECT 
+	ROW_NUMBER()OVER(ORDER BY (CASE WHEN A.SOURCE_TYPE='CRS' THEN 1 
+										  WHEN SOURCE_TYPE='GSWS' THEN 2 ELSE 3 END),
+										  district_name,A.new_age,A.gsws_childname_new,A.gsws_childuid_new),                             
+	district_name ,mandal_name,secretariat_code,secretariat_name,gsws_childname_new,
+	gsws_childuid_new,new_dob,gender ,motheruid,mother_name ,father_name,
+	fatheruid,legal_app_ref_no,date_of_issue,new_age,source_type,remarks
+										  CURRENT_TIMESTAMP()
+	FROM development_testing.final_not_matched_child_TEST A
+	WHERE new_age BETWEEN 5 AND 14 
+
+
+-- 20 jul
+
+
+spark.sql("""
+ select SOURCE_TYPE,COUNT(1) from 
+apdl_models_curated.identify_child_not_persent_schools_age_5_16years s 
+ join ap_citizen360.dim_citizen_identifier a on s.childuid=a.identifier_value
+join (select address,phone,person_id  from ap_citizen360.dim_person )b on a. person_id=b.person_id
+group by SOURCE_TYPE with rollup; """).show()
+
++-----------+--------+
+|SOURCE_TYPE|count(1)|
++-----------+--------+
+|        CRS|  230280|
+|       NULL|  644032|
+|  Rice_card|   45833|
+|       SGSW|  367919|
++-----------+--------+
+
+
+spark.sql("""
+ select SOURCE_TYPE,COUNT(1) from 
+apdl_models_curated.identify_child_not_persent_schools_age_5_16years s 
+ join ap_citizen360.dim_citizen_identifier a on s.motheruid=a.identifier_value
+join (select address,phone,person_id  from ap_citizen360.dim_person )b on a. person_id=b.person_id
+group by SOURCE_TYPE with rollup; """).show()
+
++-----------+--------+
+|SOURCE_TYPE|count(1)|
++-----------+--------+
+|        CRS|  533182|
+|       NULL|  533182|
++-----------+--------+
+
+
+CREATE TABLE apdl_models_curated.identify_child_not_persent_schools_age_5_16yearS_bkp_20jul26
+AS
+SELECT * FROM apdl_models_curated.identify_child_not_persent_schools_age_5_16years s 
+
+
+ALTER TABLE apdl_models_curated.identify_child_not_persent_schools_age_5_16years
+add columns (address string,phone string)
+
+
+/* beacuse other states students showing with remarks 
+
+CREATE TABLE APDL_MODELS_CURATED.identify_child_not_persent_schools_age_5_16years_BKP_25jun2026
+AS 
+SELECT * FROM APDL_MODELS_CURATED.identify_child_not_persent_schools_age_5_16years
+
+select count(1) from APDL_MODELS_CURATED.identify_child_not_persent_schools_age_5_16years_BKP_25jun2026 --885896
+
+
+
+insert into APDL_MODELS_CURATED.identify_child_not_persent_schools_age_5_16years
+	SELECT 
+	ROW_NUMBER()OVER(ORDER BY (CASE WHEN A.SOURCE_TYPE='CRS' THEN 1 
+										  WHEN SOURCE_TYPE='GSWS' THEN 2 ELSE 3 END),
+										  district_name,A.new_age,A.gsws_childname_new,A.gsws_childuid_new),                             
+	district_name ,mandal_name,secretariat_code,secretariat_name,gsws_childname_new,
+	gsws_childuid_new,new_dob,gender ,motheruid,mother_name ,father_name,
+	fatheruid,legal_app_ref_no,date_of_issue,new_age,source_type,
+										  CURRENT_TIMESTAMP()
+	FROM development_testing.FINAL_NOT_MATCHED_CHILD A
+	WHERE new_age BETWEEN 5 AND 14 AND NOT EXISTS (SELECT 1 FROM sims_schattd_mdf_schema.ap_uid_present_otherstates B
+	WHERE A.gsws_childuid_new =B.uuid)
+
+
+
+select count(1) from APDL_MODELS_CURATED.identify_child_not_persent_schools_age_5_16years --648525
+
+*/
+
+spark.sql("""
+CREATE EXTERNAL TABLE apdl_models_curated.identify_child_not_persent_schools_age_5_16years_9lkhas_iceberg
+(
+row_id  bigint,
+district_name  string,
+mandal_name  string,
+secretariat_code  string,
+secretariat_name  string,
+child_name  string,
+childuid  string,
+legal_dob  string,
+gender  string,
+motheruid  string,
+mother_name  string,
+father_name  string,
+fatheruid  string,
+legal_app_ref_no  string,
+date_of_issue  string,
+age  string,
+source_type  string,
+load_date  timestamp,
+remarks  string,
+address string,
+phone string,
+household_id string,
+longitude string,
+latitude string
+)
+using iceberg
+LOCATION  'hdfs://datalakedev/user/CURATED/apdl_models_curated/master_data/identify_child_not_persent_schools_age_5_16years_9lkhas_iceberg' """)
+
+spark.sql("""
+insert into apdl_models_curated.identify_child_not_persent_schools_age_5_16years_9lkhas_iceberg
+select *,null,null,null,null,null from apdl_models_curated.identify_child_not_persent_schools_age_5_16years """)
+
+spark.sql("""
+select count(1) from apdl_models_curated.identify_child_not_persent_schools_age_5_16years_9lkhas_iceberg """).show()
+
++--------+
+|count(1)|
++--------+
+|  947198|
++--------+
+
+
+spark.sql("""
+  MERGE INTO apdl_models_curated.identify_child_not_persent_schools_age_5_16years_9lkhas_iceberg target
+  USING (
+  SELECT a.identifier_value,address,phone
+  FROM ap_citizen360.dim_citizen_identifier A 
+  JOIN ap_citizen360.dim_person B ON a. person_id=b.person_id
+  ) AS source 
+   ON target.motheruid=source.identifier_value AND target.SOURCE_TYPE='CRS'
+   WHEN MATCHED THEN 
+   UPDATE SET target.address=source.address,target.phone=source.phone
+   """)
+   
+   
+spark.sql("""
+  MERGE INTO apdl_models_curated.identify_child_not_persent_schools_age_5_16years_9lkhas_iceberg target
+  USING (
+  SELECT a.identifier_value,father_name,father_person_id,mother_name,
+  mother_person_id ,address,phone
+  FROM ap_citizen360.dim_citizen_identifier A 
+  JOIN ap_citizen360.dim_person B ON a. person_id=b.person_id
+  ) AS source 
+   ON target.childuid=source.identifier_value AND target.SOURCE_TYPE in ('Rice_card','SGSW')
+   WHEN MATCHED THEN 
+   UPDATE SET --target.motheruid =source.mother_person_id,
+   target.mother_name=source.mother_name, 
+   --target.fatheruid=father_person_id
+   ,target.father_name=source.father_name ,target.address=source.address,target.phone=source.phone
+   """)
+   
+   
+-- longitude, latitude
+ 
+spark.sql("""  
+ MERGE INTO apdl_models_curated.identify_child_not_persent_schools_age_5_16years_9lkhas_iceberg target
+  USING (
+    SELECT  h.household_id,h.longitude,h.latitude,identifier_value,person_name
+  FROM ap_citizen360.dim_citizen_identifier A 
+  JOIN ap_citizen360.dim_person B ON a. person_id=b.person_id
+  join ap_citizen360.dim_household h on b.household_id=h.household_id
+  where a.identifier_type='Aadhaar'--and  identifier_value='283662619387'
+  ) AS source 
+   ON target.childuid=source.identifier_value-- AND target.SOURCE_TYPE in ('Rice_card','SGSW')
+   WHEN MATCHED THEN 
+   UPDATE SET target.household_id =source.household_id,
+   target.longitude=source.longitude, 
+   target.latitude=source.latitude
+    """)

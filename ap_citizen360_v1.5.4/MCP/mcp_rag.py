@@ -675,7 +675,8 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
         for r in schema_items:
             # embedding_text is a compact summary (~100-150 tokens vs ~400 for raw_ddl)
             content = r.get("embedding_text") or r.get("raw_ddl", "")
-            sections.append(f"[DDL: {r['database_name']}.{r['table_name']} | score={r['score']:.3f}]\n{content}")
+            distinct_summary = _get_yaml_distinct_summary(r.get("table_name", ""))
+            sections.append(f"[DDL: {r['database_name']}.{r['table_name']} | score={r['score']:.3f}]\n{content}{distinct_summary}")
 
     return "\n\n".join(sections) if sections else str(results)
 
@@ -701,7 +702,8 @@ def retrive_mdf_schema_rag(query: str, top_k: int = 10, department: str | None =
     for r in results:
         content = r.get("embedding_text") or r.get("raw_ddl", "")
         dept_info = f" | Dept: {r.get('dept_name', '')}" if r.get('dept_name') else ""
-        sections.append(f"[DDL: {r['database_name']}.{r['table_name']}{dept_info} | score={r['score']:.3f}]\n{content}")
+        distinct_summary = _get_yaml_distinct_summary(r.get("table_name", ""))
+        sections.append(f"[DDL: {r['database_name']}.{r['table_name']}{dept_info} | score={r['score']:.3f}]\n{content}{distinct_summary}")
 
     return "\n\n".join(sections)
 
@@ -709,55 +711,204 @@ def retrive_mdf_schema_rag(query: str, top_k: int = 10, department: str | None =
 # =========================
 # RUN
 # =========================
+def _get_yaml_distinct_summary(table_name: str) -> str:
+    """Helper to extract distinct and sample values for a table from its YAML definition."""
+    yaml_dir = Path(__file__).parent.parent / "schema"
+    tbl = table_name.split(".")[-1].lower()
+    yaml_files = [f for f in yaml_dir.rglob("*.yaml") if f.stem.lower() == tbl]
+    if not yaml_files:
+        return ""
+    try:
+        with open(yaml_files[0], "r", encoding="utf-8") as f:
+            doc = yaml.safe_load(f)
+        if not doc or "columns" not in doc:
+            return ""
+        distinct_lines = []
+        for c in doc.get("columns", []):
+            dist = c.get("distinct") or c.get("sample_values")
+            if dist:
+                vals = [str(x) for x in dist[:10]]
+                distinct_lines.append(f"  - {c.get('name')}: [{', '.join(vals)}{'...' if len(dist) > 10 else ''}]")
+        if distinct_lines:
+            return "\nKnown Distinct / Sample Values:\n" + "\n".join(distinct_lines)
+    except Exception:
+        pass
+    return ""
+
+
+_hive_executor_instance = None
+
+
+def _get_hive_executor():
+    """Lazily initialize and return the HiveExecutor instance for live Impala queries."""
+    global _hive_executor_instance
+    if _hive_executor_instance is None:
+        try:
+            from hive_executor import HiveExecutor
+            config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hive_config.yaml")
+            _hive_executor_instance = HiveExecutor(config_path)
+            logger.info("HiveExecutor (Impala) connected for distinct value lookup.")
+        except Exception as exc:
+            logger.warning("Failed to initialize HiveExecutor for distinct value lookup: %s", exc)
+    return _hive_executor_instance
+
+
+def _query_sqlite_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
+    """Execute a distinct query against the local SQLite database."""
+    import sqlite3
+    clean_table = table.split(".")[-1]
+    db_path = os.getenv("SQLITE_DATABASE_PATH") or os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "database", "schema.db"
+    )
+    if not os.path.exists(db_path):
+        return []
+    try:
+        conn = sqlite3.connect(db_path)
+        cur = conn.cursor()
+        if pattern:
+            clean_pat = pattern.replace("'", "''").strip()
+            sql = (
+                f'SELECT DISTINCT "{column}" FROM "{clean_table}" '
+                f'WHERE "{column}" IS NOT NULL AND LOWER(CAST("{column}" AS TEXT)) LIKE LOWER(\'%{clean_pat}%\') '
+                f'LIMIT {limit};'
+            )
+        else:
+            sql = (
+                f'SELECT "{column}", COUNT(*) AS cnt FROM "{clean_table}" '
+                f'WHERE "{column}" IS NOT NULL GROUP BY "{column}" ORDER BY cnt DESC LIMIT {limit};'
+            )
+        cur.execute(sql)
+        rows = cur.fetchall()
+        conn.close()
+        return [str(r[0]) for r in rows if r[0] is not None]
+    except Exception as exc:
+        logger.warning("SQLite distinct query failed for %s.%s: %s", table, column, exc)
+        return []
+
+
+def _query_impala_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
+    """Execute a distinct query against Impala via HiveExecutor."""
+    executor = _get_hive_executor()
+    if not executor:
+        return []
+    if pattern:
+        clean_pat = pattern.replace("'", "''").strip()
+        sql = (
+            f"SELECT DISTINCT `{column}` FROM {table} "
+            f"WHERE `{column}` IS NOT NULL AND LOWER(CAST(`{column}` AS STRING)) LIKE LOWER('%{clean_pat}%') "
+            f"LIMIT {limit}"
+        )
+    else:
+        sql = (
+            f"SELECT `{column}`, COUNT(*) AS cnt FROM {table} "
+            f"WHERE `{column}` IS NOT NULL GROUP BY `{column}` ORDER BY cnt DESC LIMIT {limit}"
+        )
+    try:
+        res_json = executor.execute(sql)
+        data = json.loads(res_json)
+        if data.get("status") == "success":
+            rows = data.get("rows", [])
+            vals = []
+            for r in rows:
+                if isinstance(r, dict):
+                    v = r.get(column)
+                elif isinstance(r, (list, tuple)):
+                    v = r[0]
+                else:
+                    v = r
+                if v is not None:
+                    vals.append(str(v))
+            return vals
+    except Exception as exc:
+        logger.warning("Impala distinct query failed for %s.%s: %s", table, column, exc)
+    return []
+
+
+def _execute_live_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
+    """Execute a live distinct query against Impala or SQLite with identifier sanitization."""
+    # Sanitize table and column names to prevent SQL injection
+    if not re.match(r"^[a-zA-Z0-9_\.]+$", table):
+        logger.warning("Invalid table identifier: %s", table)
+        return []
+    if not re.match(r"^[a-zA-Z0-9_]+$", column):
+        logger.warning("Invalid column identifier: %s", column)
+        return []
+
+    hive_enabled = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
+    if hive_enabled:
+        return _query_impala_distinct(table, column, pattern, limit)
+    else:
+        return _query_sqlite_distinct(table, column, pattern, limit)
+
+
 @mcp.tool()
-def get_column_values(table: str, column: str) -> str:
+def get_column_values(table: str, column: str, pattern: str = "") -> str:
     """
-    Look up known distinct values for a specific table column (e.g. district names, 
-    academic years, school management types). 
-    Use this INSTEAD of running SELECT DISTINCT queries.
+    Look up valid distinct values and data format for a specific table column (e.g. district names, 
+    academic years, school management types, gender values, scheme types, date formats).
+    First checks schema metadata; if not found, queries the live Impala/database table directly.
+    
+    Args:
+        table: Table name (e.g. 'ap_citizen360.dim_student' or 'sims_schattd_mdf_schema.student_registry_ap')
+        column: Column name to inspect (e.g. 'district_name', 'gender_value', 'legal_dob')
+        pattern: Optional substring/keyword to filter matching values (e.g. 'anantapur', 'female', 'crs')
     """
     import yaml
     from pathlib import Path
     
     # Locate the YAML file for this table (scans Citizen, Community, and Pension)
     yaml_dir = Path(__file__).parent.parent / "schema"
-    # The table might be passed as ap_citizen360.dim_student, pensionap_mdf_schema.monthly_additions, or just monthly_additions
     table_name = table.split(".")[-1].lower()
     yaml_files = [f for f in yaml_dir.rglob("*.yaml") if f.stem.lower() == table_name]
     
-    if not yaml_files:
-        return f"Could not find schema definition for table '{table}'."
-        
-    try:
-        with open(yaml_files[0], "r", encoding="utf-8") as f:
-            doc = yaml.safe_load(f)
-            
-        if not doc or "columns" not in doc:
-            return f"No columns found in schema for table '{table}'."
-            
-        for col in doc["columns"]:
-            if col.get("name", "").lower() == column.lower():
-                val_desc = col.get("value_description", "")
-                distinct = col.get("distinct", [])
-                samples = col.get("sample_values", [])
-                
-                res = []
-                if val_desc:
-                    res.append(f"Known values: {val_desc}")
-                if distinct:
-                    res.append(f"Distinct values: {', '.join(str(d) for d in distinct)}")
-                if samples:
-                    res.append(f"Samples: {', '.join(str(s) for s in samples)}")
-                    
-                if res:
-                    return f"Values for {table}.{column}:\n" + "\n".join(res)
-                else:
-                    return f"No predefined distinct values found for {table}.{column}. You may need to run SELECT DISTINCT."
-                    
-        return f"Column '{column}' not found in table '{table}'."
-    except Exception as e:
-        logger.error(f"Error reading schema for {table}: {e}")
-        return f"Error reading values for {table}.{column}."
+    # 1. Try to find distinct values from YAML schema metadata first
+    distinct_vals = []
+    val_desc = ""
+    samples = []
+
+    if yaml_files:
+        try:
+            with open(yaml_files[0], "r", encoding="utf-8") as f:
+                doc = yaml.safe_load(f)
+            if doc and "columns" in doc:
+                for col in doc["columns"]:
+                    if col.get("name", "").lower() == column.lower():
+                        val_desc = col.get("value_description", "")
+                        distinct_vals = col.get("distinct", []) or []
+                        samples = col.get("sample_values", []) or []
+                        break
+        except Exception as e:
+            logger.warning(f"Error reading schema YAML for {table}: {e}")
+
+    # If pattern is provided and we found distinct values in YAML, filter them
+    if pattern and distinct_vals:
+        filtered = [v for v in distinct_vals if pattern.lower() in str(v).lower()]
+        if filtered:
+            distinct_vals = filtered
+
+    res = []
+    if val_desc:
+        res.append(f"Description: {val_desc}")
+    if distinct_vals:
+        res.append(f"Distinct values (from schema metadata): {', '.join(str(d) for d in distinct_vals)}")
+    if samples and not distinct_vals:
+        res.append(f"Sample values: {', '.join(str(s) for s in samples)}")
+
+    if res:
+        return f"Values for {table}.{column}:\n" + "\n".join(res)
+
+    # 2. Fallback: Query live database (Impala or SQLite)
+    logger.info("get_column_values: No YAML values for %s.%s, querying live database (pattern='%s')...", table, column, pattern)
+    live_vals = _execute_live_distinct(table, column, pattern=pattern, limit=25)
+    if live_vals:
+        pat_info = f" matching '{pattern}'" if pattern else ""
+        return (
+            f"Values for {table}.{column} (from live database{pat_info}):\n"
+            f"Distinct values: {', '.join(live_vals)}\n"
+            f"Sample format: '{live_vals[0]}'"
+        )
+
+    return f"No distinct values found in schema or database for {table}.{column}."
 
 
 @mcp.tool()

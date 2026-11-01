@@ -101,6 +101,8 @@ def after_tool_node(state: AgentState) -> Literal["verify_node", "summarization_
                     except Exception:
                         break  # Can't parse → fall back to verify_node below
             return "verify_node"
+        if "get_column_values" in tool_names:
+            return "llm_node"
         if "search_documents" in tool_names:
             return "synthesize_node"
 
@@ -155,8 +157,6 @@ async def build_graph():
             args = tc.get("args", {})
             if name == "execute_sql":
                 sql_preview = (args.get("sql") or args.get("query") or "").strip().replace("\n", " ")
-                if len(sql_preview) > 180:
-                    sql_preview = sql_preview[:177] + "..."
                 logger.info(f"⚙️  [TOOL INVOKE] execute_sql | Impala: {IMPALA_HOST}:{IMPALA_PORT} | SQL: {sql_preview}")
             elif name in ("retrive_schema_rag", "search_documents"):
                 query = args.get("query", "")
@@ -168,11 +168,11 @@ async def build_graph():
             elif name == "get_column_values":
                 tbl = args.get("table", "")
                 col = args.get("column", "")
-                logger.info(f"⚙️  [TOOL INVOKE] get_column_values | Table: {tbl} | Column: {col}")
+                pat = args.get("pattern", "")
+                pat_str = f" | Pattern: '{pat}'" if pat else ""
+                logger.info(f"⚙️  [TOOL INVOKE] get_column_values | Table: {tbl} | Column: {col}{pat_str}")
             else:
                 args_str = json.dumps(args, default=str)
-                if len(args_str) > 150:
-                    args_str = args_str[:147] + "..."
                 logger.info(f"⚙️  [TOOL INVOKE] {name} | Args: {args_str}")
 
         result = await _base_tool_node.ainvoke(state)
@@ -287,7 +287,7 @@ async def build_graph():
     builder.add_edge("summarization_node", END)
 
     graph = builder.compile()
-    print("Agent graph compiled successfully.")
+    logger.info("Agent graph compiled successfully.")
     return graph
 
 
@@ -310,17 +310,14 @@ async def main():
         }
     )
 
-    print("\n" + "=" * 60)
-    print("CONVERSATION TRACE")
-    print("=" * 60)
+    logger.info("\n" + "=" * 60 + "\nCONVERSATION TRACE\n" + "=" * 60)
     for message in result["messages"]:
-        message.pretty_print()
-    print(f"\nLLM calls made:    {result['llm_calls']}")
-    print(f"Verify loops run:  {result['verify_calls']}")
-    print(f"Verified:          {result['verified']}")
-    print(f"Intent:            {result.get('intent', 'N/A')}")
-    print(f"Department scope:  {result.get('department_scope', 'N/A')}")
-    print(f"Entities:          {result.get('entities', 'N/A')}")
+        logger.info("[TRACE] %s: %s", type(message).__name__, getattr(message, "content", str(message)))
+    logger.info(
+        "LLM calls made: %d | Verify loops: %d | Verified: %s | Intent: %s | Dept scope: %s | Entities: %s",
+        result['llm_calls'], result['verify_calls'], result['verified'],
+        result.get('intent', 'N/A'), result.get('department_scope', 'N/A'), result.get('entities', 'N/A')
+    )
 
     await cleanup_tools()
 

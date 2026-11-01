@@ -14,6 +14,9 @@ Tools loaded from mcp_rag.py:
   get_current_date     — current date / academic year / financial year
 """
 
+import asyncio
+import io
+import logging
 import os
 import sys
 from pathlib import Path
@@ -27,6 +30,20 @@ except (ImportError, Exception):
 
 BASE_DIR = str(Path(__file__).resolve().parents[2])
 load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+logger = logging.getLogger("app")
+_mcp_logger = logging.getLogger("app.mcp")
+
+
+async def _pipe_mcp_stderr(stream: asyncio.StreamReader, prefix: str) -> None:
+    """Read lines from an MCP subprocess stderr and re-emit them via the parent logging system."""
+    try:
+        async for raw_line in stream:
+            line = raw_line.decode("utf-8", errors="replace").rstrip()
+            if line:
+                _mcp_logger.info("[%s] %s", prefix, line)
+    except Exception:
+        pass
 
 RAG_SERVER_PATH  = os.path.join(BASE_DIR, "MCP", "mcp_rag.py")
 RAG_CONFIG_PATH  = os.path.join(BASE_DIR, "MCP", "mcp_rag.yaml")
@@ -75,9 +92,38 @@ all_tools: list = []
 _rag_session_ctx  = None
 _tool_session_ctx = None
 
+class _LoggerWriter:
+    """File-like writer that forwards MCP subprocess stderr lines to the logging system."""
+    def __init__(self, log: logging.Logger) -> None:
+        self._log = log
+        self._buf = ""
+
+    def write(self, msg: str) -> int:
+        self._buf += msg
+        while "\n" in self._buf:
+            line, self._buf = self._buf.split("\n", 1)
+            line = line.rstrip()
+            if line:
+                self._log.info("%s", line)
+        return len(msg)
+
+    def flush(self) -> None:
+        if self._buf.strip():
+            self._log.info("%s", self._buf.strip())
+            self._buf = ""
+
+    def fileno(self):  # noqa: ANN201
+        raise io.UnsupportedOperation("fileno")
+
+
 async def init_tools() -> None:
     global rag_tool, doc_tool, execution_tools, doc_search_tools, all_tools
     global _rag_session_ctx, _tool_session_ctx
+
+    # Redirect sys.stderr → _LoggerWriter so MCP subprocess stderr lines
+    # are captured by the parent logging system (written to file + console).
+    _mcp_writer = _LoggerWriter(_mcp_logger)
+    sys.stderr = _mcp_writer  # type: ignore[assignment]
 
     _rag_client  = MultiServerMCPClient(RAG_SERVER_CONFIG)
     _tool_client = MultiServerMCPClient(TOOL_SERVER_CONFIG)
@@ -134,13 +180,13 @@ async def init_tools() -> None:
     all_tools.clear()
     all_tools.extend(execution_tools + doc_search_tools)
 
-    print("RAG tool loaded   :", rag_tool.name)
-    print("Doc tool loaded   :", doc_tool.name)
+    logger.info("RAG tool loaded   : %s", rag_tool.name)
+    logger.info("Doc tool loaded   : %s", doc_tool.name)
     if fewshot_tool:
-        print("Fewshot tool loaded :", fewshot_tool.name)
+        logger.info("Fewshot tool loaded : %s", fewshot_tool.name)
     if date_tool:
-        print("Date tool loaded    :", date_tool.name)
-    print("LLM tools loaded  :", [t.name for t in all_tools])
+        logger.info("Date tool loaded    : %s", date_tool.name)
+    logger.info("LLM tools loaded  : %s", [t.name for t in all_tools])
 
 
 async def cleanup_tools() -> None:

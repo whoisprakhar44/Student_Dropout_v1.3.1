@@ -26,10 +26,12 @@ Features:
 """
 
 import os
+import re
 import sys
 import time
 import json
 import logging
+import urllib.parse
 from logging.handlers import RotatingFileHandler
 from datetime import datetime
 from pathlib import Path
@@ -66,6 +68,51 @@ LEVEL_COLORS = {
     logging.ERROR: ANSI_RED,            # Bright Red
     logging.CRITICAL: ANSI_BOLD_RED_BG, # Bold White on Red Background
 }
+
+
+# ── Sensitive Data Redaction ────────────────────────────────────────────────────
+
+# Query-parameter keys whose values must never appear in logs.
+_SENSITIVE_PARAMS: frozenset = frozenset(
+    {"jwt", "token", "authtoken", "auth_token", "access_token", "refresh_token"}
+)
+
+_BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9\-_\.]+", re.IGNORECASE)
+_JWT_RE = re.compile(
+    r"eyJ[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]*"
+)
+
+
+def _scrub_url(url: str) -> str:
+    """Replace token/JWT values in URL query strings with [REDACTED]."""
+    if "?" not in url:
+        return url
+    path, _, qs = url.partition("?")
+    try:
+        parts = urllib.parse.parse_qs(qs, keep_blank_values=True)
+        scrubbed = {
+            k: (["[REDACTED]"] if k.lower() in _SENSITIVE_PARAMS else v)
+            for k, v in parts.items()
+        }
+        new_qs = urllib.parse.urlencode(scrubbed, doseq=True)
+        return f"{path}?{new_qs}" if new_qs else path
+    except Exception:
+        return path
+
+
+class SensitiveDataFilter(logging.Filter):
+    """Redact Bearer tokens and raw JWT strings from any log record."""
+
+    def filter(self, record: logging.LogRecord) -> bool:  # noqa: A003
+        try:
+            msg = record.getMessage()
+            msg = _BEARER_RE.sub(r"\1[REDACTED]", msg)
+            msg = _JWT_RE.sub("[REDACTED-JWT]", msg)
+            record.msg = msg
+            record.args = ()  # args already interpolated into msg above
+        except Exception:
+            pass
+        return True
 
 
 # ── User & Client IP Context (Correlates logs per user & request) ─────────────
@@ -508,6 +555,16 @@ def setup_production_logging(
     except Exception:
         pass
 
+    # 4b. Attach sensitive-data redaction filter to all handlers
+    _sensitive_filter = SensitiveDataFilter()
+    console_handler.addFilter(_sensitive_filter)
+    time_file_handler.addFilter(_sensitive_filter)
+    try:
+        from log_streamer import log_manager as _lm
+        _lm.addFilter(_sensitive_filter)
+    except Exception:
+        pass
+
     # 5. Install outbound HTTP request logger for requests calls (Ollama, vLLM, APIs)
     install_outbound_network_logger()
 
@@ -701,7 +758,7 @@ class NetworkRoutingMiddleware:
         method = scope.get("method", "GET")
         query_bytes = scope.get("query_string", b"")
         query_str = f"?{query_bytes.decode('latin-1')}" if query_bytes else ""
-        full_path = f"{path}{query_str}"
+        full_path = _scrub_url(f"{path}{query_str}")
         http_version = scope.get("http_version", "1.1")
 
         # Time-based Request Correlation ID (e.g. req_20260928_213500_0001)
@@ -795,7 +852,7 @@ class NetworkRoutingMiddleware:
         set_current_client_ip(client_ip)
         query_bytes = scope.get("query_string", b"")
         query_str = f"?{query_bytes.decode('latin-1')}" if query_bytes else ""
-        full_path = f"{path}{query_str}"
+        full_path = _scrub_url(f"{path}{query_str}")
         request_id = headers.get("x-request-id") or generate_time_based_id("ws")
 
         self.logger.info(

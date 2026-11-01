@@ -226,7 +226,7 @@ def _init_excel_log() -> None:
         for cell in ws[1]:
             cell.font = Font(bold=True)
         wb.save(EXCEL_LOG_PATH)
-        print(f"Excel query log initialized at {EXCEL_LOG_PATH}")
+        logger.info("Excel query log initialized at %s", EXCEL_LOG_PATH)
 
 
 def _append_excel_log(
@@ -270,7 +270,7 @@ def _append_excel_log(
             ws.append(row)
             wb.save(EXCEL_LOG_PATH)
         except Exception as exc:
-            print(f"[excel_log] Failed to write row: {exc}")
+            logger.warning("[excel_log] Failed to write row: %s", exc)
 
 
 # Mapping of active request IDs to their running asyncio Tasks
@@ -355,7 +355,7 @@ def init_database() -> None:
 
     if should_create:
         create_database(DB_PATH, replace=True)
-        print(f"Curated database initialized at {DB_PATH}")
+        logger.info("Curated database initialized at %s", DB_PATH)
 
 
 
@@ -744,12 +744,12 @@ async def lifespan(app: FastAPI):
     app.state.graph = None
     app.state.graph_lock = asyncio.Lock()
     if not vllm_status.get("model_available"):
-        print("WARNING: vLLM chat model not available:", vllm_status)
+        logger.warning("vLLM chat model not available: %s", vllm_status)
     else:
-        print("vLLM ready:", vllm_status.get("model"))
+        logger.info("vLLM ready: %s", vllm_status.get("model"))
         try:
             app.state.graph = await build_graph()
-            print("LangGraph agent built successfully during startup.")
+            logger.info("LangGraph agent built successfully during startup.")
         except Exception as e:
             app.state.graph = None
     # Start Valkey parallel consumer workers
@@ -760,7 +760,7 @@ async def lifespan(app: FastAPI):
         from database.valkey_cache import ValkeyCacheManager
         ValkeyCacheManager().ensure_suggestions_cached()
     except Exception as e:
-        print(f"Notice: Valkey suggestions seeding deferred: {e}")
+        logger.info("Notice: Valkey suggestions seeding deferred: %s", e)
 
     yield
 

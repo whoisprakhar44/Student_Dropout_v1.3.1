@@ -57,7 +57,7 @@ if _BACKEND == "vllm":
 
     _REASONING = os.getenv("VLLM_REASONING", "false").strip().lower() in ("true", "1", "yes")
 
-    print(f"vLLM model: {_CHAT_MODEL}  |  base_url: {_VLLM_BASE_URL}  |  context_window: {_NUM_CTX}  |  thinking={'on' if _REASONING else 'off'}")
+    logger.info("vLLM model: %s  |  base_url: %s  |  context_window: %s  |  thinking=%s", _CHAT_MODEL, _VLLM_BASE_URL, _NUM_CTX, 'on' if _REASONING else 'off')
 
     _base_extra_body = {
         "truncate_prompt_tokens": _NUM_CTX,
@@ -107,7 +107,7 @@ else:
     _REASONING = os.getenv("OLLAMA_REASONING", "false").strip().lower() in ("true", "1", "yes")
     _NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
     _MAX_TOKENS = int(os.getenv("OLLAMA_NUM_PREDICT", "1024"))
-    print(f"ChatOllama model: {_CHAT_MODEL}  |  thinking={'on' if _REASONING else 'off'}")
+    logger.info("ChatOllama model: %s  |  thinking=%s", _CHAT_MODEL, 'on' if _REASONING else 'off')
 
     _base_model = ChatOllama(
         model=_CHAT_MODEL,
@@ -147,10 +147,10 @@ Available tools:
 - retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
 - execute_sql: execute read-only Hive SQL SELECT queries against the database.
 - search_documents: search policy documents, circulars, and guidelines (PDF/DOCX/TXT) for rules, procedures, or explanations.
-- get_column_values: look up known distinct values for a specific table column (e.g. district names, academic years, school management types). Use this INSTEAD of running SELECT DISTINCT queries.
+- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, academic years, genders, statuses, date formats). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument to filter values.
 
 STRICT RULES — follow every rule without exception:
-1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — you MUST call execute_sql.
+1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — the final data answer MUST be produced by executing SQL using execute_sql.
 2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
 3. If execute_sql fails with a table-not-found or column-not-found error, do NOT retry the same SQL. Call retrive_schema_rag again with a targeted query to find the correct table/column names, then rewrite the SQL.
 4. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
@@ -158,7 +158,7 @@ STRICT RULES — follow every rule without exception:
 6. After execute_sql returns rows, summarize the result in plain language.
 7. The database is Hive/Impala - use Hive/Spark-compatible SQL only. Always prefix citizen tables with `ap_citizen360.` (e.g. `ap_citizen360.dim_person`) and electricity/community infrastructure tables with `ap_community360.` (e.g. `ap_community360.dim_facility_electricity_epdcl`).
 8. NEVER guess, invent, or assume any table names, column names, or join relations. If you lack the DDL context or column definitions for a table, you MUST call retrive_schema_rag to retrieve it. Do not attempt to guess or invent columns/tables under any circumstances.
-9. BEFORE using any filter value in a WHERE clause (like district name, status, or academic year), you MUST verify the exact spelling by calling get_column_values. Do NOT blindly trust the user's spelling and do NOT invent your own. Always use the closest matching valid value returned by the tool.
+9. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
 10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 11. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
 12. SAFE LIMIT RULE: For any query returning individual person, student, or record rows (queries without aggregate GROUP BY / COUNT / SUM / AVG), you MUST include `LIMIT 100` at the end unless the user explicitly requested a specific number. NEVER execute an unbounded SELECT on table rows across millions of citizens.
@@ -170,16 +170,16 @@ Available tools:
 - retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
 - execute_sql: execute read-only SQLite SELECT queries against the sample database.
 - search_documents: search policy documents, circulars, and guidelines (PDF/DOCX/TXT) for rules, procedures, or explanations.
-- get_column_values: look up known distinct values for a specific table column (e.g. district names, academic years, school management types). Use this INSTEAD of running SELECT DISTINCT queries.
+- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, academic years, genders, statuses, date formats). First checks schema metadata; if not present, queries the live database table directly. Supports optional 'pattern' argument to filter values.
 
 STRICT RULES — follow every rule without exception:
-1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — you MUST call execute_sql.
+1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — the final data answer MUST be produced by executing SQL using execute_sql.
 2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag. NEVER guess, invent, or assume any table names, column names, or join relations. If you lack the DDL context or column definitions for a table, you MUST call retrive_schema_rag to retrieve it. Do not attempt to guess or invent columns/tables under any circumstances.
 3. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 4. NEVER answer without calling execute_sql for data questions.
 5. After execute_sql returns rows, summarize the result in plain language.
 6. The database is SQLite - use SQLite-compatible SQL only. All tables are in the main schema with no prefix (e.g. write `dim_person` instead of `ap_citizen360.dim_person`, or `dim_facility_electricity_epdcl` instead of `ap_community360.dim_facility_electricity_epdcl`).
-7. BEFORE using any filter value in a WHERE clause (like district name, status, or academic year), you MUST verify the exact spelling by calling get_column_values. Do NOT blindly trust the user's spelling and do NOT invent your own. Always use the closest matching valid value returned by the tool.
+7. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
 8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
 10. SAFE LIMIT RULE: For any query returning individual person, student, or record rows (queries without aggregate GROUP BY / COUNT / SUM / AVG), you MUST include `LIMIT 100` at the end unless the user explicitly requested a specific number. NEVER execute an unbounded SELECT on table rows across millions of citizens.
@@ -208,13 +208,13 @@ def _get_system_prompt(department: str | None = None) -> str:
 Available tools:
 - retrive_schema_rag: retrieve curated pension table DDL, schema, columns, and rules when you need schema context.
 - execute_sql: execute read-only SELECT queries against the pension database.
-- get_column_values: look up known distinct values for a specific table column (e.g. district names, mandal names, pension scheme types). Use this INSTEAD of running SELECT DISTINCT queries.
+- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, mandal names, pension scheme types). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
 
 STRICT RULES — follow every rule without exception:
-1. For ANY question about pension counts, totals, lists, additions, deletions, disbursements, or averages — you MUST call execute_sql.
+1. For ANY question about pension counts, totals, lists, additions, deletions, disbursements, or averages — the final data answer MUST be produced by executing SQL using execute_sql.
 2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
 3. {dialect_hint}
-4. BEFORE using any filter value in a WHERE clause (like district name, mandal name, or scheme type), verify the spelling by calling get_column_values.
+4. BEFORE using any filter value in a WHERE clause (like district name, mandal name, or scheme type), if you are unsure of the exact format, casing, or valid values, you MUST call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Do NOT guess column values, casing, or formats.
 5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 6. NEVER answer without calling execute_sql for data questions.
 7. After execute_sql returns rows, summarize the result in plain language.
@@ -239,13 +239,13 @@ STRICT RULES — follow every rule without exception:
 Available tools:
 - retrive_schema_rag: retrieve school education table DDL, schema, columns, and rules when you need schema context.
 - execute_sql: execute read-only SELECT queries against the school education database.
-- get_column_values: look up known distinct values for a specific table column (e.g. academic streams, districts, management types). Use this INSTEAD of running SELECT DISTINCT queries.
+- get_column_values: look up valid distinct values and data format for a specific table column (e.g. academic streams, districts, management types). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
 
 STRICT RULES — follow every rule without exception:
-1. For ANY question about student counts, registry details, dropout indicators, out of school children, attendance, or other states UID tracking — you MUST call execute_sql.
+1. For ANY question about student counts, registry details, dropout indicators, out of school children, attendance, or other states UID tracking — the final data answer MUST be produced by executing SQL using execute_sql.
 2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
 3. {dialect_hint}
-4. BEFORE using any filter value in a WHERE clause, verify the spelling by calling get_column_values.
+4. BEFORE using any filter value in a WHERE clause (such as district name, stream, management, or date format), if you are unsure of the exact format, casing, or valid values, you MUST call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Do NOT guess column values, casing, or formats.
 5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 6. NEVER answer without calling execute_sql for data questions.
 7. After execute_sql returns rows, summarize the result in plain language.
@@ -755,8 +755,6 @@ def llm_node(state: AgentState) -> dict:
         for tc in tool_calls:
             if tc.get("name") == "execute_sql":
                 sql = (tc.get("args", {}).get("sql") or tc.get("args", {}).get("query") or "").strip().replace("\n", " ")
-                if len(sql) > 180:
-                    sql = sql[:177] + "..."
                 logger.info("📝 [GENERATED SQL] %s", sql)
     else:
         logger.info(
@@ -1165,7 +1163,7 @@ def verify_node(state: AgentState) -> dict:
         )
         verify_duration_ms = (time.perf_counter() - t0) * 1000
         logger.warning(
-            f"⚖️  [VERIFY RETRY] SQL error ({error_msg[:100]}) | duration={verify_duration_ms:.2f}ms | Forcing targeted RAG re-retrieval"
+            f"⚖️  [VERIFY RETRY] SQL error ({error_msg}) | duration={verify_duration_ms:.2f}ms | Forcing targeted RAG re-retrieval"
         )
         return {
             "messages": [forced_rag_msg],
@@ -1646,8 +1644,6 @@ def eval_fast_path_node(state: AgentState) -> dict:
         sql = payload["sql"]
         tool_call_id = f"call_{uuid.uuid4().hex}"
         sql_preview = sql.strip().replace("\n", " ")
-        if len(sql_preview) > 150:
-            sql_preview = sql_preview[:147] + "..."
         logger.info("⚡ [FAST PATH HIT] Exact match found! Bypassing LLM generation. SQL: %s", sql_preview)
         
         forced_execute_msg = AIMessage(
