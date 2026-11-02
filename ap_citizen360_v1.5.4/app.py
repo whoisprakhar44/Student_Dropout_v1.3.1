@@ -731,6 +731,8 @@ async def lifespan(app: FastAPI):
     init_database()
     init_history_database()
     init_rbac_database(ensure_admin=True)
+    from auth_check import validate_startup_keys
+    validate_startup_keys(exit_on_failure=True)
     _init_excel_log()
     global guardrail_manager
     try:

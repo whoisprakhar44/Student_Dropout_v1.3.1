@@ -1,24 +1,85 @@
 import os
+import sys
 import json
 import base64
 import time
 import logging
+from pathlib import Path
 from functools import wraps
 from typing import Optional, List, Dict, Tuple, Any
 
 import jwt
+from jwt.algorithms import RSAAlgorithm
 from fastapi import HTTPException, Request
 
 logger = logging.getLogger("auth_check")
 if not logger.handlers:
     logging.basicConfig(level=logging.INFO)
 
+# Register R256 / RSA256 aliases in PyJWT so tokens with alg 'R256', 'r256', 'RSA256' are supported natively
+for _alg_alias, _sha_type in [
+    ("R256", RSAAlgorithm.SHA256),
+    ("r256", RSAAlgorithm.SHA256),
+    ("RSA256", RSAAlgorithm.SHA256),
+    ("R384", RSAAlgorithm.SHA384),
+    ("R512", RSAAlgorithm.SHA512),
+]:
+    try:
+        jwt.register_algorithm(_alg_alias, RSAAlgorithm(_sha_type))
+    except (ValueError, Exception):
+        pass
 
-def get_issuer_secrets_config() -> Tuple[List[str], Dict[str, Optional[str]]]:
+APP_DIR = Path(__file__).resolve().parent
+KEYS_DIR = Path(os.getenv("KEYS_DIR", str(APP_DIR / ".keys")))
+KEYS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def resolve_key_file_path(key_filename_or_path: str) -> Path:
+    """Resolve key file path relative to .keys directory or as absolute path."""
+    trimmed = (key_filename_or_path or "").strip()
+    p = Path(trimmed)
+    if p.is_absolute():
+        return p
+    clean_name = os.path.basename(trimmed)
+    return KEYS_DIR / clean_name
+
+
+def load_pem_key(key_source: Any) -> Any:
+    """
+    Load and parse a PEM public key or X.509 certificate.
+    Supports file Path, string filename/path, or raw PEM string/bytes.
+    Returns a cryptography public key object compatible with PyJWT.
+    """
+    if isinstance(key_source, Path) or (isinstance(key_source, str) and (key_source.strip().lower().endswith(".pem") or os.path.sep in key_source)):
+        path = key_source if isinstance(key_source, Path) else resolve_key_file_path(key_source)
+        if not path.exists():
+            raise FileNotFoundError(f"Key file not found: {path}")
+        pem_bytes = path.read_bytes()
+    elif isinstance(key_source, str):
+        pem_bytes = key_source.strip().encode("utf-8")
+    elif isinstance(key_source, bytes):
+        pem_bytes = key_source
+    else:
+        return key_source
+
+    if b"CERTIFICATE" in pem_bytes:
+        from cryptography import x509
+        cert_obj = x509.load_pem_x509_certificate(pem_bytes)
+        return cert_obj.public_key()
+
+    from cryptography.hazmat.primitives import serialization
+    return serialization.load_pem_public_key(pem_bytes)
+
+
+def get_issuer_secrets_config() -> Tuple[List[str], Dict[str, Optional[Any]]]:
     """
     Parse ALLOWED_ISSUERS and CLIENT_SECRETS from environment.
-    Issuer and secret are matched by the index on split and trim.
-    If secret is empty, None is assigned (signature verification will be skipped for that issuer).
+    Issuer and secret are matched by the respective index on split and trim.
+    If the respective secret ends with '.pem':
+      - Checks for the key file in .keys/<filename>.pem
+      - If found and readable, loads the PEM public key / certificate
+      - If missing, sets None (handled according to ALLOW_SKIP_MISSING_KEYS)
+    If secret is empty, None is assigned (signature verification skipped for that issuer).
     """
     raw_issuers = os.getenv("ALLOWED_ISSUERS", "")
     raw_secrets = os.getenv("CLIENT_SECRETS", "")
@@ -26,12 +87,112 @@ def get_issuer_secrets_config() -> Tuple[List[str], Dict[str, Optional[str]]]:
     issuers = [x.strip() for x in raw_issuers.split(",") if x.strip()]
     secrets = [x.strip() for x in raw_secrets.split(",")] if raw_secrets else []
 
-    issuer_secret_map: Dict[str, Optional[str]] = {}
+    issuer_secret_map: Dict[str, Optional[Any]] = {}
     for idx, iss in enumerate(issuers):
         sec = secrets[idx] if idx < len(secrets) else ""
-        issuer_secret_map[iss] = sec if sec else None
+        sec_trimmed = sec.strip() if sec else ""
+        if not sec_trimmed:
+            issuer_secret_map[iss] = None
+        elif sec_trimmed.lower().endswith(".pem"):
+            key_path = resolve_key_file_path(sec_trimmed)
+            if key_path.exists() and key_path.is_file():
+                try:
+                    loaded_key = load_pem_key(key_path)
+                    issuer_secret_map[iss] = loaded_key
+                    logger.debug(f"[AUTH] Successfully loaded PEM key for issuer '{iss}' from {key_path}")
+                except Exception as ex:
+                    logger.error(f"[AUTH] Failed to parse PEM key file '{key_path}' for issuer '{iss}': {ex}")
+                    issuer_secret_map[iss] = None
+            else:
+                issuer_secret_map[iss] = None
+        else:
+            issuer_secret_map[iss] = sec_trimmed
 
     return issuers, issuer_secret_map
+
+
+def validate_startup_keys(exit_on_failure: bool = True) -> bool:
+    """
+    Check if all configured .pem key files referenced in CLIENT_SECRETS exist in .keys/<>.pem.
+    - If any key file is missing:
+      - If skip is allowed (ALLOW_SKIP_MISSING_KEYS=true): logs a warning in application startup logs.
+      - Else: strictly prints the missing files, keys and stops running the server (exit_on_failure).
+    """
+    raw_issuers = os.getenv("ALLOWED_ISSUERS", "")
+    raw_secrets = os.getenv("CLIENT_SECRETS", "")
+    allow_skip = os.getenv("ALLOW_SKIP_MISSING_KEYS", os.getenv("ALLOW_SKIP_KEYS", "false")).lower() in ("true", "1", "yes")
+
+    issuers = [x.strip() for x in raw_issuers.split(",") if x.strip()]
+    secrets = [x.strip() for x in raw_secrets.split(",")] if raw_secrets else []
+
+    missing_keys: List[Dict[str, str]] = []
+    loaded_keys: List[Dict[str, str]] = []
+
+    for idx, iss in enumerate(issuers):
+        sec = secrets[idx].strip() if idx < len(secrets) else ""
+        if sec.lower().endswith(".pem"):
+            key_path = resolve_key_file_path(sec)
+            clean_name = os.path.basename(sec)
+            if not key_path.exists() or not key_path.is_file():
+                missing_keys.append({
+                    "issuer": iss,
+                    "filename": clean_name,
+                    "expected_path": str(key_path),
+                })
+            else:
+                try:
+                    _ = load_pem_key(key_path)
+                    loaded_keys.append({
+                        "issuer": iss,
+                        "filename": clean_name,
+                        "path": str(key_path),
+                    })
+                except Exception as ex:
+                    missing_keys.append({
+                        "issuer": iss,
+                        "filename": clean_name,
+                        "expected_path": str(key_path),
+                        "error": str(ex),
+                    })
+
+    if loaded_keys:
+        for k in loaded_keys:
+            logger.info(f"[AUTH] Key file verified: .keys/{k['filename']} for issuer '{k['issuer']}'")
+
+    if missing_keys:
+        if allow_skip:
+            logger.warning("=" * 70)
+            logger.warning("[AUTH] [!] STARTUP WARNING: MISSING KEY/PEM FILES (SKIP ALLOWED)")
+            logger.warning("=" * 70)
+            for m in missing_keys:
+                err_msg = f" (Error: {m['error']})" if "error" in m else ""
+                logger.warning(
+                    f"  * Issuer: '{m['issuer']}' -> Missing key file: .keys/{m['filename']}{err_msg}\n"
+                    f"    Path: {m['expected_path']}\n"
+                    f"    Signature verification for issuer '{m['issuer']}' will be skipped (ALLOW_SKIP_MISSING_KEYS=true)."
+                )
+            logger.warning("=" * 70)
+            return True
+        else:
+            print("\n" + "=" * 70, file=sys.stderr)
+            print("[CRITICAL ERROR] REQUIRED AUTHENTICATION KEY/PEM FILES ARE MISSING!", file=sys.stderr)
+            print("=" * 70, file=sys.stderr)
+            print("The following .pem key files specified in CLIENT_SECRETS are missing or unreadable:", file=sys.stderr)
+            for m in missing_keys:
+                err_msg = f" [Error: {m['error']}]" if "error" in m else ""
+                print(f"  * Issuer:         '{m['issuer']}'", file=sys.stderr)
+                print(f"    Missing File:   .keys/{m['filename']}{err_msg}", file=sys.stderr)
+                print(f"    Expected Path:  {m['expected_path']}", file=sys.stderr)
+            print("\nApplication startup halted. Cannot run securely without required signing keys.", file=sys.stderr)
+            print("To fix:", file=sys.stderr)
+            print("  1. Place the required .pem file(s) into the '.keys/' directory.", file=sys.stderr)
+            print("  2. Or set ALLOW_SKIP_MISSING_KEYS=true in .env to permit startup in dev/test mode.", file=sys.stderr)
+            print("=" * 70 + "\n", file=sys.stderr)
+            if exit_on_failure:
+                sys.exit(1)
+            return False
+
+    return True
 
 
 # Module-level cached sets/maps (re-evaluated dynamically if env changes)
@@ -76,13 +237,12 @@ def decode_jwt_without_verification(token: str) -> dict:
         )
 
 
-def verify_jwt_signature(token: str, secret: str) -> dict:
+def verify_jwt_signature(token: str, secret_or_key: Any) -> dict:
     """
-    Verify JWT cryptographic signature with the provided secret key.
+    Verify JWT cryptographic signature with the provided secret key or PEM public key.
     The algorithm is extracted strictly from the token header ('alg').
     If 'alg' is missing, empty, or set to 'none', an error is raised and the request is rejected immediately.
-    No brute-forcing across multiple algorithms is performed.
-    Note: Expiry is checked separately in check_token_expiration to support ALLOW_EXPIRED_TOKENS.
+    If secret_or_key is a .pem filename or path, loads the PEM key automatically.
     """
     try:
         header = jwt.get_unverified_header(token)
@@ -118,11 +278,26 @@ def verify_jwt_signature(token: str, secret: str) -> dict:
 
     logger.info(f"[AUTH] Extracted algorithm from token header: '{alg}' (verifying signature with this specific algorithm)")
 
+    key_to_use = secret_or_key
+    if isinstance(secret_or_key, str) and secret_or_key.strip().lower().endswith(".pem"):
+        key_path = resolve_key_file_path(secret_or_key)
+        key_to_use = load_pem_key(key_path)
+
+    # Support R256 / r256 / RSA256 aliases interchangeably with RS256
+    allowed_algs = [alg]
+    alg_upper = alg.upper()
+    if alg_upper in ("RS256", "R256", "RSA256"):
+        allowed_algs = list(set([alg, "RS256", "R256", "r256", "RSA256"]))
+    elif alg_upper in ("RS384", "R384"):
+        allowed_algs = list(set([alg, "RS384", "R384"]))
+    elif alg_upper in ("RS512", "R512"):
+        allowed_algs = list(set([alg, "RS512", "R512"]))
+
     try:
         payload = jwt.decode(
             token,
-            key=secret,
-            algorithms=[alg],
+            key=key_to_use,
+            algorithms=allowed_algs,
             options={"verify_signature": True, "verify_exp": False}
         )
         logger.info(f"[AUTH] JWT signature verification SUCCESSFUL using algorithm '{alg}'.")
@@ -193,7 +368,7 @@ def verify_token_string(raw_token: str) -> dict:
     - Strips 'Bearer ' prefixes cleanly (handles multiple 'Bearer Bearer' instances)
     - Decodes JWT payload
     - Checks issuer against ALLOWED_ISSUERS list
-    - Verifies cryptographic signature if secret configured
+    - Verifies cryptographic signature if secret or PEM key configured
     - Validates token expiration ('exp'), honoring ALLOW_EXPIRED_TOKENS
     - Returns decoded payload or raises HTTPException(401/403)
     """
@@ -249,13 +424,13 @@ def verify_token_string(raw_token: str) -> dict:
     else:
         logger.info(f"[AUTH] Issuer '{issuer}' is authorized against ALLOWED_ISSUERS.")
 
-    # Check if client secret is available for this issuer
+    # Check if client secret or PEM key is available for this issuer
     configured_secret = issuer_secret_map.get(issuer) if issuer else None
     if configured_secret:
-        logger.info(f"[AUTH] Secret key configured for issuer '{issuer}'. Invoking signature verification...")
+        logger.info(f"[AUTH] Key / secret configured for issuer '{issuer}'. Invoking signature verification...")
         verify_jwt_signature(token, configured_secret)
     else:
-        logger.info(f"[AUTH] No client secret configured for issuer '{issuer}' (empty secret). Signature verification skipped.")
+        logger.info(f"[AUTH] No client secret/PEM configured for issuer '{issuer}'. Signature verification skipped.")
 
     # Check token expiration
     check_token_expiration(payload)

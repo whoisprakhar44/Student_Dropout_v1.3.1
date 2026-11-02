@@ -6,7 +6,8 @@ AP Citizen 360 -- Production Startup & Database Provisioner Script
 2. Auto-migrates existing data from SQLite rbac.db into PostgreSQL if fresh.
 3. Sets and verifies default user admin/admin for dashboard access.
 4. Checks and provisions Chat History & Session tables in PostgreSQL.
-5. Launches the FastAPI uvicorn application server.
+5. Validates authentication keys & certificates in .keys/<>.pem.
+6. Launches the FastAPI uvicorn application server.
 """
 
 import sys
@@ -48,14 +49,14 @@ def parse_args():
     parser.add_argument(
         "--check-only",
         action="store_true",
-        help="Only verify and provision database tables without launching the web server",
+        help="Only verify and provision database tables & keys without launching the web server",
     )
     return parser.parse_args()
 
 
 def check_and_provision_databases() -> bool:
     print("\n" + "=" * 70)
-    print("[1/3] Checking & Provisioning RBAC Database Tables...")
+    print("[1/4] Checking & Provisioning RBAC Database Tables...")
     print("=" * 70)
 
     from database.rbac_manager import init_rbac_database, rbac_manager
@@ -89,7 +90,7 @@ def check_and_provision_databases() -> bool:
         print(f"  [!] Warning: Default admin verification check returned unexpected status.")
 
     print("\n" + "=" * 70)
-    print("[2/3] Checking Chat History PostgreSQL Database...")
+    print("[2/4] Checking Chat History PostgreSQL Database...")
     print("=" * 70)
 
     try:
@@ -102,12 +103,27 @@ def check_and_provision_databases() -> bool:
     except Exception as e:
         print(f"  * Chat History Check:          Skipped / Deferred ({e})")
 
+    print("\n" + "=" * 70)
+    print("[3/4] Validating Authentication Keys & Certificates (.keys/<>.pem)...")
+    print("=" * 70)
+
+    try:
+        from auth_check import validate_startup_keys
+        keys_ok = validate_startup_keys(exit_on_failure=True)
+        if keys_ok:
+            print("  * Authentication Keys:         Verified & Ready")
+    except SystemExit:
+        raise
+    except Exception as e:
+        print(f"  [!] Key Validation Error:      {e}")
+        return False
+
     return success
 
 
 def run_application(host: str, port: int, reload: bool):
     print("\n" + "=" * 70)
-    print(f"[3/3] Starting AP Citizen 360 FastAPI Server on {host}:{port}...")
+    print(f"[4/4] Starting AP Citizen 360 FastAPI Server on {host}:{port}...")
     print("=" * 70)
     print(f"  * Citizen 360 Web UI:          http://localhost:{port}/")
     print(f"  * RBAC Admin Dashboard:        http://localhost:{port}/admin/dashboard")

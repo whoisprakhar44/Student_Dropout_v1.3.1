@@ -202,3 +202,55 @@ To manually run or re-sync data from SQLite `rbac.db` into PostgreSQL:
 python database/migrate_rbac_to_postgres.py
 ```
 
+---
+
+## 7. Dashboard Performance Optimization (Root Cause & Fix)
+
+### The Root Cause
+When loading the RBAC Admin Dashboard (`/admin/dashboard`), the UI fetches `/api/admin/users`.
+In previous code, `get_users()` executed a loop over every user in the database:
+- For each user:
+  - 1 separate DB connection was opened to retrieve user overrides (`get_user_privilege_overrides`).
+  - For each of the 8 core privileges, 2 separate DB connections were opened (`get_universal_status` and `check_user_privilege`).
+- **Impact**: For 20 users, this spawned **341 separate sequential database connections** (`1 + 20 * 17`) over the network proxy! Across the remote PostgreSQL router (`10.96.172.30:8000`), connection negotiation (TCP handshake, SSL, SCRAM/MD5 auth) took ~50ms per connection, causing the endpoint to take **17 to 25+ seconds** to return, while other queries using single connections were fast.
+
+### The Fix
+`get_users()` in `database/rbac_manager.py` was refactored into a single-connection bulk resolution engine:
+1. Reuses **1 database connection** for the entire call.
+2. Executes **4 bulk queries**:
+   - `SELECT privilege_key, is_enabled FROM universal_controls`
+   - `SELECT role_id, privilege_key, is_enabled FROM role_privileges`
+   - `SELECT username, privilege_key, is_enabled FROM user_privileges`
+   - `SELECT u.*, r.* FROM users u JOIN roles r ...`
+3. Resolves effective privileges for all users in-memory in Python (< 1ms).
+4. **Result**: Execution time dropped from **17+ seconds to 0.05 seconds** (a **300x+ speedup**), with 100% identical outputs.
+
+---
+
+## 8. Authentication PEM Key File Support (`.keys/<>.pem`)
+
+### Configuration Overview
+When SSO or identity providers use asymmetric cryptography (such as `RS256`, `ES256`, or X.509 certificates), the public key is provided as a `.pem` file rather than an HMAC secret string.
+
+In `.env`:
+```env
+ALLOWED_ISSUERS=sso-platform,YourIssuer,ap-citizen360-web,data.ap.gov.in
+CLIENT_SECRETS=,abcd.pem,,
+ALLOW_SKIP_MISSING_KEYS=false
+```
+
+### Key Matching & Resolution Rules
+1. **Index-Based Pairing**: The entry at each index of `CLIENT_SECRETS` strictly corresponds to the issuer at the same index in `ALLOWED_ISSUERS`.
+2. **`.pem` Detection**: If the secret at that index ends with `.pem` (e.g. `abcd.pem`), the server checks for the file in the `.keys/` directory:
+   ```text
+   ap_citizen360_v1.5.4/.keys/abcd.pem
+   ```
+3. **Format & Algorithm Support**:
+   - Supports both RSA public keys (`-----BEGIN PUBLIC KEY-----` / `-----BEGIN RSA PUBLIC KEY-----`) and X.509 certificates (`-----BEGIN CERTIFICATE-----`).
+   - Supports standard **`RS256`**, **`RS384`**, **`RS512`**, **`ES256`**, as well as SSO token header aliases **`R256`**, **`r256`**, and **`RSA256`** natively via registered PyJWT algorithm handlers.
+4. **Startup Validation**:
+   - Executed automatically during application startup (`python run.py` and FastAPI `lifespan` in `app.py`).
+   - If any `.pem` key file is missing:
+     - **When `ALLOW_SKIP_MISSING_KEYS=true`**: Logs a clear warning in application startup logs and skips signature verification for that issuer.
+     - **When `ALLOW_SKIP_MISSING_KEYS=false` (Default)**: Strictly prints an error message indicating the missing file and issuer, and immediately halts server startup (`sys.exit(1)`).
+

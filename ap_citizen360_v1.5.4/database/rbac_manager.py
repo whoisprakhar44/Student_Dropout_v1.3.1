@@ -1269,9 +1269,37 @@ class RBACManager:
     # =========================================================================
 
     def get_users(self, search: Optional[str] = None) -> List[Dict[str, Any]]:
-        """Return list of active managed users with their assigned role and effective privileges."""
+        """Return list of active managed users with their assigned role and effective privileges.
+        Uses single-connection bulk resolution to avoid N+1 query overhead.
+        """
         with self._get_connection() as conn:
             cursor = conn.cursor()
+
+            # 1. Bulk pre-fetch universal controls
+            cursor.execute("SELECT privilege_key, is_enabled FROM universal_controls")
+            univ_map = {
+                self._normalize_privilege_key(r["privilege_key"]): bool(r["is_enabled"])
+                for r in cursor.fetchall()
+            }
+
+            # 2. Bulk pre-fetch role privileges
+            cursor.execute("SELECT role_id, privilege_key, is_enabled FROM role_privileges")
+            role_priv_map: Dict[Tuple[int, str], bool] = {
+                (r["role_id"], self._normalize_privilege_key(r["privilege_key"])): bool(r["is_enabled"])
+                for r in cursor.fetchall()
+            }
+
+            # 3. Bulk pre-fetch per-user privilege overrides
+            cursor.execute("SELECT username, privilege_key, is_enabled FROM user_privileges")
+            user_priv_map: Dict[str, Dict[str, bool]] = {}
+            for r in cursor.fetchall():
+                un = r["username"]
+                pk = self._normalize_privilege_key(r["privilege_key"])
+                if un not in user_priv_map:
+                    user_priv_map[un] = {}
+                user_priv_map[un][pk] = bool(r["is_enabled"])
+
+            # 4. Fetch managed users
             query = """
                 SELECT 
                     u.username, u.display_name, u.email, u.is_active, u.token_data, u.created_at, u.updated_at,
@@ -1314,8 +1342,28 @@ class RBACManager:
                 user_dict["dept_id"] = tp.get("dept_id") or tp.get("deptId") or tp.get("department") or ""
                 user_dict["token_role"] = tp.get("role") or tp.get("userRole") or ""
 
-                user_dict["privilege_overrides"] = self.get_user_privilege_overrides(user_dict["username"])
-                user_dict["effective_privileges"] = self.get_user_effective_privileges(user_dict["username"])
+                u_name = user_dict["username"]
+                r_id = user_dict["role_id"]
+                u_active = bool(user_dict.get("is_active", 1))
+                r_active = bool(user_dict.get("role_active", 1))
+
+                # In-memory resolution (instant)
+                overrides = user_priv_map.get(u_name, {})
+                user_dict["privilege_overrides"] = overrides
+
+                effective = {}
+                for priv in CORE_PRIVILEGES:
+                    pkey = priv["key"]
+                    if not univ_map.get(pkey, True):
+                        effective[pkey] = False
+                    elif not u_active or not r_active:
+                        effective[pkey] = False
+                    elif pkey in overrides:
+                        effective[pkey] = overrides[pkey]
+                    else:
+                        effective[pkey] = role_priv_map.get((r_id, pkey), False)
+
+                user_dict["effective_privileges"] = effective
                 users_list.append(user_dict)
             return users_list
 
@@ -1368,7 +1416,9 @@ class RBACManager:
             return deleted_list
 
     def get_user(self, username: str) -> Optional[Dict[str, Any]]:
-        """Get single user information by username including decoded SSO properties and deletion status."""
+        """Get single user information by username including decoded SSO properties and deletion status.
+        Uses single connection to avoid opening multiple sub-connections.
+        """
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -1406,8 +1456,46 @@ class RBACManager:
             user_dict["department"] = tp.get("department") or tp.get("dept_id") or tp.get("deptId") or ""
             user_dict["dept_id"] = tp.get("dept_id") or tp.get("deptId") or tp.get("department") or ""
             user_dict["token_role"] = tp.get("role") or tp.get("userRole") or ""
-            user_dict["privilege_overrides"] = self.get_user_privilege_overrides(username)
-            user_dict["effective_privileges"] = self.get_user_effective_privileges(username)
+
+            # Fetch overrides for this user
+            cursor.execute("SELECT privilege_key, is_enabled FROM user_privileges WHERE username = %s", (username,))
+            overrides = {
+                self._normalize_privilege_key(r["privilege_key"]): bool(r["is_enabled"])
+                for r in cursor.fetchall()
+            }
+            user_dict["privilege_overrides"] = overrides
+
+            # Fetch universal controls
+            cursor.execute("SELECT privilege_key, is_enabled FROM universal_controls")
+            univ_map = {
+                self._normalize_privilege_key(r["privilege_key"]): bool(r["is_enabled"])
+                for r in cursor.fetchall()
+            }
+
+            # Fetch role privileges
+            role_id = user_dict["role_id"]
+            cursor.execute("SELECT privilege_key, is_enabled FROM role_privileges WHERE role_id = %s", (role_id,))
+            role_privs = {
+                self._normalize_privilege_key(r["privilege_key"]): bool(r["is_enabled"])
+                for r in cursor.fetchall()
+            }
+
+            u_active = bool(user_dict.get("is_active", 1))
+            r_active = bool(user_dict.get("role_active", 1))
+
+            effective = {}
+            for priv in CORE_PRIVILEGES:
+                pkey = priv["key"]
+                if not univ_map.get(pkey, True):
+                    effective[pkey] = False
+                elif not u_active or not r_active:
+                    effective[pkey] = False
+                elif pkey in overrides:
+                    effective[pkey] = overrides[pkey]
+                else:
+                    effective[pkey] = role_privs.get(pkey, False)
+
+            user_dict["effective_privileges"] = effective
             return user_dict
 
     def create_or_update_user(
