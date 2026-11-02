@@ -73,7 +73,10 @@ class ValkeyCacheManager:
                 cfg = yaml.safe_load(f)
                 
             self.embed_provider = os.getenv("EMBEDDING_PROVIDER") or cfg.get("embedding", {}).get("provider", "ollama")
-            self.embed_model = os.getenv("OLLAMA_EMBEDDING_MODEL") or cfg.get("embedding", {}).get("model", "nomic-embed-text")
+            if self.embed_provider in ("vllm", "openai"):
+                self.embed_model = os.getenv("VLLM_EMBEDDING_MODEL") or cfg.get("embedding", {}).get("model", "nomic-embed-text-v1.5")
+            else:
+                self.embed_model = os.getenv("OLLAMA_EMBEDDING_MODEL") or cfg.get("embedding", {}).get("model", "nomic-embed-text")
             self.ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/") + "/api/embeddings"
             
             if self.embed_provider == "ollama":
@@ -290,11 +293,14 @@ class ValkeyCacheManager:
         if self.milvus_client:
             try:
                 emb = self._get_embedding(query)
+                if not emb:
+                    return None
                 import math
                 norm = math.sqrt(sum(x*x for x in emb))
                 if norm > 0:
                     emb = [x/norm for x in emb]
-
+                else:
+                    return None
                 res = self.milvus_client.search(
                     collection_name=self.milvus_collection,
                     data=[emb],
@@ -492,21 +498,23 @@ class ValkeyCacheManager:
                 if self.milvus_client:
                     try:
                         emb = self._get_embedding(query)
-                        import math
-                        norm = math.sqrt(sum(x*x for x in emb))
-                        if norm > 0:
-                            emb = [x/norm for x in emb]
-                            
-                        self.milvus_client.insert(
-                            collection_name=self.milvus_collection,
-                            data=[{
-                                "id": int(hashlib.md5(query_hash.encode()).hexdigest()[:15], 16),
-                                "vector": emb,
-                                "raw_ddl": json.dumps(payload),
-                                "embedding_text": query
-                            }]
-                        )
-                        logger.info(f"Cached semantic query payload to Milvus")
+                        if not emb:
+                            logger.warning("Empty embedding generated; skipping Milvus semantic cache insert")
+                        else:
+                            import math
+                            norm = math.sqrt(sum(x*x for x in emb))
+                            if norm > 0:
+                                emb = [x/norm for x in emb]
+                                self.milvus_client.insert(
+                                    collection_name=self.milvus_collection,
+                                    data=[{
+                                        "id": int(hashlib.md5(query_hash.encode()).hexdigest()[:15], 16),
+                                        "vector": emb,
+                                        "raw_ddl": json.dumps(payload),
+                                        "embedding_text": query
+                                    }]
+                                )
+                                logger.info(f"Cached semantic query payload to Milvus")
                     except Exception as e:
                         logger.error(f"Failed to cache to Milvus: {e}")
                         
