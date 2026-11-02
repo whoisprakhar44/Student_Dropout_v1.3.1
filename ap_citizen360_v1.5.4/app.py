@@ -43,7 +43,7 @@ from datetime import datetime
 import time
 import re
 import httpx
-from fastapi import Request, WebSocket, WebSocketDisconnect, HTTPException
+from fastapi import Request, WebSocket, WebSocketDisconnect, HTTPException, Response, UploadFile, File
 from auth_check import validate_issuer, safe_decode_jwt, verify_token_string
 
 
@@ -1400,6 +1400,114 @@ async def admin_change_password(request: Request):
     if not success:
         raise HTTPException(status_code=400, detail=msg)
     return {"status": "success", "message": msg}
+
+
+# Query Cache Governance & Maintenance Endpoints
+
+@app.get("/api/admin/cache/status")
+async def admin_get_cache_status(request: Request):
+    require_admin(request)
+    from database.valkey_cache import ValkeyCacheManager
+    mgr = ValkeyCacheManager()
+    return mgr.get_cache_status()
+
+
+@app.post("/api/admin/cache/toggle")
+async def admin_toggle_cache_hit(request: Request):
+    admin = require_admin(request)
+    data = await request.json()
+    enabled = bool(data.get("is_enabled", False))
+    from database.valkey_cache import ValkeyCacheManager
+    mgr = ValkeyCacheManager()
+    success = mgr.set_cache_hit_enabled(enabled)
+    action = "ENABLE_CACHE_HIT" if enabled else "DISABLE_CACHE_HIT"
+    try:
+        rbac_manager.record_audit_log(
+            admin["sub"],
+            "query_cache",
+            action,
+            "SUCCESS" if success else "FAILURE",
+            request.client.host if request.client else "unknown",
+            f"Query cache hit set to {enabled} by {admin['sub']}"
+        )
+    except Exception:
+        pass
+    return {"status": "success", "cache_hit_enabled": enabled}
+
+
+@app.get("/api/admin/cache/backup")
+async def admin_backup_cache(request: Request):
+    require_admin(request)
+    from database.valkey_cache import ValkeyCacheManager
+    mgr = ValkeyCacheManager()
+    backup_data = mgr.backup_cache()
+    filename = f"query_cache_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    return Response(
+        content=json.dumps(backup_data, indent=2, ensure_ascii=False),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"'
+        }
+    )
+
+
+@app.post("/api/admin/cache/delete")
+async def admin_clear_cache(request: Request):
+    admin = require_admin(request)
+    from database.valkey_cache import ValkeyCacheManager
+    mgr = ValkeyCacheManager()
+    result = mgr.clear_cache()
+    try:
+        rbac_manager.record_audit_log(
+            admin["sub"],
+            "query_cache",
+            "CLEAR_CACHE",
+            "SUCCESS",
+            request.client.host if request.client else "unknown",
+            f"Query cache cleared by {admin['sub']}: {result.get('deleted_valkey_keys', 0)} keys deleted"
+        )
+    except Exception:
+        pass
+    return result
+
+
+@app.post("/api/admin/cache/import")
+async def admin_import_cache(request: Request):
+    admin = require_admin(request)
+    from database.valkey_cache import ValkeyCacheManager
+    mgr = ValkeyCacheManager()
+
+    content_type = request.headers.get("content-type", "")
+    data = None
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        file = form.get("file")
+        if not file:
+            raise HTTPException(status_code=400, detail="No file uploaded")
+        content = await file.read()
+        try:
+            data = json.loads(content.decode("utf-8"))
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON file: {e}")
+    else:
+        try:
+            data = await request.json()
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON body: {e}")
+
+    result = mgr.import_cache(data)
+    try:
+        rbac_manager.record_audit_log(
+            admin["sub"],
+            "query_cache",
+            "IMPORT_CACHE",
+            "SUCCESS",
+            request.client.host if request.client else "unknown",
+            f"Imported {result.get('imported_count', 0)} cache entries by {admin['sub']}"
+        )
+    except Exception:
+        pass
+    return result
 
 
 # 3. Server-Driven UI (SDUI) Configuration Endpoint

@@ -3,9 +3,16 @@ import json
 import hashlib
 import logging
 from pathlib import Path
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from dotenv import load_dotenv
-from valkey import Valkey
+
+try:
+    from valkey import Valkey
+except ImportError:
+    try:
+        from redis import Redis as Valkey
+    except ImportError:
+        Valkey = None
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
@@ -22,25 +29,32 @@ class ValkeyCacheManager:
         
     def _init(self):
         # 1. Init Valkey with fallback
+        self.valkey = None
+        self._cache_hit_enabled_memory = True
         valkey_urls = [
             os.environ.get("VALKEY_URL", "redis://localhost:6379/0"),
             "redis://localhost:6379/0",
             "redis://127.0.0.1:6379/0",
         ]
-        self.valkey = None
         self.valkey_url = valkey_urls[0]
-        for v_url in valkey_urls:
-            try:
-                v = Valkey.from_url(v_url, decode_responses=True, socket_connect_timeout=1.0, socket_timeout=1.0)
-                v.ping()
-                self.valkey = v
-                self.valkey_url = v_url
-                logger.info(f"Connected to Valkey at {v_url}")
-                break
-            except Exception:
-                continue
-        if self.valkey is None:
-            self.valkey = Valkey.from_url(self.valkey_url, decode_responses=True)
+        if Valkey is not None:
+            for v_url in valkey_urls:
+                try:
+                    v = Valkey.from_url(v_url, decode_responses=True, socket_connect_timeout=1.0, socket_timeout=1.0)
+                    v.ping()
+                    self.valkey = v
+                    self.valkey_url = v_url
+                    logger.info(f"Connected to Valkey at {v_url}")
+                    break
+                except Exception:
+                    continue
+            if self.valkey is None:
+                try:
+                    self.valkey = Valkey.from_url(self.valkey_url, decode_responses=True)
+                except Exception as e:
+                    logger.warning(f"Could not connect to Valkey: {e}")
+        else:
+            logger.warning("Valkey/Redis package not available. Valkey cache running in fallback mode.")
         
         self.threshold = int(os.environ.get("CACHE_HIT_THRESHOLD", "1"))
         self.max_queries = int(os.environ.get("CACHE_MAX_QUERIES", "300"))
@@ -122,22 +136,157 @@ class ValkeyCacheManager:
         # Normalize and hash
         normalized = " ".join(query.strip().lower().split())
         return hashlib.md5(normalized.encode()).hexdigest()
-        
+
+    def is_cache_hit_enabled(self) -> bool:
+        """Returns whether query cache hits are enabled."""
+        if self.valkey:
+            try:
+                val = self.valkey.get("config:cache_hit_enabled")
+                if val is not None:
+                    return str(val).strip().lower() in ("1", "true", "yes", "on")
+            except Exception as e:
+                logger.warning(f"Error checking cache_hit_enabled in Valkey: {e}")
+        return getattr(self, "_cache_hit_enabled_memory", True)
+
+    def set_cache_hit_enabled(self, enabled: bool) -> bool:
+        """Enables or disables query cache hit enforcement."""
+        self._cache_hit_enabled_memory = bool(enabled)
+        val_str = "1" if enabled else "0"
+        if self.valkey:
+            try:
+                self.valkey.set("config:cache_hit_enabled", val_str)
+                logger.info(f"[CACHE CONFIG] cache_hit_enabled set to {enabled} in Valkey")
+                return True
+            except Exception as e:
+                logger.error(f"Failed to set config:cache_hit_enabled in Valkey: {e}")
+                return False
+        return True
+
+    def get_cache_status(self) -> Dict[str, Any]:
+        """Returns statistics and health status of Valkey and Milvus cache."""
+        is_enabled = self.is_cache_hit_enabled()
+        total_queries = 0
+        valkey_ok = False
+        if self.valkey:
+            try:
+                self.valkey.ping()
+                valkey_ok = True
+                total_queries = int(self.valkey.zcard("query_hits") or 0)
+            except Exception:
+                valkey_ok = False
+
+        milvus_ok = False
+        milvus_count = 0
+        if self.milvus_client:
+            try:
+                if self.milvus_client.has_collection(self.milvus_collection):
+                    milvus_ok = True
+                    stats = self.milvus_client.get_collection_stats(self.milvus_collection)
+                    milvus_count = int(stats.get("row_count", 0))
+            except Exception:
+                milvus_ok = False
+
+        return {
+            "cache_hit_enabled": is_enabled,
+            "total_cached_queries": max(total_queries, milvus_count),
+            "valkey_queries_count": total_queries,
+            "milvus_queries_count": milvus_count,
+            "max_queries": self.max_queries,
+            "semantic_threshold": self.semantic_threshold,
+            "valkey_connected": valkey_ok,
+            "milvus_connected": milvus_ok,
+        }
+
     def check_cache(self, query: str) -> Optional[Dict[str, Any]]:
-        """Tier 1 (Exact) and Tier 2 (Semantic) Check"""
+        """
+        Tier 1 (Exact) and Tier 2 (Semantic) Check.
+        If cache hit is disabled via dashboard switch:
+          - Prints all candidate distances and similarity scores
+          - Prints notice: '[!] force miss cache turned off - proceeding to generate sql next node'
+          - Returns None so agent proceeds to generate fresh SQL in next node.
+        """
         query_hash = self._hash_query(query)
         exact_key = f"query_cache:{query_hash}"
-        
-        # Tier 1: Exact Match in Valkey
-        try:
-            payload_str = self.valkey.get(exact_key)
-            if payload_str:
-                logger.info(f"Valkey exact match HIT for query: {query}")
-                return json.loads(payload_str)
-        except Exception as e:
-            logger.warning(f"Valkey exact fetch failed: {e}")
-            
-        # Tier 2: Semantic Match in Milvus
+        cache_hit_on = self.is_cache_hit_enabled()
+
+        # Handle Cache Hit Turned OFF
+        if not cache_hit_on:
+            exact_hit = None
+            if self.valkey:
+                try:
+                    payload_str = self.valkey.get(exact_key)
+                    if payload_str:
+                        exact_hit = json.loads(payload_str)
+                except Exception as e:
+                    logger.warning(f"Valkey exact match inspection error: {e}")
+
+            semantic_candidates = []
+            if self.milvus_client:
+                try:
+                    emb = self._get_embedding(query)
+                    import math
+                    norm = math.sqrt(sum(x*x for x in emb))
+                    if norm > 0:
+                        emb = [x/norm for x in emb]
+
+                    res = self.milvus_client.search(
+                        collection_name=self.milvus_collection,
+                        data=[emb],
+                        limit=5,
+                        output_fields=["raw_ddl", "embedding_text"]
+                    )
+                    if res and res[0]:
+                        for hit in res[0]:
+                            dist = float(hit.get("distance", 0.0))
+                            score = (dist + 1.0) / 2.0
+                            entity = hit.get("entity", {})
+                            q_text = entity.get("embedding_text", "")
+                            semantic_candidates.append({
+                                "distance": dist,
+                                "score": score,
+                                "query": q_text,
+                                "is_match": score >= self.semantic_threshold
+                            })
+                except Exception as e:
+                    logger.warning(f"Milvus semantic candidate inspection error: {e}")
+
+            # Print distances and forced miss notice to console (ASCII-safe)
+            print("\n" + "=" * 75, flush=True)
+            print(f"[CACHE HIT DISABLED] Evaluating query: \"{query}\"", flush=True)
+            if exact_hit:
+                print(f"  * Tier 1 Valkey Exact Match: FOUND (Hash: {query_hash})", flush=True)
+                print(f"    Target SQL: {exact_hit.get('sql', '').strip()[:100]}...", flush=True)
+            else:
+                print(f"  * Tier 1 Valkey Exact Match: NONE (Hash: {query_hash})", flush=True)
+
+            if semantic_candidates:
+                print(f"  * Tier 2 Milvus Semantic Candidates & Distances (threshold={self.semantic_threshold}):", flush=True)
+                for idx, cand in enumerate(semantic_candidates, start=1):
+                    status = "[EXCEEDS THRESHOLD - WOULD HIT]" if cand["is_match"] else "[BELOW THRESHOLD]"
+                    print(f"    [{idx}] Distance: {cand['distance']:.4f} | Similarity: {cand['score']:.4f} | {status} | Candidate Query: \"{cand['query']}\"", flush=True)
+            else:
+                print(f"  * Tier 2 Milvus Semantic Candidates: No candidates retrieved or Milvus offline", flush=True)
+
+            print("  [!] force miss cache turned off - proceeding to generate sql next node", flush=True)
+            print("=" * 75 + "\n", flush=True)
+
+            logger.info(
+                f"[FORCE MISS] Cache hit disabled by administrator for query: \"{query}\". "
+                f"force miss cache turned off - proceeding to generate sql next node."
+            )
+            return None
+
+        # Tier 1: Exact Match in Valkey (When Cache Hit is Enabled)
+        if self.valkey:
+            try:
+                payload_str = self.valkey.get(exact_key)
+                if payload_str:
+                    logger.info(f"Valkey exact match HIT for query: {query}")
+                    return json.loads(payload_str)
+            except Exception as e:
+                logger.warning(f"Valkey exact fetch failed: {e}")
+
+        # Tier 2: Semantic Match in Milvus (When Cache Hit is Enabled)
         if self.milvus_client:
             try:
                 emb = self._get_embedding(query)
@@ -145,19 +294,19 @@ class ValkeyCacheManager:
                 norm = math.sqrt(sum(x*x for x in emb))
                 if norm > 0:
                     emb = [x/norm for x in emb]
-                    
+
                 res = self.milvus_client.search(
                     collection_name=self.milvus_collection,
                     data=[emb],
                     limit=1,
                     output_fields=["raw_ddl", "embedding_text"]
                 )
-                
+
                 if res and res[0]:
                     hit = res[0][0]
                     dist = float(hit["distance"])
                     score = (dist + 1.0) / 2.0
-                    
+
                     if score >= self.semantic_threshold:
                         logger.info(f"Milvus semantic match HIT (score {score:.3f} >= {self.semantic_threshold}) for query: {query}")
                         payload_str = hit["entity"].get("raw_ddl", "")
@@ -165,8 +314,156 @@ class ValkeyCacheManager:
                             return json.loads(payload_str)
             except Exception as e:
                 logger.error(f"Semantic search failed: {e}")
-                
+
         return None
+
+    def backup_cache(self) -> Dict[str, Any]:
+        """Exports all cached queries from Valkey and Milvus into a JSON structure."""
+        from datetime import datetime, timezone
+        backup_data = {
+            "format": "citizen360_query_cache",
+            "version": "1.0",
+            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "cache_hit_enabled": self.is_cache_hit_enabled(),
+            "total_queries": 0,
+            "items": []
+        }
+        if not self.valkey:
+            return backup_data
+
+        try:
+            top_hashes = self.valkey.zrevrange("query_hits", 0, -1, withscores=True)
+            hits_map = {h: int(score) for h, score in top_hashes}
+
+            keys = list(self.valkey.scan_iter("query_cache:*"))
+            for k in keys:
+                q_hash = k.split("query_cache:", 1)[-1]
+                hits = hits_map.get(q_hash, 1)
+                payload_str = self.valkey.get(k)
+                if payload_str:
+                    try:
+                        payload = json.loads(payload_str)
+                        backup_data["items"].append({
+                            "hash": q_hash,
+                            "hits": hits,
+                            "payload": payload
+                        })
+                    except Exception:
+                        continue
+
+            backup_data["total_queries"] = len(backup_data["items"])
+        except Exception as e:
+            logger.error(f"Cache backup failed: {e}")
+
+        return backup_data
+
+    def clear_cache(self) -> Dict[str, Any]:
+        """Purges all cached queries from Valkey and Milvus."""
+        deleted_valkey = 0
+        milvus_cleared = False
+
+        # 1. Clear Valkey
+        if self.valkey:
+            try:
+                keys_to_delete = list(self.valkey.scan_iter("query_cache:*"))
+                if keys_to_delete:
+                    deleted_valkey = self.valkey.delete(*keys_to_delete)
+                self.valkey.delete("query_hits")
+                logger.info(f"Cleared {deleted_valkey} keys from Valkey cache and reset query_hits.")
+            except Exception as e:
+                logger.error(f"Failed to clear Valkey cache: {e}")
+
+        # 2. Clear Milvus collection
+        if self.milvus_client:
+            try:
+                dim = 768
+                try:
+                    import yaml
+                    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                    with open(os.path.join(project_root, "config.yaml"), "r") as f:
+                        cfg = yaml.safe_load(f)
+                    dim = cfg.get("vector_db", {}).get("milvus", {}).get("dim", 768)
+                except Exception:
+                    pass
+
+                if self.milvus_client.has_collection(self.milvus_collection):
+                    self.milvus_client.drop_collection(self.milvus_collection)
+                self.milvus_client.create_collection(
+                    collection_name=self.milvus_collection,
+                    dimension=dim,
+                    metric_type="COSINE"
+                )
+                self.milvus_client.load_collection(self.milvus_collection)
+                milvus_cleared = True
+                logger.info(f"Re-created and reloaded Milvus Standalone cache collection '{self.milvus_collection}'.")
+            except Exception as e:
+                logger.error(f"Failed to clear Milvus cache: {e}")
+
+        return {
+            "status": "success",
+            "deleted_valkey_keys": deleted_valkey,
+            "milvus_cleared": milvus_cleared
+        }
+
+    def import_cache(self, backup_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Restores cached queries from backup data into Valkey and Milvus."""
+        items = backup_data.get("items", [])
+        if not items and isinstance(backup_data, list):
+            items = backup_data
+
+        imported_count = 0
+        errors = 0
+
+        for item in items:
+            try:
+                payload = item.get("payload") or item
+                orig_query = payload.get("original_query")
+                sql = payload.get("sql")
+                if not orig_query or not sql:
+                    continue
+
+                q_hash = item.get("hash") or self._hash_query(orig_query)
+                hits = int(item.get("hits", 1))
+
+                # Store in Valkey
+                if self.valkey:
+                    exact_key = f"query_cache:{q_hash}"
+                    self.valkey.set(exact_key, json.dumps(payload))
+                    self.valkey.zadd("query_hits", {q_hash: hits})
+
+                # Store in Milvus
+                if self.milvus_client:
+                    try:
+                        emb = self._get_embedding(orig_query)
+                        import math
+                        norm = math.sqrt(sum(x*x for x in emb))
+                        if norm > 0:
+                            emb = [x/norm for x in emb]
+
+                        milvus_id = int(hashlib.md5(q_hash.encode()).hexdigest()[:15], 16)
+                        self.milvus_client.insert(
+                            collection_name=self.milvus_collection,
+                            data=[{
+                                "id": milvus_id,
+                                "vector": emb,
+                                "raw_ddl": json.dumps(payload),
+                                "embedding_text": orig_query
+                            }]
+                        )
+                    except Exception as me:
+                        logger.warning(f"Milvus insert failed for imported query '{orig_query[:30]}': {me}")
+
+                imported_count += 1
+            except Exception as e:
+                errors += 1
+                logger.error(f"Error importing cache item: {e}")
+
+        logger.info(f"Imported {imported_count} queries into cache (errors: {errors})")
+        return {
+            "status": "success",
+            "imported_count": imported_count,
+            "errors": errors
+        }
         
     def record_and_cache(self, query: str, sql: str, department_scope: str, intent: str):
         """Cache every new query immediately. Track hits in ZSET for eviction priority."""

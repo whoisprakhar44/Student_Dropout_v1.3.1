@@ -1614,6 +1614,9 @@ def valkey_cache_check_node(state: AgentState) -> dict:
                 "intent": hit.get("intent", "general_query"),
                 "department_scope": dept_scope
             }
+        else:
+            if not cache_mgr.is_cache_hit_enabled():
+                logger.info("valkey_cache_check_node: Cache hit switch is OFF. Forcing cache miss and routing to intent_node to generate fresh SQL.")
     except Exception as e:
         logger.error(f"valkey_cache_check_node failed: {e}")
         
