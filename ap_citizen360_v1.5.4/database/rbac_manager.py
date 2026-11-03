@@ -311,12 +311,16 @@ class PGConnectionWrapper:
 
 
 class SQLiteCursorWrapper:
-    """Wraps sqlite3 cursor, converting PostgreSQL %s placeholders to ?."""
+    """Wraps sqlite3 cursor, converting PostgreSQL %s placeholders to ? and stripping PostgreSQL type casts."""
     def __init__(self, cur):
         self.cur = cur
 
+    def _convert_sql(self, sql: str) -> str:
+        # Strip PostgreSQL ::text, ::jsonb, ::int etc. casts for SQLite compatibility
+        return re.sub(r"::\w+", "", sql).replace("%s", "?")
+
     def execute(self, sql: str, params: Optional[Any] = None):
-        sqlite_sql = sql.replace("%s", "?")
+        sqlite_sql = self._convert_sql(sql)
         if params is not None:
             return self.cur.execute(sqlite_sql, tuple(params))
         statements = [s.strip() for s in sqlite_sql.split(";") if s.strip()]
@@ -325,10 +329,11 @@ class SQLiteCursorWrapper:
         return self.cur.execute(sqlite_sql)
 
     def executescript(self, sql_script: str):
-        return self.cur.executescript(sql_script)
+        sqlite_sql = self._convert_sql(sql_script)
+        return self.cur.executescript(sqlite_sql)
 
     def executemany(self, sql: str, seq_of_params):
-        sqlite_sql = sql.replace("%s", "?")
+        sqlite_sql = self._convert_sql(sql)
         return self.cur.executemany(sqlite_sql, seq_of_params)
 
     def fetchone(self) -> Optional[SmartRow]:
@@ -855,13 +860,13 @@ class RBACManager:
         now = datetime.now(timezone.utc).isoformat()
 
         def _run(cur):
-            cur.execute("SELECT id, password_hash, is_active FROM admin_users WHERE username = %s", ("admin",))
+            cur.execute("SELECT id, password_hash, is_active FROM admin_users WHERE username = %s::text", ("admin",))
             row = cur.fetchone()
             if not row:
                 cur.execute(
                     """
                     INSERT INTO admin_users (username, password_hash, full_name, role, is_active, created_at)
-                    VALUES (%s, %s, %s, %s, 1, %s)
+                    VALUES (%s::text, %s::text, %s::text, %s::text, 1, %s::text)
                     """,
                     ("admin", admin_hash, "System Administrator", "admin", now),
                 )
@@ -875,7 +880,7 @@ class RBACManager:
                     pw_valid = False
                 if not pw_valid or not row["is_active"]:
                     cur.execute(
-                        "UPDATE admin_users SET password_hash = %s, is_active = 1, role = 'admin' WHERE username = %s",
+                        "UPDATE admin_users SET password_hash = %s::text, is_active = 1, role = 'admin' WHERE username = %s::text",
                         (admin_hash, "admin"),
                     )
                     logger.info("[RBAC] Verified / refreshed default admin credentials: admin / admin")
@@ -896,7 +901,7 @@ class RBACManager:
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT id, username, password_hash, full_name, role, is_active FROM admin_users WHERE username = %s",
+                "SELECT id, username, password_hash, full_name, role, is_active FROM admin_users WHERE username = %s::text",
                 (username.strip(),),
             )
             row = cursor.fetchone()
@@ -907,7 +912,7 @@ class RBACManager:
             hash_bytes = row["password_hash"].encode("utf-8")
             if bcrypt.checkpw(pw_bytes, hash_bytes):
                 now = datetime.now(timezone.utc).isoformat()
-                cursor.execute("UPDATE admin_users SET last_login = %s WHERE id = %s", (now, row["id"]))
+                cursor.execute("UPDATE admin_users SET last_login = %s::text WHERE id = %s", (now, row["id"]))
                 conn.commit()
                 return {
                     "id": row["id"],
@@ -925,7 +930,7 @@ class RBACManager:
 
         new_hash = bcrypt.hashpw(new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
         with self._get_connection() as conn:
-            conn.cursor().execute("UPDATE admin_users SET password_hash = %s WHERE username = %s", (new_hash, username))
+            conn.cursor().execute("UPDATE admin_users SET password_hash = %s::text WHERE username = %s::text", (new_hash, username))
             conn.commit()
             self.log_audit_event(username, "CHANGE_ADMIN_PASSWORD", "admin_users", username, "Password updated successfully")
         return True, "Password updated successfully."
@@ -998,8 +1003,8 @@ class RBACManager:
                 cursor.execute(
                     """
                     UPDATE universal_controls
-                    SET is_enabled = %s, updated_at = %s, updated_by = %s
-                    WHERE privilege_key = %s
+                    SET is_enabled = %s, updated_at = %s::text, updated_by = %s::text
+                    WHERE privilege_key = %s::text
                     """,
                     (1 if is_enabled else 0, now, admin_username, privilege_key),
                 )
@@ -1311,7 +1316,7 @@ class RBACManager:
             """
             params: List[Any] = []
             if search:
-                query += " AND (u.username LIKE %s OR u.display_name LIKE %s OR u.email LIKE %s OR u.token_data LIKE %s)"
+                query += " AND (u.username LIKE %s::text OR u.display_name LIKE %s::text OR u.email LIKE %s::text OR u.token_data::text LIKE %s::text)"
                 like_term = f"%{search.strip()}%"
                 params = [like_term, like_term, like_term, like_term]
 
@@ -1382,7 +1387,7 @@ class RBACManager:
             """
             params: List[Any] = []
             if search:
-                query += " AND (u.username LIKE %s OR u.display_name LIKE %s OR u.email LIKE %s OR u.delete_reason LIKE %s)"
+                query += " AND (u.username LIKE %s::text OR u.display_name LIKE %s::text OR u.email LIKE %s::text OR u.delete_reason LIKE %s::text)"
                 like_term = f"%{search.strip()}%"
                 params = [like_term, like_term, like_term, like_term]
 
@@ -1429,7 +1434,7 @@ class RBACManager:
                     r.id AS role_id, r.name AS role_name, r.is_active AS role_active
                 FROM users u
                 JOIN roles r ON r.id = u.role_id
-                WHERE u.username = %s
+                WHERE u.username = %s::text
                 """,
                 (username,),
             )
@@ -1458,7 +1463,7 @@ class RBACManager:
             user_dict["token_role"] = tp.get("role") or tp.get("userRole") or ""
 
             # Fetch overrides for this user
-            cursor.execute("SELECT privilege_key, is_enabled FROM user_privileges WHERE username = %s", (username,))
+            cursor.execute("SELECT privilege_key, is_enabled FROM user_privileges WHERE username = %s::text", (username,))
             overrides = {
                 self._normalize_privilege_key(r["privilege_key"]): bool(r["is_enabled"])
                 for r in cursor.fetchall()
@@ -1621,9 +1626,9 @@ class RBACManager:
                         """
                         UPDATE users SET 
                             is_deleted = 1,
-                            deleted_at = %s,
-                            delete_reason = %s
-                        WHERE username = %s
+                            deleted_at = %s::text,
+                            delete_reason = %s::text
+                        WHERE username = %s::text
                         """,
                         (now_iso, reason, username),
                     )
@@ -1660,7 +1665,7 @@ class RBACManager:
                         is_deleted = 0,
                         deleted_at = NULL,
                         delete_reason = NULL
-                    WHERE username = %s
+                    WHERE username = %s::text
                     """,
                     (username,),
                 )
@@ -1775,11 +1780,11 @@ class RBACManager:
                         cursor.execute(
                             """
                             UPDATE users 
-                            SET token_data = %s,
-                                display_name = CASE WHEN %s != '' AND %s IS NOT NULL THEN %s ELSE display_name END,
-                                email = CASE WHEN %s IS NOT NULL THEN %s ELSE email END,
-                                updated_at = %s
-                            WHERE username = %s
+                            SET token_data = %s::text,
+                                display_name = CASE WHEN %s::text != '' AND %s::text IS NOT NULL THEN %s::text ELSE display_name END,
+                                email = CASE WHEN %s::text IS NOT NULL THEN %s::text ELSE email END,
+                                updated_at = %s::text
+                            WHERE username = %s::text
                             """,
                             (token_json, display_name, display_name, display_name, email, email, now, username),
                         )
@@ -1799,7 +1804,7 @@ class RBACManager:
                     return False, "Role does not exist."
 
                 cursor.execute(
-                    "UPDATE users SET role_id = %s, updated_at = %s WHERE username = %s",
+                    "UPDATE users SET role_id = %s, updated_at = %s::text WHERE username = %s::text",
                     (role_id, now, username),
                 )
                 if cursor.rowcount == 0:
@@ -1822,7 +1827,7 @@ class RBACManager:
             with self._get_connection() as conn:
                 cursor = conn.cursor()
                 cursor.execute(
-                    "UPDATE users SET is_active = %s, updated_at = %s WHERE username = %s",
+                    "UPDATE users SET is_active = %s, updated_at = %s::text WHERE username = %s::text",
                     (1 if is_active else 0, now, username),
                 )
                 if cursor.rowcount == 0:
@@ -1844,7 +1849,7 @@ class RBACManager:
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT privilege_key, is_enabled FROM user_privileges WHERE username = %s",
+                "SELECT privilege_key, is_enabled FROM user_privileges WHERE username = %s::text",
                 (username,),
             )
             return {row["privilege_key"]: bool(row["is_enabled"]) for row in cursor.fetchall()}
@@ -1871,7 +1876,7 @@ class RBACManager:
 
                 if is_enabled is None:
                     cursor.execute(
-                        "DELETE FROM user_privileges WHERE username = %s AND privilege_key = %s",
+                        "DELETE FROM user_privileges WHERE username = %s::text AND privilege_key = %s::text",
                         (username, privilege_key),
                     )
                     action = "REMOVE_USER_PRIVILEGE_OVERRIDE"
@@ -1880,7 +1885,7 @@ class RBACManager:
                     cursor.execute(
                         """
                         INSERT INTO user_privileges (username, privilege_key, is_enabled, updated_at, updated_by)
-                        VALUES (%s, %s, %s, %s, %s)
+                        VALUES (%s::text, %s::text, %s, %s::text, %s::text)
                         ON CONFLICT (username, privilege_key) DO UPDATE SET
                             is_enabled = EXCLUDED.is_enabled,
                             updated_at = EXCLUDED.updated_at,
@@ -1927,13 +1932,13 @@ class RBACManager:
 
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id FROM roles WHERE name = %s", (default_role_name,))
+                cursor.execute("SELECT id FROM roles WHERE name = %s::text", (default_role_name,))
                 role_row = cursor.fetchone()
                 default_role_id = role_row["id"] if role_row else 3
 
                 now = datetime.now(timezone.utc).isoformat()
                 for u in session_users:
-                    cursor.execute("SELECT username FROM users WHERE username = %s", (u,))
+                    cursor.execute("SELECT username FROM users WHERE username = %s::text", (u,))
                     if not cursor.fetchone():
                         is_valid_u, syntax_err = validate_username_syntax(u)
                         if not is_valid_u:
@@ -1974,13 +1979,13 @@ class RBACManager:
 
             with self._get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id FROM roles WHERE name = %s", (default_role_name,))
+                cursor.execute("SELECT id FROM roles WHERE name = %s::text", (default_role_name,))
                 role_row = cursor.fetchone()
                 default_role_id = role_row["id"] if role_row else 3
 
                 now = datetime.now(timezone.utc).isoformat()
                 for u in session_users:
-                    cursor.execute("SELECT username FROM users WHERE username = %s", (u,))
+                    cursor.execute("SELECT username FROM users WHERE username = %s::text", (u,))
                     if not cursor.fetchone():
                         is_valid_u, syntax_err = validate_username_syntax(u)
                         if not is_valid_u:
@@ -2038,9 +2043,9 @@ class RBACManager:
                     rp.is_enabled AS role_priv_enabled
                 FROM users u
                 JOIN roles r ON r.id = u.role_id
-                LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = %s
-                LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = %s
-                WHERE u.username = %s
+                LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = %s::text
+                LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = %s::text
+                WHERE u.username = %s::text
                 """,
                 (privilege_key, privilege_key, username),
             )
@@ -2056,9 +2061,9 @@ class RBACManager:
                         rp.is_enabled AS role_priv_enabled
                     FROM users u
                     JOIN roles r ON r.id = u.role_id
-                    LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = %s
-                    LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = %s
-                    WHERE u.username = %s
+                    LEFT JOIN user_privileges up ON up.username = u.username AND up.privilege_key = %s::text
+                    LEFT JOIN role_privileges rp ON rp.role_id = r.id AND rp.privilege_key = %s::text
+                    WHERE u.username = %s::text
                     """,
                     (privilege_key, privilege_key, username),
                 )
@@ -2178,7 +2183,7 @@ class RBACManager:
                 conn.cursor().execute(
                     """
                     INSERT INTO audit_logs (timestamp, admin_username, action, target_type, target_id, details)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    VALUES (%s::text, %s::text, %s::text, %s::text, %s::text, %s::text)
                     """,
                     (now, admin_username, action, target_type, target_id or "", details or ""),
                 )

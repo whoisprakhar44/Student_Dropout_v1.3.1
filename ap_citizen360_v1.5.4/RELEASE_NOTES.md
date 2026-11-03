@@ -422,6 +422,10 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 - Fixed premature HTTP fallback issue where client dropped to HTTP despite active WebSocket connections.
 - Clean production build verified (`vite build` in 6.01s).
 
+#### 6. PostgreSQL Parameter Type Inference & SQLite Compatibility
+- Added explicit `::text` casting across parameterized queries in `rbac_manager.py` and `chat_history_pg.py` to prevent PostgreSQL `$3` indeterminate datatype errors in `CASE WHEN ... IS NOT NULL` and `WHERE username = $3` clauses.
+- Added regex-based `_convert_sql` to `SQLiteCursorWrapper` that strips PostgreSQL `::\w+` annotations at execution time, maintaining seamless offline SQLite local development.
+
 ---
 
 ## Future Roadmap

@@ -395,13 +395,13 @@ def list_user_sessions(
         rows = []
         if db_type == "pg":
             with conn.cursor(row_factory=dict_row) as cur:
-                query = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = %s"
+                query = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = %s::text"
                 params: list = [username]
                 if layer:
-                    query += " AND layer = %s"
+                    query += " AND layer = %s::text"
                     params.append(layer)
                 if department:
-                    query += " AND department = %s"
+                    query += " AND department = %s::text"
                     params.append(department)
                 query += " ORDER BY updated_at DESC"
                 cur.execute(query, tuple(params))
@@ -448,7 +448,7 @@ def get_session_detail(session_id: str, username: str) -> Optional[Dict[str, Any
         if db_type == "pg":
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(
-                    "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = %s AND username = %s",
+                    "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = %s::text AND username = %s::text",
                     (session_id, username),
                 )
                 s_row = cur.fetchone()
@@ -457,7 +457,7 @@ def get_session_detail(session_id: str, username: str) -> Optional[Dict[str, Any
                     return None
 
                 cur.execute(
-                    "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s ORDER BY created_at ASC",
+                    "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
                     (session_id,),
                 )
                 msg_rows = cur.fetchall()
@@ -539,7 +539,7 @@ def delete_user_session(session_id: str, username: str) -> bool:
         deleted = False
         if db_type == "pg":
             with conn.cursor() as cur:
-                cur.execute("DELETE FROM sessions WHERE id = %s AND username = %s", (session_id, username))
+                cur.execute("DELETE FROM sessions WHERE id = %s::text AND username = %s::text", (session_id, username))
                 deleted = cur.rowcount > 0
             conn.commit()
             conn.close()
@@ -561,7 +561,7 @@ def clear_user_history(username: str) -> int:
         deleted = 0
         if db_type == "pg":
             with conn.cursor() as cur:
-                cur.execute("DELETE FROM sessions WHERE username = %s", (username,))
+                cur.execute("DELETE FROM sessions WHERE username = %s::text", (username,))
                 deleted = cur.rowcount
             conn.commit()
             conn.close()
@@ -655,7 +655,7 @@ def get_user_queries_history(username: str, limit: int = 150) -> List[Dict[str, 
                         m.created_at, s.title as session_title
                     FROM messages m
                     JOIN sessions s ON s.id = m.session_id
-                    WHERE s.username = %s
+                    WHERE s.username = %s::text
                     ORDER BY m.session_id, m.created_at ASC
                     """,
                     (username,),
@@ -762,10 +762,10 @@ def get_query_trace_detail(session_id: str, query_id: Optional[str] = None) -> O
         s_row = None
         if db_type == "pg":
             with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute("SELECT id, title, username, layer, department, created_at FROM sessions WHERE id = %s", (session_id,))
+                cur.execute("SELECT id, title, username, layer, department, created_at FROM sessions WHERE id = %s::text", (session_id,))
                 s_row = cur.fetchone()
                 cur.execute(
-                    "SELECT id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s ORDER BY created_at ASC",
+                    "SELECT id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
                     (session_id,),
                 )
                 msgs = cur.fetchall()

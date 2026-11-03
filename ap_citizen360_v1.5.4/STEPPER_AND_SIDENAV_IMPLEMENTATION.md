@@ -127,6 +127,11 @@ Added dedicated admin REST endpoints:
    - Merged commit `52db5100bb1e2c88a20959870dd08c0f46c5a743` (*"feat: add support for vllm and openai embedding models and handle empty embeddings in valkey cache"*) cleanly into `main` via fast-forward merge.
    - All custom Stepper UI, Side Navigation, and Tracing enhancements remain fully preserved on top of `52db510`.
 
+5. **PostgreSQL Parameter Type Inference Fixes (`::text` Casting)**:
+   - Fixed PostgreSQL indeterminate data type errors where parameter `$3` (e.g. in `CASE WHEN ... AND $3 IS NOT NULL` and `WHERE u.username = $3`) could not resolve type context.
+   - Explicitly cast string parameters with `%s::text` across `rbac_manager.py` (`auto_register_or_update_user`, `check_user_privilege`, `update_user_role`, `toggle_user_active`, `get_users` LIKE search, `user_privileges`) and `chat_history_pg.py`.
+   - Enhanced `SQLiteCursorWrapper` with `_convert_sql` to transparently strip PostgreSQL `::\w+` type annotations (`re.sub(r"::\w+", "", sql)`), ensuring dual PostgreSQL 16 and SQLite engine compatibility without SQL syntax errors.
+
 ---
 
 ## 4. Modular Multi-Page Dashboard Architecture
