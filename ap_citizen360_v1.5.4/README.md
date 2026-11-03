@@ -128,6 +128,7 @@ Ingested from **`Filtered_Metadata_DOU`** (2,123 tables total), capturing source
 
 * **Collection**: Indexed into dedicated Milvus collection `mdf_schema_chunks` (partition `mdf_store`) with 17 metadata fields preserving source database/schema, target DB, data types, and column counts.
 * **MDF Cross-Querying**: RAG tool `retrive_mdf_schema_rag` supports seamless cross-querying across any/all MDF departments (joining School Education, Health, Civil Supplies, etc.) without mixing or polluting curated domain models.
+* **Single-Command Onboarding**: New departments can be added with a single command (`register_mdf.py`), which validates YAMLs, auto-generates missing DDLs, syncs `schema/mdf_registry.json`, indexes vectors into Milvus, and activates zero-code dynamic RAG routing.
 
 ---
 
@@ -153,6 +154,8 @@ Ingested from **`Filtered_Metadata_DOU`** (2,123 tables total), capturing source
 | **SQL Execution (Prod)** | `mcp_hive_execution.py` → Impala via Impyla | Kerberos-authenticated Impala/HiveServer2 queries |
 | **Query Cache** | `database/valkey_cache.py` — Valkey + Milvus Standalone | 2-tier cache: Tier-1 exact hash match (Valkey), Tier-2 semantic similarity (Milvus Standalone `cached_queries` collection) |
 | **Unified Pipeline** | `pipeline.py` | Ingests Curated Schemas, Few-shots, and MDF Schemas (`Filtered_Metadata_DOU`) |
+| **MDF Department Onboarder** | `register_mdf.py` | Single-command validation, file placement, and Milvus indexing for new MDF departments |
+| **MDF Dynamic Registry** | `schema/mdf_registry.py` | Dynamic discovery and alias resolution for MDF department schemas without code edits |
 | **Document Ingester** | `MCP/ingest_documents.py` | Parses PDF/DOCX/TXT into `document_store` (with OCR) |
 | **Speech-to-Text** | `speech_to_text/` — Faster-Whisper | Live WebSocket PCM transcription |
 | **Chart Generation** | `chart_generator.py` — Vega-Lite + vl-convert | LLM-assisted SVG chart rendering |
@@ -364,6 +367,45 @@ python pipeline.py --config config.yaml --fewshots new_fewshots.jsonl
 python pipeline.py --config config.yaml --yaml_dir ./path/to/other/yamls
 ```
 
+### Single-Command MDF Department Onboarding (`register_mdf.py`)
+
+When you receive new department table schemas (as `.yaml` files) for MDF, you can onboard them end-to-end with a single command without modifying any application code.
+
+`register_mdf.py` automates:
+1. **Validation & DDL Auto-Generation**: Validates table YAML structures (`table_name`, `columns`). If `raw_ddl` is missing, it auto-generates a valid Hive/Impala `CREATE TABLE <database>.<table_name> (...)` definition.
+2. **Directory Management**: Organizes YAML files into `schema/mdf_datamodels/tables/<department>/`.
+3. **Dynamic Registry Sync**: Updates `schema/mdf_registry.json` with table counts, canonical database mappings, and fuzzy query aliases.
+4. **Milvus Indexing**: Runs chunking and embedding directly into `mdf_schema_chunks` (`mdf_store` partition) in Milvus.
+5. **Zero-Code RAG & Agent Activation**: `MCP/mcp_rag.py` and `my_agent/utils/nodes.py` dynamically recognize the new department and prompt rules immediately.
+
+#### Usage Examples:
+
+```bash
+# 1. Onboard a folder of YAMLs for a new department (e.g., energy / apspdcl)
+python register_mdf.py /path/to/energy_yamls --dept energy --database apspdcl
+
+# 2. Dry run first to validate schema files without writing to Milvus
+python register_mdf.py /path/to/energy_yamls --dept energy --database apspdcl --dry-run
+
+# 3. Ingest YAMLs already placed in schema/mdf_datamodels/tables/<dept>/
+python register_mdf.py --dept energy
+
+# 4. Re-index and sync all existing MDF departments in schema/mdf_datamodels/tables/
+python register_mdf.py --all
+```
+
+#### CLI Flags:
+
+| Flag | Description |
+|---|---|
+| `[path]` or `--dir <DIR>` | Path to a single YAML file or directory of YAMLs to ingest (omit when using `--all`) |
+| `--dept, --department <NAME>` | Department slug/name (e.g. `energy`, `agriculture`, `revenue`) |
+| `--database, --db <DB>` | Default target Impala/Hive database name if omitted in individual YAML files |
+| `--all` | Scan and sync all departments already present in `schema/mdf_datamodels/tables/` |
+| `--dry-run` | Validate YAML files and show what would be done without writing to Milvus |
+| `--recreate` | Force recreate the Milvus `mdf_schema_chunks` collection |
+| `--config <FILE>` | Path to configuration file (default: `config.yaml`) |
+
 Supported embedding providers and their dimensions:
 
 | Provider | Model | Dimension |
@@ -542,6 +584,7 @@ It detects added, removed, and type-changed columns, and generates drift reports
 ap_citizen360_v1.5.4/
 ├── app.py                          # FastAPI application & session management
 ├── pipeline.py                     # Schema injection & few-shot indexing pipeline (Milvus Standalone)
+├── register_mdf.py                 # Single-command MDF department onboarding & indexing CLI
 ├── config.yaml                     # Pipeline configuration (curated & MDF collections)
 ├── requirements.txt                # Python dependencies
 ├── langgraph.json                  # LangGraph Studio configuration
@@ -555,6 +598,8 @@ ap_citizen360_v1.5.4/
 │
 ├── schema/
 │   ├── paths.py                    # Path resolution for curated and MDF directories
+│   ├── mdf_registry.py             # Dynamic MDF department discovery and alias lookup
+│   ├── mdf_registry.json           # Catalog of registered MDF departments, DBs & aliases
 │   ├── curated_datamodels/         # Curated consumption layer (Gold analytical marts)
 │   │   ├── database.yaml           # Database-level metadata
 │   │   ├── joins/                  # Cross-table join definitions

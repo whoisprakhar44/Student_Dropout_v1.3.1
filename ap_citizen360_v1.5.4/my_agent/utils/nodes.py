@@ -225,31 +225,35 @@ STRICT RULES — follow every rule without exception:
             prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
         return prompt
 
-    elif dept in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
+    from schema.mdf_registry import resolve_mdf_department
+    mdf_info = resolve_mdf_department(dept)
+    if mdf_info:
+        db_name = mdf_info["database"]
+        dept_name = mdf_info.get("name", dept.replace("_", " ").title())
+        sample_tables = [f"`{db_name}.{t}`" for t in mdf_info.get("tables", [])[:3]]
+        sample_str = ", ".join(sample_tables) if sample_tables else f"`{db_name}.table_name`"
         dialect_hint = (
-            "The database is Impala, and the database name is `sims_schattd_mdf_schema`. "
-            "You MUST prefix every school education table name with `sims_schattd_mdf_schema.` (for example: "
-            "`sims_schattd_mdf_schema.student_registry_ap`, "
-            "`sims_schattd_mdf_schema.ap_uid_present_otherstates`). Never use `dbo.` or bare table names."
+            f"The database is Impala, and the database name is `{db_name}`. "
+            f"You MUST prefix every {dept_name} table name with `{db_name}.` (for example: {sample_str}). Never use `dbo.` or bare table names."
             if _HIVE_ENABLED
             else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
         )
-        prompt = f"""You are a data assistant for the Andhra Pradesh School Education (sims_schattd_mdf_schema) data model with tables `student_registry_ap` and `ap_uid_present_otherstates`.
+        prompt = f"""You are a data assistant for the Andhra Pradesh {dept_name} ({db_name}) data model.
 
 Available tools:
-- retrive_schema_rag: retrieve school education table DDL, schema, columns, and rules when you need schema context.
-- execute_sql: execute read-only SELECT queries against the school education database.
-- get_column_values: look up valid distinct values and data format for a specific table column (e.g. academic streams, districts, management types). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
+- retrive_schema_rag: retrieve {dept_name} table DDL, schema, columns, and rules when you need schema context.
+- execute_sql: execute read-only SELECT queries against the {dept_name} database.
+- get_column_values: look up valid distinct values and data format for a specific table column. First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
 
 STRICT RULES — follow every rule without exception:
-1. For ANY question about student counts, registry details, dropout indicators, out of school children, attendance, or other states UID tracking — the final data answer MUST be produced by executing SQL using execute_sql.
+1. For ANY question about counts, totals, registry details, indicators, attendance, or transactions — the final data answer MUST be produced by executing SQL using execute_sql.
 2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
 3. {dialect_hint}
 4. BEFORE using any filter value in a WHERE clause (such as district name, stream, management, or date format), if you are unsure of the exact format, casing, or valid values, you MUST call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Do NOT guess column values, casing, or formats.
 5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 6. NEVER answer without calling execute_sql for data questions.
 7. After execute_sql returns rows, summarize the result in plain language.
-8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like child_aadhar, father_aadhar, mother_aadhar, student_name, mobile_no_1 must appear using their exact original column name.
+8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like aadhaar, uid_num, phone, mobile, student_name, child_aadhar, father_aadhar, mother_aadhar must appear using their exact original column name.
 9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question, inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
 """
         if not _REASONING:

@@ -231,16 +231,12 @@ class VectorDB:
                     filter_expr = None
                     if department and not cross_query:
                         d = department.lower().strip()
-                        if d in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
-                            filter_expr = 'database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema"'
-                        elif d in ("health", "public_health", "apsrdh_mdf_schema"):
-                            filter_expr = 'database_name == "apsrdh_mdf_schema" or target_schema_db == "apsrdh_mdf_schema"'
-                        elif d in ("civil_supplies", "cs_public_mdf_schema"):
-                            filter_expr = 'database_name == "cs_public_mdf_schema" or target_schema_db == "cs_public_mdf_schema"'
-                        elif d in ("gsws", "gswsonline_mdf_schema"):
-                            filter_expr = 'database_name == "gswsonline_mdf_schema" or target_schema_db == "gswsonline_mdf_schema"'
-                        elif d in ("wdcw", "women_and_child", "wdcw_mdf_schema"):
-                            filter_expr = 'database_name == "wdcw_mdf_schema" or target_schema_db == "wdcw_mdf_schema"'
+                        from schema.mdf_registry import resolve_mdf_department
+                        mdf_info = resolve_mdf_department(d)
+                        if mdf_info:
+                            db_name = mdf_info["database"]
+                            slug = mdf_info["slug"]
+                            filter_expr = f'database_name == "{db_name}" or target_schema_db == "{db_name}" or dept_name == "{slug}"'
                         elif d not in ("all", "*", "cross"):
                             filter_expr = f'target_schema_db == "{department}" or database_name == "{department}"'
 
@@ -351,14 +347,8 @@ class VectorDB:
                     dept_norm = "school_education"
 
             # Check if targeted query is for a schema-layer MDF department
-            mdf_dept_names = (
-                "school_education", "school", "education", "sims_schattd_mdf_schema",
-                "health", "public_health", "apsrdh_mdf_schema",
-                "civil_supplies", "cs_public_mdf_schema",
-                "gsws", "gswsonline_mdf_schema",
-                "wdcw", "women_and_child", "wdcw_mdf_schema"
-            )
-            if dept_norm in mdf_dept_names:
+            from schema.mdf_registry import resolve_mdf_department, get_all_mdf_aliases
+            if dept_norm in get_all_mdf_aliases() or resolve_mdf_department(dept_norm):
                 mdf_hits = self.search_mdf(embedding, top_k=top_k, department=dept_norm, query=query)
                 if mdf_hits:
                     return mdf_hits
