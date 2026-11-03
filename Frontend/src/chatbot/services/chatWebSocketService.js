@@ -211,6 +211,52 @@ class ChatWebSocketService {
   }
 
   /**
+   * Ensures WebSocket is connected and open before proceeding.
+   * If currently connecting or closed, waits up to maxWaitMs for open state.
+   * 
+   * @param {number} [maxWaitMs=5000] - Maximum milliseconds to wait for connection
+   * @returns {Promise<boolean>} True if open and ready
+   */
+  async ensureConnected(maxWaitMs = 5000) {
+    if (this.isConnected()) return true;
+
+    // Trigger connection if not already connecting
+    if (!this.ws || this.ws.readyState === WebSocket.CLOSED || this.ws.readyState === WebSocket.CLOSING) {
+      this.connect();
+    }
+
+    if (this.isConnected()) return true;
+
+    return new Promise((resolve) => {
+      let timer = null;
+      let unsub = null;
+
+      const cleanup = () => {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        if (unsub) {
+          unsub();
+          unsub = null;
+        }
+      };
+
+      timer = setTimeout(() => {
+        cleanup();
+        resolve(this.isConnected());
+      }, maxWaitMs);
+
+      unsub = this.onStatusChange((s) => {
+        if (s === WS_CONNECTION_STATUS.CONNECTED) {
+          cleanup();
+          resolve(true);
+        }
+      });
+    });
+  }
+
+  /**
    * Handle server-to-client frames
    */
   _handleIncomingMessage(event) {
@@ -225,10 +271,26 @@ class ChatWebSocketService {
         return;
       }
 
+      // Robust request ID resolution (supports request_id, requestId, job_id, target_request_id, or single active request)
+      const targetReqId = request_id
+        || msg.requestId
+        || msg.job_id
+        || msg.target_request_id
+        || (request_id && this.pendingRequests.has(request_id) ? request_id : null)
+        || (this.pendingRequests.size === 1 ? this.pendingRequests.keys().next().value : null);
+
+      // Refresh sliding inactivity timer whenever any packet arrives for this request
+      if (targetReqId && this.pendingRequests.has(targetReqId)) {
+        const entry = this.pendingRequests.get(targetReqId);
+        if (typeof entry.resetTimer === 'function') {
+          entry.resetTimer();
+        }
+      }
+
       // 2. Real-time Status / Planner progress stream
-      if (type === 'status') {
+      if (type === 'status' || type === 'progress') {
         const progressEvent = {
-          requestId: request_id,
+          requestId: targetReqId || request_id,
           action,
           status,
           step: step || status,
@@ -239,8 +301,8 @@ class ChatWebSocketService {
         };
 
         // Notify specific request progress callback
-        if (request_id && this.pendingRequests.has(request_id)) {
-          const entry = this.pendingRequests.get(request_id);
+        if (targetReqId && this.pendingRequests.has(targetReqId)) {
+          const entry = this.pendingRequests.get(targetReqId);
           if (typeof entry.onProgress === 'function') {
             entry.onProgress(progressEvent);
           }
@@ -259,10 +321,10 @@ class ChatWebSocketService {
 
       // 3. Final Result Frame
       if (type === 'result') {
-        if (request_id && this.pendingRequests.has(request_id)) {
-          const entry = this.pendingRequests.get(request_id);
+        if (targetReqId && this.pendingRequests.has(targetReqId)) {
+          const entry = this.pendingRequests.get(targetReqId);
           if (entry.timeoutId) clearTimeout(entry.timeoutId);
-          this.pendingRequests.delete(request_id);
+          this.pendingRequests.delete(targetReqId);
 
           entry.resolve(msg);
         }
@@ -271,10 +333,10 @@ class ChatWebSocketService {
 
       // 4. Error Frame
       if (type === 'error') {
-        if (request_id && this.pendingRequests.has(request_id)) {
-          const entry = this.pendingRequests.get(request_id);
+        if (targetReqId && this.pendingRequests.has(targetReqId)) {
+          const entry = this.pendingRequests.get(targetReqId);
           if (entry.timeoutId) clearTimeout(entry.timeoutId);
-          this.pendingRequests.delete(request_id);
+          this.pendingRequests.delete(targetReqId);
 
           entry.reject(new Error(msg.detail || msg.message || 'WebSocket request failed'));
         }
@@ -285,48 +347,24 @@ class ChatWebSocketService {
   }
 
   /**
-   * Send action envelope over WebSocket with Promise resolution and AbortSignal support
+   * Send action envelope over WebSocket with Promise resolution, sliding inactivity timer, and AbortSignal support
    * 
    * @param {string} action - Action name (e.g. 'ws_ask', 'ws_history', 'ws_cancel')
    * @param {Object} payload - Parameters for action
    * @param {Object} [options]
    * @param {Function} [options.onProgress] - Live step callback
    * @param {AbortSignal} [options.signal] - Abort controller signal
-   * @param {number} [options.timeoutMs] - Request timeout in milliseconds (default: 90000ms)
+   * @param {number} [options.timeoutMs] - Request inactivity timeout in milliseconds (default: 180000ms / 3 mins)
    * @returns {Promise<Object>} Server response frame
    */
   async sendAction(action, payload = {}, options = {}) {
-    const { onProgress, signal, timeoutMs = 120000 } = options;
+    const { onProgress, signal, timeoutMs = 180000 } = options;
 
     if (!this.isConnected()) {
-      // Attempt quick auto-connect
-      this.connect();
-      // Wait up to 3000ms for connection
-      await new Promise((resolve, reject) => {
-        let timer = null;
-        const checkOpen = () => {
-          if (this.isConnected()) {
-            if (timer) clearTimeout(timer);
-            resolve();
-          }
-        };
-
-        if (this.isConnected()) {
-          return resolve();
-        }
-
-        timer = setTimeout(() => {
-          reject(new Error('WebSocket is not connected'));
-        }, 3000);
-
-        const unsub = this.onStatusChange((s) => {
-          if (s === WS_CONNECTION_STATUS.CONNECTED) {
-            unsub();
-            if (timer) clearTimeout(timer);
-            resolve();
-          }
-        });
-      });
+      const connected = await this.ensureConnected(5000);
+      if (!connected) {
+        throw new Error('WebSocket is not connected');
+      }
     }
 
     const requestId = payload.request_id || `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
@@ -350,14 +388,24 @@ class ChatWebSocketService {
     return new Promise((resolve, reject) => {
       let timeoutId = null;
 
-      if (timeoutMs > 0) {
-        timeoutId = setTimeout(() => {
-          if (this.pendingRequests.has(requestId)) {
-            this.pendingRequests.delete(requestId);
-            reject(new Error(`WebSocket request timed out after ${Math.round(timeoutMs / 1000)}s`));
-          }
-        }, timeoutMs);
-      }
+      // Sliding Inactivity Timer: Resets on every status/progress message received from the server
+      const resetInactivityTimer = () => {
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        if (timeoutMs > 0) {
+          timeoutId = setTimeout(() => {
+            if (this.pendingRequests.has(requestId)) {
+              this.pendingRequests.delete(requestId);
+              reject(new Error(`WebSocket request timed out after ${Math.round(timeoutMs / 1000)}s of inactivity`));
+            }
+          }, timeoutMs);
+        }
+      };
+
+      // Start initial timer
+      resetInactivityTimer();
 
       // Handle abort signal
       if (signal) {
@@ -381,7 +429,10 @@ class ChatWebSocketService {
         resolve,
         reject,
         onProgress,
-        timeoutId,
+        get timeoutId() { return timeoutId; },
+        resetTimer: resetInactivityTimer,
+        action,
+        startTime: Date.now(),
       });
 
       try {

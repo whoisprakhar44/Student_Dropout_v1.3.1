@@ -27,6 +27,9 @@ class AgentState(TypedDict):
     # Full conversation / tool-call message history
     messages: Annotated[List[AnyMessage], operator.add]
 
+    # Detailed execution trace steps recorded across all visited nodes for stepper UI
+    trace_steps: NotRequired[Annotated[List[Dict[str, Any]], operator.add]]
+
     # Tracks how many times the LLM has been invoked
     llm_calls: int
 

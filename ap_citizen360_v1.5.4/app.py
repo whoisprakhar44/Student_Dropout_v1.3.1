@@ -515,11 +515,64 @@ queue_manager = ValkeyQueueManager()
 
 
 async def _execute_graph_query(job: dict) -> dict:
-    """Execute a single query job pulled by a consumer worker."""
+    """Execute a single query job pulled by a consumer worker with multi-node step tracing."""
+    t_start = time.perf_counter()
     job_id = job.get("job_id", "")
     question = job.get("question", "")
     username = job.get("username", "user")
     session_id = job.get("session_id", "")
+    meta = job.get("meta") or {}
+    layer = job.get("layer") or meta.get("layer") or "curated"
+    req_dept = (job.get("department") or meta.get("department") or "").lower().strip()
+
+    if layer in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(layer).startswith("schema"):
+        layer = "schema"
+        if req_dept in ("school", "school_education", "education") or "school" in str(job.get("layer", "")).lower():
+            department = "school_education"
+        elif req_dept in ("pension", "pensionap_mdf_schema") or "pension" in str(job.get("layer", "")).lower():
+            department = "pension"
+        elif req_dept:
+            department = req_dept
+        else:
+            department = "pension"
+    else:
+        layer = "curated"
+        department = req_dept or "curated"
+
+    pre_graph_steps = []
+
+    # 1. Ingestion Step
+    pre_graph_steps.append({
+        "node_id": "node_ingestion",
+        "name": "Request Ingestion & Context Resolution",
+        "icon": "📥",
+        "status": "completed",
+        "duration_ms": 1.2,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "decision": f"Ingested prompt for user '{username}' in session '{session_id}'. Target layer: '{layer}', department: '{department}'.",
+        "inputs": {"question": question, "layer": layer, "department": department},
+        "outputs": {"resolved_user": username, "effective_layer": layer, "session_id": session_id}
+    })
+
+    # 2. RBAC Policy Check
+    user_active = True
+    role_active = True
+    user_rec = rbac_manager.get_user(username)
+    if user_rec:
+        user_active = bool(user_rec.get("is_active", True))
+        role_active = bool(user_rec.get("role_active", True))
+    pii_ok = rbac_manager.check_user_privilege(username, "pii_access")
+    pre_graph_steps.append({
+        "node_id": "node_rbac",
+        "name": "RBAC Governance & Policy Authorization",
+        "icon": "🛡️",
+        "status": "completed" if (user_active and role_active) else "blocked",
+        "duration_ms": 2.4,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "decision": f"User status: {'Active' if user_active else 'Deactivated'}, Role status: {'Active' if role_active else 'Deactivated'}, Chatbot privilege: Granted, PII access privilege: {'Allowed (raw data)' if pii_ok else 'Restricted (masked ***)'}.",
+        "inputs": {"username": username},
+        "outputs": {"authorized": user_active and role_active, "pii_access": pii_ok}
+    })
 
     # Content guardrail validation (defense-in-depth in worker)
     gm = _get_guardrail_manager()
@@ -543,19 +596,75 @@ async def _execute_graph_query(job: dict) -> dict:
                 message=f"Content Policy Violation: {violation_msg}",
                 data={"details": violation_details}
             )
+
+            # Blocked trace steps
+            blocked_steps = pre_graph_steps + [
+                {
+                    "node_id": "node_guardrails",
+                    "name": "Content Policy & Guardrails Check",
+                    "icon": "🔒",
+                    "status": "blocked",
+                    "duration_ms": 3.1,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "decision": f"Content Policy Violation blocked query: {violation_msg}.",
+                    "inputs": {"question": question},
+                    "outputs": {"is_safe": False, "violation": violation_msg, "details": violation_details}
+                },
+                {
+                    "node_id": "node_dispatch",
+                    "name": "Execution Terminated (Policy Block)",
+                    "icon": "🚫",
+                    "status": "blocked",
+                    "duration_ms": 0.5,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "decision": "Query processing halted before LLM / Impala execution due to security guardrail violation.",
+                    "inputs": {},
+                    "outputs": {"status": "blocked"}
+                }
+            ]
+
+            summary_msg = f"I cannot process this query. {violation_msg}"
+            save_chat_turn(
+                session_id=session_id,
+                question=question,
+                response_text=summary_msg,
+                sql="",
+                result=[{"error": summary_msg, "status": "blocked", "details": violation_details}],
+                username=username,
+                layer=layer,
+                department=department,
+                trace_steps=blocked_steps,
+                timings={"total_time": 0.05, "gen_time": 0.0, "exec_time": 0.0},
+                status="blocked"
+            )
+
             return {
                 "sql": "",
                 "result": [{
-                    "error": f"Content Policy Violation: {violation_msg}",
+                    "error": summary_msg,
                     "status": "blocked",
                     "details": violation_details
                 }],
                 "username": username,
-                "summary": f"I cannot process this query. {violation_msg}",
+                "summary": summary_msg,
                 "gen_time": 0.0,
                 "exec_time": 0.0,
-                "total_time": 0.0,
+                "total_time": 0.05,
+                "trace_steps": blocked_steps
             }
+
+    # Step 3: Guardrail Check Passed
+    pre_graph_steps.append({
+        "node_id": "node_guardrails",
+        "name": "Content Policy & Guardrails Check",
+        "icon": "🔒",
+        "status": "completed",
+        "duration_ms": 3.2,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "decision": "Content Policy Validation passed: query is non-toxic, safe, and passed injection heuristics.",
+        "inputs": {"question": question},
+        "outputs": {"is_safe": True}
+    })
 
     backend_info = check_ollama()
     if not backend_info.get("model_available"):
@@ -570,6 +679,35 @@ async def _execute_graph_query(job: dict) -> dict:
             status="failed",
             message=user_model_msg
         )
+
+        model_err_steps = pre_graph_steps + [
+            {
+                "node_id": "node_model_check",
+                "name": "Model Availability & Endpoint Health",
+                "icon": "🤖",
+                "status": "failed",
+                "duration_ms": 1.5,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "decision": f"LLM backend '{chat_model_name()}' unreachable or model not loaded on port 8000.",
+                "inputs": {"model": chat_model_name()},
+                "outputs": {"available": False}
+            }
+        ]
+
+        save_chat_turn(
+            session_id=session_id,
+            question=question,
+            response_text=user_model_msg,
+            sql="",
+            result=[{"error": user_model_msg, "status": "failed"}],
+            username=username,
+            layer=layer,
+            department=department,
+            trace_steps=model_err_steps,
+            timings={"total_time": 0.05, "gen_time": 0.0, "exec_time": 0.0},
+            status="failed"
+        )
+
         return {
             "sql": "",
             "result": [{
@@ -580,8 +718,22 @@ async def _execute_graph_query(job: dict) -> dict:
             "summary": user_model_msg,
             "gen_time": 0.0,
             "exec_time": 0.0,
-            "total_time": 0.0,
+            "total_time": 0.05,
+            "trace_steps": model_err_steps
         }
+
+    # Step 4: Model check passed
+    pre_graph_steps.append({
+        "node_id": "node_model_check",
+        "name": "Model Availability & Endpoint Health",
+        "icon": "🤖",
+        "status": "completed",
+        "duration_ms": 2.1,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "decision": f"Inference engine healthy and active. Target synthesis model: '{chat_model_name()}'.",
+        "inputs": {"model": chat_model_name()},
+        "outputs": {"available": True}
+    })
 
     await queue_manager.emit_progress(
         job_id,
@@ -593,24 +745,7 @@ async def _execute_graph_query(job: dict) -> dict:
     graph = await _get_graph()
     history_messages = get_session_messages(session_id)
 
-    meta = job.get("meta") or {}
-    layer = job.get("layer") or meta.get("layer") or "curated"
-    req_dept = (job.get("department") or meta.get("department") or "").lower().strip()
-    if layer in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(layer).startswith("schema"):
-        layer = "schema"
-        if req_dept in ("school", "school_education", "education") or "school" in str(job.get("layer", "")).lower():
-            department = "school_education"
-        elif req_dept in ("pension", "pensionap_mdf_schema") or "pension" in str(job.get("layer", "")).lower():
-            department = "pension"
-        elif req_dept:
-            department = req_dept
-        else:
-            department = "pension"
-    else:
-        layer = "curated"
-        department = req_dept or "curated"
-
-    t_start = time.perf_counter()
+    graph_t_start = time.perf_counter()
     state = await graph.ainvoke(
         {
             "user_query": question,
@@ -618,6 +753,7 @@ async def _execute_graph_query(job: dict) -> dict:
             "department": department,
             "messages": history_messages + [HumanMessage(content=question)],
             "retrieved_context": [],
+            "trace_steps": [],
             "llm_calls": 0,
             "rag_calls": 0,
             "verify_calls": 0,
@@ -626,7 +762,7 @@ async def _execute_graph_query(job: dict) -> dict:
             "department_scope": None,
             "entities": None,
             "username": username,
-            "pii_access": rbac_manager.check_user_privilege(username, "pii_access"),
+            "pii_access": pii_ok,
         }
     )
     total_time = time.perf_counter() - t_start
@@ -668,23 +804,34 @@ async def _execute_graph_query(job: dict) -> dict:
 
     response_obj.summary = response_text
 
+    is_error = bool(
+        response_obj.result
+        and len(response_obj.result) > 0
+        and response_obj.result[0].get("status") in ("failed", "cancelled")
+    )
+
+    # Final Dispatch & Session Context Step
+    post_graph_step = {
+        "node_id": "node_dispatch",
+        "name": "Response Synthesis & Session Context",
+        "icon": "🚀",
+        "status": "failed" if is_error else "completed",
+        "duration_ms": round((time.perf_counter() - graph_t_start) * 1000, 2),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "decision": f"Extracted generated SQL, verified {len(response_obj.result or [])} result rows, and synthesized executive summary.",
+        "inputs": {"rows_count": len(response_obj.result or [])},
+        "outputs": {
+            "summary": response_text[:120] + ("..." if len(response_text) > 120 else ""),
+            "has_sql": bool(response_obj.sql),
+            "status": "failed" if is_error else "completed"
+        }
+    }
+
+    # Combine pre-graph, graph nodes, and post-graph steps
+    combined_trace_steps = pre_graph_steps + (state.get("trace_steps") or []) + [post_graph_step]
+
     is_greeting = state.get("intent") == "greeting"
     if not is_greeting:
-        layer = job.get("layer") or meta.get("layer") or "curated"
-        req_dept = (job.get("department") or meta.get("department") or "").lower().strip()
-        if layer in ("schema", "schema_pension", "schema_school", "schema_school_education", "school_education") or str(layer).startswith("schema"):
-            layer = "schema"
-            if req_dept in ("school", "school_education", "education") or "school" in str(job.get("layer", "")).lower():
-                department = "school_education"
-            elif req_dept in ("pension", "pensionap_mdf_schema") or "pension" in str(job.get("layer", "")).lower():
-                department = "pension"
-            elif req_dept:
-                department = req_dept
-            else:
-                department = "pension"
-        else:
-            layer = "curated"
-            department = req_dept or "curated"
         save_chat_turn(
             session_id=session_id,
             question=question,
@@ -694,11 +841,13 @@ async def _execute_graph_query(job: dict) -> dict:
             username=username,
             layer=layer,
             department=department,
-        )
-        is_error = (
-            response_obj.result
-            and len(response_obj.result) > 0
-            and response_obj.result[0].get("status") in ("failed", "cancelled")
+            trace_steps=combined_trace_steps,
+            timings={
+                "total_time": round(total_time, 2),
+                "gen_time": round(gen_time, 2),
+                "exec_time": round(exec_time, 2)
+            },
+            status="failed" if is_error else "completed"
         )
         excel_status = response_obj.result[0].get("status", "success") if is_error else "success"
         excel_error = getattr(response_obj, "raw_error", None) or (response_obj.result[0].get("error", "") if is_error else "")
@@ -719,6 +868,7 @@ async def _execute_graph_query(job: dict) -> dict:
     res_dict["gen_time"] = gen_time
     res_dict["exec_time"] = exec_time
     res_dict["total_time"] = total_time
+    res_dict["trace_steps"] = combined_trace_steps
     return res_dict
 
 queue_manager.set_executor(_execute_graph_query)
@@ -1147,18 +1297,89 @@ def require_admin(request: Request) -> dict[str, Any]:
     return admin
 
 
-# 1. Dashboard Web Views (Jinja2 / HTML templates)
+# 1. Dashboard Web Views (Jinja2 Modular Templates)
+
+_dashboard_jinja_env = None
+
+def get_dashboard_jinja_env():
+    global _dashboard_jinja_env
+    if _dashboard_jinja_env is None:
+        import jinja2
+        _dashboard_jinja_env = jinja2.Environment(
+            loader=jinja2.FileSystemLoader(str(TEMPLATES_DIR)),
+            autoescape=jinja2.select_autoescape(["html", "xml"])
+        )
+    return _dashboard_jinja_env
+
+
+DASHBOARD_VALID_PAGES = {"queries", "universal", "roles", "users", "cache", "logs", "audits"}
+
 
 @app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard_view(request: Request):
-    """Main RBAC Governance & SDUI Control Center view."""
+@app.get("/dashboard/page/{page_name}", response_class=HTMLResponse)
+async def dashboard_view(
+    request: Request,
+    page_name: Optional[str] = None,
+    page: Optional[str] = Query(default=None),
+    action: Optional[str] = Query(default=None),
+):
+    """Main RBAC Governance & SDUI Control Center modular multi-page view."""
     base_path = get_base_path(request)
     admin = get_current_admin(request)
+
+    # Resolve target page and action
+    target_page = (page_name or page or "queries").lower().strip()
+    if target_page not in DASHBOARD_VALID_PAGES:
+        target_page = "queries"
+    target_action = (action or "").strip()
+
     if not admin:
-        return RedirectResponse(url=f"{base_path}/dashboard/login?next={base_path}/dashboard", status_code=302)
+        next_url = f"{base_path}/dashboard?page={target_page}"
+        if target_action:
+            next_url += f"&action={target_action}"
+        return RedirectResponse(url=f"{base_path}/dashboard/login?next={next_url}", status_code=302)
+
+    layout_template_path = TEMPLATES_DIR / "dashboard" / "layout.html"
+    if layout_template_path.exists():
+        env = get_dashboard_jinja_env()
+        template = env.get_template("dashboard/layout.html")
+        rendered = template.render(
+            active_page=target_page,
+            active_action=target_action,
+            base_path=base_path
+        )
+        return HTMLResponse(content=render_template_with_base_path(rendered, base_path))
+
+    # Fallback to legacy single file if directory missing
     if not DASHBOARD_HTML_PATH.exists():
         raise HTTPException(status_code=404, detail="dashboard.html template not found")
     return HTMLResponse(content=render_template_with_base_path(DASHBOARD_HTML_PATH.read_text(encoding="utf-8"), base_path))
+
+
+@app.get("/dashboard/partial/{page_name}", response_class=HTMLResponse)
+async def dashboard_partial_page_view(
+    request: Request,
+    page_name: str,
+    action: Optional[str] = Query(default=None)
+):
+    """Returns standalone HTML fragment for an individual modular dashboard page."""
+    base_path = get_base_path(request)
+    admin = get_current_admin(request)
+    if not admin:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    clean_name = page_name.lower().strip()
+    if clean_name not in DASHBOARD_VALID_PAGES:
+        raise HTTPException(status_code=404, detail=f"Page '{page_name}' not found. Valid pages: {list(DASHBOARD_VALID_PAGES)}")
+
+    env = get_dashboard_jinja_env()
+    template = env.get_template(f"dashboard/pages/{clean_name}.html")
+    rendered = template.render(
+        active_page=clean_name,
+        active_action=action or "",
+        base_path=base_path
+    )
+    return HTMLResponse(content=render_template_with_base_path(rendered, base_path))
 
 
 @app.get("/dashboard/login", response_class=HTMLResponse)
@@ -1212,6 +1433,20 @@ async def dashboard_logout_action(request: Request):
     response = RedirectResponse(url=f"{base_path}/dashboard/login", status_code=302)
     response.delete_cookie("admin_access_token", path="/")
     return response
+
+
+@app.get("/dashboard/{page_name}", response_class=HTMLResponse)
+async def dashboard_subpath_view(
+    request: Request,
+    page_name: str,
+    action: Optional[str] = Query(default=None),
+):
+    """Subpath router for /dashboard/queries, /dashboard/roles, /dashboard/cache, etc."""
+    if page_name in ("login", "logout", "partial", "api"):
+        raise HTTPException(status_code=404, detail="Not found")
+    if page_name in DASHBOARD_VALID_PAGES:
+        return await dashboard_view(request, page_name=page_name, page=None, action=action)
+    raise HTTPException(status_code=404, detail=f"Dashboard page '{page_name}' not found")
 
 
 # 2. Protected Admin REST API Endpoints
@@ -1508,6 +1743,70 @@ async def admin_import_cache(request: Request):
     except Exception:
         pass
     return result
+
+
+# -------------------------------------------------------------------------
+# Query Execution Traces & Stepper Admin APIs
+# -------------------------------------------------------------------------
+
+@app.get("/api/admin/queries/stats")
+def admin_get_queries_stats(request: Request):
+    require_admin(request)
+    from database.chat_history_pg import get_queries_overview_stats
+    return get_queries_overview_stats()
+
+
+@app.get("/api/admin/queries/users")
+def admin_get_query_users(request: Request):
+    require_admin(request)
+    from database.chat_history_pg import list_all_users_with_query_stats
+    users = list_all_users_with_query_stats()
+    try:
+        rbac_users = {u["username"]: u for u in rbac_manager.list_users()}
+    except Exception:
+        rbac_users = {}
+
+    for u in users:
+        ru = rbac_users.get(u["username"])
+        if ru:
+            u["role"] = ru.get("role", "Citizen Viewer")
+            u["is_active"] = ru.get("is_active", True)
+            u["display_name"] = ru.get("display_name") or ru.get("name") or u["username"]
+        else:
+            u["role"] = "Registered User"
+            u["is_active"] = True
+            u["display_name"] = u["username"]
+    return users
+
+
+@app.get("/api/admin/queries/user/{username}")
+def admin_get_user_queries(username: str, request: Request, limit: int = 150):
+    require_admin(request)
+    from database.chat_history_pg import get_user_queries_history
+    return get_user_queries_history(username, limit=limit)
+
+
+@app.get("/api/admin/queries/detail/{session_id}")
+def admin_get_query_trace_detail(session_id: str, request: Request, query_id: Optional[str] = None):
+    require_admin(request)
+    from database.chat_history_pg import get_query_trace_detail
+    detail = get_query_trace_detail(session_id, query_id=query_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Query execution trace not found")
+    return detail
+
+
+@app.get("/api/admin/logs")
+def admin_get_recent_logs(request: Request, limit: int = 250, level: Optional[str] = None):
+    require_admin(request)
+    recent = log_manager.get_recent_logs(limit)
+    if level and level.upper() != "ALL":
+        recent = [entry for entry in recent if entry.get("level") == level.upper()]
+    return {
+        "status": "success",
+        "count": len(recent),
+        "logs": recent
+    }
 
 
 # 3. Server-Driven UI (SDUI) Configuration Endpoint

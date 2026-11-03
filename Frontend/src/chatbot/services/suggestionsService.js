@@ -8,6 +8,7 @@ import { STORAGE_KEYS } from '../constants/chatbotConstants';
 import { indexedDbService } from './indexedDbService';
 import { apiFetch, getUserName, getCmfsId } from './apiClient';
 import { chatStorage } from './chatStorage';
+import { chatWebSocketService } from './chatWebSocketService';
 
 /**
  * Fallback Suggestions
@@ -214,10 +215,35 @@ export const suggestionsService = {
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
     const username = (name || cfmsId || chatStorage.getStoredUsername() || 'user').trim();
 
+    // 1. Try WebSocket first if connected
+    try {
+      const wsConnected = await chatWebSocketService.ensureConnected(1500);
+      if (wsConnected) {
+        const metaRes = await chatWebSocketService.getSuggestionsMeta();
+        const serverUpdatedAt = metaRes?.data?.updated_at || metaRes?.updated_at;
+
+        if (cachedItems.length > 0 && cachedUpdatedAt && cachedUpdatedAt === serverUpdatedAt) {
+          return cachedItems;
+        }
+
+        const fullRes = await chatWebSocketService.getSuggestions(-1);
+        const items = fullRes?.data?.suggestions || fullRes?.suggestions || fullRes?.data || [];
+        if (Array.isArray(items) && items.length > 0) {
+          await suggestionsService.saveSuggestionsCache(
+            items,
+            serverUpdatedAt || fullRes?.data?.updated_at || new Date().toISOString()
+          );
+          return await suggestionsService.getCachedSuggestions();
+        }
+      }
+    } catch (wsErr) {
+      console.warn('[Suggestions] WS suggestions load failed, falling back to HTTP:', wsErr.message);
+    }
+
     try {
       /**
        * STEP 1
-       * CHECK UPDATED_AT
+       * CHECK UPDATED_AT (HTTP fallback)
        */
       const metaRes = await apiFetch(baseUrl, {
         method: 'POST',

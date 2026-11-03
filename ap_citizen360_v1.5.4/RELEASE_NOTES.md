@@ -381,6 +381,49 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 
 ---
 
+## v1.5.4 (Update 2) — Modular Dashboard, Stepper Tracing & Multi-Page Deep Linking
+
+**Release Date:** November 2026  
+**Status:** Production-Ready  
+**Base:** v1.5.4
+
+---
+
+### Key Additions & Architectural Enhancements
+
+#### 1. Modular Multi-Page Dashboard Architecture
+- Decomposed monolithic `dashboard.html` into dedicated, maintainable templates and controllers under `templates/dashboard/`:
+  - **Layout & Partials**: `layout.html`, `sidebar.html`, `navbar.html`, `metrics.html`, `tabs_bar.html`, `modals.html`.
+  - **Modular Page Views**: `pages/queries.html`, `pages/universal.html`, `pages/roles.html`, `pages/users.html`, `pages/cache.html`, `pages/logs.html`, `pages/audits.html`.
+  - **Modular JS Controllers**: `js/core.js`, `js/queries.js`, `js/universal.js`, `js/roles.js`, `js/users.js`, `js/cache.js`, `js/logs.js`, `js/audits.js`, `js/init.js`.
+- **Subpath & Query Parameter Routing**:
+  - Direct subpaths: `/dashboard/queries`, `/dashboard/roles`, `/dashboard/users`, `/dashboard/cache`, `/dashboard/logs`, `/dashboard/audits`, `/dashboard/universal`.
+  - Deep-linking parameters: `/dashboard?page=xxx&action=yyy` (e.g., `?page=roles&action=create_role`, `?page=cache&action=import_cache`, `?page=queries&action=user&user=test_user`).
+  - Standalone partial endpoint: `GET /dashboard/partial/{page_name}` for embedded AJAX rendering.
+  - Browser History Integration: Smooth `history.pushState` with Back/Forward navigation support.
+
+#### 2. All User Queries & Dynamic Multi-Node Stepper UI
+- Interactive workspace tracking all queries received across all users in real-time.
+- **Dynamic $N$-Node Stepper Flow**: Traces the exact graph path traversed by the backend engine (from pre-graph ingestion and RBAC validation, through Valkey/Milvus cache check, intent classification, SQL synthesis, and response dispatch).
+- **Internal Decision Narratives**: Each step provides an explicit decision narrative detailing why branches were taken, candidate cache distances, and guardrail validations.
+- **Collapsible Inputs/Outputs JSON Drawers**: Admin inspectors can view raw payload inputs and outputs for every single execution node.
+- **Historical Query Graceful Handling**: Clearly flags past queries that predate step recording with a dedicated informational notice.
+
+#### 3. Expanding Side Navigation
+- Compact 68px width (icon-only with high-contrast SVGs) in normal state.
+- Smooth expansion to 260px on hover with titles and subtitles.
+- Unified state synchronization between top navigation tabs and side navigation buttons.
+
+#### 4. Live System Runtime Logs Console
+- Terminal-styled live execution logs stream with color-coded level badges (`[INFO]`, `[WARNING]`, `[ERROR]`).
+- Features level filtering, real-time search, pause/resume streaming, clear console, auto-scroll toggle, and text file export.
+
+#### 5. Frontend WebSocket Resilience
+- Fixed premature HTTP fallback issue where client dropped to HTTP despite active WebSocket connections.
+- Clean production build verified (`vite build` in 6.01s).
+
+---
+
 ## Future Roadmap
 
 | Priority | Item |

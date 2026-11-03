@@ -109,7 +109,8 @@ export const chatbotApi = {
     const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket if enabled and available
-    if (transport === TRANSPORT_MODES.WEBSOCKET || (transport === TRANSPORT_MODES.AUTO && chatWebSocketService.isConnected())) {
+    const wsAvailable = await chatWebSocketService.ensureConnected(3000);
+    if (transport === TRANSPORT_MODES.WEBSOCKET || (transport === TRANSPORT_MODES.AUTO && wsAvailable)) {
       try {
         const wsResponse = await chatWebSocketService.ask({
           question,
@@ -142,13 +143,17 @@ export const chatbotApi = {
           throw wsErr;
         }
 
-        console.warn('[Chatbot API] WebSocket send failed, checking fallback:', wsErr.message);
+        console.warn('[Chatbot API] WebSocket query failed:', wsErr.message);
 
-        // If forced WebSocket mode, throw error
-        if (transport === TRANSPORT_MODES.WEBSOCKET) {
+        // CRITICAL FIX: If WebSocket is still connected, DO NOT fall back to HTTP!
+        // Falling back to HTTP while WebSocket is connected leads to duplicate queries,
+        // unexpected POST /ask calls, and redundant backend workloads.
+        if (chatWebSocketService.isConnected() || transport === TRANSPORT_MODES.WEBSOCKET) {
           throw wsErr;
         }
-        // Otherwise fall through to HTTP POST fallback
+
+        // Only fall back to HTTP POST if WebSocket connection was lost/disconnected and mode is AUTO
+        console.warn('[Chatbot API] WebSocket is disconnected. Falling back to HTTP POST /ask.');
       }
     }
 
@@ -299,7 +304,8 @@ export const chatbotApi = {
     const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
-    if (chatWebSocketService.isConnected()) {
+    const wsAvailable = await chatWebSocketService.ensureConnected(1500);
+    if (wsAvailable) {
       try {
         const wsRes = await chatWebSocketService.getHistory(username, layer, department);
         const sessionsData = wsRes.data;
@@ -376,7 +382,8 @@ export const chatbotApi = {
     const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
-    if (chatWebSocketService.isConnected()) {
+    const wsAvailable = await chatWebSocketService.ensureConnected(1500);
+    if (wsAvailable) {
       try {
         const wsRes = await chatWebSocketService.getSessionHistory(sessionId, username, layer, department);
         const data = wsRes.data;
@@ -456,7 +463,8 @@ export const chatbotApi = {
     const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
-    if (chatWebSocketService.isConnected()) {
+    const wsAvailable = await chatWebSocketService.ensureConnected(1500);
+    if (wsAvailable) {
       try {
         const res = await chatWebSocketService.deleteSession(sessionId, username, layer, department);
         if (res.status === 'success') return true;
@@ -505,7 +513,8 @@ export const chatbotApi = {
     const username = name || cfmsId || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
-    if (chatWebSocketService.isConnected()) {
+    const wsAvailable = await chatWebSocketService.ensureConnected(1500);
+    if (wsAvailable) {
       try {
         const res = await chatWebSocketService.clearAllHistory(username, layer, department);
         if (res.status === 'success') return true;
@@ -605,7 +614,8 @@ export const chatbotApi = {
     const username = (customUsername || name || cfmsId || chatStorage.getStoredUsername() || 'user').trim();
 
     // 1. Try WebSocket first if connected
-    if (chatWebSocketService.isConnected()) {
+    const wsAvailable = await chatWebSocketService.ensureConnected(1500);
+    if (wsAvailable) {
       try {
         const wsRes = await chatWebSocketService.sendAction('ws_sdui_config', {
           username,

@@ -1,0 +1,82 @@
+<!-- Tab 3: Users Management -->
+    <div class="tab-panel {% if active_page == "users" %}active{% endif %}" id="tab-users">
+      <!-- Active Users Container -->
+      <div class="table-container">
+        <div class="table-toolbar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="userSearchInput" placeholder="Search by username, preferred name, CFMS ID, dept, or role...">
+          </div>
+          <div class="toolbar-actions">
+            <button class="nav-btn nav-btn-primary" id="openAddUserModalBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              <span>Add User</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width: 180px;">User & Display</th>
+                <th style="min-width: 260px;">SSO Token Properties</th>
+                <th style="min-width: 220px;">Assigned Role</th>
+                <th>Account Status</th>
+                <th style="min-width: 240px;">Effective Privileges</th>
+                <th style="text-align: right; min-width: 150px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Removed / Deleted Users Section (Hidden at the bottom of users view) -->
+      <div class="table-container" style="margin-top: 28px; border: 1px solid rgba(244, 63, 94, 0.35); box-shadow: 0 4px 18px rgba(244, 63, 94, 0.08);">
+        <div class="table-toolbar" style="background: rgba(244, 63, 94, 0.06); border-bottom: 1px solid rgba(244, 63, 94, 0.25);">
+          <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 16px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rose-danger)" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+              <div>
+                <h3 style="font-size: 14px; font-weight: 700; color: var(--rose-danger); margin: 0;">Removed / Deleted Users & Security Quarantine</h3>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin: 3px 0 0;">
+                  Users completely removed from active lists or quarantined due to suspicious username syntax (potential SQL injection attempts).
+                </p>
+              </div>
+            </div>
+            <div id="deletedUsersBadge" class="badge badge-danger" style="font-size: 11.5px; padding: 4px 10px;">
+              0 Removed
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width: 170px;">Removed User ID</th>
+                <th style="min-width: 220px;">Display Name & SSO Claims</th>
+                <th style="min-width: 280px;">Reason / Security Note</th>
+                <th style="min-width: 160px;">Removed At</th>
+                <th style="text-align: right; min-width: 150px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="deletedUsersTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
