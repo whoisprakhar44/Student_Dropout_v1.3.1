@@ -8,6 +8,7 @@ import {
   Sparkles,
   Database,
   GraduationCap,
+  Car,
   Layers,
   Sliders,
   Shield,
@@ -355,6 +356,43 @@ function PortalDashboard({ activeTab, setActiveTab }) {
           >
             <GraduationCap size={15} />
             Schema (School)
+          </button>
+
+          <button
+            onClick={() => {
+              if (canAccessChatbot === false) {
+                showSecurityToast('🔒 Chatbot access privilege is revoked.');
+                return;
+              }
+              if (isChatDisabledBySecurity) {
+                showSecurityToast('🔒 Chat option is disabled due to DevTools security violation.');
+                return;
+              }
+              if (!isSchemaEnabled) setIsSchemaEnabled(true);
+              setActiveLayer(CHAT_LAYERS.SCHEMA);
+              if (setActiveDepartment) setActiveDepartment('transport');
+              openChat(VIEW_MODES.FULLSCREEN);
+            }}
+            disabled={canAccessChatbot === false || isChatDisabledBySecurity}
+            style={{
+              padding: '10px 18px',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'transport') ? 'linear-gradient(135deg, #ea580c, #c2410c)' : '#fff7ed',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'transport') ? '#ffffff' : '#c2410c',
+              border: '1px solid #fb923c',
+              borderRadius: '10px',
+              cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
+              fontWeight: 600,
+              fontSize: '13px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'transport') ? '0 2px 8px rgba(234, 88, 12, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <Car size={15} />
+            Schema (Transport)
           </button>
         </div>
       </div>

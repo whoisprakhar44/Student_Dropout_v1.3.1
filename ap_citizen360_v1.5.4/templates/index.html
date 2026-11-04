@@ -602,6 +602,8 @@
                     <button type="button" class="cat-pill active" id="catPillAll" onclick="setCategoryFilter('all')">✨ All</button>
                     <button type="button" class="cat-pill" id="catPillCommunity" onclick="setCategoryFilter('ap_community360')">🏢 Community 360</button>
                     <button type="button" class="cat-pill" id="catPillCitizen" onclick="setCategoryFilter('ap_citizen360')">👤 Citizen 360</button>
+                    <button type="button" class="cat-pill" id="catPillSchool" onclick="setCategoryFilter('school_education')">🏫 School</button>
+                    <button type="button" class="cat-pill" id="catPillTransport" onclick="setCategoryFilter('transport')">🚗 Transport</button>
                 </div>
                 <div class="quick-suggestions-bar" id="quickSuggestionsBar">
                     <!-- Dynamically populated chips -->
@@ -738,6 +740,12 @@
                 if (el) el.classList.add('active');
             } else if (category === 'ap_citizen360') {
                 const el = document.getElementById('catPillCitizen');
+                if (el) el.classList.add('active');
+            } else if (category === 'school_education') {
+                const el = document.getElementById('catPillSchool');
+                if (el) el.classList.add('active');
+            } else if (category === 'transport') {
+                const el = document.getElementById('catPillTransport');
                 if (el) el.classList.add('active');
             } else {
                 const el = document.getElementById('catPillAll');
@@ -1337,7 +1345,8 @@
                         question: question,
                         username: currentUsername,
                         session_id: currentSessionId,
-                        request_id: reqId
+                        request_id: reqId,
+                        department: (activeCategoryFilter !== 'all' ? activeCategoryFilter : undefined)
                     })
                 });
                 

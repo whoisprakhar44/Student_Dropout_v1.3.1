@@ -28,6 +28,7 @@ KNOWN_ALIAS_EXTENSIONS = {
     "civil_supplies_pdsrcms": ["civil_supplies", "ration", "rice_card", "pds", "cs_public_mdf_schema"],
     "gsws": ["gram_sachivalayam", "ward_sachivalayam", "volunteer", "gswsonline_mdf_schema"],
     "women_development_and_child_welfare": ["wdcw", "women_and_child", "anganwadi", "wdcw_mdf_schema"],
+    "transport": ["vahan", "vahan_ap", "vahan4", "permit", "vehicle", "vehicles", "vahan_ap_mdf_schema"],
 }
 
 
@@ -136,30 +137,55 @@ def resolve_mdf_department(dept_or_alias: str) -> Optional[Dict[str, Any]]:
     if not dept_or_alias:
         return None
 
+    import re
     clean = dept_or_alias.lower().strip()
+    # Reject generic words that should never match a single department
+    if clean in ("schema", "schema_layer", "mdf", "curated", "combined", "all", "*", "cross", "none", "null"):
+        return None
+
     reg = get_mdf_registry()
 
-    # 1. Direct slug match
-    if clean in reg:
-        return reg[clean]
+    # Helper function to check candidates against registry
+    def _match(query_str: str) -> Optional[Dict[str, Any]]:
+        if not query_str or query_str in ("schema", "schema_layer", "mdf", "curated", "all"):
+            return None
 
-    # 2. Database name match
-    for dept_info in reg.values():
-        if clean == dept_info.get("database", "").lower():
-            return dept_info
+        # 1. Direct slug match
+        if query_str in reg:
+            return reg[query_str]
 
-    # 3. Alias match
-    for dept_info in reg.values():
-        if clean in [a.lower() for a in dept_info.get("aliases", [])]:
-            return dept_info
+        # 2. Database name match
+        for dept_info in reg.values():
+            if query_str == dept_info.get("database", "").lower():
+                return dept_info
 
-    # 4. Normalized substring match
-    norm_clean = clean.replace("-", "").replace("_", "").replace(" ", "")
-    for dept_slug, dept_info in reg.items():
-        norm_slug = dept_slug.replace("_", "")
-        norm_db = dept_info.get("database", "").replace("_", "")
-        if norm_clean in norm_slug or norm_slug in norm_clean or norm_clean in norm_db:
-            return dept_info
+        # 3. Alias match
+        for dept_info in reg.values():
+            if query_str in [a.lower() for a in dept_info.get("aliases", [])]:
+                return dept_info
+
+        # 4. Normalized substring match (excluding generic suffixes)
+        norm_q = query_str.replace("-", "").replace("_", "").replace(" ", "")
+        if len(norm_q) >= 3:
+            for dept_slug, dept_info in reg.items():
+                norm_slug = dept_slug.replace("_", "")
+                norm_db = dept_info.get("database", "").lower().replace("_mdf_schema", "").replace("_", "")
+                if norm_q in norm_slug or norm_slug in norm_q or norm_q in norm_db:
+                    return dept_info
+        return None
+
+    # First attempt: exact/normalized query
+    match = _match(clean)
+    if match:
+        return match
+
+    # Second attempt: strip schema_ / schema- prefix if present (e.g. 'schema_school', 'schema_transport')
+    stripped = re.sub(r"^schema[_\-\s]+", "", clean)
+    stripped = re.sub(r"[_\-\s]+(?:department|dept)$", "", stripped).strip()
+    if stripped and stripped != clean:
+        match = _match(stripped)
+        if match:
+            return match
 
     return None
 
@@ -173,4 +199,47 @@ def get_all_mdf_aliases() -> Set[str]:
         for a in dept_info.get("aliases", []):
             aliases.add(a.lower())
     return aliases
+
+
+def resolve_layer_and_department(layer: Optional[str] = None, department: Optional[str] = None) -> tuple[str, str]:
+    """
+    Unified resolution of frontend, WebSocket, and API layer/department parameters.
+    Returns (effective_layer, effective_dept).
+
+    If the requested department or layer corresponds to an MDF department (e.g. transport,
+    school_education, pension, public_health, civil_supplies_pdsrcms, gsws, wdcw),
+    effective_layer is ALWAYS set to 'schema', and effective_dept is set to the canonical slug.
+
+    If the layer explicitly starts with 'schema' or equals 'schema', effective_layer is 'schema'.
+    Otherwise, defaults to 'curated'.
+    """
+    req_l = (layer or "").lower().strip()
+    req_d = (department or "").lower().strip()
+
+    # 1. Check if department is a registered MDF department (e.g. dept='transport', dept='vahan')
+    if req_d:
+        mdf_info = resolve_mdf_department(req_d)
+        if mdf_info:
+            return "schema", mdf_info["slug"]
+
+    # 2. Check if layer specifies an MDF department (e.g. layer='transport', layer='schema_school')
+    if req_l:
+        mdf_info = resolve_mdf_department(req_l)
+        if mdf_info:
+            return "schema", mdf_info["slug"]
+
+    # 3. Explicit pension checks
+    if req_d in ("pension", "pensionap_mdf_schema") or "pension" in req_l:
+        return "schema", "pension"
+
+    # 4. Generic schema mode (e.g. layer='schema')
+    if req_l in ("schema", "schema_layer") or req_l.startswith("schema"):
+        if req_d in ("school", "school_education", "education") or "school" in req_l:
+            return "schema", "school_education"
+        if req_d:
+            return "schema", req_d
+        return "schema", "pension"
+
+    # 5. Curated analytical layer
+    return "curated", req_d or "curated"
 

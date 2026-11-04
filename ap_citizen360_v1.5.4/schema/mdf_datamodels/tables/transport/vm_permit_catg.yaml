@@ -1,0 +1,34 @@
+database: vahan_ap_mdf_schema
+table: vm_permit_catg
+department: transport
+description: Schema layer table vm_permit_catg under vahan_ap_mdf_schema (Transport).
+source_file: Transport_DDL.txt
+raw_ddl: "CREATE TABLE permit.vm_permit_catg\n(\n    state_cd character varying(2),\n\
+  \    code numeric,\n    descr character varying(50),\n    permit_type numeric,\n\
+  \    pmt_offer_flag boolean\n);"
+columns:
+- name: state_cd
+  type: VARCHAR
+  nullable: true
+  description: State cd attribute.
+  distinct: []
+- name: code
+  type: NUMERIC
+  nullable: true
+  description: Code attribute.
+  distinct: []
+- name: descr
+  type: VARCHAR
+  nullable: true
+  description: Descr attribute.
+  distinct: []
+- name: permit_type
+  type: NUMERIC
+  nullable: true
+  description: Permit type attribute.
+  distinct: []
+- name: pmt_offer_flag
+  type: BOOLEAN
+  nullable: true
+  description: Pmt offer flag attribute.
+  distinct: []

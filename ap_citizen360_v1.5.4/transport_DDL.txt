@@ -1,0 +1,1056 @@
+DB - vahan_ap
+
+Schema - dashboard
+
+
+CREATE TABLE IF NOT EXISTS dashboard.vt_tax_defaulter_n
+(
+    state_cd character varying(2) COLLATE pg_catalog."default" NOT NULL,
+    off_cd numeric(5,0) NOT NULL,
+    regn_no character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    vh_class numeric(4,0) NOT NULL,
+    vch_catg character varying(4) COLLATE pg_catalog."default" NOT NULL,
+    pur_cd numeric(3,0) NOT NULL,
+    tax_cleared_upto date NOT NULL,
+    tax_from date,
+    tax_upto date,
+    tax_amt numeric(9,0),
+    tax_fine numeric(9,0),
+    op_dt timestamp without time zone,
+    generate_file character varying(100) COLLATE pg_catalog."default",
+    generate_on date,
+    CONSTRAINT vt_tax_defaulter_n_pkey PRIMARY KEY (regn_no, state_cd, off_cd, pur_cd)
+)
+
+
+Schema - permit
+
+
+"CREATE TABLE permit.vh_permit
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    pmt_no character varying(25),
+    regn_no character varying(10),
+    issue_dt timestamp without time zone,
+    valid_from timestamp without time zone,
+    valid_upto timestamp without time zone,
+    rcpt_no character varying(16),
+    pur_cd numeric,
+    pmt_type numeric,
+    pmt_catg numeric,
+    domain_cd numeric,
+    region_covered character varying(130),
+    service_type numeric,
+    goods_to_carry character varying(80),
+    jorney_purpose character varying(300),
+    parking character varying(100),
+    replace_date timestamp without time zone,
+    remarks character varying(50),
+    op_dt timestamp without time zone,
+    pmt_status character varying(3),
+    reason character varying(50),
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE permit.vm_permit_catg
+(
+    state_cd character varying(2),
+    code numeric,
+    descr character varying(50),
+    permit_type numeric,
+    pmt_offer_flag boolean
+);"
+"CREATE TABLE permit.vm_permit_type
+(
+    code numeric,
+    descr character varying(30),
+    transport_catg character varying(1)
+);"
+"CREATE TABLE permit.vt_permit
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    pmt_no character varying(25),
+    regn_no character varying(10),
+    issue_dt timestamp without time zone,
+    valid_from timestamp without time zone,
+    valid_upto timestamp without time zone,
+    rcpt_no character varying(16),
+    pur_cd numeric,
+    pmt_type numeric,
+    pmt_catg numeric,
+    domain_cd numeric,
+    region_covered character varying(130),
+    service_type numeric,
+    goods_to_carry character varying(80),
+    jorney_purpose character varying(300),
+    parking character varying(100),
+    replace_date timestamp without time zone,
+    remarks character varying(50),
+    op_dt timestamp without time zone
+);"
+
+Schema - vahan4
+
+"CREATE TABLE vahan4.tm_district
+(
+    dist_cd numeric,
+    descr character varying(50),
+    state_cd character(2)
+);"
+"CREATE TABLE vahan4.tm_office
+(
+    off_cd numeric,
+    off_name character varying(100),
+    off_add1 character varying(100),
+    off_add2 character varying(100),
+    pin_cd character varying(8),
+    village_cd numeric,
+    taluk_cd numeric,
+    dist_cd numeric,
+    mobile_no character varying(10),
+    landline character varying(15),
+    email_id character varying(50),
+    off_under_cd numeric,
+    off_type_cd numeric,
+    state_cd character(2),
+    vow4 date,
+    state_cd_new character varying(2),
+    transport_start_dt date
+);"
+"CREATE TABLE vahan4.tm_purpose_mast
+(
+    pur_cd numeric,
+    descr character varying(60),
+    short_descr character varying(3),
+    fee_type character varying(2),
+    inward_appl character(1),
+    amt_from_wsdl boolean,
+    balance_fee boolean
+);"
+"CREATE TABLE vahan4.tm_state
+(
+    state_code character(2),
+    descr character varying(25),
+    egov_code numeric,
+    vow4 date,
+    state_cd_new character varying(2)
+);"
+"CREATE TABLE vahan4.tm_taluk
+(
+    code numeric,
+    dist_cd numeric,
+    descr character varying(50),
+    state_cd character(2),
+    off_cd numeric,
+    pincode numeric,
+    main_office numeric,
+    ntv_off_cd numeric,
+    tv_off_cd numeric
+);"
+"CREATE TABLE vahan4.vh_alt
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(20),
+    vh_class numeric,
+    chasi_no character varying(30),
+    eng_no character varying(30),
+    body_type character varying(30),
+    no_cyl numeric,
+    hp numeric,
+    seat_cap numeric,
+    stand_cap numeric,
+    sleeper_cap numeric,
+    unld_wt numeric,
+    ld_wt numeric,
+    gcw numeric,
+    fuel numeric,
+    color character varying(20),
+    wheelbase numeric,
+    cubic_cap numeric,
+    floor_area numeric,
+    ac_fitted character(1),
+    audio_fitted character(1),
+    video_fitted character(1),
+    vch_catg character varying(4),
+    length numeric,
+    width numeric,
+    height numeric,
+    fit_upto date,
+    op_dt timestamp without time zone,
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE vahan4.vh_blacklist
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    complain_type numeric,
+    fir_no character varying(50),
+    fir_dt date,
+    complain character varying(300),
+    complain_dt timestamp without time zone,
+    entered_by character varying(10),
+    action_taken character varying(100),
+    action_dt timestamp without time zone,
+    action_taken_by character varying(10),
+    compounding_amt numeric,
+    complain_type_others character varying(300)
+);"
+"CREATE TABLE vahan4.vh_block_veh
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    blocked_by character varying(15),
+    blocked_dt timestamp without time zone,
+    release_by character varying(15),
+    release_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vh_ca
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    from_dt timestamp without time zone,
+    to_dt timestamp without time zone,
+    c_add1 character varying(35),
+    c_add2 character varying(35),
+    c_add3 character varying(35),
+    c_district numeric,
+    c_pincode numeric,
+    c_state character varying(2),
+    p_add1 character varying(35),
+    p_add2 character varying(35),
+    p_add3 character varying(35),
+    p_district numeric,
+    p_pincode numeric,
+    p_state character varying(2),
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE vahan4.vh_conversion
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    old_regn_no character varying(10),
+    new_regn_no character varying(10),
+    old_vch_class numeric,
+    old_vch_catg character varying(4),
+    old_fit_dt date,
+    new_vch_class numeric,
+    new_vch_catg character varying(4),
+    new_fit_dt date,
+    perm_ref_no character varying(15),
+    perm_dt date,
+    perm_by character varying(30),
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE vahan4.vh_dup
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    pur_cd numeric,
+    regn_no character varying(10),
+    reason character varying(25),
+    fir_no character varying(25),
+    fir_dt date,
+    police_station character varying(35),
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE vahan4.vh_fitness
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    chasi_no character varying(30),
+    fit_chk_dt timestamp without time zone,
+    fit_chk_tm character varying(11),
+    fit_result character varying(1),
+    fit_valid_to timestamp without time zone,
+    fit_nid date,
+    fit_off_cd1 numeric,
+    fit_off_cd2 numeric,
+    remark character varying(100),
+    fare_mtr_no character varying(25),
+    speedgov_no character varying(20),
+    speedgov_compname character varying(50),
+    brake character(1),
+    steer character(1),
+    susp character(1),
+    engin character(1),
+    tyre character(1),
+    horn character(1),
+    lamp character(1),
+    embo character(1),
+    speed character(1),
+    paint character(1),
+    wiper character(1),
+    dimen character(1),
+    body character(1),
+    fare character(1),
+    elec character(1),
+    finis character(1),
+    road character(1),
+    poll character(1),
+    transm character(1),
+    glas character(1),
+    emis character(1),
+    rear character(1),
+    others character(1),
+    op_dt timestamp without time zone,
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE vahan4.vh_hpt
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    sr_no numeric,
+    hp_type character(2),
+    fncr_name character varying(35),
+    fncr_add1 character varying(35),
+    fncr_add2 character varying(35),
+    fncr_add3 character varying(35),
+    fncr_district numeric,
+    fncr_state character varying(2),
+    fncr_pincode numeric,
+    from_dt date,
+    upto_dt date,
+    term_dt timestamp without time zone,
+    moved_on timestamp without time zone,
+    moved_by character varying(10),
+    loan_account_number character varying(50)
+);"
+"CREATE TABLE vahan4.vh_insurance
+(
+    regn_no character varying(20),
+    comp_cd numeric,
+    ins_type numeric,
+    ins_from date,
+    ins_upto date,
+    policy_no character varying(35),
+    moved_on timestamp without time zone,
+    moved_by character varying(10),
+    state_cd character varying(2),
+    off_cd numeric,
+    idv numeric
+);"
+"CREATE TABLE vahan4.vh_pucc
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    pucc_from date,
+    pucc_upto date,
+    pucc_centreno character varying(20),
+    pucc_no character varying(25),
+    op_dt timestamp without time zone,
+    appl_no character varying(16),
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE vahan4.vh_rc_print
+(
+    appl_no character varying(16),
+    regn_no character varying(30),
+    op_dt timestamp without time zone,
+    printed_on timestamp without time zone,
+    printed_by character varying(10),
+    state_cd character varying(2),
+    off_cd numeric,
+    user_cd numeric
+);"
+"CREATE TABLE vahan4.vh_re_assign
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    old_regn_no character varying(10),
+    new_regn_no character varying(10),
+    reason character varying(25),
+    moved_on timestamp without time zone,
+    moved_by character varying(10)
+);"
+"CREATE TABLE vahan4.vh_renewal
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    old_fit_dt timestamp without time zone,
+    new_fit_dt timestamp without time zone,
+    inspected_by character varying(35),
+    inspected_dt timestamp without time zone,
+    op_dt timestamp without time zone,
+    moved_on timestamp without time zone,
+    moved_by character varying(10),
+    ins_result character varying(1),
+    remark character varying(100)
+);"
+"CREATE TABLE vahan4.vh_to
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    pur_cd numeric,
+    owner_sr numeric,
+    owner_name character varying(35),
+    owner_cd numeric,
+    owner_ctg numeric,
+    f_name character varying(35),
+    c_add1 character varying(35),
+    c_add2 character varying(35),
+    c_add3 character varying(35),
+    c_district numeric,
+    c_pincode numeric,
+    c_state character varying(2),
+    p_add1 character varying(35),
+    p_add2 character varying(35),
+    p_add3 character varying(35),
+    p_district numeric,
+    p_pincode numeric,
+    p_state character varying(2),
+    owner_from timestamp without time zone,
+    owner_upto timestamp without time zone,
+    sale_dt timestamp without time zone,
+    transfer_dt timestamp without time zone,
+    sale_amt numeric,
+    reason character varying(50),
+    garage_add character varying(50),
+    moved_on timestamp without time zone,
+    moved_by character varying(10),
+    series_type character varying(2)
+);"
+"CREATE TABLE vahan4.vm_blacklist
+(
+    code numeric,
+    descr character varying(30)
+);"
+"CREATE TABLE vahan4.vm_dealer_mast
+(
+    dealer_cd character varying(15),
+    state_cd character varying(2),
+    off_cd numeric,
+    dealer_name character varying(50),
+    dealer_regn_no character varying(20),
+    d_add1 character varying(35),
+    d_add2 character varying(35),
+    d_district numeric,
+    d_pincode numeric,
+    d_state character varying(2),
+    valid_upto date,
+    entered_by character varying(10),
+    entered_on timestamp without time zone,
+    tin_no character varying(15),
+    regn_mark_gen_by_dealer boolean,
+    contact_no numeric,
+    email_id character varying(50),
+    maker character varying(100),
+    vch_class character varying(100),
+    applicant_relation character varying(50),
+    res_add1 character varying(35),
+    res_add2 character varying(35),
+    res_district numeric,
+    res_pincode numeric,
+    res_state character varying(2),
+    workshop_sc_add1 character varying(35),
+    workshop_sc_add2 character varying(35),
+    workshop_sc_district numeric,
+    workshop_sc_pincode numeric,
+    godown_add1 character varying(35),
+    godown_add2 character varying(35),
+    godown_district numeric,
+    godown_pincode numeric
+);"
+"CREATE TABLE vahan4.vm_dealer_other_details
+(
+    dealer_cd character varying(15),
+    showroom_name character varying(50),
+    showroom_add1 character varying(35),
+    showroom_add2 character varying(35),
+    showroom_district numeric,
+    showroom_pincode numeric,
+    loi_auth_no character varying(35),
+    loi_auth_date date
+);"
+"CREATE TABLE vahan4.vm_fuel
+(
+    code numeric,
+    descr character varying(25)
+);"
+"CREATE TABLE vahan4.vm_hp_type
+(
+    hp_type_cd character(2),
+    hp_type_descr character varying(25)
+);"
+"CREATE TABLE vahan4.vm_maker
+(
+    code numeric,
+    descr character varying(60),
+    show_in_rto boolean
+);"
+"CREATE TABLE vahan4.vm_norms
+(
+    code numeric,
+    descr character varying(30)
+);"
+"CREATE TABLE vahan4.vm_owcatg
+(
+    owcatg_code numeric,
+    descr character varying(25)
+);"
+"CREATE TABLE vahan4.vm_owcode
+(
+    ow_code numeric,
+    descr character varying(50)
+);"
+"CREATE TABLE vahan4.vm_owner_status
+(
+    status character varying(1),
+    descr character varying(50)
+);"
+"CREATE TABLE vahan4.vm_rc_status
+(
+    code character varying(1),
+    descr character varying(50)
+);"
+"CREATE TABLE vahan4.vm_regn_type
+(
+    regn_typecode character varying(2),
+    descr character varying(40)
+);"
+"CREATE TABLE vahan4.vm_tax_mode
+(
+    tax_mode character varying(3),
+    descr character varying(25)
+);"
+"CREATE TABLE vahan4.vm_vch_catg
+(
+    catg character varying(4),
+    catg_desc character varying(50),
+    vh_catg_group character varying(30)
+);"
+"CREATE TABLE vahan4.vm_vh_class
+(
+    vh_class numeric,
+    descr character varying(60),
+    class_type numeric,
+    transport_catg character varying(1),
+    convertible_classes character varying(100),
+    min_insurance_validity integer
+);"
+"CREATE TABLE vahan4.vt_aadhaar_authentication
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    uid_token character varying(75),
+    created_on timestamp without time zone,
+    user_name character varying(100),
+    gender character varying(5),
+    dob character varying(25),
+    aadhar_transaction_no character varying(60),
+    regn_no character varying(10),
+    careof character varying(100),
+    district character varying(100),
+    house character varying(100),
+    locality character varying(100),
+    pincode character varying(6),
+    state character varying(100),
+    street character varying(100),
+    villagetowncity character varying(100),
+    address character varying(300),
+    mobile_number character varying(10),
+    email character varying(50),
+    phone character varying(20),
+    postoffice character varying(100),
+    landmark character varying(100),
+    subdist character varying(50),
+    vtccode character varying(50),
+    pht text,
+    xmluid text
+);"
+"CREATE TABLE vahan4.vt_axle
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(20),
+    f_axle_descp character varying(20),
+    r_axle_descp character varying(20),
+    o_axle_descp character varying(20),
+    t_axle_descp character varying(20),
+    f_axle_weight numeric,
+    r_axle_weight numeric,
+    o_axle_weight numeric,
+    t_axle_weight numeric,
+    op_dt timestamp without time zone,
+    no_of_axles numeric,
+    r_overhang numeric,
+    f_axle_tyre numeric,
+    r_axle_tyre numeric,
+    o_axle_tyre numeric,
+    t_axle_tyre numeric
+);"
+"CREATE TABLE vahan4.vt_blacklist
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    complain_type numeric,
+    fir_no character varying(50),
+    fir_dt date,
+    complain character varying(300),
+    complain_dt timestamp without time zone,
+    entered_by character varying(10),
+    compounding_amt numeric,
+    complain_type_others character varying(300)
+);"
+"CREATE TABLE vahan4.vt_fee
+(
+    regn_no character varying(20),
+    payment_mode character(1),
+    fees numeric,
+    fine numeric,
+    rcpt_no character varying(16),
+    rcpt_dt timestamp without time zone,
+    pur_cd numeric,
+    flag character varying(1),
+    collected_by character varying(10),
+    state_cd character varying(2),
+    off_cd numeric
+);"
+"CREATE TABLE vahan4.vt_fee_cancel
+(
+    regn_no character varying(20),
+    payment_mode character(1),
+    fees numeric,
+    fine numeric,
+    rcpt_no character varying(16),
+    rcpt_dt timestamp without time zone,
+    pur_cd numeric,
+    flag character varying(1),
+    collected_by character varying(10),
+    state_cd character varying(2),
+    off_cd numeric,
+    reason character varying(100),
+    can_dt timestamp without time zone,
+    can_by character varying(10)
+);"
+"CREATE TABLE vahan4.vt_fitness
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    chasi_no character varying(30),
+    fit_chk_dt timestamp without time zone,
+    fit_chk_tm character varying(11),
+    fit_result character varying(1),
+    fit_valid_to timestamp without time zone,
+    fit_nid date,
+    fit_off_cd1 numeric,
+    fit_off_cd2 numeric,
+    remark character varying(100),
+    fare_mtr_no character varying(25),
+    speedgov_no character varying(20),
+    speedgov_compname character varying(50),
+    brake character(1),
+    steer character(1),
+    susp character(1),
+    engin character(1),
+    tyre character(1),
+    horn character(1),
+    lamp character(1),
+    embo character(1),
+    speed character(1),
+    paint character(1),
+    wiper character(1),
+    dimen character(1),
+    body character(1),
+    fare character(1),
+    elec character(1),
+    finis character(1),
+    road character(1),
+    poll character(1),
+    transm character(1),
+    glas character(1),
+    emis character(1),
+    rear character(1),
+    others character(1),
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_hypth
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(20),
+    sr_no numeric,
+    hp_type character(2),
+    fncr_name character varying(35),
+    fncr_add1 character varying(35),
+    fncr_add2 character varying(35),
+    fncr_add3 character varying(35),
+    fncr_district numeric,
+    fncr_pincode numeric,
+    fncr_state character varying(2),
+    from_dt timestamp without time zone,
+    op_dt timestamp without time zone,
+    loan_account_number character varying(50)
+);"
+"CREATE TABLE vahan4.vt_insurance
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(20),
+    comp_cd numeric,
+    ins_type numeric,
+    ins_from date,
+    ins_upto date,
+    policy_no character varying(35),
+    idv numeric,
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_noc
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    state_to character varying(2),
+    off_to numeric,
+    rto_to character varying(25),
+    ncrb_ref character varying(20),
+    dispatch_no character varying(15),
+    noc_no character varying(30),
+    noc_dt date,
+    reason_cd numeric,
+    new_owner character varying(35),
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_other_stat_veh
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    new_regn_no character varying(10),
+    entry_dt date,
+    old_regn_no character varying(15),
+    old_rgst_auth character varying(15),
+    old_off_cd numeric,
+    old_state_cd character varying(2),
+    ncrb_ref character varying(20),
+    confirm_ref character varying(15),
+    noc_dt date,
+    noc_no character varying(30),
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_owner
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    regn_dt date,
+    purchase_dt date,
+    owner_sr numeric,
+    owner_name character varying(35),
+    f_name character varying(35),
+    c_add1 character varying(35),
+    c_add2 character varying(35),
+    c_add3 character varying(35),
+    c_district numeric,
+    c_pincode numeric,
+    c_state character varying(2),
+    p_add1 character varying(35),
+    p_add2 character varying(35),
+    p_add3 character varying(35),
+    p_district numeric,
+    p_pincode numeric,
+    p_state character varying(2),
+    owner_cd numeric,
+    regn_type character varying(1),
+    vh_class numeric,
+    chasi_no character varying(30),
+    eng_no character varying(30),
+    maker numeric,
+    maker_model character varying(30),
+    body_type character varying(30),
+    no_cyl numeric,
+    hp numeric,
+    seat_cap numeric,
+    stand_cap numeric,
+    sleeper_cap numeric,
+    unld_wt numeric,
+    ld_wt numeric,
+    gcw numeric,
+    fuel numeric,
+    color character varying(20),
+    manu_mon numeric,
+    manu_yr numeric,
+    norms numeric,
+    wheelbase numeric,
+    cubic_cap numeric,
+    floor_area numeric,
+    ac_fitted character(1),
+    audio_fitted character(1),
+    video_fitted character(1),
+    vch_purchase_as character(1),
+    vch_catg character varying(4),
+    dealer_cd character varying(15),
+    sale_amt numeric,
+    laser_code character varying(10),
+    garage_add character varying(50),
+    length numeric,
+    width numeric,
+    height numeric,
+    regn_upto date,
+    fit_upto date,
+    annual_income numeric,
+    imported_vch character(1),
+    other_criteria numeric,
+    status character(1),
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_owner_address
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(20),
+    c_taluk_cd numeric,
+    p_taluk_cd numeric,
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_owner_identification
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(20),
+    mobile_no numeric,
+    email_id character varying(100),
+    pan_no character varying(10),
+    aadhar_no character varying(12),
+    passport_no character varying(15),
+    ration_card_no character varying(15),
+    voter_id character varying(15),
+    dl_no character varying(25),
+    verified_on timestamp without time zone,
+    owner_ctg numeric,
+    dept_cd numeric
+);"
+"CREATE TABLE vahan4.vt_owner_temp
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    temp_regn_no character varying(20),
+    valid_from timestamp without time zone,
+    valid_upto timestamp without time zone,
+    purchase_dt date,
+    owner_name character varying(35),
+    f_name character varying(35),
+    c_add1 character varying(35),
+    c_add2 character varying(35),
+    c_add3 character varying(35),
+    c_district numeric,
+    c_pincode numeric,
+    c_state character varying(2),
+    p_add1 character varying(35),
+    p_add2 character varying(35),
+    p_add3 character varying(35),
+    p_district numeric,
+    p_pincode numeric,
+    p_state character varying(2),
+    owner_cd numeric,
+    regn_type character varying(1),
+    vh_class numeric,
+    chasi_no character varying(30),
+    eng_no character varying(30),
+    maker numeric,
+    maker_model character varying(30),
+    body_type character varying(30),
+    no_cyl numeric,
+    hp numeric,
+    seat_cap numeric,
+    stand_cap numeric,
+    sleeper_cap numeric,
+    unld_wt numeric,
+    ld_wt numeric,
+    gcw numeric,
+    fuel numeric,
+    color character varying(20),
+    manu_mon numeric,
+    manu_yr numeric,
+    norms numeric,
+    wheelbase numeric,
+    cubic_cap numeric,
+    floor_area numeric,
+    ac_fitted character(1),
+    audio_fitted character(1),
+    video_fitted character(1),
+    vch_purchase_as character(1),
+    vch_catg character varying(4),
+    dealer_cd character varying(15),
+    sale_amt numeric,
+    laser_code character varying(10),
+    garage_add character varying(50),
+    length numeric,
+    width numeric,
+    height numeric,
+    regn_upto date,
+    fit_upto date,
+    annual_income numeric,
+    imported_vch character(1),
+    other_criteria numeric,
+    state_cd_to character varying(2),
+    off_cd_to numeric,
+    op_dt timestamp without time zone,
+    purpose character varying(2),
+    body_building character varying(50)
+);"
+"CREATE TABLE vahan4.vt_pucc
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    pucc_from date,
+    pucc_upto date,
+    pucc_centreno character varying(20),
+    pucc_no character varying(25),
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_rc_surrender
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    surr_dt date,
+    file_ref_no character varying(15),
+    approved_by character varying(35),
+    reason character varying(50),
+    rc character varying(1),
+    rc_sno character varying(20),
+    permit character varying(1),
+    permit_sno character varying(20),
+    fc character varying(1),
+    fc_sno character varying(20),
+    taxexem character varying(1),
+    op_dt date
+);"
+"CREATE TABLE vahan4.vt_tax
+(
+    regn_no character varying(20),
+    tax_mode character varying(3),
+    payment_mode character(1),
+    tax_amt numeric,
+    tax_fine numeric,
+    rcpt_no character varying(16),
+    rcpt_dt timestamp without time zone,
+    tax_from date,
+    tax_upto date,
+    pur_cd numeric,
+    flag character varying(1),
+    collected_by character varying(10),
+    state_cd character varying(2),
+    off_cd numeric
+);"
+"CREATE TABLE vahan4.vt_tax_cancel
+(
+    regn_no character varying(20),
+    tax_mode character varying(3),
+    payment_mode character(1),
+    tax_amt numeric,
+    tax_fine numeric,
+    rcpt_no character varying(16),
+    rcpt_dt timestamp without time zone,
+    tax_from date,
+    tax_upto date,
+    pur_cd numeric,
+    flag character varying(1),
+    collected_by character varying(10),
+    state_cd character varying(2),
+    off_cd numeric,
+    reason character varying(100),
+    can_dt timestamp without time zone,
+    can_by character varying(10)
+);"
+"CREATE TABLE vahan4.vt_tax_clear
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    appl_no character varying(16),
+    regn_no character varying(10),
+    pur_cd numeric,
+    clear_fr date,
+    clear_to date,
+    tcr_no character varying(25),
+    iss_auth character varying(10),
+    iss_dt timestamp without time zone,
+    remark character varying(50),
+    user_cd character varying(10),
+    op_dt timestamp without time zone,
+    rcpt_no character varying(16),
+    rcpt_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_tax_exem
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(10),
+    exem_fr date,
+    exem_to date,
+    exem_by character varying(15),
+    perm_no character varying(10),
+    perm_dt date,
+    remark character varying(30),
+    user_cd character varying(10),
+    op_dt timestamp without time zone
+);"
+"CREATE TABLE vahan4.vt_tmp_regn_dtl
+(
+    state_cd character varying(2),
+    off_cd numeric,
+    regn_no character varying(20),
+    tmp_off_cd numeric,
+    regn_auth character varying(25),
+    tmp_state_cd character varying(2),
+    tmp_regn_no character varying(20),
+    tmp_regn_dt date,
+    tmp_valid_upto date,
+    dealer_cd character varying(15),
+    op_dt timestamp without time zone,
+    bb_completion_dt date
+);"
+"CREATE TABLE vahan4.vt_trailer
+(
+    regn_no character varying(20),
+    chasi_no character varying(30),
+    body_type character varying(30),
+    ld_wt numeric,
+    unld_wt numeric,
+    f_axle_descp character varying(16),
+    r_axle_descp character varying(16),
+    o_axle_descp character varying(16),
+    t_axle_descp character varying(16),
+    f_axle_weight numeric,
+    r_axle_weight numeric,
+    o_axle_weight numeric,
+    t_axle_weight numeric,
+    state_cd character varying(2),
+    off_cd numeric,
+    op_dt timestamp without time zone
+);"

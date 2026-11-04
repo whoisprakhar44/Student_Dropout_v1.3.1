@@ -685,7 +685,11 @@ def llm_node(state: AgentState) -> dict:
     clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
     target_dept = state.get("department")
     layer = state.get("layer") or "curated"
-    if target_dept in ("school_education", "school", "education", "sims_schattd_mdf_schema") or layer in ("schema_school", "schema_school_education", "school_education") or "school" in str(target_dept).lower():
+    from schema.mdf_registry import resolve_mdf_department
+    mdf_info = resolve_mdf_department(target_dept or layer)
+    if mdf_info:
+        target_dept = mdf_info["slug"]
+    elif target_dept in ("school_education", "school", "education", "sims_schattd_mdf_schema") or layer in ("schema_school", "schema_school_education", "school_education") or "school" in str(target_dept).lower():
         target_dept = "school_education"
     elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
         target_dept = "pension"
@@ -695,6 +699,8 @@ def llm_node(state: AgentState) -> dict:
         dept_scope = state.get("department_scope") or []
         if "pension" in dept_scope or _is_pension_query(state.get("user_query", "")):
             target_dept = "pension"
+        elif "transport" in dept_scope or _is_transport_query(state.get("user_query", "")):
+            target_dept = "transport"
         elif "ap_community360" in dept_scope and "ap_citizen360" not in dept_scope:
             target_dept = "ap_community360"
         elif "ap_citizen360" in dept_scope and "ap_community360" not in dept_scope:
@@ -1135,12 +1141,18 @@ def verify_node(state: AgentState) -> dict:
         dept_scope = state.get("department_scope") or []
         layer = state.get("layer") or "curated"
 
-        if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+        from schema.mdf_registry import resolve_mdf_department
+        mdf_info = resolve_mdf_department(target_dept or layer)
+        if mdf_info:
+            target_dept = mdf_info["slug"]
+        elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
             target_dept = "pension"
         elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
             target_dept = target_dept
         elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or (sql and "pension" in sql.lower()) or _is_pension_query(state.get("user_query", "")):
             target_dept = "pension"
+        elif "transport" in dept_scope or _is_transport_query(state.get("user_query", "")):
+            target_dept = "transport"
         else:
             target_dept = "curated"
 
@@ -1215,11 +1227,11 @@ _GREETING_PATTERNS = re.compile(
 _DOMAIN_KEYWORDS = {
     "student", "dropout", "scheme", "ration", "district", "aadhaar", "count",
     "list", "show", "find", "select", "where", "how many", "what is", "policy",
-    "guideline", "mandal", "village", "school", "health", "land", "vehicle",
+    "guideline", "mandal", "village", "school", "health", "land", "vehicle", "vehicles",
     "hospital", "income", "caste", "gender", "person", "household", "property",
     "epfo", "tax", "crop", "disbursement", "entitlement", "agriculture", "compliance",
     "avg", "sum", "total", "details", "info", "table", "sql", "data",
-    "pension", "pensioner", "pensioners", "ssp"
+    "pension", "pensioner", "pensioners", "ssp", "transport", "vahan", "permit", "rc"
 }
 
 
@@ -1232,6 +1244,17 @@ def _is_pension_query(query: str) -> bool:
     if words.intersection(pension_exact):
         return True
     return any(t in q for t in ("ssp_", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa"))
+
+
+def _is_transport_query(query: str) -> bool:
+    if not query:
+        return False
+    q = query.lower()
+    transport_exact = {"transport", "vahan", "vehicle", "vehicles", "permit", "rc", "chassis"}
+    words = set(re.findall(r"\b\w+\b", q))
+    if words.intersection(transport_exact):
+        return True
+    return any(t in q for t in ("vahan4", "vt_owner", "vt_tax", "vt_permit", "tax defaulter", "fitness cert"))
 
 
 def _is_greeting_query(user_query: str) -> bool:
@@ -1266,6 +1289,7 @@ INTENT_DEPARTMENT_MAP: dict[str, list[str]] = {
     "academic_performance":          ["ap_citizen360", "ap_community360"],
     "community_infrastructure":      ["ap_community360", "ap_citizen360"],
     "pension_analysis":              ["pension"],
+    "transport_analysis":            ["transport"],
     "greeting":                      [],
     "general_query":                 ["ap_citizen360", "ap_community360"],
 }
@@ -1282,6 +1306,7 @@ INTENT_DESCRIPTIONS = """
 - citizen_socioeconomic_profile: citizen asset, land, property, utility, socioeconomic profiling
 - community_infrastructure: electricity infrastructure, feeders, substations, transformers, SCADA, smart meters, household electrification access & coverage
 - pension_analysis: social security pensions (SSP), NTR Bharosa, YSR Pension Kanuka, pensioner payments, monthly additions, monthly deletions, realtime transactions, DBT disbursements, pensioner counts, pension schemes, pension amounts
+- transport_analysis: vehicle registrations, transport permits, RC status, fitness certificates, tax defaulters, vehicle categories, dealer details, transport enforcement
 - teacher_attendance: teacher attendance records & teacher master profiling
 - academic_performance: exam marks, scores, pass/fail, assessment analysis
 - greeting: conversational greeting, salutation, or non-data introductory message (e.g. "hi", "hello", "good morning")
@@ -1425,7 +1450,13 @@ def intent_node(state: AgentState) -> dict:
 
     explicit_dept = state.get("department")
     layer = state.get("layer") or "curated"
-    if explicit_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and explicit_dept in ("pension", None)):
+    from schema.mdf_registry import resolve_mdf_department
+    mdf_info = resolve_mdf_department(explicit_dept or layer)
+    if mdf_info:
+        department_scope = [mdf_info["slug"]]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = f"{mdf_info['slug']}_analysis"
+    elif explicit_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and explicit_dept in ("pension", None)):
         department_scope = ["pension"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
             intent = "pension_analysis"
@@ -1435,6 +1466,10 @@ def intent_node(state: AgentState) -> dict:
         department_scope = ["pension"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
             intent = "pension_analysis"
+    elif _is_transport_query(user_query):
+        department_scope = ["transport"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "transport_analysis"
     else:
         # Curated layer: ap_citizen360 and ap_community360 can be cross-referenced
         department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
@@ -1467,12 +1502,18 @@ def initialize_node(state: AgentState) -> dict:
     target_dept  = state.get("department")
     layer        = state.get("layer") or "curated"
 
-    if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+    from schema.mdf_registry import resolve_mdf_department
+    mdf_info = resolve_mdf_department(target_dept or layer)
+    if mdf_info:
+        target_dept = mdf_info["slug"]
+    elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
         target_dept = "pension"
     elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
         target_dept = target_dept
     elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(raw_query):
         target_dept = "pension"
+    elif "transport" in dept_scope or _is_transport_query(raw_query):
+        target_dept = "transport"
     else:
         # Curated layer: searches both ap_citizen360 and ap_community360
         target_dept = "curated"
@@ -1546,12 +1587,18 @@ def deterministic_search_node(state: AgentState) -> dict:
     dept_scope = state.get("department_scope") or []
     layer = state.get("layer") or "curated"
 
-    if target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
+    from schema.mdf_registry import resolve_mdf_department
+    mdf_info = resolve_mdf_department(target_dept or layer)
+    if mdf_info:
+        target_dept = mdf_info["slug"]
+    elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
         target_dept = "pension"
     elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
         target_dept = target_dept
     elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(state["user_query"]):
         target_dept = "pension"
+    elif "transport" in dept_scope or _is_transport_query(state["user_query"]):
+        target_dept = "transport"
     else:
         # Curated layer
         target_dept = "curated"

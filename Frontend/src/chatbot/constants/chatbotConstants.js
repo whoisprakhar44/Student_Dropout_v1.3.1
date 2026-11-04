@@ -4,6 +4,7 @@ export const CHAT_LAYERS = {
   SCHEMA_CITIZEN360: 'schema_citizen360',
   SCHEMA_PENSION: 'schema_pension',
   SCHEMA_SCHOOL: 'schema_school',
+  SCHEMA_TRANSPORT: 'schema_transport',
 };
 
 export const SCHEMA_DEPARTMENTS = [
@@ -27,6 +28,17 @@ export const SCHEMA_DEPARTMENTS = [
     description: 'School attendance, student demographics, academic performance & dropout risk data',
     badge: 'School Data',
     color: '#059669',
+    available: true,
+  },
+  {
+    id: 'transport',
+    key: 'schema_transport',
+    layer: 'schema',
+    name: 'Transport',
+    shortName: 'Transport',
+    description: 'Vehicle registrations, transport permits, RC status, fitness certificates & tax defaulters',
+    badge: 'Transport Data',
+    color: '#ea580c',
     available: true,
   }
 ];
@@ -243,6 +255,21 @@ export const WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS = [
   'Show count of students present in other states grouped by state_code.',
   'Find count of out-of-school children (oosc_yn = 1) in student_registry_ap.',
   'What is the distribution of students by gender in student_registry_ap?'
+];
+
+export const INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_transport_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! 🚗 Welcome to Transport Schema Mode.\nAsk questions directly against Transport MDF tables (`vt_owner`, `vh_permit`, `vt_fitness`, `vt_tax_defaulter_n`, etc.) covering vehicle registrations, permits, fitness certificates, and road tax.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS = [
+  'Count registered vehicles in vt_owner grouped by vch_catg.',
+  'Find total tax defaulters in vt_tax_defaulter_n grouped by off_cd.',
+  'Show count of active permits in vh_permit grouped by pmt_type.',
+  'How many vehicles have valid fitness certificates in vt_fitness?',
+  'List vehicle owners with temporary registration in vt_owner_temp.'
 ];
 
 export const WELCOME_SCHEMA_FAQ_QUESTIONS = [

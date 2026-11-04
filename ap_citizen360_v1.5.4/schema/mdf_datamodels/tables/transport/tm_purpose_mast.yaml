@@ -1,0 +1,45 @@
+database: vahan_ap_mdf_schema
+table: tm_purpose_mast
+department: transport
+description: Schema layer table tm_purpose_mast under vahan_ap_mdf_schema (Transport).
+source_file: Transport_DDL.txt
+raw_ddl: "CREATE TABLE vahan4.tm_purpose_mast\n(\n    pur_cd numeric,\n    descr character\
+  \ varying(60),\n    short_descr character varying(3),\n    fee_type character varying(2),\n\
+  \    inward_appl character(1),\n    amt_from_wsdl boolean,\n    balance_fee boolean\n\
+  );"
+columns:
+- name: pur_cd
+  type: NUMERIC
+  nullable: true
+  description: Pur cd attribute.
+  distinct: []
+- name: descr
+  type: VARCHAR
+  nullable: true
+  description: Descr attribute.
+  distinct: []
+- name: short_descr
+  type: VARCHAR
+  nullable: true
+  description: Short descr attribute.
+  distinct: []
+- name: fee_type
+  type: VARCHAR
+  nullable: true
+  description: Fee type attribute.
+  distinct: []
+- name: inward_appl
+  type: CHAR
+  nullable: true
+  description: Inward appl attribute.
+  distinct: []
+- name: amt_from_wsdl
+  type: BOOLEAN
+  nullable: true
+  description: Amt from wsdl attribute.
+  distinct: []
+- name: balance_fee
+  type: BOOLEAN
+  nullable: true
+  description: Balance fee attribute.
+  distinct: []

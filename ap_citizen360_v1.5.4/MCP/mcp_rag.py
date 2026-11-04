@@ -164,7 +164,11 @@ class VectorDB:
             return []
 
         dept_slug = (department or "").lower().strip()
-        if dept_slug in ("school", "education", "sims_schattd_mdf_schema"):
+        from schema.mdf_registry import resolve_mdf_department
+        mdf_info = resolve_mdf_department(dept_slug)
+        if mdf_info:
+            dept_slug = mdf_info["slug"]
+        elif dept_slug in ("school", "education", "sims_schattd_mdf_schema"):
             dept_slug = "school_education"
         elif dept_slug in ("health", "apsrdh_mdf_schema"):
             dept_slug = "public_health"
@@ -345,6 +349,8 @@ class VectorDB:
                     dept_norm = "ap_community360"
                 elif any(k in q_lower for k in ("student", "school", "attendance", "dropout", "oosc", "apaar")):
                     dept_norm = "school_education"
+                elif any(k in q_lower for k in ("vehicle", "vahan", "transport", "permit", "chassis", "vt_owner")):
+                    dept_norm = "transport"
 
             # Check if targeted query is for a schema-layer MDF department
             from schema.mdf_registry import resolve_mdf_department, get_all_mdf_aliases

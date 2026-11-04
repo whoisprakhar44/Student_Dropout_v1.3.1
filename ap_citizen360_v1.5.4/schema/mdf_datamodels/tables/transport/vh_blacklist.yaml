@@ -1,0 +1,83 @@
+database: vahan_ap_mdf_schema
+table: vh_blacklist
+department: transport
+description: Schema layer table vh_blacklist under vahan_ap_mdf_schema (Transport).
+source_file: Transport_DDL.txt
+raw_ddl: "CREATE TABLE vahan4.vh_blacklist\n(\n    state_cd character varying(2),\n\
+  \    off_cd numeric,\n    regn_no character varying(10),\n    complain_type numeric,\n\
+  \    fir_no character varying(50),\n    fir_dt date,\n    complain character varying(300),\n\
+  \    complain_dt timestamp without time zone,\n    entered_by character varying(10),\n\
+  \    action_taken character varying(100),\n    action_dt timestamp without time\
+  \ zone,\n    action_taken_by character varying(10),\n    compounding_amt numeric,\n\
+  \    complain_type_others character varying(300)\n);"
+columns:
+- name: state_cd
+  type: VARCHAR
+  nullable: true
+  description: State cd attribute.
+  distinct: []
+- name: off_cd
+  type: NUMERIC
+  nullable: true
+  description: Off cd attribute.
+  distinct: []
+- name: regn_no
+  type: VARCHAR
+  nullable: true
+  description: Regn no attribute.
+  distinct: []
+- name: complain_type
+  type: NUMERIC
+  nullable: true
+  description: Complain type attribute.
+  distinct: []
+- name: fir_no
+  type: VARCHAR
+  nullable: true
+  description: Fir no attribute.
+  distinct: []
+- name: fir_dt
+  type: DATE
+  nullable: true
+  description: Fir dt attribute.
+  distinct: []
+- name: complain
+  type: VARCHAR
+  nullable: true
+  description: Complain attribute.
+  distinct: []
+- name: complain_dt
+  type: TIMESTAMP
+  nullable: true
+  description: Complain dt attribute.
+  distinct: []
+- name: entered_by
+  type: VARCHAR
+  nullable: true
+  description: Entered by attribute.
+  distinct: []
+- name: action_taken
+  type: VARCHAR
+  nullable: true
+  description: Action taken attribute.
+  distinct: []
+- name: action_dt
+  type: TIMESTAMP
+  nullable: true
+  description: Action dt attribute.
+  distinct: []
+- name: action_taken_by
+  type: VARCHAR
+  nullable: true
+  description: Action taken by attribute.
+  distinct: []
+- name: compounding_amt
+  type: NUMERIC
+  nullable: true
+  description: Compounding amt attribute.
+  distinct: []
+- name: complain_type_others
+  type: VARCHAR
+  nullable: true
+  description: Complain type others attribute.
+  distinct: []
