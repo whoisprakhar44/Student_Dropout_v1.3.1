@@ -206,6 +206,31 @@ async def handle_client(client_reader: asyncio.StreamReader, client_writer: asyn
             path = full_path.split("?", 1)[0]
             query_string = ("?" + full_path.split("?", 1)[1]) if "?" in full_path else ""
 
+            # Normalize and strip external base reverse-proxy prefix if present
+            # Base URL: https://uat-data.ap.gov.in/DataLake/Citizen/Chatbot-api/
+            KNOWN_BASE_PREFIXES = (
+                "/datalake/citizen/chatbot-api",
+                "/chatbot-api"
+            )
+            path_lower = path.lower()
+            for pfx in KNOWN_BASE_PREFIXES:
+                if path_lower == pfx:
+                    path = "/"
+                    full_path = "/" + query_string
+                    rewritten_line = f"{method} {full_path} {http_ver}".encode("latin1")
+                    initial_data = rewritten_line + initial_data[first_line_end:]
+                    first_line_end = len(rewritten_line)
+                    break
+                elif path_lower.startswith(pfx + "/"):
+                    path = path[len(pfx):]
+                    if not path.startswith("/"):
+                        path = "/" + path
+                    full_path = path + query_string
+                    rewritten_line = f"{method} {full_path} {http_ver}".encode("latin1")
+                    initial_data = rewritten_line + initial_data[first_line_end:]
+                    first_line_end = len(rewritten_line)
+                    break
+
             # Health check on router itself
             if path in ("/router/status", "/router/health", "/healthz") and method == "GET":
                 logger.info(f"[{client_addr}] Router self-diagnostic request: {path}")
