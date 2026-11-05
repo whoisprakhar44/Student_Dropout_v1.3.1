@@ -51,6 +51,7 @@ This release introduces a **2-tier, frequency-based query cache** that sits at t
 - **Continuous Automatic Processing**: Workers continuously drain jobs 1-by-1 in FIFO order until the queue is clear, then seamlessly wait for new incoming queries.
 - **Keepalive Streaming**: Emits keepalive tokens (` `) every 10s during queue wait and LLM execution, preventing reverse proxy (IIS, NGINX) 502/504 gateway timeouts.
 - **Resilient Auto-Fallback**: Directly connects to Valkey server in production (`VALKEY_URL`), with transparent fallback to an in-memory asynchronous FIFO queue in development when Valkey daemon is offline.
+- **In-Flight Query Concurrency Coordination**: Automatically verifies if an identical query (normalized question, department, and layer fingerprint) is already actively running in any other worker. If running, subsequent workers hold execution until the first worker completes, preventing duplicate LLM generation and database lock contention.
 - **Comprehensive Logging & Observability**: Full structured logging for every transition (`[QUEUE ENQUEUE]`, `[WORKER START]`, `[WORKER DONE]`, `[WORKER ERROR]`, `[QUEUE CANCEL]`), tracking queue wait times, active workers count, generation times, execution times, and remaining queue depth.
 - **New Actions in `POST /ask`**:
   - `action: "queue_status"`: Returns live queue depth, active worker count, and job metrics.

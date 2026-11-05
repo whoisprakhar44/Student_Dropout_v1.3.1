@@ -20,10 +20,11 @@ import os
 import json
 import time
 import uuid
+import hashlib
 import logging
 import asyncio
 from datetime import datetime
-from typing import Dict, Any, Optional, Callable, Awaitable
+from typing import Dict, Any, Optional, Callable, Awaitable, Tuple, List
 from dotenv import load_dotenv
 
 from my_agent.utils.error_sanitizer import sanitize_user_error
@@ -70,6 +71,7 @@ class ValkeyQueueManager:
         self.jobs_prefix = "valkey:job:"
         self.metrics_key = "valkey:queue_metrics"
         self.active_set_key = "valkey:active_jobs"
+        self.running_query_prefix = "valkey:running_query:"
 
         # 3. Connection state
         self.valkey_client = None
@@ -85,6 +87,12 @@ class ValkeyQueueManager:
         self._worker_pool_tasks: list[asyncio.Task] = []
         self._is_running = False
         self._executor_callback: Optional[Callable[[Dict[str, Any]], Awaitable[Dict[str, Any]]]] = None
+
+        # Query in-flight tracking & concurrency coordinator
+        # Prevents duplicate execution of identical queries across concurrent workers
+        self._running_queries: Dict[str, Dict[str, Any]] = {}
+        self._query_coord_lock = asyncio.Lock()
+        self._query_finished_event = asyncio.Event()
 
         # 5. Local counters (synced with Valkey if available)
         self.total_enqueued = 0
@@ -205,6 +213,17 @@ class ValkeyQueueManager:
             queue_len,
             (question[:60] + "...") if len(question) > 60 else question
         )
+
+        # Check if identical query is already actively executing in another worker
+        query_key = self.get_query_key(question, (payload_meta or {}).get("department"), (payload_meta or {}).get("layer"))
+        is_running, running_info = self.is_query_running(query_key, exclude_job_id=job_id)
+        if is_running:
+            logger.info(
+                "[QUEUE ENQUEUE SYNC] Job ID: %s enqueued with query currently in-flight in %s (Job ID: %s). Execution will coordinate automatically.",
+                job_id,
+                running_info.get("worker_id"),
+                running_info.get("job_id")
+            )
 
         return job_id
 
@@ -365,6 +384,132 @@ class ValkeyQueueManager:
 
         return True
 
+    # ──────────────────────────────────────────────────────────────────────────
+    # In-Flight Query Concurrency Coordination
+    # ──────────────────────────────────────────────────────────────────────────
+
+    @staticmethod
+    def get_query_key(question: str, department: Optional[str] = None, layer: Optional[str] = None) -> str:
+        """
+        Generate a normalized, deterministic query fingerprint key.
+        Normalizes whitespace, casing, and trailing punctuation so identical questions match.
+        """
+        norm_q = " ".join((question or "").strip().lower().split()).rstrip("?!.;, ")
+        norm_dept = (department or "").strip().lower()
+        norm_layer = (layer or "").strip().lower()
+        raw = f"{norm_q}##{norm_dept}##{norm_layer}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def is_query_running(self, query_key: str, exclude_job_id: Optional[str] = None) -> Tuple[bool, Optional[Dict[str, Any]]]:
+        """
+        Check if an identical query is currently being processed by another worker.
+        Returns (True, worker_info) if running in another worker, else (False, None).
+        """
+        # 1. Local in-memory registry check
+        info = self._running_queries.get(query_key)
+        if info:
+            running_job_id = info.get("job_id")
+            if exclude_job_id and running_job_id == exclude_job_id:
+                pass
+            else:
+                task = self._active_worker_tasks.get(running_job_id)
+                if task is not None and task.done():
+                    self._running_queries.pop(query_key, None)
+                else:
+                    return True, info
+
+        # 2. Valkey distributed key check (if connected)
+        if self.is_connected and self.valkey_client:
+            try:
+                val = self.valkey_client.get(f"{self.running_query_prefix}{query_key}")
+                if val:
+                    data = json.loads(val)
+                    if exclude_job_id and data.get("job_id") == exclude_job_id:
+                        pass
+                    else:
+                        return True, data
+            except Exception as e:
+                logger.error("Error checking running query in Valkey: %s", e)
+
+        return False, None
+
+    async def _acquire_running_query(
+        self,
+        query_key: str,
+        worker_id: str,
+        job_id: str,
+        question: str
+    ) -> bool:
+        """
+        Atomically register query_key as running under worker_id for job_id.
+        Returns True if successfully acquired, False if already running in another worker.
+        """
+        now_iso = datetime.now().isoformat()
+        q_summary = (question[:80] + "...") if len(question) > 80 else question
+
+        # 1. Valkey atomic SET NX EX 300
+        if self.is_connected and self.valkey_client:
+            try:
+                val_data = json.dumps({
+                    "worker_id": worker_id,
+                    "job_id": job_id,
+                    "question": q_summary,
+                    "started_at": now_iso
+                })
+                ok = self.valkey_client.set(
+                    f"{self.running_query_prefix}{query_key}",
+                    val_data,
+                    nx=True,
+                    ex=300
+                )
+                if not ok:
+                    return False
+            except Exception as e:
+                logger.error("Valkey error during acquire_running_query: %s", e)
+
+        # 2. Local memory lock
+        async with self._query_coord_lock:
+            existing = self._running_queries.get(query_key)
+            if existing and existing.get("job_id") != job_id:
+                if self.is_connected and self.valkey_client:
+                    try:
+                        self.valkey_client.delete(f"{self.running_query_prefix}{query_key}")
+                    except Exception:
+                        pass
+                return False
+
+            self._running_queries[query_key] = {
+                "worker_id": worker_id,
+                "job_id": job_id,
+                "question": q_summary,
+                "started_at": now_iso
+            }
+            return True
+
+    async def _release_running_query(self, query_key: str, worker_id: str, job_id: str):
+        """
+        Release the query slot and pulse the finished event to notify waiting workers.
+        """
+        # 1. Local memory release
+        async with self._query_coord_lock:
+            existing = self._running_queries.get(query_key)
+            if existing and existing.get("job_id") == job_id:
+                self._running_queries.pop(query_key, None)
+
+        # 2. Valkey key release
+        if self.is_connected and self.valkey_client:
+            try:
+                val = self.valkey_client.get(f"{self.running_query_prefix}{query_key}")
+                if val:
+                    data = json.loads(val)
+                    if data.get("job_id") == job_id:
+                        self.valkey_client.delete(f"{self.running_query_prefix}{query_key}")
+            except Exception as e:
+                logger.error("Valkey error during release_running_query: %s", e)
+
+        # 3. Pulse event for waiting workers
+        self._query_finished_event.set()
+
     # --------------------------------------------------------------------------
     # Consumer Worker Pool Lifecycle
     # --------------------------------------------------------------------------
@@ -426,7 +571,112 @@ class ValkeyQueueManager:
                 await asyncio.sleep(0.5)
 
     async def _process_job(self, worker_id: str, job_id: str, job: Dict[str, Any]):
-        """Execute a single query job through the registered executor."""
+        """
+        Process a dequeued query job.
+        Checks if the exact query is currently running in any other workers.
+        If it is running, holds off until it is no longer running before starting execution.
+        """
+        question = job.get("question", "")
+        meta = job.get("meta") or {}
+        department = job.get("department") or meta.get("department")
+        layer = job.get("layer") or meta.get("layer")
+        query_key = self.get_query_key(question, department, layer)
+
+        # Register task for cancellation support while waiting or executing
+        current_task = asyncio.current_task()
+        self._active_worker_tasks[job_id] = current_task
+
+        try:
+            # 1. Check if an identical query is currently running in another worker
+            is_running, running_info = self.is_query_running(query_key, exclude_job_id=job_id)
+            if is_running:
+                other_worker = (running_info or {}).get("worker_id", "another_worker")
+                other_job_id = (running_info or {}).get("job_id", "unknown_job")
+                logger.info(
+                    "[%s QUERY IN-FLIGHT WAIT] Query for Job ID '%s' is already running in %s (Job ID: '%s'). Holding execution until complete...",
+                    worker_id,
+                    job_id,
+                    other_worker,
+                    other_job_id
+                )
+                await self.emit_progress(
+                    job_id,
+                    step="waiting_query_in_flight",
+                    status=JobStatus.QUEUED,
+                    message=f"Identical query is currently being processed by worker '{other_worker}'. Waiting for completion before starting...",
+                    data={"running_worker": other_worker, "running_job_id": other_job_id}
+                )
+
+                # Wait loop until it is NOT running in any other worker
+                while self._is_running:
+                    is_running, running_info = self.is_query_running(query_key, exclude_job_id=job_id)
+                    if not is_running:
+                        logger.info(
+                            "[%s QUERY IN-FLIGHT RESUME] Query for Job ID '%s' is clear (no other worker running it). Proceeding to start execution.",
+                            worker_id,
+                            job_id
+                        )
+                        break
+
+                    curr_job = self.get_job(job_id)
+                    if curr_job and curr_job.get("status") == JobStatus.CANCELLED:
+                        logger.info("[%s CANCELLED] Job ID '%s' was cancelled while waiting for query lock.", worker_id, job_id)
+                        return
+
+                    try:
+                        self._query_finished_event.clear()
+                        await asyncio.wait_for(self._query_finished_event.wait(), timeout=0.5)
+                    except asyncio.TimeoutError:
+                        pass
+
+            # 2. Acquire execution slot for this query (prevents races between 2+ waiting workers)
+            while self._is_running:
+                acquired = await self._acquire_running_query(query_key, worker_id, job_id, question)
+                if acquired:
+                    break
+                curr_job = self.get_job(job_id)
+                if curr_job and curr_job.get("status") == JobStatus.CANCELLED:
+                    return
+                try:
+                    self._query_finished_event.clear()
+                    await asyncio.wait_for(self._query_finished_event.wait(), timeout=0.5)
+                except asyncio.TimeoutError:
+                    pass
+
+            if not self._is_running:
+                return
+
+            # 3. Now start actual execution of the query!
+            try:
+                await self._execute_job(worker_id, job_id, job)
+            finally:
+                await self._release_running_query(query_key, worker_id, job_id)
+
+        except asyncio.CancelledError:
+            curr_job = self.get_job(job_id)
+            if not curr_job or curr_job.get("status") != JobStatus.CANCELLED:
+                self._update_job(job_id, {
+                    "status": JobStatus.CANCELLED,
+                    "completed_at": datetime.now().isoformat(),
+                    "error": "Execution cancelled."
+                })
+            logger.warning("[%s CANCELLED] Job ID: %s cancelled.", worker_id, job_id)
+
+        finally:
+            self._active_worker_tasks.pop(job_id, None)
+            if self.is_connected and self.valkey_client:
+                try:
+                    self.valkey_client.srem(self.active_set_key, job_id)
+                except Exception:
+                    pass
+
+            # Notify any waiting HTTP response streams
+            event = self._job_events.get(job_id)
+            if event:
+                event.set()
+
+    async def _execute_job(self, worker_id: str, job_id: str, job: Dict[str, Any]):
+        """Execute a single query job through the registered executor callback."""
         enqueued_at = job.get("enqueued_at")
         t_enqueue = datetime.fromisoformat(enqueued_at).timestamp() if enqueued_at else time.time()
         wait_time = time.time() - t_enqueue
@@ -455,7 +705,7 @@ class ValkeyQueueManager:
             except Exception:
                 pass
 
-        active_count = len(self._active_worker_tasks) + 1
+        active_count = len(self._active_worker_tasks)
         rem_queue = await self.get_queue_length()
 
         logger.info("-" * 70)
@@ -473,8 +723,6 @@ class ValkeyQueueManager:
         logger.info("-" * 70)
 
         t_start = time.perf_counter()
-        current_task = asyncio.current_task()
-        self._active_worker_tasks[job_id] = current_task
 
         try:
             if not self._executor_callback:
@@ -558,6 +806,7 @@ class ValkeyQueueManager:
                 "error": "Execution cancelled."
             })
             logger.warning("[%s CANCELLED] Job ID: %s cancelled after %.2fs", worker_id, job_id, total_time)
+            raise
 
         except Exception as exc:
             total_time = time.perf_counter() - t_start
@@ -576,20 +825,6 @@ class ValkeyQueueManager:
                 }
             })
             logger.error("[%s ERROR] Job ID: %s failed after %.2fs: %s", worker_id, job_id, total_time, exc, exc_info=True)
-
-        finally:
-            self._active_worker_tasks.pop(job_id, None)
-            if self.is_connected and self.valkey_client:
-                try:
-                    self.valkey_client.srem(self.active_set_key, job_id)
-                except Exception:
-                    pass
-
-            # Notify any waiting HTTP response streams
-            event = self._job_events.get(job_id)
-            if event:
-                event.set()
-
     # ──────────────────────────────────────────────────────────────────────────
     # Metrics & Observability
     # ──────────────────────────────────────────────────────────────────────────
@@ -624,5 +859,16 @@ class ValkeyQueueManager:
             "total_failed": self.total_failed,
             "total_cancelled": self.total_cancelled,
             "recent_jobs": recent_jobs,
+            "running_queries": [
+                {
+                    "query_key": qk[:12],
+                    "worker_id": qinfo.get("worker_id"),
+                    "job_id": qinfo.get("job_id"),
+                    "question": qinfo.get("question"),
+                    "started_at": qinfo.get("started_at"),
+                }
+                for qk, qinfo in list(self._running_queries.items())
+            ],
+            "running_queries_count": len(self._running_queries),
             "timestamp": datetime.now().isoformat(),
         }
