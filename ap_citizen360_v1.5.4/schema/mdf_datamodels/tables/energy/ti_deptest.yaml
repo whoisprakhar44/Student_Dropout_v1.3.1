@@ -1,0 +1,42 @@
+database: in22_apgencodb
+table: ti_deptest
+department: energy
+sub_department: AP GENCO
+description: Schema layer table ti_deptest under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.ti_deptest (\n    id int,\n    name varchar,\n\
+  \    fromDate date,\n    toDate date,\n    applyDate date,\n    submitDate date,\n\
+  \    targetGrp varchar,\n    timeSlot varchar\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: fromDate
+  type: DATE
+  nullable: true
+  description: Programme/test start date
+- name: toDate
+  type: DATE
+  nullable: true
+  description: Programme/test end date
+- name: applyDate
+  type: DATE
+  nullable: true
+  description: Last date to apply
+- name: submitDate
+  type: DATE
+  nullable: true
+  description: Last date to submit application
+- name: targetGrp
+  type: VARCHAR
+  nullable: true
+  description: Target group for exam — cadre/designation eligibility
+- name: timeSlot
+  type: VARCHAR
+  nullable: true
+  description: Exam time slot

@@ -1,0 +1,87 @@
+database: CPDPDB
+table: DTR_FAILED_PENDING_REPLACEMENT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTR_FAILED_PENDING_REPLACEMENT under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.DTR_FAILED_PENDING_REPLACEMENT (\n    CIRCLE VARCHAR2,\n\
+  \    CIRCLE_NAME VARCHAR2,\n    DIVISION VARCHAR2,\n    DIVISION_NAME VARCHAR2,\n\
+  \    SUB_DIVISION VARCHAR2,\n    SUB_DIVISION_NAME VARCHAR2,\n    SECTION VARCHAR2,\n\
+  \    SECTION_NAME VARCHAR2,\n    COMPLAINT_NUMBER VARCHAR2,\n    NOTIFICATION_NUMBER\
+  \ VARCHAR2,\n    FAILURE_DATE DATE,\n    FAILED_EQUIPMENT_NUMBER NUMBER,\n    FAILED_CAPACITY\
+  \ VARCHAR2,\n    FAILED_PHASE VARCHAR2,\n    REPLACED_EQUIPMENT_NUMBER NUMBER,\n\
+  \    REPLACED_CAPACITY VARCHAR2,\n    REPLACED_PHASE VARCHAR2,\n    TRANDT DATE\n\
+  );"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Electricity distribution circle.
+- name: CIRCLE_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Electricity distribution division.
+- name: DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: SUB_DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision name.
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution section.
+- name: SECTION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: COMPLAINT_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Complaint number associated with DTR failure.
+- name: NOTIFICATION_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Notification number for the failure/replacement.
+- name: FAILURE_DATE
+  type: DATE
+  nullable: true
+  description: Date of DTR failure.
+- name: FAILED_EQUIPMENT_NUMBER
+  type: NUMBER
+  nullable: true
+  description: Equipment number of the failed DTR.
+- name: FAILED_CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Capacity of the failed DTR.
+- name: FAILED_PHASE
+  type: VARCHAR2
+  nullable: true
+  description: Phase configuration of failed DTR.
+- name: REPLACED_EQUIPMENT_NUMBER
+  type: NUMBER
+  nullable: true
+  description: Equipment number of the replacement DTR.
+- name: REPLACED_CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Capacity of replacement DTR.
+- name: REPLACED_PHASE
+  type: VARCHAR2
+  nullable: true
+  description: Phase configuration of replacement DTR.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

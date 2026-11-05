@@ -1,0 +1,21 @@
+database: isgs
+table: auth_user_user_permissions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table auth_user_user_permissions under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.auth_user_user_permissions (\n    id bigint,\n    user_id\
+  \ integer,\n    permission_id integer\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the user-permission link.
+- name: user_id
+  type: INTEGER
+  nullable: true
+  description: Reference to the auth_user record.
+- name: permission_id
+  type: INTEGER
+  nullable: true
+  description: Reference to the auth_permission record granted directly to the user.

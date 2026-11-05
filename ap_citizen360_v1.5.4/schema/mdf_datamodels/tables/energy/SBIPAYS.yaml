@@ -1,0 +1,142 @@
+database: LTBILL
+table: SBIPAYS
+department: energy
+sub_department: APSPDCL
+description: Schema layer table SBIPAYS under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.SBIPAYS (\n    PTUSCNO VARCHAR2(13),\n    PTPARTCD NUMBER(6),\n\
+  \    PTIHCSCNO VARCHAR2(20),\n    PTRDGDT DATE,\n    PTBCRCNO NUMBER(10),\n    PTPRNO\
+  \ VARCHAR2(40),\n    PTPRDT DATE,\n    PTBLAMT NUMBER(10,2),\n    PTRECONCHG NUMBER(6,2),\n\
+  \    PTMISAMT NUMBER(10,2),\n    PTCOUNTER VARCHAR2(50),\n    PTRCNAME VARCHAR2(75),\n\
+  \    PTRCCD VARCHAR2(30),\n    PTMIS VARCHAR2(10),\n    PTREMARKS VARCHAR2(100),\n\
+  \    PTCANCELID VARCHAR2(1),\n    PTCANCELDT DATE,\n    PTCANCELATH VARCHAR2(25),\n\
+  \    PTTRANDT DATE,\n    PTPAYMETH CHAR(1),\n    PTCHKNO NUMBER(7),\n    PTCHKDT\
+  \ DATE,\n    PTBNKCD VARCHAR2(50),\n    PTCLPT VARCHAR2(10),\n    PTSLNO NUMBER(10),\n\
+  \    PTTEMPDT DATE,\n    PTTEMPVAR VARCHAR2(50),\n    PTTEMPNUM NUMBER(17,2),\n\
+  \    PTCLTYPE VARCHAR2(2),\n    PTPAACD VARCHAR2(12),\n    PTACCT_ID VARCHAR2(12)\n\
+  );"
+columns:
+- name: PTUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number of the consumer
+- name: PTPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Part code associated with the service connection
+- name: PTIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Previous or linked HCSC service connection number
+- name: PTRDGDT
+  type: DATE
+  nullable: true
+  description: Meter reading date
+- name: PTBCRCNO
+  type: NUMBER(10)
+  nullable: true
+  description: BCRC reference number associated with the billing/collection transaction
+- name: PTPRNO
+  type: VARCHAR2(40)
+  nullable: true
+  description: Payment/PR reference number
+- name: PTPRDT
+  type: DATE
+  nullable: true
+  description: Payment/PR transaction date
+- name: PTBLAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Bill amount
+- name: PTRECONCHG
+  type: NUMBER(6,2)
+  nullable: true
+  description: Reconnection charges applicable to the consumer
+- name: PTMISAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Miscellaneous amount or additional charges
+- name: PTCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Collection counter identifier
+- name: PTRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Revenue collector or collection counter name
+- name: PTRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Revenue collector/code identifier
+- name: PTMIS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Miscellaneous transaction/type indicator
+- name: PTREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or additional information related to the transaction
+- name: PTCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Cancellation status/indicator
+- name: PTCANCELDT
+  type: DATE
+  nullable: true
+  description: Date on which the transaction was cancelled
+- name: PTCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: User or authority who cancelled the transaction
+- name: PTTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: PTPAYMETH
+  type: CHAR(1)
+  nullable: true
+  description: Payment method indicator
+- name: PTCHKNO
+  type: NUMBER(7)
+  nullable: true
+  description: Cheque number, when payment is made by cheque
+- name: PTCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date
+- name: PTBNKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank code or bank identifier
+- name: PTCLPT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Collection point/type identifier
+- name: PTSLNO
+  type: NUMBER(10)
+  nullable: true
+  description: Transaction serial number
+- name: PTTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary transaction/date reference
+- name: PTTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary variable or additional reference value
+- name: PTTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Temporary numeric value
+- name: PTCLTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Collection type identifier
+- name: PTPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PAA/accounting code associated with the transaction
+- name: PTACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account identifier associated with the transaction

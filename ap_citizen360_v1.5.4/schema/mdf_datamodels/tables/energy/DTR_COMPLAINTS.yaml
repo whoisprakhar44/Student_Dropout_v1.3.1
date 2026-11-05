@@ -1,0 +1,538 @@
+database: OTHPDB (OTHDB)
+table: DTR_COMPLAINTS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTR_COMPLAINTS under OTHPDB (OTHDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB (OTHDB).DTR_COMPLAINTS (\n    COMPLAINT_ID VARCHAR2(20),\n\
+  \    CREATED_BY VARCHAR2(30),\n    CLOSED_BY VARCHAR2(30),\n    COMPLAINT_STATUS\
+  \ VARCHAR2(20),\n    SCNO VARCHAR2(25),\n    COMPLAINT_TYPE VARCHAR2(20),\n    COMPLAINT_SUB_TYPE\
+  \ VARCHAR2(20),\n    DISCOM_AUTHORITY VARCHAR2(30),\n    DISCOM_COMP_NO VARCHAR2(20),\n\
+  \    PHONE VARCHAR2(20),\n    COMPLAINT_DETAILS VARCHAR2(800),\n    REMARKS VARCHAR2(512),\n\
+  \    FEEDBACK VARCHAR2(512),\n    LANGUAGE_CD VARCHAR2(3),\n    CREATED_DT DATE,\n\
+  \    CLOSED_DT DATE,\n    COMPLAINT_REG_DT DATE,\n    DISPATCH_DT DATE,\n    DISPATCHED_BY\
+  \ VARCHAR2(30),\n    COMPLETED_BY VARCHAR2(30),\n    COMPLETED_DT TIMESTAMP(6),\n\
+  \    ETR VARCHAR2(20),\n    CALLER_NAME VARCHAR2(254),\n    DISCOM_ETR VARCHAR2(20),\n\
+  \    DISCOM_COMP_NO_AF VARCHAR2(20),\n    DISCOM_AUTHORITY_AF VARCHAR2(30),\n  \
+  \  REMARKS_AF VARCHAR2(512),\n    REASON VARCHAR2(512),\n    DISPATCHED_FLAG VARCHAR2(3),\n\
+  \    NOT_DISPATCHED_FLAG VARCHAR2(3),\n    LIFTED_FLAG VARCHAR2(3),\n    NOT_LIFTED_FLAG\
+  \ VARCHAR2(3),\n    CLEARED_FLAG VARCHAR2(3),\n    NOT_CLEARED_FLAG VARCHAR2(3),\n\
+  \    DOC_ID VARCHAR2(254),\n    COMPLAINT_DAY_ID VARCHAR2(30),\n    POLE_NUM VARCHAR2(30),\n\
+  \    EMP_REF_NUM1 VARCHAR2(30),\n    EMP_DESG1 VARCHAR2(50),\n    EMP_REF_NUM2 VARCHAR2(30),\n\
+  \    EMP_DESG2 VARCHAR2(50),\n    NOT_DISPATCHED_CNT NUMBER(5),\n    NOT_CLEARED_CNT\
+  \ NUMBER(5),\n    DISP_PHONE_NUM1 VARCHAR2(20),\n    DISP_CALL_TIME1 DATE,\n   \
+  \ DISP_REMARKS1 VARCHAR2(250),\n    DISP_PHONE_NUM2 VARCHAR2(20),\n    DISP_CALL_TIME2\
+  \ DATE,\n    DISP_REMARKS2 VARCHAR2(250),\n    DISP_PHONE_NUM3 VARCHAR2(20),\n \
+  \   DISP_CALL_TIME3 DATE,\n    DISP_REMARKS3 VARCHAR2(250),\n    PEN_PHONE_NUM1\
+  \ VARCHAR2(20),\n    PEN_CALL_TIME1 DATE,\n    PEN_REMARKS1 VARCHAR2(250),\n   \
+  \ PEN_PHONE_NUM2 VARCHAR2(20),\n    PEN_CALL_TIME2 DATE,\n    PEN_REMARKS2 VARCHAR2(250),\n\
+  \    PEN_PHONE_NUM3 VARCHAR2(20),\n    PEN_CALL_TIME3 DATE,\n    PEN_REMARKS3 VARCHAR2(250),\n\
+  \    MOD_REMARKS VARCHAR2(512),\n    PREV_COMPLAINT_TYPE VARCHAR2(20),\n    PREV_COMPLAINT_SUB_TYPE\
+  \ VARCHAR2(20),\n    PREV_COMPLAINT_DETAILS VARCHAR2(512),\n    DTR_FAIL_DT_TIME\
+  \ DATE,\n    DTR_MAKE VARCHAR2(30),\n    DTR_SERIAL_NO VARCHAR2(30),\n    DTR_CAPACITY\
+  \ VARCHAR2(30),\n    DTR_LOCATION VARCHAR2(30),\n    SEC_NAME VARCHAR2(30),\n  \
+  \  AREA_CLASSIFICATION VARCHAR2(20),\n    REC_TIME NUMBER(10),\n    LANDMARK VARCHAR2(100),\n\
+  \    POLE_NUM_TEMP VARCHAR2(30),\n    STRUCTURE_CODE VARCHAR2(80),\n    DTR_DATE\
+  \ DATE,\n    MAKE VARCHAR2(100),\n    RECTIFIED_ON DATE,\n    CAPACITY VARCHAR2(200),\n\
+  \    COMPLAINANT_NAME VARCHAR2(200),\n    ACTUAL_COMPLETED_DT DATE,\n    TRANS_VEHICLE\
+  \ VARCHAR2(30),\n    CUST_SAT VARCHAR2(30),\n    DTR_REPLACED VARCHAR2(5),\n   \
+  \ CALL_TO_CUST VARCHAR2(25),\n    COMPLAINTBY VARCHAR2(30),\n    SECNAME VARCHAR2(100),\n\
+  \    FDATE DATE,\n    FCITY VARCHAR2(100),\n    CNAME VARCHAR2(100),\n    CPHNE\
+  \ VARCHAR2(10),\n    DSTAF VARCHAR2(30),\n    DDESG VARCHAR2(25),\n    DPHNE VARCHAR2(20),\n\
+  \    FEQNO NUMBER(10),\n    COMPLAINTTYPE VARCHAR2(1),\n    SECCD NUMBER(10),\n\
+  \    STATUS VARCHAR2(50),\n    TRANDT DATE,\n    ACKNOWLEDGEDT DATE,\n    NOTIFICATION_NO\
+  \ VARCHAR2(30),\n    PHASE VARCHAR2(10),\n    HDTRNO NUMBER(10),\n    HPHASE NUMBER(5),\n\
+  \    HCAPACITY NUMBER(5),\n    FLXTXT VARCHAR2(50),\n    FLNO VARCHAR2(50),\n  \
+  \  HDTRDT DATE,\n    FDTRDT DATE,\n    SERIALNO VARCHAR2(20),\n    UPDATEFLAG VARCHAR2(20),\n\
+  \    PRIORITY VARCHAR2(20),\n    TNOTE VARCHAR2(10),\n    TDATE DATE,\n    FTIME\
+  \ VARCHAR2(20),\n    VTYPE VARCHAR2(10),\n    ZZPUR VARCHAR2(30),\n    CTYPE VARCHAR2(10),\n\
+  \    RESOLVEDATETIME DATE,\n    ESC1 DATE,\n    ESC2 DATE\n);"
+columns:
+- name: COMPLAINT_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique complaint identification number
+- name: CREATED_BY
+  type: VARCHAR2(30)
+  nullable: true
+  description: User/employee who created the complaint
+- name: CLOSED_BY
+  type: VARCHAR2(30)
+  nullable: true
+  description: User/employee who closed the complaint
+- name: COMPLAINT_STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the complaint
+- name: SCNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Service Connection Number / Consumer Service Number
+- name: COMPLAINT_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Main category/type of complaint
+- name: COMPLAINT_SUB_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Sub-category of the complaint
+- name: DISCOM_AUTHORITY
+  type: VARCHAR2(30)
+  nullable: true
+  description: DISCOM authority/office responsible for the complaint
+- name: DISCOM_COMP_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Complaint number generated by the DISCOM
+- name: PHONE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Complainant/consumer contact phone number
+- name: COMPLAINT_DETAILS
+  type: VARCHAR2(800)
+  nullable: true
+  description: Detailed description of the complaint
+- name: REMARKS
+  type: VARCHAR2(512)
+  nullable: true
+  description: General remarks related to the complaint
+- name: FEEDBACK
+  type: VARCHAR2(512)
+  nullable: true
+  description: Consumer feedback regarding complaint resolution
+- name: LANGUAGE_CD
+  type: VARCHAR2(3)
+  nullable: true
+  description: Language code selected for the complaint
+- name: CREATED_DT
+  type: DATE
+  nullable: true
+  description: Date and time when complaint record was created
+- name: CLOSED_DT
+  type: DATE
+  nullable: true
+  description: Date and time when complaint was closed
+- name: COMPLAINT_REG_DT
+  type: DATE
+  nullable: true
+  description: Date and time when complaint was registered
+- name: DISPATCH_DT
+  type: DATE
+  nullable: true
+  description: Date and time when complaint was dispatched
+- name: DISPATCHED_BY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Employee/user who dispatched the complaint
+- name: COMPLETED_BY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Employee/user who completed the complaint
+- name: COMPLETED_DT
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when complaint was completed
+- name: ETR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Estimated Time for Resolution
+- name: CALLER_NAME
+  type: VARCHAR2(254)
+  nullable: true
+  description: Name of the person who reported the complaint
+- name: DISCOM_ETR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Estimated resolution time provided by DISCOM
+- name: DISCOM_COMP_NO_AF
+  type: VARCHAR2(20)
+  nullable: true
+  description: Alternate/follow-up DISCOM complaint number
+- name: DISCOM_AUTHORITY_AF
+  type: VARCHAR2(30)
+  nullable: true
+  description: Alternate/follow-up DISCOM authority
+- name: REMARKS_AF
+  type: VARCHAR2(512)
+  nullable: true
+  description: Remarks associated with alternate/follow-up complaint
+- name: REASON
+  type: VARCHAR2(512)
+  nullable: true
+  description: Reason for the current complaint status/action
+- name: DISPATCHED_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates whether complaint was dispatched
+- name: NOT_DISPATCHED_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates whether complaint was not dispatched
+- name: LIFTED_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates whether complaint was lifted/accepted for action
+- name: NOT_LIFTED_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates whether complaint was not lifted
+- name: CLEARED_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates whether complaint was cleared
+- name: NOT_CLEARED_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates whether complaint was not cleared
+- name: DOC_ID
+  type: VARCHAR2(254)
+  nullable: true
+  description: Identifier/reference for documents attached to complaint
+- name: COMPLAINT_DAY_ID
+  type: VARCHAR2(30)
+  nullable: true
+  description: Day-wise/group identifier associated with complaint
+- name: POLE_NUM
+  type: VARCHAR2(30)
+  nullable: true
+  description: Pole number associated with the complaint
+- name: EMP_REF_NUM1
+  type: VARCHAR2(30)
+  nullable: true
+  description: Reference/employee number of first assigned employee
+- name: EMP_DESG1
+  type: VARCHAR2(50)
+  nullable: true
+  description: Designation of first assigned employee
+- name: EMP_REF_NUM2
+  type: VARCHAR2(30)
+  nullable: true
+  description: Reference/employee number of second assigned employee
+- name: EMP_DESG2
+  type: VARCHAR2(50)
+  nullable: true
+  description: Designation of second assigned employee
+- name: NOT_DISPATCHED_CNT
+  type: NUMBER(5)
+  nullable: true
+  description: Number of times complaint was marked not dispatched
+- name: NOT_CLEARED_CNT
+  type: NUMBER(5)
+  nullable: true
+  description: Number of times complaint was marked not cleared
+- name: DISP_PHONE_NUM1
+  type: VARCHAR2(20)
+  nullable: true
+  description: First dispatch contact phone number
+- name: DISP_CALL_TIME1
+  type: DATE
+  nullable: true
+  description: Date and time of first dispatch call
+- name: DISP_REMARKS1
+  type: VARCHAR2(250)
+  nullable: true
+  description: Remarks from first dispatch call
+- name: DISP_PHONE_NUM2
+  type: VARCHAR2(20)
+  nullable: true
+  description: Second dispatch contact phone number
+- name: DISP_CALL_TIME2
+  type: DATE
+  nullable: true
+  description: Date and time of second dispatch call
+- name: DISP_REMARKS2
+  type: VARCHAR2(250)
+  nullable: true
+  description: Remarks from second dispatch call
+- name: DISP_PHONE_NUM3
+  type: VARCHAR2(20)
+  nullable: true
+  description: Third dispatch contact phone number
+- name: DISP_CALL_TIME3
+  type: DATE
+  nullable: true
+  description: Date and time of third dispatch call
+- name: DISP_REMARKS3
+  type: VARCHAR2(250)
+  nullable: true
+  description: Remarks from third dispatch call
+- name: PEN_PHONE_NUM1
+  type: VARCHAR2(20)
+  nullable: true
+  description: First pending/escalation contact phone number
+- name: PEN_CALL_TIME1
+  type: DATE
+  nullable: true
+  description: Date and time of first pending/escalation call
+- name: PEN_REMARKS1
+  type: VARCHAR2(250)
+  nullable: true
+  description: Remarks from first pending/escalation call
+- name: PEN_PHONE_NUM2
+  type: VARCHAR2(20)
+  nullable: true
+  description: Second pending/escalation contact phone number
+- name: PEN_CALL_TIME2
+  type: DATE
+  nullable: true
+  description: Date and time of second pending/escalation call
+- name: PEN_REMARKS2
+  type: VARCHAR2(250)
+  nullable: true
+  description: Remarks from second pending/escalation call
+- name: PEN_PHONE_NUM3
+  type: VARCHAR2(20)
+  nullable: true
+  description: Third pending/escalation contact phone number
+- name: PEN_CALL_TIME3
+  type: DATE
+  nullable: true
+  description: Date and time of third pending/escalation call
+- name: PEN_REMARKS3
+  type: VARCHAR2(250)
+  nullable: true
+  description: Remarks from third pending/escalation call
+- name: MOD_REMARKS
+  type: VARCHAR2(512)
+  nullable: true
+  description: Remarks describing modification/update made to complaint
+- name: PREV_COMPLAINT_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Previous complaint type before modification
+- name: PREV_COMPLAINT_SUB_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Previous complaint sub-type before modification
+- name: PREV_COMPLAINT_DETAILS
+  type: VARCHAR2(512)
+  nullable: true
+  description: Previous complaint details before modification
+- name: DTR_FAIL_DT_TIME
+  type: DATE
+  nullable: true
+  description: Date and time of DTR failure
+- name: DTR_MAKE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Make/manufacturer of Distribution Transformer
+- name: DTR_SERIAL_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Distribution Transformer serial number
+- name: DTR_CAPACITY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Capacity of Distribution Transformer
+- name: DTR_LOCATION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Location of Distribution Transformer
+- name: SEC_NAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Section name associated with the complaint
+- name: AREA_CLASSIFICATION
+  type: VARCHAR2(20)
+  nullable: true
+  description: Classification of the complaint area
+- name: REC_TIME
+  type: NUMBER(10)
+  nullable: true
+  description: Recorded/response time value
+- name: LANDMARK
+  type: VARCHAR2(100)
+  nullable: true
+  description: Landmark near the complaint location
+- name: POLE_NUM_TEMP
+  type: VARCHAR2(30)
+  nullable: true
+  description: Temporary pole number
+- name: STRUCTURE_CODE
+  type: VARCHAR2(80)
+  nullable: true
+  description: Electrical structure identification code
+- name: DTR_DATE
+  type: DATE
+  nullable: true
+  description: Date associated with DTR activity
+- name: MAKE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Equipment/manufacturer make
+- name: RECTIFIED_ON
+  type: DATE
+  nullable: true
+  description: Date when the issue was rectified
+- name: CAPACITY
+  type: VARCHAR2(200)
+  nullable: true
+  description: Equipment/transformer capacity
+- name: COMPLAINANT_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the complainant
+- name: ACTUAL_COMPLETED_DT
+  type: DATE
+  nullable: true
+  description: Actual date and time of completion
+- name: TRANS_VEHICLE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Transformer transportation vehicle details
+- name: CUST_SAT
+  type: VARCHAR2(30)
+  nullable: true
+  description: Customer satisfaction/confirmation status
+- name: DTR_REPLACED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Indicates whether DTR was replaced
+- name: CALL_TO_CUST
+  type: VARCHAR2(25)
+  nullable: true
+  description: Customer call/contact status or details
+- name: COMPLAINTBY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Source/person/channel through which complaint was registered
+- name: SECNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the electrical section
+- name: FDATE
+  type: DATE
+  nullable: true
+  description: Failure DTR event date
+- name: FCITY
+  type: VARCHAR2(100)
+  nullable: true
+  description: Failure DTR city
+- name: CNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Contact/customer name
+- name: CPHNE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Contact phone number
+- name: DSTAF
+  type: VARCHAR2(30)
+  nullable: true
+  description: Dispatch staff/employee reference
+- name: DDESG
+  type: VARCHAR2(25)
+  nullable: true
+  description: Dispatch staff designation
+- name: DPHNE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Dispatch staff phone number
+- name: FEQNO
+  type: NUMBER(10)
+  nullable: true
+  description: Equipment/fault/event sequence number
+- name: COMPLAINTTYPE
+  type: VARCHAR2(1)
+  nullable: true
+  description: Short/code representation of complaint type
+- name: SECCD
+  type: NUMBER(10)
+  nullable: true
+  description: Electrical section code
+- name: STATUS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Current processing/status code
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction/event date
+- name: ACKNOWLEDGEDT
+  type: DATE
+  nullable: true
+  description: Date and time complaint was acknowledged
+- name: NOTIFICATION_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Notification number associated with complaint
+- name: PHASE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Electrical phase information
+- name: HDTRNO
+  type: NUMBER(10)
+  nullable: true
+  description: Healthy DTR number
+- name: HPHASE
+  type: NUMBER(5)
+  nullable: true
+  description: Healthy phase information
+- name: HCAPACITY
+  type: NUMBER(5)
+  nullable: true
+  description: Healthy  transformer capacity
+- name: FLXTXT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Flexible/additional text information
+- name: FLNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Feeder/field/location number
+- name: HDTRDT
+  type: DATE
+  nullable: true
+  description: Healthy  DTR date
+- name: FDTRDT
+  type: DATE
+  nullable: true
+  description: Failure DTR date
+- name: SERIALNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Equipment/transformer serial number
+- name: UPDATEFLAG
+  type: VARCHAR2(20)
+  nullable: true
+  description: Indicates whether the record has been updated
+- name: PRIORITY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Complaint priority level
+- name: TNOTE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Short technical note
+- name: TDATE
+  type: DATE
+  nullable: true
+  description: Technical/action date
+- name: FTIME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Fault/follow-up time
+- name: VTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Vehicle/type classification
+- name: ZZPUR
+  type: VARCHAR2(30)
+  nullable: true
+  description: Additional/custom reference field
+- name: CTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Complaint/category type code
+- name: RESOLVEDATETIME
+  type: DATE
+  nullable: true
+  description: Date and time when complaint was resolved
+- name: ESC1
+  type: DATE
+  nullable: true
+  description: First escalation date/time
+- name: ESC2
+  type: DATE
+  nullable: true
+  description: Second escalation date/time

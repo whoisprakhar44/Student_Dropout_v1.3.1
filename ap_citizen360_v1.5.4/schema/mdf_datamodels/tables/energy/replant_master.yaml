@@ -1,0 +1,91 @@
+database: isgs
+table: replant_master
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table replant_master under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.replant_master (\n    plantid varchar,\n    plantname\
+  \ varchar,\n    retype varchar,\n    capacity varchar,\n    email varchar,\n   \
+  \ officeno varchar,\n    contact_person varchar,\n    cntcperson_no varchar,\n \
+  \   address text,\n    geolocation text,\n    feederid varchar,\n    createdby varchar,\n\
+  \    createdts timestamp,\n    modifiedby varchar,\n    modifiedts timestamp,\n\
+  \    delind varchar,\n    remarks text,\n    syncdate date,\n    attachments text\n\
+  );"
+columns:
+- name: plantid
+  type: VARCHAR
+  nullable: true
+  description: Unique identifier code of the RE plant (primary key).
+- name: plantname
+  type: VARCHAR
+  nullable: true
+  description: Name of the RE plant.
+- name: retype
+  type: VARCHAR
+  nullable: true
+  description: Type of RE (renewable energy) source.
+- name: capacity
+  type: VARCHAR
+  nullable: true
+  description: Installed capacity of the RE plant.
+- name: email
+  type: VARCHAR
+  nullable: true
+  description: Contact email address.
+- name: officeno
+  type: VARCHAR
+  nullable: true
+  description: Office contact number.
+- name: contact_person
+  type: VARCHAR
+  nullable: true
+  description: Name of the contact person for this entity.
+- name: cntcperson_no
+  type: VARCHAR
+  nullable: true
+  description: Mobile/contact number of the contact person.
+- name: address
+  type: TEXT
+  nullable: true
+  description: Postal address of the entity.
+- name: geolocation
+  type: TEXT
+  nullable: true
+  description: Geographic coordinates (latitude/longitude) of the location.
+- name: feederid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the RE feeder (refeeder_master) this record relates to.
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created this record.
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was created.
+- name: modifiedby
+  type: VARCHAR
+  nullable: true
+  description: User who last modified this record.
+- name: modifiedts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was last modified.
+- name: delind
+  type: VARCHAR
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Remarks if any
+- name: syncdate
+  type: DATE
+  nullable: true
+  description: Date this record was last synced from the source system.
+- name: attachments
+  type: TEXT
+  nullable: true
+  description: File attachment(s) associated with this record.

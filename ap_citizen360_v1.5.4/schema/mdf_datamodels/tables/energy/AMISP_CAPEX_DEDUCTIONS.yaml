@@ -1,0 +1,79 @@
+database: SMTPDB (SMTDB)
+table: AMISP_CAPEX_DEDUCTIONS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AMISP_CAPEX_DEDUCTIONS under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).AMISP_CAPEX_DEDUCTIONS (\n    INVOICE_MONTH\
+  \ VARCHAR2(26),\n    INVOICE_TYPE VARCHAR2(26),\n    INVOICE_NO NUMBER(38),\n  \
+  \  INVOICE_DT DATE,\n    METER_TYPE VARCHAR2(128),\n    INV_QTY NUMBER,\n    INV_RATE\
+  \ VARCHAR2(26),\n    INVOICE_AMT_EXCL_GST NUMBER,\n    DEDUCTED_QUANTITY NUMBER,\n\
+  \    DEDUCTED_AMOUNT_EXCL_GST NUMBER,\n    NET_QTY NUMBER,\n    INSTALLED_BY_DEPT_QTY\
+  \ NUMBER,\n    RATE_FOR_DEPT_INSTALLATIONS NUMBER,\n    DEDUCTED_AMT_FOR_DEPT_INSTAL_EXCL_GST\
+  \ NUMBER,\n    NET_CAPEX_AMT_EXCL_GST NUMBER,\n    NET_CAPEX_AMT_INCL_GST NUMBER\n\
+  );"
+columns:
+- name: INVOICE_MONTH
+  type: VARCHAR2(26)
+  nullable: true
+  description: Month corresponding to the invoice.
+- name: INVOICE_TYPE
+  type: VARCHAR2(26)
+  nullable: true
+  description: Type of invoice.
+- name: INVOICE_NO
+  type: NUMBER(38)
+  nullable: true
+  description: Invoice number.
+- name: INVOICE_DT
+  type: DATE
+  nullable: true
+  description: Date of the invoice.
+- name: METER_TYPE
+  type: VARCHAR2(128)
+  nullable: true
+  description: Type of meter associated with the invoice.
+- name: INV_QTY
+  type: NUMBER
+  nullable: true
+  description: Quantity mentioned in the invoice.
+- name: INV_RATE
+  type: VARCHAR2(26)
+  nullable: true
+  description: Rate mentioned in the invoice.
+- name: INVOICE_AMT_EXCL_GST
+  type: NUMBER
+  nullable: true
+  description: Invoice amount excluding GST.
+- name: DEDUCTED_QUANTITY
+  type: NUMBER
+  nullable: true
+  description: Quantity deducted from the invoiced quantity.
+- name: DEDUCTED_AMOUNT_EXCL_GST
+  type: NUMBER
+  nullable: true
+  description: Deducted amount excluding GST.
+- name: NET_QTY
+  type: NUMBER
+  nullable: true
+  description: Net quantity after deductions.
+- name: INSTALLED_BY_DEPT_QTY
+  type: NUMBER
+  nullable: true
+  description: Quantity of meters installed by the department.
+- name: RATE_FOR_DEPT_INSTALLATIONS
+  type: NUMBER
+  nullable: true
+  description: Rate applicable for department installations.
+- name: DEDUCTED_AMT_FOR_DEPT_INSTAL_EXCL_GST
+  type: NUMBER
+  nullable: true
+  description: Amount deducted for department installations excluding GST.
+- name: NET_CAPEX_AMT_EXCL_GST
+  type: NUMBER
+  nullable: true
+  description: Net CAPEX amount excluding GST.
+- name: NET_CAPEX_AMT_INCL_GST
+  type: NUMBER
+  nullable: true
+  description: Net CAPEX amount including GST.

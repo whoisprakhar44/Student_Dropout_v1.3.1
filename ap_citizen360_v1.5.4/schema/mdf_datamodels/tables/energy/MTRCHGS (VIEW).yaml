@@ -1,0 +1,338 @@
+database: BILLPDB (CPDCL)
+table: MTRCHGS (VIEW)
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MTRCHGS (VIEW) under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).MTRCHGS (VIEW) (\n    USCNO VARCHAR2(13),\n\
+  \    OLDUSCNO VARCHAR2(13),\n    PARTCD NUMBER(5),\n    NMTNUM VARCHAR2(20),\n \
+  \   NMTCHDT DATE,\n    NMTCHSLIP VARCHAR2(15),\n    NMTIR NUMBER(15,3),\n    NMTOPKVAH\
+  \ NUMBER(15,3),\n    OMTNUM VARCHAR2(50),\n    OMTRDGDT DATE,\n    OMTSTAT VARCHAR2(2),\n\
+  \    OMTIR NUMBER(15,3),\n    OMTOPKVAH NUMBER(15,3),\n    OMTFR NUMBER(15,3),\n\
+  \    OMTCLKVAH NUMBER(15,3),\n    OMTMF NUMBER(10,3),\n    OMTRMD NUMBER(10,2),\n\
+  \    RJRDGDT DATE,\n    RJIR NUMBER(15,3),\n    RJKVAH NUMBER(15,3),\n    RJSTAT\
+  \ VARCHAR2(2),\n    AUKWH NUMBER(10,3),\n    AUKVAH NUMBER(10,3),\n    KWHUNITS\
+  \ NUMBER(15,3),\n    KVAHUNITS NUMBER(15,3),\n    TRANDT DATE,\n    PROPOSEDATH\
+  \ VARCHAR2(15),\n    PROPOSEDIP VARCHAR2(20),\n    PROPOSEDREM VARCHAR2(50),\n \
+  \   PROPOSEDCNF VARCHAR2(15),\n    MODFIEDATH VARCHAR2(15),\n    MODFIEDDT DATE,\n\
+  \    MODFIEDIP VARCHAR2(20),\n    MODFIEDREM VARCHAR2(100),\n    MODIFIEDCNF VARCHAR2(15),\n\
+  \    PAACD VARCHAR2(10),\n    GRP VARCHAR2(2),\n    CHANGEDBY VARCHAR2(30),\n  \
+  \  MCSACCT_ID VARCHAR2(12),\n    SOURCE VARCHAR2(6),\n    MRT_HANDOVER VARCHAR2(1),\n\
+  \    MRT_HANDOVERDT DATE,\n    AESEC_REM VARCHAR2(100),\n    MRT_CNF VARCHAR2(1),\n\
+  \    MRT_CNFDT DATE,\n    AEMRT_REM VARCHAR2(100),\n    MRT_FRKWH NUMBER(15,3),\n\
+  \    MRT_FRKVAH NUMBER(15,3),\n    DIFF_KWHUNITS NUMBER(15,3),\n    DIFF_KVAHUNITS\
+  \ NUMBER(15,3),\n    DIFF_RJNO VARCHAR2(50),\n    DIFF_RJDT DATE,\n    DIFF_RJAMOUNT\
+  \ NUMBER(15,3),\n    DIFF_AAOREM VARCHAR2(100),\n    COMREMARKS VARCHAR2(50),\n\
+  \    MRT_STATUS VARCHAR2(10),\n    EXP_OMTIR NUMBER(10,3),\n    EXP_OMTFR NUMBER(10,3),\n\
+  \    EXP_UNITS NUMBER(10,3),\n    EXP_NMTIR NUMBER(10,3),\n    MRT_USER VARCHAR2(12),\n\
+  \    MRT_TESTDT DATE,\n    NEWPHASE VARCHAR2(4),\n    OLDPHASE VARCHAR2(4),\n  \
+  \  OMTYPE VARCHAR2(50),\n    NMTYPE VARCHAR2(50),\n    PONODT VARCHAR2(30),\n  \
+  \  MTRMFDT VARCHAR2(30),\n    LRTOD1–LRTOD6 NUMBER(38,2),\n    FRTOD1–FRTOD6 NUMBER(38,2),\n\
+  \    NIRTOD1–NIRTOD6 NUMBER(38,2),\n    PEAK_CONSN NUMBER(38,2),\n    OFF_PEAK_CONSN\
+  \ NUMBER(38,2),\n    OLDIS_TOD VARCHAR2(2),\n    NEWIS_TOD VARCHAR2(2),\n    NEWMTSM\
+  \ VARCHAR2(3)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Current unique service/consumer number
+- name: OLDUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Previous/old service number
+- name: PARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: NMTNUM
+  type: VARCHAR2(20)
+  nullable: true
+  description: New meter number
+- name: NMTCHDT
+  type: DATE
+  nullable: true
+  description: New meter change/installation date
+- name: NMTCHSLIP
+  type: VARCHAR2(15)
+  nullable: true
+  description: New meter change slip/reference number
+- name: NMTIR
+  type: NUMBER(15,3)
+  nullable: true
+  description: New meter initial reading
+- name: NMTOPKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: New meter opening kVAh reading
+- name: OMTNUM
+  type: VARCHAR2(50)
+  nullable: true
+  description: Old meter number
+- name: OMTRDGDT
+  type: DATE
+  nullable: true
+  description: Old meter reading date
+- name: OMTSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Old meter status
+- name: OMTIR
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old meter initial/installed reading
+- name: OMTOPKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old meter opening kVAh reading
+- name: OMTFR
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old meter final reading
+- name: OMTCLKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old meter closing kVAh reading
+- name: OMTMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Old meter multiplication factor
+- name: OMTRMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Old meter removal/reading-related value
+- name: RJRDGDT
+  type: DATE
+  nullable: true
+  description: RJ reading date
+- name: RJIR
+  type: NUMBER(15,3)
+  nullable: true
+  description: RJ initial reading
+- name: RJKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: RJ kVAh reading
+- name: RJSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: RJ reading/status
+- name: AUKWH
+  type: NUMBER(10,3)
+  nullable: true
+  description: Adjusted/actual kWh
+- name: AUKVAH
+  type: NUMBER(10,3)
+  nullable: true
+  description: Adjusted/actual kVAh
+- name: KWHUNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Calculated kWh consumption
+- name: KVAHUNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Calculated kVAh consumption
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: PROPOSEDATH
+  type: VARCHAR2(15)
+  nullable: true
+  description: User/authority who proposed the meter change
+- name: PROPOSEDIP
+  type: VARCHAR2(20)
+  nullable: true
+  description: IP address from which proposal was submitted
+- name: PROPOSEDREM
+  type: VARCHAR2(50)
+  nullable: true
+  description: Proposal remarks
+- name: PROPOSEDCNF
+  type: VARCHAR2(15)
+  nullable: true
+  description: Proposal confirmation/status
+- name: MODFIEDATH
+  type: VARCHAR2(15)
+  nullable: true
+  description: User/authority who modified the record
+- name: MODFIEDDT
+  type: DATE
+  nullable: true
+  description: Modification date
+- name: MODFIEDIP
+  type: VARCHAR2(20)
+  nullable: true
+  description: IP address used for modification
+- name: MODFIEDREM
+  type: VARCHAR2(100)
+  nullable: true
+  description: Modification remarks
+- name: MODIFIEDCNF
+  type: VARCHAR2(15)
+  nullable: true
+  description: Modification confirmation/status
+- name: PAACD
+  type: VARCHAR2(10)
+  nullable: true
+  description: PAA/unit code
+- name: GRP
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer/service group
+- name: CHANGEDBY
+  type: VARCHAR2(30)
+  nullable: true
+  description: User/person who changed the meter information
+- name: MCSACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Meter-change/service-account identifier
+- name: SOURCE
+  type: VARCHAR2(6)
+  nullable: true
+  description: Source/system from which transaction originated
+- name: MRT_HANDOVER
+  type: VARCHAR2(1)
+  nullable: true
+  description: Meter handover status/flag
+- name: MRT_HANDOVERDT
+  type: DATE
+  nullable: true
+  description: Meter handover date
+- name: AESEC_REM
+  type: VARCHAR2(100)
+  nullable: true
+  description: AE/Section-level remarks
+- name: MRT_CNF
+  type: VARCHAR2(1)
+  nullable: true
+  description: Meter confirmation flag
+- name: MRT_CNFDT
+  type: DATE
+  nullable: true
+  description: Meter confirmation date
+- name: AEMRT_REM
+  type: VARCHAR2(100)
+  nullable: true
+  description: AE meter-related remarks
+- name: MRT_FRKWH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Meter final kWh reading
+- name: MRT_FRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Meter final kVAh reading
+- name: DIFF_KWHUNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Difference in kWh units
+- name: DIFF_KVAHUNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Difference in kVAh units
+- name: DIFF_RJNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Difference-related RJ reference number
+- name: DIFF_RJDT
+  type: DATE
+  nullable: true
+  description: Difference-related RJ date
+- name: DIFF_RJAMOUNT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount associated with reading difference
+- name: DIFF_AAOREM
+  type: VARCHAR2(100)
+  nullable: true
+  description: Difference-related AAO remarks
+- name: COMREMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Common/general remarks
+- name: MRT_STATUS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Overall meter-change status
+- name: EXP_OMTIR
+  type: NUMBER(10,3)
+  nullable: true
+  description: Expected old meter initial reading
+- name: EXP_OMTFR
+  type: NUMBER(10,3)
+  nullable: true
+  description: Expected old meter final reading
+- name: EXP_UNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Expected consumption units
+- name: EXP_NMTIR
+  type: NUMBER(10,3)
+  nullable: true
+  description: Expected new meter initial reading
+- name: MRT_USER
+  type: VARCHAR2(12)
+  nullable: true
+  description: Meter transaction user
+- name: MRT_TESTDT
+  type: DATE
+  nullable: true
+  description: Meter testing date
+- name: NEWPHASE
+  type: VARCHAR2(4)
+  nullable: true
+  description: New meter/service phase
+- name: OLDPHASE
+  type: VARCHAR2(4)
+  nullable: true
+  description: Old meter/service phase
+- name: OMTYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Old meter type
+- name: NMTYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: New meter type
+- name: PONODT
+  type: VARCHAR2(30)
+  nullable: true
+  description: Purchase order/reference number and/or date
+- name: MTRMFDT
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter MF/date-related information
+- name: LRTOD1–LRTOD6
+  type: NUMBER(38,2)
+  nullable: true
+  description: Last/old meter TOD readings for tariff/time zones 1–6
+- name: FRTOD1–FRTOD6
+  type: NUMBER(38,2)
+  nullable: true
+  description: Final/removal meter TOD readings for time zones 1–6
+- name: NIRTOD1–NIRTOD6
+  type: NUMBER(38,2)
+  nullable: true
+  description: New meter initial TOD readings for time zones 1–6
+- name: PEAK_CONSN
+  type: NUMBER(38,2)
+  nullable: true
+  description: Peak-period consumption
+- name: OFF_PEAK_CONSN
+  type: NUMBER(38,2)
+  nullable: true
+  description: Off-peak-period consumption
+- name: OLDIS_TOD
+  type: VARCHAR2(2)
+  nullable: true
+  description: Old meter TOD applicability/indicator
+- name: NEWIS_TOD
+  type: VARCHAR2(2)
+  nullable: true
+  description: New meter TOD applicability/indicator
+- name: NEWMTSM
+  type: VARCHAR2(3)
+  nullable: true
+  description: New meter type/system/metering classification

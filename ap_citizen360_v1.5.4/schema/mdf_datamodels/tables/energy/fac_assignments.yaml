@@ -1,0 +1,60 @@
+database: aptransco_vbts
+table: fac_assignments
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table fac_assignments under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.fac_assignments (\n    id integer,\n    vendor_id\
+  \ varchar,\n    po_number varchar,\n    matrix_id varchar,\n    level varchar,\n\
+  \    incharge varchar,\n    from_date date,\n    to_date date,\n    ended boolean,\n\
+  \    created_by varchar,\n    created_at timestamp,\n    updated_at timestamp\n\
+  );"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: System-generated primary key.
+- name: vendor_id
+  type: VARCHAR
+  nullable: true
+  description: SAP vendor code.
+- name: po_number
+  type: VARCHAR
+  nullable: true
+  description: SAP purchase order number.
+- name: matrix_id
+  type: VARCHAR
+  nullable: true
+  description: Workflow matrix identifier, e.g. M-5119-1896-001.
+- name: level
+  type: VARCHAR
+  nullable: true
+  description: Workflow level, L1 to L7.
+- name: incharge
+  type: VARCHAR
+  nullable: true
+  description: SAP position id of the officer holding additional charge.
+- name: from_date
+  type: DATE
+  nullable: true
+  description: First day of the additional-charge period.
+- name: to_date
+  type: DATE
+  nullable: true
+  description: Last day of the additional-charge period.
+- name: ended
+  type: BOOLEAN
+  nullable: true
+  description: Whether the additional charge has been ended early.
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: Employee id of the officer who created the row.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was last updated.

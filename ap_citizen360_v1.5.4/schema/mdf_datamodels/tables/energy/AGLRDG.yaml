@@ -1,0 +1,62 @@
+database: BILLPDB (CPDCL)
+table: AGLRDG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AGLRDG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).AGLRDG (\n    RDGDATE DATE,\n    FEEDERCODE\
+  \ VARCHAR2(36 BYTE),\n    SPELL NUMBER(1,0),\n    OPRDG NUMBER(12,3),\n    CLRDG\
+  \ NUMBER(12,3),\n    MF NUMBER(12,3),\n    INPUNITS NUMBER(15,3),\n    HOURS NUMBER(3,0),\n\
+  \    ENTRYDATE DATE,\n    ENTEREDBY VARCHAR2(30 BYTE),\n    ENTEREDIP VARCHAR2(45\
+  \ BYTE),\n    REMARKS VARCHAR2(150 BYTE)\n);"
+columns:
+- name: RDGDATE
+  type: DATE
+  nullable: true
+  description: Date on which the feeder meter reading was recorded
+- name: FEEDERCODE
+  type: VARCHAR2(36 BYTE)
+  nullable: true
+  description: Unique identifier code of feeder
+- name: SPELL
+  type: NUMBER(1,0)
+  nullable: true
+  description: Reading spell or period identifier
+- name: OPRDG
+  type: NUMBER(12,3)
+  nullable: true
+  description: Opening meter reading for the specified reading period at AGL supply
+    charged
+- name: CLRDG
+  type: NUMBER(12,3)
+  nullable: true
+  description: Closing meter reading for the specified reading period at AGL supply
+    stopped
+- name: MF
+  type: NUMBER(12,3)
+  nullable: true
+  description: Meter multiplication factor used for calculating energy units
+- name: INPUNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Input energy units calculated for the feeder
+- name: HOURS
+  type: NUMBER(3,0)
+  nullable: true
+  description: Number of hours of AGL power supply given for the feeder
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time on which the feeder reading record was entered
+- name: ENTEREDBY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Login ID of the user who entered the feeder reading details
+- name: ENTEREDIP
+  type: VARCHAR2(45 BYTE)
+  nullable: true
+  description: IP address from which the feeder reading details were entered
+- name: REMARKS
+  type: VARCHAR2(150 BYTE)
+  nullable: true
+  description: Additional remarks or observations related to the feeder reading

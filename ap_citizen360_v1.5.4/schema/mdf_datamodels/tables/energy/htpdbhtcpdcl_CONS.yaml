@@ -1,0 +1,551 @@
+database: HTPDB (HTCPDCL)
+table: CONS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CONS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CONS (\n    CTACCT_ID VARCHAR2(10),\n    CTUSCNO\
+  \ VARCHAR2(8),\n    CTNAME VARCHAR2(90),\n    CTADD1 VARCHAR2(150),\n    CTADD2\
+  \ VARCHAR2(150),\n    CTADD3 VARCHAR2(150),\n    CTADD4 VARCHAR2(150),\n    CTCITY\
+  \ VARCHAR2(30),\n    CTPINCODE VARCHAR2(6),\n    CTCAT VARCHAR2(3),\n    CTSUBCAT\
+  \ VARCHAR2(4),\n    CTSTATUS NUMBER(2),\n    CTDISCD VARCHAR2(3),\n    CTAREACD\
+  \ VARCHAR2(6),\n    CTCIRCD VARCHAR2(5),\n    CTDIVCD VARCHAR2(5),\n    CTEROCD\
+  \ VARCHAR2(5),\n    CTSUBDIVCD VARCHAR2(5),\n    CTSECCD VARCHAR2(6),\n    CTGROUP\
+  \ VARCHAR2(1),\n    CTLCNO VARCHAR2(2),\n    CTENTDT DATE,\n    CTAGRMTDT DATE,\n\
+  \    CTAGRMTEXP_DT DATE,\n    CTSUPCONDT DATE,\n    CTSERVTYPE NUMBER(3),\n    CTCONNLD\
+  \ NUMBER(8,3),\n    CTCMD_HT NUMBER(8,3),\n    CTCAPAVAIL NUMBER(3,1),\n    CTCAPREQ\
+  \ NUMBER(3,1),\n    CTCAPSURCHGPER NUMBER(4,2),\n    CTBLSTDT DATE,\n    CTSDTOTAMT\
+  \ NUMBER(15,2),\n    CTSDREQ NUMBER(11,2),\n    CTPENINTIND NUMBER(1),\n    CTREBATEIND\
+  \ NUMBER(1),\n    CTINSTMTIND NUMBER(1),\n    CTMOBILE VARCHAR2(15),\n    CTEMAILID\
+  \ VARCHAR2(90),\n    CTEDFLAG VARCHAR2(1),\n    CTDTR_TYPE VARCHAR2(10),\n    CTACDPROV\
+  \ NUMBER(9,2),\n    CTCYCLE VARCHAR2(2),\n    CTSCSTFLAG NUMBER(1),\n    CTSAPGOVTCD\
+  \ VARCHAR2(4),\n    CTSAP_SECCD NUMBER(9),\n    CT_SAP_UNITCODE NUMBER(4),\n   \
+  \ CTSAP_SUBDVCD NUMBER(9),\n    CTEQPOINTS NUMBER(3),\n    CT_METERSIDE_FLAG VARCHAR2(2),\n\
+  \    CTPAACODE VARCHAR2(8),\n    CTSOCIALGROUP VARCHAR2(3),\n    CTSTRUCTURECD VARCHAR2(15),\n\
+  \    CTCAPACITOR_FLAG VARCHAR2(1),\n    CTLOGINNAME VARCHAR2(10),\n    CTRELEASECAT\
+  \ NUMBER(1),\n    CTHODTYPE VARCHAR2(15),\n    CTHODDEP VARCHAR2(10),\n    CTHODSUBDEP\
+  \ VARCHAR2(10),\n    CTBLPROSID VARCHAR2(2),\n    CTADVFLAG NUMBER(1),\n    CTPHONEON\
+  \ NUMBER(10),\n    CTSEASFLAG_HT NUMBER(1),\n    CTSNLSTRTMTH_HT VARCHAR2(3),\n\
+  \    CTSNLMONTHS_HT NUMBER(2),\n    CTPOLENO VARCHAR2(10),\n    CTMTRRDRCD NUMBER(2),\n\
+  \    CTMETERED NUMBER(1),\n    CTCSCNO VARCHAR2(20),\n    CTIPADDRESS VARCHAR2(15),\n\
+  \    CTCSCNODT DATE,\n    CTOTHERREV NUMBER(9,2),\n    CTUKSCNO NUMBER(9),\n   \
+  \ CTUKSECCD NUMBER(3),\n    CTPOLE_GIS VARCHAR2(3),\n    CTPANNO VARCHAR2(11),\n\
+  \    CTSPEC_KV NUMBER(3),\n    CTACTUAL_KV NUMBER(3),\n    CTLF_FLAG VARCHAR2(1),\n\
+  \    CTCOLNYFLAG_HT VARCHAR2(1),\n    CTITFLAG_HT VARCHAR2(1),\n    CTTEMPFLAG_HT\
+  \ VARCHAR2(1),\n    CTVOLTSURCHG_HT VARCHAR2(1),\n    CTINDFEEDFLAG_HT VARCHAR2(4),\n\
+  \    CTWHEELFLAG_HT NUMBER(1),\n    CTWHEELCNT_HT NUMBER(2),\n    CTTODSEG_HT NUMBER(1),\n\
+  \    CTBANKACNO VARCHAR2(32),\n    CTNEWSERID NUMBER(1),\n    CTTDS_FLAG VARCHAR2(1),\n\
+  \    CTGOVT_PVT VARCHAR2(1),\n    CTFEEDER_CODE VARCHAR2(30),\n    CTFEEDER_NAME\
+  \ VARCHAR2(60),\n    CTSS_NAME VARCHAR2(50),\n    CTOLDSCNO VARCHAR2(8),\n    CTTODLEVY_FLAG\
+  \ VARCHAR2(1),\n    CTPCAT VARCHAR2(64),\n    CTLEASE_FLAG VARCHAR2(1),\n    CTMTRCOUNT_HT\
+  \ NUMBER(2),\n    CTMTRCOUNT_LF NUMBER(2),\n    CTMTRCOUNT_CL NUMBER(1),\n    CTSOLAR_FLAG\
+  \ VARCHAR2(1),\n    CTLOCA_TYPE VARCHAR2(1),\n    CTAQUA_FLAG VARCHAR2(1),\n   \
+  \ CTTCSFLAG_HT VARCHAR2(1),\n    CTMANDALCD VARCHAR2(10),\n    CTDISTCODE VARCHAR2(10),\n\
+  \    CTCONPROCFLAG VARCHAR2(1),\n    IS_11KV_BILL VARCHAR2(2),\n    GREEN_FLAG VARCHAR2(3),\n\
+  \    CTCONC_FLAG VARCHAR2(2),\n    CTRNC_FLAG VARCHAR2(2),\n    MTR_RDG_TKN_BY VARCHAR2(5),\n\
+  \    NEW_CIRCD VARCHAR2(3),\n    NEW_CIRNAME VARCHAR2(45),\n    NEW_CIRCODE VARCHAR2(5),\n\
+  \    NEW_CTUSCNO VARCHAR2(8),\n    CTDISTRIBUTIONSCODE VARCHAR2(10),\n    SMRT_FLAG\
+  \ VARCHAR2(2),\n    SLR_LEVI_FLG VARCHAR2(2),\n    CT_PRTY_FLAG VARCHAR2(2),\n \
+  \   CTSECCD_OLD VARCHAR2(6),\n    COL_SRG_FLAG VARCHAR2(2),\n    CT_OA_FLAG VARCHAR2(2),\n\
+  \    OLD_CTUSCNO VARCHAR2(8)\n);"
+columns:
+- name: CTACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Unique consumer account identifier.
+- name: CTUSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Unique Service Connection Number.
+- name: CTNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Consumer/account holder name.
+- name: CTADD1
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer address line 1.
+- name: CTADD2
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer address line 2.
+- name: CTADD3
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer address line 3.
+- name: CTADD4
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer address line 4.
+- name: CTCITY
+  type: VARCHAR2(30)
+  nullable: true
+  description: City/town of the service location.
+- name: CTPINCODE
+  type: VARCHAR2(6)
+  nullable: true
+  description: PIN code of the service location.
+- name: CTCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer/tariff category code.
+- name: CTSUBCAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Consumer/tariff sub-category code.
+- name: CTSTATUS
+  type: NUMBER(2)
+  nullable: true
+  description: Current service connection status code.
+- name: CTDISCD
+  type: VARCHAR2(3)
+  nullable: true
+  description: Distribution company/DISCOM code.
+- name: CTAREACD
+  type: VARCHAR2(6)
+  nullable: true
+  description: Service area code.
+- name: CTCIRCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electrical circle code.
+- name: CTDIVCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electrical division code.
+- name: CTEROCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electrical Revenue Office code.
+- name: CTSUBDIVCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electrical sub-division code.
+- name: CTSECCD
+  type: VARCHAR2(6)
+  nullable: true
+  description: Electrical section code.
+- name: CTGROUP
+  type: VARCHAR2(1)
+  nullable: true
+  description: Consumer/group classification indicator.
+- name: CTLCNO
+  type: VARCHAR2(2)
+  nullable: true
+  description: Local/cycle/ledger-related code.
+- name: CTENTDT
+  type: DATE
+  nullable: true
+  description: Account/service record entry date.
+- name: CTAGRMTDT
+  type: DATE
+  nullable: true
+  description: Agreement/contract date.
+- name: CTAGRMTEXP_DT
+  type: DATE
+  nullable: true
+  description: Agreement/contract expiry date.
+- name: CTSUPCONDT
+  type: DATE
+  nullable: true
+  description: Supply/connection commencement date.
+- name: CTSERVTYPE
+  type: NUMBER(3)
+  nullable: true
+  description: Service/connection type code.
+- name: CTCONNLD
+  type: NUMBER(8,3)
+  nullable: true
+  description: Connected/sanctioned load.
+- name: CTCMD_HT
+  type: NUMBER(8,3)
+  nullable: true
+  description: Contracted Maximum Demand for HT service.
+- name: CTCAPAVAIL
+  type: NUMBER(3,1)
+  nullable: true
+  description: Available capacity.
+- name: CTCAPREQ
+  type: NUMBER(3,1)
+  nullable: true
+  description: Required capacity.
+- name: CTCAPSURCHGPER
+  type: NUMBER(4,2)
+  nullable: true
+  description: Capacity surcharge percentage.
+- name: CTBLSTDT
+  type: DATE
+  nullable: true
+  description: Billing start date.
+- name: CTSDTOTAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total security deposit amount.
+- name: CTSDREQ
+  type: NUMBER(11,2)
+  nullable: true
+  description: Required security deposit amount.
+- name: CTPENINTIND
+  type: NUMBER(1)
+  nullable: true
+  description: Penalty interest indicator.
+- name: CTREBATEIND
+  type: NUMBER(1)
+  nullable: true
+  description: Rebate indicator.
+- name: CTINSTMTIND
+  type: NUMBER(1)
+  nullable: true
+  description: Installment indicator.
+- name: CTMOBILE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Registered mobile number.
+- name: CTEMAILID
+  type: VARCHAR2(90)
+  nullable: true
+  description: Registered email address.
+- name: CTEDFLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Electricity Duty Status flag.
+- name: CTDTR_TYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Distribution Transformer type.
+- name: CTACDPROV
+  type: NUMBER(9,2)
+  nullable: true
+  description: ACD amount/provision.
+- name: CTCYCLE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing cycle code.
+- name: CTSCSTFLAG
+  type: NUMBER(1)
+  nullable: true
+  description: SC/ST classification indicator.
+- name: CTSAPGOVTCD
+  type: VARCHAR2(4)
+  nullable: true
+  description: SAP government/customer code.
+- name: CTSAP_SECCD
+  type: NUMBER(9)
+  nullable: true
+  description: SAP section code.
+- name: CT_SAP_UNITCODE
+  type: NUMBER(4)
+  nullable: true
+  description: SAP unit code.
+- name: CTSAP_SUBDVCD
+  type: NUMBER(9)
+  nullable: true
+  description: SAP sub-division code.
+- name: CTEQPOINTS
+  type: NUMBER(3)
+  nullable: true
+  description: Equipment/electrical point count.
+- name: CT_METERSIDE_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Meter-side configuration/location flag.
+- name: CTPAACODE
+  type: VARCHAR2(8)
+  nullable: true
+  description: PAA/administrative code.
+- name: CTSOCIALGROUP
+  type: VARCHAR2(3)
+  nullable: true
+  description: Social group/category code.
+- name: CTSTRUCTURECD
+  type: VARCHAR2(15)
+  nullable: true
+  description: Electrical/physical structure code.
+- name: CTCAPACITOR_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Capacitor installation indicator.
+- name: CTLOGINNAME
+  type: VARCHAR2(10)
+  nullable: true
+  description: Login/user name.
+- name: CTRELEASECAT
+  type: NUMBER(1)
+  nullable: true
+  description: Release category code.
+- name: CTHODTYPE
+  type: VARCHAR2(15)
+  nullable: true
+  description: HOD type/category.
+- name: CTHODDEP
+  type: VARCHAR2(10)
+  nullable: true
+  description: HOD department code.
+- name: CTHODSUBDEP
+  type: VARCHAR2(10)
+  nullable: true
+  description: HOD sub-department code.
+- name: CTBLPROSID
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing process identifier.
+- name: CTADVFLAG
+  type: NUMBER(1)
+  nullable: true
+  description: Advance-related indicator.
+- name: CTPHONEON
+  type: NUMBER(10)
+  nullable: true
+  description: Telephone number.
+- name: CTSEASFLAG_HT
+  type: NUMBER(1)
+  nullable: true
+  description: HT seasonal connection indicator.
+- name: CTSNLSTRTMTH_HT
+  type: VARCHAR2(3)
+  nullable: true
+  description: HT seasonal service start month.
+- name: CTSNLMONTHS_HT
+  type: NUMBER(2)
+  nullable: true
+  description: HT seasonal service duration in months.
+- name: CTPOLENO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Electricity pole number.
+- name: CTMTRRDRCD
+  type: NUMBER(2)
+  nullable: true
+  description: Meter reader code.
+- name: CTMETERED
+  type: NUMBER(1)
+  nullable: true
+  description: Metered service indicator.
+- name: CTCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: CSC/alternate service connection number.
+- name: CTIPADDRESS
+  type: VARCHAR2(15)
+  nullable: true
+  description: IP address.
+- name: CTCSCNODT
+  type: DATE
+  nullable: true
+  description: CSC number effective/associated date.
+- name: CTOTHERREV
+  type: NUMBER(9,2)
+  nullable: true
+  description: Other revenue/charges.
+- name: CTUKSCNO
+  type: NUMBER(9)
+  nullable: true
+  description: Legacy/unique service connection identifier.
+- name: CTUKSECCD
+  type: NUMBER(3)
+  nullable: true
+  description: Legacy/unique section code.
+- name: CTPOLE_GIS
+  type: VARCHAR2(3)
+  nullable: true
+  description: GIS pole code/indicator.
+- name: CTPANNO
+  type: VARCHAR2(11)
+  nullable: true
+  description: PAN number.
+- name: CTSPEC_KV
+  type: NUMBER(3)
+  nullable: true
+  description: Specified voltage in kV.
+- name: CTACTUAL_KV
+  type: NUMBER(3)
+  nullable: true
+  description: Actual voltage in kV.
+- name: CTLF_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Load factor indicator.
+- name: CTCOLNYFLAG_HT
+  type: VARCHAR2(1)
+  nullable: true
+  description: HT colony indicator.
+- name: CTITFLAG_HT
+  type: VARCHAR2(1)
+  nullable: true
+  description: HT IT/industrial indicator.
+- name: CTTEMPFLAG_HT
+  type: VARCHAR2(1)
+  nullable: true
+  description: HT temporary connection indicator.
+- name: CTVOLTSURCHG_HT
+  type: VARCHAR2(1)
+  nullable: true
+  description: HT voltage surcharge indicator.
+- name: CTINDFEEDFLAG_HT
+  type: VARCHAR2(4)
+  nullable: true
+  description: HT independent feeder indicator/code.
+- name: CTWHEELFLAG_HT
+  type: NUMBER(1)
+  nullable: true
+  description: HT wheeling indicator.
+- name: CTWHEELCNT_HT
+  type: NUMBER(2)
+  nullable: true
+  description: HT wheeling count.
+- name: CTTODSEG_HT
+  type: NUMBER(1)
+  nullable: true
+  description: HT TOD segment code.
+- name: CTBANKACNO
+  type: VARCHAR2(32)
+  nullable: true
+  description: Bank account number.
+- name: CTNEWSERID
+  type: NUMBER(1)
+  nullable: true
+  description: New service indicator.
+- name: CTTDS_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: TDS indicator.
+- name: CTGOVT_PVT
+  type: VARCHAR2(1)
+  nullable: true
+  description: Government/private indicator.
+- name: CTFEEDER_CODE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Feeder code.
+- name: CTFEEDER_NAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Feeder name.
+- name: CTSS_NAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Substation name.
+- name: CTOLDSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old Service Connection Number.
+- name: CTTODLEVY_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: TOD levy indicator.
+- name: CTPCAT
+  type: VARCHAR2(64)
+  nullable: true
+  description: Power/consumer category.
+- name: CTLEASE_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Lease indicator.
+- name: CTMTRCOUNT_HT
+  type: NUMBER(2)
+  nullable: true
+  description: HT meter count.
+- name: CTMTRCOUNT_LF
+  type: NUMBER(2)
+  nullable: true
+  description: LF meter count.
+- name: CTMTRCOUNT_CL
+  type: NUMBER(1)
+  nullable: true
+  description: CL meter count.
+- name: CTSOLAR_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Solar installation indicator.
+- name: CTLOCA_TYPE
+  type: VARCHAR2(1)
+  nullable: true
+  description: Location type.
+- name: CTAQUA_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Aquaculture/aqua indicator.
+- name: CTTCSFLAG_HT
+  type: VARCHAR2(1)
+  nullable: true
+  description: HT TCS indicator.
+- name: CTMANDALCD
+  type: VARCHAR2(10)
+  nullable: true
+  description: Mandal code.
+- name: CTDISTCODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: District code.
+- name: CTCONPROCFLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Connection processing indicator.
+- name: IS_11KV_BILL
+  type: VARCHAR2(2)
+  nullable: true
+  description: 11 kV billing indicator.
+- name: GREEN_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Green/renewable classification flag.
+- name: CTCONC_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Concession indicator.
+- name: CTRNC_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: RNC-related indicator.
+- name: MTR_RDG_TKN_BY
+  type: VARCHAR2(5)
+  nullable: true
+  description: Meter reading taken by code.
+- name: NEW_CIRCD
+  type: VARCHAR2(3)
+  nullable: true
+  description: New circle code.
+- name: NEW_CIRNAME
+  type: VARCHAR2(45)
+  nullable: true
+  description: New circle name.
+- name: NEW_CIRCODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: New circle code.
+- name: NEW_CTUSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: New Service Connection Number.
+- name: CTDISTRIBUTIONSCODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Distribution code.
+- name: SMRT_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Smart meter indicator.
+- name: SLR_LEVI_FLG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Solar levy indicator.
+- name: CT_PRTY_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Priority consumer indicator.
+- name: CTSECCD_OLD
+  type: VARCHAR2(6)
+  nullable: true
+  description: Old section code.
+- name: COL_SRG_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Collection/surcharge indicator.
+- name: CT_OA_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Open Access indicator.
+- name: OLD_CTUSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old Service Connection Number.

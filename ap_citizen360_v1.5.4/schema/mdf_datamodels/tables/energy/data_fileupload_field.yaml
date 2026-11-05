@@ -1,0 +1,34 @@
+database: in22_apgencodb
+table: data_fileupload_field
+department: energy
+sub_department: AP GENCO
+description: Schema layer table data_fileupload_field under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.data_fileupload_field (\n    id int,\n    name\
+  \ varchar,\n    type int,\n    field_id varchar,\n    field_name varchar,\n    status\
+  \ tinyint\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: type
+  type: INT
+  nullable: true
+  description: Content type/sub-type classification
+- name: field_id
+  type: VARCHAR
+  nullable: true
+  description: Form field configuration ID
+- name: field_name
+  type: VARCHAR
+  nullable: true
+  description: Form field name identifier
+- name: status
+  type: TINYINT
+  nullable: true
+  description: Record status — active/inactive/published/draft

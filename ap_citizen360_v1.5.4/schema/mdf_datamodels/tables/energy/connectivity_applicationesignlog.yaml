@@ -1,0 +1,44 @@
+database: aptransco
+table: connectivity_applicationesignlog
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table connectivity_applicationesignlog under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.connectivity_applicationesignlog (\n    id bigint,\n\
+  \    application_id uuid,\n    transaction_id bigint,\n    phase varchar,\n    level\
+  \ varchar,\n    message varchar,\n    payload text,\n    created_at timestamp with\
+  \ time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of ApplicationEsignLog model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of ApplicationEsignLog model (connectivity app)
+- name: transaction_id
+  type: BIGINT
+  nullable: true
+  description: transaction field of ApplicationEsignLog model (connectivity app)
+- name: phase
+  type: VARCHAR
+  nullable: true
+  description: phase field of ApplicationEsignLog model (connectivity app)
+- name: level
+  type: VARCHAR
+  nullable: true
+  description: level field of ApplicationEsignLog model (connectivity app)
+- name: message
+  type: VARCHAR
+  nullable: true
+  description: message field of ApplicationEsignLog model (connectivity app)
+- name: payload
+  type: TEXT
+  nullable: true
+  description: payload field of ApplicationEsignLog model (connectivity app)
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: created_at field of ApplicationEsignLog model (connectivity app)

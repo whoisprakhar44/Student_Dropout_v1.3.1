@@ -1,0 +1,49 @@
+database: BILLPDB (CPDCL)
+table: FISHERIES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FISHERIES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).FISHERIES (\n    SCNO VARCHAR2,\n    CAT VARCHAR3,\n\
+  \    SUBCAT VARCHAR4,\n    CMSTATUS VARCHAR5,\n    SCNO_FISHERIES VARCHAR6,\n  \
+  \  CMGTSUBDEPT VARCHAR7,\n    CMGOVT VARCHAR8,\n    CMGTDEPT VARCHAR9,\n    TRANDT\
+  \ DATE\n);"
+columns:
+- name: SCNO
+  type: VARCHAR2
+  nullable: true
+  description: UNIQUE SERVICE NUMBER WHICH IS APPROVED BY THE FISHERIES DEPARTMENT
+    AND SHARED FOR PROVIDING SUBSIDY
+- name: CAT
+  type: VARCHAR3
+  nullable: true
+  description: CATEGORY OF THE SERVICE
+- name: SUBCAT
+  type: VARCHAR4
+  nullable: true
+  description: SUB CATEGORY OF THE SERVICE AT THE TIME OF APPROVAL
+- name: CMSTATUS
+  type: VARCHAR5
+  nullable: true
+  description: CONSUMER STATUS AT THE TIME OF APPROVAL
+- name: SCNO_FISHERIES
+  type: VARCHAR6
+  nullable: true
+  description: SERVICE NUMBER OR IDENTITY NUMBER AT THE FISHERIES DEPT IF ANY PROVIDED
+    ( BLANK FOR NOW)
+- name: CMGTSUBDEPT
+  type: VARCHAR7
+  nullable: true
+  description: SUB DEPARTMENT CODE AT THE TIME OF APPROVAL
+- name: CMGOVT
+  type: VARCHAR8
+  nullable: true
+  description: DEPARTMENT CODE OF THE SERVICE AT THE TIME OF APPROVAL
+- name: CMGTDEPT
+  type: VARCHAR9
+  nullable: true
+  description: GOVERNMENT CODE OF THE CONSUMER
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transactin date of entry in to the fisheries table for subsidy

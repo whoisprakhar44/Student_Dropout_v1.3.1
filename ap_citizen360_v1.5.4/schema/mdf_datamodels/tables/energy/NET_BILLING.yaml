@@ -1,0 +1,152 @@
+database: HTPDB (HTCPDCL)
+table: NET_BILLING
+department: energy
+sub_department: APCPDCL
+description: Schema layer table NET_BILLING under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).NET_BILLING (\n    MD_READ_ID VARCHAR2(12),\n\
+  \    MNSCNO VARCHAR2(13),\n    MNMONTH DATE,\n    MNO VARCHAR2(20),\n    NET_BILLING_TYPE\
+  \ VARCHAR2(5),\n    COMM_DT DATE,\n    SLR_EXP NUMBER(15,6),\n    SRT_CAP NUMBER(12,2),\n\
+  \    ALWD_SRT_CAP NUMBER(12,2),\n    RES_SRT_CAP NUMBER(12,2),\n    TOD1_KVAH NUMBER(17,5),\n\
+  \    TOD2_KVAH NUMBER(17,5),\n    TOD3_KVAH NUMBER(17,5),\n    TOD4_KVAH NUMBER(17,5),\n\
+  \    TOD5_KVAH NUMBER(17,5),\n    TOD6_KVAH NUMBER(17,5),\n    TOT_TOD_KVAH NUMBER(17,5),\n\
+  \    TOD_RATE NUMBER(14,5),\n    TOD_CHG NUMBER(14,2),\n    FEED_IN_RATE NUMBER(14,5),\n\
+  \    EXCESS_CHG NUMBER(14,2),\n    ACT_TOD_CHG NUMBER(14,2),\n    EXP_TOD1_KVAH\
+  \ NUMBER(17,5),\n    EXP_TOD3_KVAH NUMBER(17,5),\n    ADJ_EXP_TOD1_KVAH NUMBER(17,5),\n\
+  \    ADJ_EXP_TOD3_KVAH NUMBER(17,5),\n    ADJ_EXP_TOD NUMBER(17,5),\n    LEFT_EXP_TOD\
+  \ NUMBER(17,5),\n    TOD_AFT_ADJ NUMBER(17,5),\n    TOD_CHG_AFT_ADJ NUMBER(14,2),\n\
+  \    LEFT_CHG_EXP_TOD NUMBER(14,2),\n    PAY_TO_CON NUMBER(14,2),\n    MIN_KVAH\
+  \ NUMBER(17,5)\n);"
+columns:
+- name: MD_READ_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Unique meter reading identifier.
+- name: MNSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Net billing service connection number.
+- name: MNMONTH
+  type: DATE
+  nullable: true
+  description: Net billing month.
+- name: MNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter number.
+- name: NET_BILLING_TYPE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Net billing type.
+- name: COMM_DT
+  type: DATE
+  nullable: true
+  description: Commissioning date.
+- name: SLR_EXP
+  type: NUMBER(15,6)
+  nullable: true
+  description: Solar export energy.
+- name: SRT_CAP
+  type: NUMBER(12,2)
+  nullable: true
+  description: Short-term capacity.
+- name: ALWD_SRT_CAP
+  type: NUMBER(12,2)
+  nullable: true
+  description: Allowed short-term capacity.
+- name: RES_SRT_CAP
+  type: NUMBER(12,2)
+  nullable: true
+  description: Reserved short-term capacity.
+- name: TOD1_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD1 kVAh units.
+- name: TOD2_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD2 kVAh units.
+- name: TOD3_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD3 kVAh units.
+- name: TOD4_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD4 kVAh units.
+- name: TOD5_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD5 kVAh units.
+- name: TOD6_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD6 kVAh units.
+- name: TOT_TOD_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Total TOD kVAh units.
+- name: TOD_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: TOD rate.
+- name: TOD_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: TOD charge.
+- name: FEED_IN_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: Feed-in rate.
+- name: EXCESS_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: Excess charge.
+- name: ACT_TOD_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: Actual TOD charge.
+- name: EXP_TOD1_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export TOD1 kVAh units.
+- name: EXP_TOD3_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export TOD3 kVAh units.
+- name: ADJ_EXP_TOD1_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Adjusted export TOD1 kVAh units.
+- name: ADJ_EXP_TOD3_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Adjusted export TOD3 kVAh units.
+- name: ADJ_EXP_TOD
+  type: NUMBER(17,5)
+  nullable: true
+  description: Adjusted export TOD units.
+- name: LEFT_EXP_TOD
+  type: NUMBER(17,5)
+  nullable: true
+  description: Remaining export TOD units.
+- name: TOD_AFT_ADJ
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD units after adjustment.
+- name: TOD_CHG_AFT_ADJ
+  type: NUMBER(14,2)
+  nullable: true
+  description: TOD charge after adjustment.
+- name: LEFT_CHG_EXP_TOD
+  type: NUMBER(14,2)
+  nullable: true
+  description: Remaining charge for export TOD.
+- name: PAY_TO_CON
+  type: NUMBER(14,2)
+  nullable: true
+  description: Payment amount payable to consumer.
+- name: MIN_KVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Minimum kVAh units for billing.

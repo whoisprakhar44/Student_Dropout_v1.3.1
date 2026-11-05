@@ -1,0 +1,1080 @@
+database: LTCOLL
+table: new_connections
+department: energy
+sub_department: APSPDCL
+description: Schema layer table new_connections under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.new_connections (\n    REG_NO VARCHAR2(30 BYTE),\n \
+  \   SERIAL_NO NUMBER,\n    REG_DATE DATE,\n    CIRCLE_CODE VARCHAR2(1 BYTE),\n \
+  \   DIVISION_CODE VARCHAR2(1 BYTE),\n    SUB_DIVISION_CODE VARCHAR2(1 BYTE),\n \
+  \   SECTION_CODE VARCHAR2(1 BYTE),\n    CONSUMER_NAME VARCHAR2(80 BYTE),\n    FATHER_NAME\
+  \ VARCHAR2(50 BYTE),\n    STREET_NAME VARCHAR2(50 BYTE),\n    DOOR_NO VARCHAR2(50\
+  \ BYTE),\n    TOWN_CITY VARCHAR2(50 BYTE),\n    LAND_MARK VARCHAR2(50 BYTE),\n \
+  \   PINCODE NUMBER(6,0),\n    STDCODE NUMBER(20,0),\n    PHONE_NO VARCHAR2(50 BYTE),\n\
+  \    EMAIL VARCHAR2(50 BYTE),\n    NEIGHBOUR_SCNO VARCHAR2(13 BYTE),\n    DOCUMENT_CODE\
+  \ VARCHAR2(200 BYTE),\n    LT_APR_NO VARCHAR2(40 BYTE),\n    LT_APR_DATE DATE,\n\
+  \    PCBNO VARCHAR2(30 BYTE),\n    CONSUMER_STATUS NUMBER(2,0),\n    SOCIAL_GROUP\
+  \ NUMBER(1,0),\n    LOCATION_PREMISES NUMBER(1,0),\n    PURPOSE_OF_SUPPLY NUMBER(3,0),\n\
+  \    DURATION NUMBER(1,0),\n    LOAD_TYPE NUMBER(1,0),\n    CONNECTED_LOAD NUMBER(10,2),\n\
+  \    CONTRACTED_LOAD NUMBER(8,0),\n    APPLICATION_FEE NUMBER(8,0),\n    DEVELOPMENT_CHARGES\
+  \ NUMBER(8,0),\n    SECURITY_DEPOSIT NUMBER(8,0),\n    ADDL_SECURITY_DEPOSIT NUMBER(8,0),\n\
+  \    DEPOSITED_THRU NUMBER(1,0),\n    DD_CHEQUE_DETAILS VARCHAR2(100 BYTE),\n  \
+  \  DD_CHEQUE_DATE DATE,\n    REMARKS VARCHAR2(500 BYTE),\n    APPLICATION_STATUS\
+  \ NUMBER(1,0),\n    DISPATCH_DATE DATE,\n    REG_NO_SO VARCHAR2(30 BYTE),\n    DISPATCH_PERSON\
+  \ VARCHAR2(30 BYTE),\n    METER_NO VARCHAR2(20 BYTE),\n    METER_MAKE VARCHAR2(30\
+  \ BYTE),\n    CAPACITY VARCHAR2(30 BYTE),\n    INITIAL_READING VARCHAR2(30 BYTE),\n\
+  \    CLOSING_COMMENTS VARCHAR2(200 BYTE),\n    SUPPLY_RELEASE_DATE DATE,\n    SC_NO\
+  \ VARCHAR2(30 BYTE),\n    TC_SEAL_NO VARCHAR2(35 BYTE),\n    IMPRESSION VARCHAR2(30\
+  \ BYTE),\n    CYCLE NUMBER(2,0),\n    PHASE NUMBER(1,0),\n    POLE_NO VARCHAR2(30\
+  \ BYTE),\n    DTR_CODE VARCHAR2(12 BYTE),\n    DISTRIBUTION VARCHAR2(50 BYTE),\n\
+  \    CLOSE_STATUS VARCHAR2(1 BYTE),\n    SERVICE_LINE_CHARGES NUMBER(8,0),\n   \
+  \ FDR_CODE VARCHAR2(20 BYTE),\n    LTPRNO VARCHAR2(40 BYTE),\n    DISDATA VARCHAR2(40\
+  \ BYTE),\n    SERVICETYPE VARCHAR2(10 BYTE),\n    SUBCODE VARCHAR2(20 BYTE),\n \
+  \   SUBNAME VARCHAR2(40 BYTE),\n    DTRLOCATIONS VARCHAR2(50 BYTE),\n    FDRNAME\
+  \ VARCHAR2(100 BYTE),\n    ERO_CODE VARCHAR2(1 BYTE),\n    DD_CHEQUE_DATES DATE,\n\
+  \    LT_TR_DATE DATE,\n    METER_IR_DATE DATE,\n    USCNO VARCHAR2(30 BYTE),\n \
+  \   METERNODIG VARCHAR2(20 BYTE),\n    EXTRACTED_DATE DATE,\n    CURRENTMONTH DATE,\n\
+  \    S_NS VARCHAR2(5 BYTE),\n    MACHINECODE VARCHAR2(10 BYTE),\n    SAPWODNO VARCHAR2(30\
+  \ BYTE),\n    CBDATE DATE,\n    OLDREG_NO VARCHAR2(30 BYTE),\n    NEWREG_NO VARCHAR2(30\
+  \ BYTE),\n    UPLOADDATE DATE,\n    NCPARTCD VARCHAR2(6 BYTE),\n    FDRTYPE VARCHAR2(40\
+  \ BYTE),\n    DEPOSITECHANGEDBY VARCHAR2(30 BYTE),\n    DEPOSITECHANGEDREMARKS VARCHAR2(300\
+  \ BYTE),\n    ESTSTATUS VARCHAR2(4 BYTE),\n    TNOTENO VARCHAR2(30 BYTE),\n    TNOTEDATE\
+  \ DATE,\n    TNOTERECPERSON VARCHAR2(30 BYTE),\n    E_S VARCHAR2(2 BYTE),\n    ELTPRNO\
+  \ VARCHAR2(40 BYTE),\n    EAPPLICATION_FEE NUMBER(8,0),\n    NATURE_PREMISES VARCHAR2(50\
+  \ BYTE),\n    GOVT_SERVICE VARCHAR2(8 BYTE),\n    DEPT_NAME VARCHAR2(254 BYTE),\n\
+  \    METER_TYPE VARCHAR2(20 BYTE),\n    SERVICE_TYPE VARCHAR2(16 BYTE),\n    SAPESTUPLOADDATE\
+  \ DATE,\n    METERMNF_DATE DATE,\n    MTCLASS VARCHAR2(10 BYTE),\n    CPCONTYPE\
+  \ VARCHAR2(5 BYTE),\n    CPAVAIL VARCHAR2(5 BYTE),\n    CPRATING VARCHAR2(10 BYTE),\n\
+  \    CMSTATUS VARCHAR2(5 BYTE),\n    HOST VARCHAR2(50 BYTE),\n    CMDATE DATE,\n\
+  \    DEPT_CNT_ESTCHG NUMBER(8,0),\n    SUPV_CHG NUMBER(8,0),\n    ADVANCE_CC_CHARGES\
+  \ NUMBER(8,0),\n    OTHER_CHARGES NUMBER(8,0),\n    CATEGORY_TYPE VARCHAR2(12 BYTE),\n\
+  \    REJECTED VARCHAR2(5 BYTE),\n    CONNECTION_TYPE VARCHAR2(10 BYTE),\n    MULFACTOR\
+  \ VARCHAR2(30 BYTE),\n    CAPACITORNO VARCHAR2(30 BYTE),\n    CAPACITORMAKE VARCHAR2(30\
+  \ BYTE),\n    CAPACITORCAPTY VARCHAR2(30 BYTE),\n    ED_INDICATOR VARCHAR2(30 BYTE),\n\
+  \    CAPSUR_CHG_INDICATOR VARCHAR2(30 BYTE),\n    KVAH_READING VARCHAR2(30 BYTE),\n\
+  \    DSM VARCHAR2(12 BYTE),\n    SERVICES VARCHAR2(12 BYTE),\n    REGNO_BY_SO VARCHAR2(30\
+  \ BYTE),\n    HSCNO VARCHAR2(30 BYTE),\n    HSCSEC VARCHAR2(30 BYTE),\n    SUB_CATEGORY\
+  \ VARCHAR2(3 BYTE),\n    PENDING_AT NUMBER(2,0),\n    RESPONSE VARCHAR2(200 BYTE),\n\
+  \    RESPONSE_DATE DATE,\n    RESPONSE_PERSON VARCHAR2(30 BYTE),\n    CONTRACTED_LOADHP\
+  \ NUMBER(10,2),\n    CONTRACTED_LOADKVA NUMBER(10,2),\n    CONTRACTED_LOADKW NUMBER(10,2),\n\
+  \    DOWNLOADCNF VARCHAR2(5 BYTE),\n    CATEGORY_SUPPLY VARCHAR2(40 BYTE),\n   \
+  \ MESEVA_REF VARCHAR2(50 BYTE),\n    TRANDT DATE,\n    DEPT VARCHAR2(30 BYTE),\n\
+  \    DEPTTYPE VARCHAR2(30 BYTE),\n    TEMPSUPPLYHOURS VARCHAR2(20 BYTE),\n    TEMPSUPPLYDAYS\
+  \ VARCHAR2(25 BYTE),\n    ENGCHGS VARCHAR2(125 BYTE),\n    FIXEDCHGS VARCHAR2(25\
+  \ BYTE),\n    CPDCL_REGNO VARCHAR2(20 BYTE),\n    AADHAAR VARCHAR2(30 BYTE),\n \
+  \   TINNO VARCHAR2(30 BYTE),\n    AADHAAR_NAME VARCHAR2(100 BYTE),\n    AADHAAR_LINK\
+  \ VARCHAR2(5 BYTE),\n    CONSUMER_STATUS_VAL VARCHAR2(20 BYTE),\n    DDUGJY_FLAG\
+  \ VARCHAR2(10 BYTE),\n    DDUGJY_FLAG_DATE DATE,\n    NTRJALASIRIFLAG VARCHAR2(5\
+  \ BYTE),\n    CENSUS VARCHAR2(40 BYTE),\n    MESEVASTATUS_UPDATE DATE,\n    DIST_FROM_SEA\
+  \ VARCHAR2(10 BYTE),\n    AREA VARCHAR2(30 BYTE),\n    EXECUTION_TYPE VARCHAR2(20\
+  \ BYTE),\n    VOLTAGE VARCHAR2(20 BYTE),\n    LINE_LENGTH NUMBER(20,0),\n    POLE_TYPE\
+  \ VARCHAR2(6 BYTE),\n    POLE_LENGTH VARCHAR2(20 BYTE),\n    BAY_EXTN_REQ VARCHAR2(6\
+  \ BYTE),\n    NO_OF_SHIFTS NUMBER(4,0),\n    SUBSTATION_LOCATION VARCHAR2(12 BYTE),\n\
+  \    VOLTAGE1 VARCHAR2(20 BYTE),\n    LINE_LENGTH1 NUMBER(10,0),\n    POLE_TYPE1\
+  \ VARCHAR2(6 BYTE),\n    POLE_LENGTH1 VARCHAR2(20 BYTE),\n    VOLTAGE2 VARCHAR2(20\
+  \ BYTE),\n    LINE_LENGTH2 NUMBER(10,0),\n    POLE_TYPE2 VARCHAR2(6 BYTE),\n   \
+  \ POLE_LENGTH2 VARCHAR2(20 BYTE),\n    NO_OF_POLES NUMBER(4,0),\n    DTR_REQUIRED\
+  \ VARCHAR2(10 BYTE),\n    DTR_CAPACITY VARCHAR2(15 BYTE),\n    DEDICATED_DTR VARCHAR2(20\
+  \ BYTE),\n    ESTIMATEFLAG VARCHAR2(8 BYTE),\n    COMMUNICATION_ADDRESS VARCHAR2(400\
+  \ BYTE),\n    DTR_QUANTITY VARCHAR2(5 BYTE),\n    GOVT_EMP_FLAG VARCHAR2(5 BYTE),\n\
+  \    DEPT_TYPE VARCHAR2(15 BYTE),\n    GRPREGNO VARCHAR2(30 BYTE),\n    SANCTIONED_NO\
+  \ VARCHAR2(30 BYTE),\n    LMCODE VARCHAR2(12 BYTE),\n    SUBDISTNAME VARCHAR2(60\
+  \ BYTE),\n    OLD_CAT VARCHAR2(5 BYTE),\n    CGST NUMBER(15,2),\n    SGST NUMBER(15,2),\n\
+  \    EXISTING_POWERLINE_FLAG VARCHAR2(20 BYTE),\n    MDATA VARCHAR2(50 BYTE),\n\
+  \    BOOK_NUMBER NUMBER(10,0),\n    SUB_REGISTER_OFFCODE NUMBER(10,0),\n    DOCUMENT_NUMBER\
+  \ NUMBER(10,0),\n    DOCUMENT_YEAR NUMBER(10,0),\n    OLD_CAT1 VARCHAR2(5 BYTE),\n\
+  \    REQUEST_ID VARCHAR2(200 BYTE),\n    DEPARTMENT_ID VARCHAR2(200 BYTE),\n   \
+  \ METER_PURCHASE_NO VARCHAR2(30 BYTE),\n    METER_PURCHASE_DATE VARCHAR2(15 BYTE),\n\
+  \    EXISTING_SCNO VARCHAR2(150 BYTE),\n    EXISTING_ADDRESS VARCHAR2(100 BYTE),\n\
+  \    BENIFICIARYID VARCHAR2(20 BYTE),\n    IRDA_FLAG VARCHAR2(3 BYTE),\n    PRBL_DT\
+  \ VARCHAR2(10 BYTE),\n    SALE_DEED VARCHAR2(40 BYTE),\n    ATTESTED VARCHAR2(6\
+  \ BYTE),\n    PLAN_NO VARCHAR2(40 BYTE),\n    FLATS_NO VARCHAR2(3 BYTE),\n    CERTY_NO\
+  \ VARCHAR2(40 BYTE),\n    MCH_REG VARCHAR2(30 BYTE),\n    OWNER VARCHAR2(30 BYTE),\n\
+  \    OWNERSHIP_DOC_TYPE VARCHAR2(25 BYTE),\n    ID_PROOF_TYPE VARCHAR2(25 BYTE),\n\
+  \    MRT_SEALNO1 VARCHAR2(35 BYTE),\n    MRT_SEALNO2 VARCHAR2(35 BYTE),\n    ACCOUNT_NO\
+  \ VARCHAR2(30 BYTE),\n    BANK_NAME VARCHAR2(20 BYTE),\n    CONSUMERNAME_AADHAR\
+  \ VARCHAR2(80 BYTE),\n    CONSUMERNAME_BANK VARCHAR2(80 BYTE),\n    BOREEXISTS VARCHAR2(3\
+  \ BYTE),\n    BOREPROC VARCHAR2(10 BYTE),\n    BOREDATE VARCHAR2(12 BYTE),\n   \
+  \ BUILDING_TYPE VARCHAR2(20 BYTE),\n    BUILDING_NOOF_FLATS NUMBER(4,0),\n    SLAB_SCNO\
+  \ VARCHAR2(13 BYTE),\n    METER_PHASE VARCHAR2(10 BYTE),\n    AGL_LATI VARCHAR2(20\
+  \ BYTE),\n    AGL_LONG VARCHAR2(20 BYTE),\n    AGL_DISTRIBUTION VARCHAR2(50 BYTE),\n\
+  \    AGL_PATTADHARNO VARCHAR2(30 BYTE),\n    AGL_SURVEYNO VARCHAR2(30 BYTE),\n \
+  \   AGL_LANDEXTENT VARCHAR2(30 BYTE),\n    AGL_METER_OBJ VARCHAR2(10 BYTE),\n  \
+  \  SURVEYED VARCHAR2(3 BYTE),\n    SMS_STATUS TIMESTAMP(6),\n    PANNO VARCHAR2(15\
+  \ BYTE),\n    IFSC_CODE VARCHAR2(20 BYTE),\n    SUPPLY_REQUIRED VARCHAR2(15 BYTE),\n\
+  \    SUPPLY_DATE VARCHAR2(12 BYTE),\n    FIRM_TYPE VARCHAR2(10 BYTE),\n    CINNUMBER\
+  \ VARCHAR2(30 BYTE),\n    GSTCLAS VARCHAR2(30 BYTE),\n    FEASIBILITY_DATE VARCHAR2(12\
+  \ BYTE)\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: registration number
+- name: SERIAL_NO
+  type: NUMBER
+  nullable: true
+  description: serial number
+- name: REG_DATE
+  type: DATE
+  nullable: true
+  description: registartion date
+- name: CIRCLE_CODE
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: circle code
+- name: DIVISION_CODE
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: division code
+- name: SUB_DIVISION_CODE
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: sub division code
+- name: SECTION_CODE
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: section code
+- name: CONSUMER_NAME
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: consumer name
+- name: FATHER_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: father name
+- name: STREET_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: street name
+- name: DOOR_NO
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: door number
+- name: TOWN_CITY
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: town- city
+- name: LAND_MARK
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: land mark details
+- name: PINCODE
+  type: NUMBER(6,0)
+  nullable: true
+  description: pin code
+- name: STDCODE
+  type: NUMBER(20,0)
+  nullable: true
+  description: std code
+- name: PHONE_NO
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: phone number
+- name: EMAIL
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: email
+- name: NEIGHBOUR_SCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: neighbour service connection number
+- name: DOCUMENT_CODE
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: uplaoded documents code
+- name: LT_APR_NO
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: ''
+- name: LT_APR_DATE
+  type: DATE
+  nullable: true
+  description: ''
+- name: PCBNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: ''
+- name: CONSUMER_STATUS
+  type: NUMBER(2,0)
+  nullable: true
+  description: consumer status
+- name: SOCIAL_GROUP
+  type: NUMBER(1,0)
+  nullable: true
+  description: social category
+- name: LOCATION_PREMISES
+  type: NUMBER(1,0)
+  nullable: true
+  description: Premises of the location
+- name: PURPOSE_OF_SUPPLY
+  type: NUMBER(3,0)
+  nullable: true
+  description: purpose of supply
+- name: DURATION
+  type: NUMBER(1,0)
+  nullable: true
+  description: ''
+- name: LOAD_TYPE
+  type: NUMBER(1,0)
+  nullable: true
+  description: Load type (KW/HP)
+- name: CONNECTED_LOAD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Connected load (KW/HP)
+- name: CONTRACTED_LOAD
+  type: NUMBER(8,0)
+  nullable: true
+  description: Contracted load (KW/HP)
+- name: APPLICATION_FEE
+  type: NUMBER(8,0)
+  nullable: true
+  description: Application fee (KW/HP)
+- name: DEVELOPMENT_CHARGES
+  type: NUMBER(8,0)
+  nullable: true
+  description: Development charges
+- name: SECURITY_DEPOSIT
+  type: NUMBER(8,0)
+  nullable: true
+  description: Security deposit charges
+- name: ADDL_SECURITY_DEPOSIT
+  type: NUMBER(8,0)
+  nullable: true
+  description: Addl_Security
+- name: DEPOSITED_THRU
+  type: NUMBER(1,0)
+  nullable: true
+  description: Deposited through
+- name: DD_CHEQUE_DETAILS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Dd_Cheque details
+- name: DD_CHEQUE_DATE
+  type: DATE
+  nullable: true
+  description: Dd_Cheque date
+- name: REMARKS
+  type: VARCHAR2(500 BYTE)
+  nullable: true
+  description: Remarks
+- name: APPLICATION_STATUS
+  type: NUMBER(1,0)
+  nullable: true
+  description: Application status
+- name: DISPATCH_DATE
+  type: DATE
+  nullable: true
+  description: application Dispatch date
+- name: REG_NO_SO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: ''
+- name: DISPATCH_PERSON
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Dispatched person
+- name: METER_NO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter number
+- name: METER_MAKE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Meter make
+- name: CAPACITY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Capacity of meter
+- name: INITIAL_READING
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Initial reading
+- name: CLOSING_COMMENTS
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Closing comments
+- name: SUPPLY_RELEASE_DATE
+  type: DATE
+  nullable: true
+  description: Supply_Release date
+- name: SC_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Sc no
+- name: TC_SEAL_NO
+  type: VARCHAR2(35 BYTE)
+  nullable: true
+  description: Tc_Seal no
+- name: IMPRESSION
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Impression number
+- name: CYCLE
+  type: NUMBER(2,0)
+  nullable: true
+  description: Cycle information
+- name: PHASE
+  type: NUMBER(1,0)
+  nullable: true
+  description: Phase
+- name: POLE_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Pole number
+- name: DTR_CODE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Dtr  code
+- name: DISTRIBUTION
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Distribution
+- name: CLOSE_STATUS
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: Close status
+- name: SERVICE_LINE_CHARGES
+  type: NUMBER(8,0)
+  nullable: true
+  description: Service_Line charges
+- name: FDR_CODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Feeder code
+- name: LTPRNO
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Ltprno
+- name: DISDATA
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Distribution data
+- name: SERVICETYPE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Servicetype
+- name: SUBCODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Sub divison code
+- name: SUBNAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Sub divison name
+- name: DTRLOCATIONS
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Dtr location
+- name: FDRNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Feederd rname
+- name: ERO_CODE
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: Ero code
+- name: DD_CHEQUE_DATES
+  type: DATE
+  nullable: true
+  description: Dd_Cheque dates
+- name: LT_TR_DATE
+  type: DATE
+  nullable: true
+  description: Lt_Tr date
+- name: METER_IR_DATE
+  type: DATE
+  nullable: true
+  description: Meter initial reading date
+- name: USCNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Uscno
+- name: METERNODIG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter  number of digits
+- name: EXTRACTED_DATE
+  type: DATE
+  nullable: true
+  description: Extracted date
+- name: CURRENTMONTH
+  type: DATE
+  nullable: true
+  description: Currentmonth
+- name: S_NS
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: alab/non slab info
+- name: MACHINECODE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Machine code
+- name: SAPWODNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Sap work order no
+- name: CBDATE
+  type: DATE
+  nullable: true
+  description: Cbdate
+- name: OLDREG_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Old reg no
+- name: NEWREG_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: New reg no
+- name: UPLOADDATE
+  type: DATE
+  nullable: true
+  description: Uploaddate to SAP
+- name: NCPARTCD
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: section code of connection
+- name: FDRTYPE
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: feeder type
+- name: DEPOSITECHANGEDBY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: ''
+- name: DEPOSITECHANGEDREMARKS
+  type: VARCHAR2(300 BYTE)
+  nullable: true
+  description: ''
+- name: ESTSTATUS
+  type: VARCHAR2(4 BYTE)
+  nullable: true
+  description: Estimation status
+- name: TNOTENO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: tnote number
+- name: TNOTEDATE
+  type: DATE
+  nullable: true
+  description: tnote date
+- name: TNOTERECPERSON
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: tnote received person
+- name: E_S
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: ''
+- name: ELTPRNO
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: ''
+- name: EAPPLICATION_FEE
+  type: NUMBER(8,0)
+  nullable: true
+  description: ''
+- name: NATURE_PREMISES
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: purpose of supply
+- name: GOVT_SERVICE
+  type: VARCHAR2(8 BYTE)
+  nullable: true
+  description: Govt service
+- name: DEPT_NAME
+  type: VARCHAR2(254 BYTE)
+  nullable: true
+  description: Dept name
+- name: METER_TYPE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter type
+- name: SERVICE_TYPE
+  type: VARCHAR2(16 BYTE)
+  nullable: true
+  description: Service type
+- name: SAPESTUPLOADDATE
+  type: DATE
+  nullable: true
+  description: Sap estimation uploaded date
+- name: METERMNF_DATE
+  type: DATE
+  nullable: true
+  description: Meter manufacturer date
+- name: MTCLASS
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Meter class
+- name: CPCONTYPE
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: ''
+- name: CPAVAIL
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: ''
+- name: CPRATING
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: ''
+- name: CMSTATUS
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: ''
+- name: HOST
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Host
+- name: CMDATE
+  type: DATE
+  nullable: true
+  description: ''
+- name: DEPT_CNT_ESTCHG
+  type: NUMBER(8,0)
+  nullable: true
+  description: ''
+- name: SUPV_CHG
+  type: NUMBER(8,0)
+  nullable: true
+  description: supervisoin charges
+- name: ADVANCE_CC_CHARGES
+  type: NUMBER(8,0)
+  nullable: true
+  description: Advance_Cc charges
+- name: OTHER_CHARGES
+  type: NUMBER(8,0)
+  nullable: true
+  description: Other charges
+- name: CATEGORY_TYPE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Category type
+- name: REJECTED
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Rejected
+- name: CONNECTION_TYPE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Connection type
+- name: MULFACTOR
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Mulfactor
+- name: CAPACITORNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Capacitor no
+- name: CAPACITORMAKE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Capacitor make
+- name: CAPACITORCAPTY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Capacitor capacityty
+- name: ED_INDICATOR
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: ''
+- name: CAPSUR_CHG_INDICATOR
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: ''
+- name: KVAH_READING
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Kvah reading
+- name: DSM
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: ''
+- name: SERVICES
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Services
+- name: REGNO_BY_SO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Regno_By so
+- name: HSCNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Hscno
+- name: HSCSEC
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Hscsec
+- name: SUB_CATEGORY
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Sub category
+- name: PENDING_AT
+  type: NUMBER(2,0)
+  nullable: true
+  description: Pending at
+- name: RESPONSE
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Response
+- name: RESPONSE_DATE
+  type: DATE
+  nullable: true
+  description: Response
+- name: RESPONSE_PERSON
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Response person
+- name: CONTRACTED_LOADHP
+  type: NUMBER(10,2)
+  nullable: true
+  description: Contracted load hp
+- name: CONTRACTED_LOADKVA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Contracted load kva
+- name: CONTRACTED_LOADKW
+  type: NUMBER(10,2)
+  nullable: true
+  description: Contracted load kw
+- name: DOWNLOADCNF
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Download cnf
+- name: CATEGORY_SUPPLY
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Category supply
+- name: MESEVA_REF
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Meseva ref
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Trandt
+- name: DEPT
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Dept
+- name: DEPTTYPE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Depttype
+- name: TEMPSUPPLYHOURS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Temporary supply hours
+- name: TEMPSUPPLYDAYS
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: Temporary supply days
+- name: ENGCHGS
+  type: VARCHAR2(125 BYTE)
+  nullable: true
+  description: ''
+- name: FIXEDCHGS
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: Fixedchgs
+- name: CPDCL_REGNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: ''
+- name: AADHAAR
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Aadhaar number
+- name: TINNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Tax identification number
+- name: AADHAAR_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Aadhaar name
+- name: AADHAAR_LINK
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Aadhaar link
+- name: CONSUMER_STATUS_VAL
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Consumer_Status val
+- name: DDUGJY_FLAG
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Ddugjy flag
+- name: DDUGJY_FLAG_DATE
+  type: DATE
+  nullable: true
+  description: Ddugjy_Flag date
+- name: NTRJALASIRIFLAG
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Ntrjalasiriflag
+- name: CENSUS
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Census
+- name: MESEVASTATUS_UPDATE
+  type: DATE
+  nullable: true
+  description: Mesevastatus update
+- name: DIST_FROM_SEA
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Dist_From sea
+- name: AREA
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Area
+- name: EXECUTION_TYPE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Execution type
+- name: VOLTAGE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Voltage
+- name: LINE_LENGTH
+  type: NUMBER(20,0)
+  nullable: true
+  description: Line length
+- name: POLE_TYPE
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Pole type
+- name: POLE_LENGTH
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Pole length
+- name: BAY_EXTN_REQ
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Bay_Extn req
+- name: NO_OF_SHIFTS
+  type: NUMBER(4,0)
+  nullable: true
+  description: No_Of shifts
+- name: SUBSTATION_LOCATION
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Substation location
+- name: VOLTAGE1
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Voltage voltage1
+- name: LINE_LENGTH1
+  type: NUMBER(10,0)
+  nullable: true
+  description: Line length1
+- name: POLE_TYPE1
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Pole type1
+- name: POLE_LENGTH1
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Pole length1
+- name: VOLTAGE2
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Voltage voltage2
+- name: LINE_LENGTH2
+  type: NUMBER(10,0)
+  nullable: true
+  description: Line length2
+- name: POLE_TYPE2
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Pole type2
+- name: POLE_LENGTH2
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Pole length2
+- name: NO_OF_POLES
+  type: NUMBER(4,0)
+  nullable: true
+  description: No_Of poles
+- name: DTR_REQUIRED
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Dtr required
+- name: DTR_CAPACITY
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Dtr capacity
+- name: DEDICATED_DTR
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Dedicated dtr
+- name: ESTIMATEFLAG
+  type: VARCHAR2(8 BYTE)
+  nullable: true
+  description: Estimateflag
+- name: COMMUNICATION_ADDRESS
+  type: VARCHAR2(400 BYTE)
+  nullable: true
+  description: Communication address
+- name: DTR_QUANTITY
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Dtr quantity
+- name: GOVT_EMP_FLAG
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Govt_Emp flag
+- name: DEPT_TYPE
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Dept type
+- name: GRPREGNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Grpregno
+- name: SANCTIONED_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Sanctioned no
+- name: LMCODE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Lmcode
+- name: SUBDISTNAME
+  type: VARCHAR2(60 BYTE)
+  nullable: true
+  description: Subdistname
+- name: OLD_CAT
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Old cat
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Cgst
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Sgst
+- name: EXISTING_POWERLINE_FLAG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Existing_Powerline flag
+- name: MDATA
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Mdata mdata
+- name: BOOK_NUMBER
+  type: NUMBER(10,0)
+  nullable: true
+  description: Book number
+- name: SUB_REGISTER_OFFCODE
+  type: NUMBER(10,0)
+  nullable: true
+  description: Sub_Register offcode
+- name: DOCUMENT_NUMBER
+  type: NUMBER(10,0)
+  nullable: true
+  description: Document number
+- name: DOCUMENT_YEAR
+  type: NUMBER(10,0)
+  nullable: true
+  description: Document year
+- name: OLD_CAT1
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Old cat1
+- name: REQUEST_ID
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Request id
+- name: DEPARTMENT_ID
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Department id
+- name: METER_PURCHASE_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Meter_Purchase no
+- name: METER_PURCHASE_DATE
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Meter_Purchase date
+- name: EXISTING_SCNO
+  type: VARCHAR2(150 BYTE)
+  nullable: true
+  description: Existing scno
+- name: EXISTING_ADDRESS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Existing address
+- name: BENIFICIARYID
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Benificiaryid
+- name: IRDA_FLAG
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Irda flag
+- name: PRBL_DT
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Prbl dt
+- name: SALE_DEED
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Sale deed
+- name: ATTESTED
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Attested
+- name: PLAN_NO
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Plan no
+- name: FLATS_NO
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Flats no
+- name: CERTY_NO
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Certy no
+- name: MCH_REG
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Mch reg
+- name: OWNER
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Owner
+- name: OWNERSHIP_DOC_TYPE
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: Ownership_Doc type
+- name: ID_PROOF_TYPE
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: Id_Proof type
+- name: MRT_SEALNO1
+  type: VARCHAR2(35 BYTE)
+  nullable: true
+  description: Mrt sealno
+- name: MRT_SEALNO2
+  type: VARCHAR2(35 BYTE)
+  nullable: true
+  description: Mrt sealno2
+- name: ACCOUNT_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Account no
+- name: BANK_NAME
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Bank name
+- name: CONSUMERNAME_AADHAR
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Consumername aadhar
+- name: CONSUMERNAME_BANK
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Consumername bank
+- name: BOREEXISTS
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Boreexists
+- name: BOREPROC
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Boreproc
+- name: BOREDATE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Boredate
+- name: BUILDING_TYPE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Building type
+- name: BUILDING_NOOF_FLATS
+  type: NUMBER(4,0)
+  nullable: true
+  description: Building_Noof flats
+- name: SLAB_SCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Slab scno
+- name: METER_PHASE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Meter phase
+- name: AGL_LATI
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Agl latitude
+- name: AGL_LONG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Agl longitude
+- name: AGL_DISTRIBUTION
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Agl distribution
+- name: AGL_PATTADHARNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Agl pattadharno
+- name: AGL_SURVEYNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Agl surveyno
+- name: AGL_LANDEXTENT
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Agl landextent
+- name: AGL_METER_OBJ
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Agl_Meter obj
+- name: SURVEYED
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Surveyed
+- name: SMS_STATUS
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Sms status
+- name: PANNO
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Panno
+- name: IFSC_CODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Ifsc code
+- name: SUPPLY_REQUIRED
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Supply required
+- name: SUPPLY_DATE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Supply date
+- name: FIRM_TYPE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Firm type
+- name: CINNUMBER
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Cinnumber
+- name: GSTCLAS
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Gstclas
+- name: FEASIBILITY_DATE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Feasibility date

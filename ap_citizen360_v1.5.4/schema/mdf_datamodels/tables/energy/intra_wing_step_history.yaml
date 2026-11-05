@@ -1,0 +1,119 @@
+database: aptransco
+table: intra_wing_step_history
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table intra_wing_step_history under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.intra_wing_step_history (\n    id uuid,\n    intra_wing_step_id\
+  \ uuid,\n    application_id uuid,\n    from_level int,\n    to_level int,\n    action\
+  \ varchar(30),\n    officer_id uuid,\n    officer_name varchar(200),\n    officer_designation\
+  \ varchar(200),\n    comment text,\n    attachment_path varchar(1000),\n    attachment_filename\
+  \ varchar(500),\n    acted_at timestamptz,\n    created_at timestamptz,\n    updated_at\
+  \ timestamptz,\n    created_by uuid,\n    updated_by uuid,\n    is_deleted boolean,\n\
+  \    version int,\n    signature_name varchar(200),\n    signature_role varchar(200),\n\
+  \    signature_timestamp timestamptz,\n    signature_consent_text text,\n    signature_skipped\
+  \ boolean,\n    esign_signed_doc_id varchar(200)\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: intra_wing_step_id
+  type: UUID
+  nullable: true
+  description: Intra-wing approval step this record belongs to.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: from_level
+  type: INT
+  nullable: true
+  description: Numeric value of from level.
+- name: to_level
+  type: INT
+  nullable: true
+  description: Numeric value of to level.
+- name: action
+  type: VARCHAR(30)
+  nullable: true
+  description: Action taken by the officer at this intra-wing step.
+- name: officer_id
+  type: UUID
+  nullable: true
+  description: Reference to the related users record.
+- name: officer_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of officer.
+- name: officer_designation
+  type: VARCHAR(200)
+  nullable: true
+  description: Designation of the officer who performed the action.
+- name: comment
+  type: TEXT
+  nullable: true
+  description: Free-text comment recorded by the user.
+- name: attachment_path
+  type: VARCHAR(1000)
+  nullable: true
+  description: Stored file path of attachment.
+- name: attachment_filename
+  type: VARCHAR(500)
+  nullable: true
+  description: File name of the document attached to the remark.
+- name: acted_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when acted.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: signature_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of signature.
+- name: signature_role
+  type: VARCHAR(200)
+  nullable: true
+  description: Designation or capacity in which the officer e-signed.
+- name: signature_timestamp
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp for signature timestamp.
+- name: signature_consent_text
+  type: TEXT
+  nullable: true
+  description: Exact consent text agreed to by the officer at the time of e-signing.
+- name: signature_skipped
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating signature skipped.
+- name: esign_signed_doc_id
+  type: VARCHAR(200)
+  nullable: true
+  description: Document identifier issued by the e-Sign service for the signed PDF.

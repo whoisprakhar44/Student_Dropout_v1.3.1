@@ -1,0 +1,59 @@
+database: isgs
+table: bdre
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bdre under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.bdre (\n    id bigint,\n    bdid varchar,\n    qcaid varchar,\n\
+  \    datere date,\n    timere time without time zone,\n    genmw float8,\n    curtail\
+  \ float8,\n    udod float8,\n    freq float8,\n    reason text,\n    remarks text,\n\
+  \    logs text\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: bdid
+  type: VARCHAR
+  nullable: true
+  description: Backdown id
+- name: qcaid
+  type: VARCHAR
+  nullable: true
+  description: Qca id
+- name: datere
+  type: DATE
+  nullable: true
+  description: Backdown date
+- name: timere
+  type: TIME WITHOUT TIME ZONE
+  nullable: true
+  description: Backdown time
+- name: genmw
+  type: FLOAT8
+  nullable: true
+  description: Generation at the time of backdown
+- name: curtail
+  type: FLOAT8
+  nullable: true
+  description: details of the generation curtailment
+- name: udod
+  type: FLOAT8
+  nullable: true
+  description: Underdrawl or overdrawl MW at the time of backdown
+- name: freq
+  type: FLOAT8
+  nullable: true
+  description: Frequency at the time of backdown
+- name: reason
+  type: TEXT
+  nullable: true
+  description: Reason for the backdown
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Remarks if any
+- name: logs
+  type: TEXT
+  nullable: true
+  description: Logs for the backdown

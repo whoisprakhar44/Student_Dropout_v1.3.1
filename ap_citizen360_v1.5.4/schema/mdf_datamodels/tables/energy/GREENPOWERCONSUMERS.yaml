@@ -1,0 +1,77 @@
+database: BILLPDB (CPDCL)
+table: GREENPOWERCONSUMERS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table GREENPOWERCONSUMERS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).GREENPOWERCONSUMERS (\n    USCNO VARCHAR2(16),\n\
+  \    NAME VARCHAR2(256),\n    TYPE VARCHAR2(256),\n    CATEGORY VARCHAR2(256),\n\
+  \    APPDATE VARCHAR2(20),\n    STARTDATE VARCHAR2(20),\n    ENDDATE VARCHAR2(20),\n\
+  \    CIRCLE VARCHAR2(20),\n    DIVISION VARCHAR2(32),\n    SUBDIVISION VARCHAR2(32),\n\
+  \    SECTION VARCHAR2(32),\n    STATUS VARCHAR2(20),\n    APRFILE BLOB,\n    APRDATE\
+  \ VARCHAR2(20),\n    APRENTRYDATE DATE,\n    ENTRYDATE DATE\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(16)
+  nullable: true
+  description: Unique consumer/service connection number
+- name: NAME
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name of the green power consumer
+- name: TYPE
+  type: VARCHAR2(256)
+  nullable: true
+  description: Type of green power consumer
+- name: CATEGORY
+  type: VARCHAR2(256)
+  nullable: true
+  description: Consumer category
+- name: APPDATE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Application date
+- name: STARTDATE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Start date of green power service/agreement
+- name: ENDDATE
+  type: VARCHAR2(20)
+  nullable: true
+  description: End date of green power service/agreement
+- name: CIRCLE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Electrical circle associated with the consumer
+- name: DIVISION
+  type: VARCHAR2(32)
+  nullable: true
+  description: Electrical division associated with the consumer
+- name: SUBDIVISION
+  type: VARCHAR2(32)
+  nullable: true
+  description: Electrical subdivision associated with the consumer
+- name: SECTION
+  type: VARCHAR2(32)
+  nullable: true
+  description: Electrical section associated with the consumer
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the green power consumer/application
+- name: APRFILE
+  type: BLOB
+  nullable: true
+  description: Uploaded approval-related file/document
+- name: APRDATE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Approval date
+- name: APRENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time when the approval record was entered
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time when the consumer record was entered

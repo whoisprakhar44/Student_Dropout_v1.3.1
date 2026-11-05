@@ -1,0 +1,508 @@
+database: BILLPDB (CPDCL)
+table: LEDS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LEDS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LEDS (\n    LSACCT_ID VARCHAR2,\n    LSCBPSCPC\
+  \ NUMBER,\n    LSCBPSCUC NUMBER,\n    LSCBPSEC NUMBER,\n    LSCBPSED NUMBER,\n \
+  \   LSCBPSFC NUMBER,\n    LSCBPSFSA NUMBER,\n    LSCBPSIED NUMBER,\n    LSCBPSOTHR\
+  \ NUMBER,\n    LSCBPSSUR NUMBER,\n    LSCBPSTOT NUMBER,\n    LSCBPSTRUE NUMBER,\n\
+  \    LSCBPTCPC NUMBER,\n    LSCBPTCUC NUMBER,\n    LSCBPTEC NUMBER,\n    LSCBPTED\
+  \ NUMBER,\n    LSCBPTFC NUMBER,\n    LSCBPTFSA NUMBER,\n    LSCBPTIED NUMBER,\n\
+  \    LSCBPTOTHR NUMBER,\n    LSCBPTSUR NUMBER,\n    LSCBPTTOT NUMBER,\n    LSCBPTTRUE\
+  \ NUMBER,\n    LSCBTOT NUMBER,\n    LSCRPSCPC NUMBER,\n    LSCRPSCUC NUMBER,\n \
+  \   LSCRPSEC NUMBER,\n    LSCRPSED NUMBER,\n    LSCRPSFC NUMBER,\n    LSCRPSFSA\
+  \ NUMBER,\n    LSCRPSIED NUMBER,\n    LSCRPSOTHR NUMBER,\n    LSCRPSSUR NUMBER,\n\
+  \    LSCRPSTOT NUMBER,\n    LSCRPSTRUE NUMBER,\n    LSCRPTCPC NUMBER,\n    LSCRPTCUC\
+  \ NUMBER,\n    LSCRPTEC NUMBER,\n    LSCRPTED NUMBER,\n    LSCRPTFC NUMBER,\n  \
+  \  LSCRPTFSA NUMBER,\n    LSCRPTIED NUMBER,\n    LSCRPTOTHR NUMBER,\n    LSCRPTSUR\
+  \ NUMBER,\n    LSCRPTTOT NUMBER,\n    LSCRPTTRUE NUMBER,\n    LSCRTOT NUMBER,\n\
+  \    LSDT DATE,\n    LSIHCSCNO VARCHAR2,\n    LSLPDT DATE,\n    LSPAACD VARCHAR2,\n\
+  \    LSPARTCD NUMBER,\n    LSSDCB NUMBER,\n    LSSTATUS VARCHAR2,\n    LSTEMPDT\
+  \ DATE,\n    LSTEMPNUM NUMBER,\n    LSTEMPVAR VARCHAR2,\n    LSUSCNO VARCHAR2,\n\
+  \    LSDT DATE,\n    LSUSCNO VARCHAR2(13),\n    LSPARTCD NUMBER(6),\n    LSIHCSCNO\
+  \ VARCHAR2(20),\n    LSCRPSEC NUMBER(10,2),\n    LSCRPSCUC NUMBER(10,2),\n    LSCRPSED\
+  \ NUMBER(10,2),\n    LSCRPSSUR NUMBER(10,2),\n    LSCRPSIED NUMBER(10,2),\n    LSCRPSFSA\
+  \ NUMBER(10,2),\n    LSCRPSFC NUMBER(10,2),\n    LSCRPSCPC NUMBER(10,2),\n    LSCRPSOTHR\
+  \ NUMBER(10,2),\n    LSCRPSTOT NUMBER(10,2),\n    LSCRPTEC NUMBER(10,2),\n    LSCRPTCUC\
+  \ NUMBER(10,2),\n    LSCRPTED NUMBER(10,2),\n    LSCRPTSUR NUMBER(10,2),\n    LSCRPTIED\
+  \ NUMBER(10,2),\n    LSCRPTFSA NUMBER(10,2),\n    LSCRPTFC NUMBER(10,2),\n    LSCRPTCPC\
+  \ NUMBER(10,2),\n    LSCRPTOTHR NUMBER(10,2),\n    LSCRPTTOT NUMBER(10,2),\n   \
+  \ LSCRTOT NUMBER(10,2),\n    LSCBPSEC NUMBER(10,2),\n    LSCBPSCUC NUMBER(10,2),\n\
+  \    LSCBPSED NUMBER(10,2),\n    LSCBPSSUR NUMBER(10,2),\n    LSCBPSIED NUMBER(10,2),\n\
+  \    LSCBPSFSA NUMBER(10,2),\n    LSCBPSFC NUMBER(10,2),\n    LSCBPSCPC NUMBER(10,2),\n\
+  \    LSCBPSTOT NUMBER(10,2),\n    LSCBPSOTHR NUMBER(10,2),\n    LSCBPTEC NUMBER(10,2),\n\
+  \    LSCBPTCUC NUMBER(10,2),\n    LSCBPTED NUMBER(10,2),\n    LSCBPTSUR NUMBER(10,2),\n\
+  \    LSCBPTIED NUMBER(10,2),\n    LSCBPTFSA NUMBER(10,2),\n    LSCBPTFC NUMBER(10,2),\n\
+  \    LSCBPTCPC NUMBER(10,2),\n    LSCBPTOTHR NUMBER(10,2),\n    LSCBPTTOT NUMBER(10,2),\n\
+  \    LSCBTOT NUMBER(10,2),\n    LSSTATUS VARCHAR2(2),\n    LSSDCB NUMBER(10,2),\n\
+  \    LSLPDT DATE,\n    LSTEMPVAR VARCHAR2(50),\n    LSTEMPNUM NUMBER(17,2),\n  \
+  \  LSTEMPDT DATE,\n    LSPAACD VARCHAR2(12),\n    LSACCT_ID VARCHAR2(12),\n    LSCRPSTRUE\
+  \ NUMBER(10,2),\n    LSCRPTTRUE NUMBER(10,2),\n    LSCBPSTRUE NUMBER(10,2),\n  \
+  \  LSCBPTTRUE NUMBER(10,2)\n);"
+columns:
+- name: LSACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer account Id
+- name: LSCBPSCPC
+  type: NUMBER
+  nullable: true
+  description: Previous year Capacitor charges in Closing balance
+- name: LSCBPSCUC
+  type: NUMBER
+  nullable: true
+  description: Previous year customer  charges in Closing balance
+- name: LSCBPSEC
+  type: NUMBER
+  nullable: true
+  description: Previous year energy charges in Closing balance
+- name: LSCBPSED
+  type: NUMBER
+  nullable: true
+  description: Previous year  Electricity duty charges in Closing balance
+- name: LSCBPSFC
+  type: NUMBER
+  nullable: true
+  description: Previous year  Fixed charges in Closing balance
+- name: LSCBPSFSA
+  type: NUMBER
+  nullable: true
+  description: Previous year  Fuel surchage Adjustment charges in Closing balance
+- name: LSCBPSIED
+  type: NUMBER
+  nullable: true
+  description: Previous year  Interest on ED charges in Closing balance
+- name: LSCBPSOTHR
+  type: NUMBER
+  nullable: true
+  description: Previous year  Other charges in Closing balance
+- name: LSCBPSSUR
+  type: NUMBER
+  nullable: true
+  description: Previous year  Surcharge charges in Closing balance
+- name: LSCBPSTOT
+  type: NUMBER
+  nullable: true
+  description: Previous year  Total charges in Closing balance
+- name: LSCBPSTRUE
+  type: NUMBER
+  nullable: true
+  description: Previous year  Trueup charges in Closing balance
+- name: LSCBPTCPC
+  type: NUMBER
+  nullable: true
+  description: Present year Capacitor charges in Closing balance
+- name: LSCBPTCUC
+  type: NUMBER
+  nullable: true
+  description: Present year customer  charges in Closing balance
+- name: LSCBPTEC
+  type: NUMBER
+  nullable: true
+  description: Present year energy charges in Closing balance
+- name: LSCBPTED
+  type: NUMBER
+  nullable: true
+  description: Present year  Electricity duty charges in Closing balance
+- name: LSCBPTFC
+  type: NUMBER
+  nullable: true
+  description: Present year  Fixed charges in Closing balance
+- name: LSCBPTFSA
+  type: NUMBER
+  nullable: true
+  description: Present year  Fuel surchage Adjustment charges in Closing balance
+- name: LSCBPTIED
+  type: NUMBER
+  nullable: true
+  description: Present year  Interest on ED charges in Closing balance
+- name: LSCBPTOTHR
+  type: NUMBER
+  nullable: true
+  description: Present year  Other charges in Closing balance
+- name: LSCBPTSUR
+  type: NUMBER
+  nullable: true
+  description: Present year  Surcharge charges in Closing balance
+- name: LSCBPTTOT
+  type: NUMBER
+  nullable: true
+  description: Present year  Total charges in Closing balance
+- name: LSCBPTTRUE
+  type: NUMBER
+  nullable: true
+  description: Present year  Trueup charges in Closing balance
+- name: LSCBTOT
+  type: NUMBER
+  nullable: true
+  description: Total closing balance
+- name: LSCRPSCPC
+  type: NUMBER
+  nullable: true
+  description: Previous year Capacitor charges in Payment and  RJ
+- name: LSCRPSCUC
+  type: NUMBER
+  nullable: true
+  description: Previous year customer  charges in Payment and  RJ
+- name: LSCRPSEC
+  type: NUMBER
+  nullable: true
+  description: Previous year energy charges in Payment and  RJ
+- name: LSCRPSED
+  type: NUMBER
+  nullable: true
+  description: Previous year  Electricity duty charges in Payment and  RJ
+- name: LSCRPSFC
+  type: NUMBER
+  nullable: true
+  description: Previous year  Fixed charges in Payment and  RJ
+- name: LSCRPSFSA
+  type: NUMBER
+  nullable: true
+  description: Previous year  Fuel surchage Adjustment charges in Payment and  RJ
+- name: LSCRPSIED
+  type: NUMBER
+  nullable: true
+  description: Previous year  Interest on ED charges in Payment and  RJ
+- name: LSCRPSOTHR
+  type: NUMBER
+  nullable: true
+  description: Previous year  Other charges in Payment and  RJ
+- name: LSCRPSSUR
+  type: NUMBER
+  nullable: true
+  description: Previous year  Surcharge charges in Payment and  RJ
+- name: LSCRPSTOT
+  type: NUMBER
+  nullable: true
+  description: Previous year  Total charges in Payment and  RJ
+- name: LSCRPSTRUE
+  type: NUMBER
+  nullable: true
+  description: Previous year  Trueup charges in Payment and  RJ
+- name: LSCRPTCPC
+  type: NUMBER
+  nullable: true
+  description: Present year Capacitor charges in Payment and  RJ
+- name: LSCRPTCUC
+  type: NUMBER
+  nullable: true
+  description: Present year customer  charges in Payment and  RJ
+- name: LSCRPTEC
+  type: NUMBER
+  nullable: true
+  description: Present year energy charges in Payment and  RJ
+- name: LSCRPTED
+  type: NUMBER
+  nullable: true
+  description: Present year  Electricity duty charges in Payment and  RJ
+- name: LSCRPTFC
+  type: NUMBER
+  nullable: true
+  description: Present year  Fixed charges in Payment and  RJ
+- name: LSCRPTFSA
+  type: NUMBER
+  nullable: true
+  description: Present year  Fuel surchage Adjustment charges in Payment and  RJ
+- name: LSCRPTIED
+  type: NUMBER
+  nullable: true
+  description: Present year  Interest on ED charges in Payment and  RJ
+- name: LSCRPTOTHR
+  type: NUMBER
+  nullable: true
+  description: Present year  Other charges in Payment and  RJ
+- name: LSCRPTSUR
+  type: NUMBER
+  nullable: true
+  description: Present year  Surcharge charges in Payment and  RJ
+- name: LSCRPTTOT
+  type: NUMBER
+  nullable: true
+  description: Present year  Total charges in Payment and  RJ
+- name: LSCRPTTRUE
+  type: NUMBER
+  nullable: true
+  description: Present year  Trueup charges in Payment and  RJ
+- name: LSCRTOT
+  type: NUMBER
+  nullable: true
+  description: Total of Payment and  RJ
+- name: LSDT
+  type: DATE
+  nullable: true
+  description: Ledger date
+- name: LSIHCSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: LSLPDT
+  type: DATE
+  nullable: true
+  description: Last paid date
+- name: LSPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private Accounting Agency code
+- name: LSPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code
+- name: LSSDCB
+  type: NUMBER
+  nullable: true
+  description: Security deposite closing balance
+- name: LSSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the consumer
+- name: LSTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary date
+- name: LSTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Temporary number
+- name: LSTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Temporary Varchar
+- name: LSUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number
+- name: LSDT
+  type: DATE
+  nullable: true
+  description: LS Transaction/Statement Date
+- name: LSUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: LSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: LSIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: LSCRPSEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Security Deposit Charges
+- name: LSCRPSCUC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Customer Charges
+- name: LSCRPSED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Electricity Duty
+- name: LSCRPSSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Surcharge
+- name: LSCRPSIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Interest/Electricity Duty Charges
+- name: LSCRPSFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Fuel Surcharge Adjustment
+- name: LSCRPSFC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Fixed Charges
+- name: LSCRPSCPC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period CPC Charges
+- name: LSCRPSOTHR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Other Charges
+- name: LSCRPSTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Charges
+- name: LSCRPTEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Energy Charges
+- name: LSCRPTCUC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Customer Charges
+- name: LSCRPTED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Electricity Duty
+- name: LSCRPTSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Surcharge
+- name: LSCRPTIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Interest/Electricity Duty
+- name: LSCRPTFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Fixed Surcharge Adjustment
+- name: LSCRPTFC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Fixed Charges
+- name: LSCRPTCPC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total CPC Charges
+- name: LSCRPTOTHR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Other Charges
+- name: LSCRPTTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total Amount
+- name: LSCRTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Overall Total
+- name: LSCBPSEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Security Deposit Charges
+- name: LSCBPSCUC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Customer Charges
+- name: LSCBPSED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Electricity Duty
+- name: LSCBPSSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Surcharge
+- name: LSCBPSIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Interest/Electricity Duty
+- name: LSCBPSFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Fixed Surcharge Adjustment
+- name: LSCBPSFC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Fixed Charges
+- name: LSCBPSCPC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period CPC Charges
+- name: LSCBPSTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Charges
+- name: LSCBPSOTHR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Other Charges
+- name: LSCBPTEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Energy Charges
+- name: LSCBPTCUC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Customer Charges
+- name: LSCBPTED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Electricity Duty
+- name: LSCBPTSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Surcharge
+- name: LSCBPTIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Interest/Electricity Duty
+- name: LSCBPTFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Fuel Surcharge Adjustment
+- name: LSCBPTFC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Fixed Charges
+- name: LSCBPTCPC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total CPC Charges
+- name: LSCBPTOTHR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Other Charges
+- name: LSCBPTTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total Amount
+- name: LSCBTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Overall Total
+- name: LSSTATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: LS Status
+- name: LSSDCB
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security Deposit Closing Balance
+- name: LSLPDT
+  type: DATE
+  nullable: true
+  description: Last Payment Date
+- name: LSTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary Variable/Details
+- name: LSTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Temporary Numeric Value
+- name: LSTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: LSPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PA Account/Code
+- name: LSACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: LSCRPSTRUE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Security-related TrueUP Amount
+- name: LSCRPTTRUE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Period Total TrueUP Amount
+- name: LSCBPSTRUE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Security-related TrueUP Amount
+- name: LSCBPTTRUE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Balance Period Total TrueUP Amount

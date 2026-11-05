@@ -1,0 +1,43 @@
+database: lineclear
+table: funclocs
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table funclocs under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.funclocs (\n    location varchar,\n    loctxt text,\n\
+  \    highloc varchar,\n    techobj varchar,\n    locno varchar,\n    unit varchar,\n\
+  \    ccenter varchar,\n    delind varchar\n);"
+columns:
+- name: location
+  type: VARCHAR
+  nullable: true
+  description: Unique identifier code of the functional location (primary key).
+- name: loctxt
+  type: TEXT
+  nullable: true
+  description: Description text of the functional location.
+- name: highloc
+  type: VARCHAR
+  nullable: true
+  description: Higher-level (parent) functional location in the hierarchy.
+- name: techobj
+  type: VARCHAR
+  nullable: true
+  description: Reference to the technical object (techobjs) this record relates to.
+- name: locno
+  type: VARCHAR
+  nullable: true
+  description: Location number.
+- name: unit
+  type: VARCHAR
+  nullable: true
+  description: Reference to the APTRANSCO circle (aptrunits) this record relates to.
+- name: ccenter
+  type: VARCHAR
+  nullable: true
+  description: Cost centre associated with the functional location.
+- name: delind
+  type: VARCHAR
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.

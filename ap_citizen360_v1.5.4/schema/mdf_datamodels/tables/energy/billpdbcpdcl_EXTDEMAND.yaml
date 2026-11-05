@@ -1,0 +1,357 @@
+database: BILLPDB (CPDCL)
+table: EXTDEMAND
+department: energy
+sub_department: APCPDCL
+description: Schema layer table EXTDEMAND under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).EXTDEMAND (\n    REG_NO VARCHAR2(30),\n   \
+  \ CONSUMER_NAME VARCHAR2(80),\n    CONSUMER_STATUS NUMBER(2),\n    SOCIAL_GROUP\
+  \ NUMBER(1),\n    LOCATION_PREMISES NUMBER(1),\n    PURPOSE_OF_SUPPLY NUMBER(3),\n\
+  \    DURATION NUMBER(1),\n    LOAD_TYPE NUMBER(1),\n    CONNECTED_LOAD NUMBER(10,2),\n\
+  \    CONTRACTED_LOAD NUMBER(8),\n    APPLICATION_FEE NUMBER(8),\n    DEVELOPMENT_CHARGES\
+  \ NUMBER(15),\n    SECURITY_DEPOSIT NUMBER(15),\n    ADDL_SECURITY_DEPOSIT NUMBER(8),\n\
+  \    LTPRNO VARCHAR2(40),\n    LT_APR_DATE DATE,\n    ENTRYDATE DATE,\n    ENTRYSTATUS\
+  \ VARCHAR2(4),\n    EXPARTCD NUMBER(5),\n    EXSLCHG NUMBER(8),\n    SERVICE_LINE_CHARGES\
+  \ NUMBER(15),\n    HOST VARCHAR2(50),\n    USERID VARCHAR2(30),\n    SERVICE_TYPE\
+  \ VARCHAR2(20),\n    SUB_CATEGORY VARCHAR2(3),\n    CATEGORY_SUPPLY VARCHAR2(40),\n\
+  \    OTHER_CHARGES NUMBER(8),\n    SUPERVISION_CHGS NUMBER(15),\n    DCWORKSESTCHG\
+  \ NUMBER(15,2),\n    ADVCCCHARGES NUMBER(15,2),\n    TEMPSUPPLYHOURS VARCHAR2(25),\n\
+  \    TEMPSUPPLYDAYS VARCHAR2(25),\n    ENGCHGS VARCHAR2(125),\n    FIXEDCHGS VARCHAR2(25),\n\
+  \    EDCHGS VARCHAR2(25),\n    CCHGS VARCHAR2(25),\n    SGST NUMBER(15,2),\n   \
+  \ CGST NUMBER(15,2),\n    LCCHANGEFLAG VARCHAR2(2),\n    TRANDT DATE,\n    REG_NO\
+  \ VARCHAR2(30),\n    CONSUMER_NAME VARCHAR2(80),\n    CONSUMER_STATUS NUMBER(2),\n\
+  \    SOCIAL_GROUP NUMBER(1),\n    LOCATION_PREMISES NUMBER(1),\n    PURPOSE_OF_SUPPLY\
+  \ NUMBER(3),\n    DURATION NUMBER(1),\n    LOAD_TYPE NUMBER(1),\n    CONNECTED_LOAD\
+  \ NUMBER(10,2),\n    CONTRACTED_LOAD NUMBER(8),\n    APPLICATION_FEE NUMBER(8),\n\
+  \    DEVELOPMENT_CHARGES NUMBER(15),\n    SECURITY_DEPOSIT NUMBER(15),\n    ADDL_SECURITY_DEPOSIT\
+  \ NUMBER(8),\n    LTPRNO VARCHAR2(40),\n    LT_APR_DATE DATE,\n    ENTRYDATE DATE,\n\
+  \    ENTRYSTATUS VARCHAR2(4),\n    EXPARTCD NUMBER(5),\n    EXSLCHG NUMBER(8),\n\
+  \    SERVICE_LINE_CHARGES NUMBER(15),\n    HOST VARCHAR2(50),\n    USERID VARCHAR2(30),\n\
+  \    SERVICE_TYPE VARCHAR2(20),\n    SUB_CATEGORY VARCHAR2(3),\n    CATEGORY_SUPPLY\
+  \ VARCHAR2(40),\n    OTHER_CHARGES NUMBER(8),\n    SUPERVISION_CHGS NUMBER(15),\n\
+  \    DCWORKSESTCHG NUMBER(15,2),\n    ADVCCCHARGES NUMBER(15,2),\n    TEMPSUPPLYHOURS\
+  \ VARCHAR2(25),\n    TEMPSUPPLYDAYS VARCHAR2(25),\n    ENGCHGS VARCHAR2(125),\n\
+  \    FIXEDCHGS VARCHAR2(25),\n    EDCHGS VARCHAR2(25),\n    CCHGS VARCHAR2(25),\n\
+  \    SGST NUMBER(15,2),\n    CGST NUMBER(15,2),\n    LCCHANGEFLAG VARCHAR2(2),\n\
+  \    TRANDT DATE\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Unique registration/application number
+- name: CONSUMER_NAME
+  type: VARCHAR2(80)
+  nullable: true
+  description: Name of the consumer/applicant
+- name: CONSUMER_STATUS
+  type: NUMBER(2)
+  nullable: true
+  description: Consumer/service status code
+- name: SOCIAL_GROUP
+  type: NUMBER(1)
+  nullable: true
+  description: Social group/category code of the applicant
+- name: LOCATION_PREMISES
+  type: NUMBER(1)
+  nullable: true
+  description: Premises/location classification code
+- name: PURPOSE_OF_SUPPLY
+  type: NUMBER(3)
+  nullable: true
+  description: Purpose for which electricity supply is requested
+- name: DURATION
+  type: NUMBER(1)
+  nullable: true
+  description: Duration of the requested supply/service
+- name: LOAD_TYPE
+  type: NUMBER(1)
+  nullable: true
+  description: Type/classification of electrical load
+- name: CONNECTED_LOAD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Connected electrical load
+- name: CONTRACTED_LOAD
+  type: NUMBER(8)
+  nullable: true
+  description: Contracted/sanctioned load
+- name: APPLICATION_FEE
+  type: NUMBER(8)
+  nullable: true
+  description: Application fee amount
+- name: DEVELOPMENT_CHARGES
+  type: NUMBER(15)
+  nullable: true
+  description: Development charges applicable to the service
+- name: SECURITY_DEPOSIT
+  type: NUMBER(15)
+  nullable: true
+  description: Security deposit amount
+- name: ADDL_SECURITY_DEPOSIT
+  type: NUMBER(8)
+  nullable: true
+  description: Additional security deposit amount
+- name: LTPRNO
+  type: VARCHAR2(40)
+  nullable: true
+  description: LT payment/receipt/reference number
+- name: LT_APR_DATE
+  type: DATE
+  nullable: true
+  description: LT application payment receipt date
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time when the record was entered
+- name: ENTRYSTATUS
+  type: VARCHAR2(4)
+  nullable: true
+  description: Status of the record/application entry
+- name: EXPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: APCPDCL Section code.
+- name: EXSLCHG
+  type: NUMBER(8)
+  nullable: true
+  description: Service line charge amount
+- name: SERVICE_LINE_CHARGES
+  type: NUMBER(15)
+  nullable: true
+  description: Charges applicable for the service line
+- name: HOST
+  type: VARCHAR2(50)
+  nullable: true
+  description: Host/system from which the record was entered or processed
+- name: USERID
+  type: VARCHAR2(30)
+  nullable: true
+  description: User ID of the person/system that entered or processed the record
+- name: SERVICE_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type of electrical service
+- name: SUB_CATEGORY
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer/service sub-category code
+- name: CATEGORY_SUPPLY
+  type: VARCHAR2(40)
+  nullable: true
+  description: Category/type of electricity supply
+- name: OTHER_CHARGES
+  type: NUMBER(8)
+  nullable: true
+  description: Other applicable charges
+- name: SUPERVISION_CHGS
+  type: NUMBER(15)
+  nullable: true
+  description: Supervision charges
+- name: DCWORKSESTCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Estimated charges for development/connection works
+- name: ADVCCCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance CC/collection charges
+- name: TEMPSUPPLYHOURS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Number or details of hours for temporary supply
+- name: TEMPSUPPLYDAYS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Number or details of days for temporary supply
+- name: ENGCHGS
+  type: VARCHAR2(125)
+  nullable: true
+  description: Engineering charges/details
+- name: FIXEDCHGS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Fixed charges applicable to the service
+- name: EDCHGS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Electricity duty/related charges
+- name: CCHGS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Current/consumer-related charges
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount
+- name: LCCHANGEFLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Indicates whether a load/category/service change has been made
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date and time
+- name: REG_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Unique registration/application number
+- name: CONSUMER_NAME
+  type: VARCHAR2(80)
+  nullable: true
+  description: Name of the consumer/applicant
+- name: CONSUMER_STATUS
+  type: NUMBER(2)
+  nullable: true
+  description: Consumer/service status code
+- name: SOCIAL_GROUP
+  type: NUMBER(1)
+  nullable: true
+  description: Social group/category code of the applicant
+- name: LOCATION_PREMISES
+  type: NUMBER(1)
+  nullable: true
+  description: Premises/location classification code
+- name: PURPOSE_OF_SUPPLY
+  type: NUMBER(3)
+  nullable: true
+  description: Purpose for which electricity supply is requested
+- name: DURATION
+  type: NUMBER(1)
+  nullable: true
+  description: Duration of the requested electricity supply
+- name: LOAD_TYPE
+  type: NUMBER(1)
+  nullable: true
+  description: Type/classification of electrical load
+- name: CONNECTED_LOAD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Connected electrical load
+- name: CONTRACTED_LOAD
+  type: NUMBER(8)
+  nullable: true
+  description: Contracted/sanctioned electrical load
+- name: APPLICATION_FEE
+  type: NUMBER(8)
+  nullable: true
+  description: Application fee amount
+- name: DEVELOPMENT_CHARGES
+  type: NUMBER(15)
+  nullable: true
+  description: Development charges applicable to the service
+- name: SECURITY_DEPOSIT
+  type: NUMBER(15)
+  nullable: true
+  description: Security deposit amount
+- name: ADDL_SECURITY_DEPOSIT
+  type: NUMBER(8)
+  nullable: true
+  description: Additional security deposit amount
+- name: LTPRNO
+  type: VARCHAR2(40)
+  nullable: true
+  description: LT payment/receipt/reference number
+- name: LT_APR_DATE
+  type: DATE
+  nullable: true
+  description: LT application approval date
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time when the record was entered
+- name: ENTRYSTATUS
+  type: VARCHAR2(4)
+  nullable: true
+  description: Status of the application/record entry
+- name: EXPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: EXSLCHG
+  type: NUMBER(8)
+  nullable: true
+  description: Service line charge amount
+- name: SERVICE_LINE_CHARGES
+  type: NUMBER(15)
+  nullable: true
+  description: Service line charges applicable to the connection
+- name: HOST
+  type: VARCHAR2(50)
+  nullable: true
+  description: Host/system from which the record was entered or processed
+- name: USERID
+  type: VARCHAR2(30)
+  nullable: true
+  description: User ID of the person/system that entered or processed the record
+- name: SERVICE_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type/category of electrical service
+- name: SUB_CATEGORY
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer/service sub-category code
+- name: CATEGORY_SUPPLY
+  type: VARCHAR2(40)
+  nullable: true
+  description: Category/type of electricity supply
+- name: OTHER_CHARGES
+  type: NUMBER(8)
+  nullable: true
+  description: Other applicable charges
+- name: SUPERVISION_CHGS
+  type: NUMBER(15)
+  nullable: true
+  description: Supervision charges
+- name: DCWORKSESTCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Estimated charges for development/connection works
+- name: ADVCCCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance CC/collection charges
+- name: TEMPSUPPLYHOURS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Number/details of hours for temporary supply
+- name: TEMPSUPPLYDAYS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Number/details of days for temporary supply
+- name: ENGCHGS
+  type: VARCHAR2(125)
+  nullable: true
+  description: Engineering charges/details
+- name: FIXEDCHGS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Fixed charges applicable to the service
+- name: EDCHGS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Electricity duty/related charges
+- name: CCHGS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer/current-related charges
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount
+- name: LCCHANGEFLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Indicates whether a load/service-line change has occurred
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date and time

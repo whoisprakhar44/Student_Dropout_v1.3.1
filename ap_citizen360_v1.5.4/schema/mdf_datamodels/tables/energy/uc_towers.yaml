@@ -1,0 +1,188 @@
+database: gis_db
+table: uc_towers
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table uc_towers under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.uc_towers (\n    objectid bigint,\n    project_name\
+  \ text,\n    project_scheme_code text,\n    scheme_id text,\n    sap_id text,\n\
+  \    name_of_the_work text,\n    voltage text,\n    line_length double precision,\n\
+  \    location_number text,\n    tower_type text,\n    angle_of_deviation text,\n\
+  \    soil_classification text,\n    foundation_status text,\n    row_status text,\n\
+  \    erection_status text,\n    zone text,\n    circle text,\n    division text,\n\
+  \    remarks_if_any text,\n    latitude double precision,\n    longitude double\
+  \ precision,\n    name_of_contractor text,\n    district text,\n    farwar_span_length\
+  \ double precision,\n    foundation_completed_date timestamp with time zone,\n \
+  \   erection_completed_date timestamp with time zone,\n    globalid text,\n    created_user\
+  \ text,\n    created_date timestamp with time zone,\n    last_edited_user text,\n\
+  \    last_edited_date timestamp with time zone,\n    row_remarks text,\n    type_of_work\
+  \ text,\n    funding_agency text,\n    revenue_district text,\n    survey_number\
+  \ text,\n    cadastrial_district text,\n    cadastrial_mandal text,\n    cadastrial_village\
+  \ text,\n    cadastrial_parcel_type text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each uc towers record.
+- name: project_name
+  type: TEXT
+  nullable: true
+  description: Name of the project.
+- name: project_scheme_code
+  type: TEXT
+  nullable: true
+  description: Project scheme code attribute of the uc towers record.
+- name: scheme_id
+  type: TEXT
+  nullable: true
+  description: Scheme id attribute of the uc towers record.
+- name: sap_id
+  type: TEXT
+  nullable: true
+  description: Sap id attribute of the uc towers record.
+- name: name_of_the_work
+  type: TEXT
+  nullable: true
+  description: Name of the work attribute of the uc towers record.
+- name: voltage
+  type: TEXT
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: line_length
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Line length attribute of the uc towers record.
+- name: location_number
+  type: TEXT
+  nullable: true
+  description: Location number attribute of the uc towers record.
+- name: tower_type
+  type: TEXT
+  nullable: true
+  description: Tower type attribute of the uc towers record.
+- name: angle_of_deviation
+  type: TEXT
+  nullable: true
+  description: Angle of deviation attribute of the uc towers record.
+- name: soil_classification
+  type: TEXT
+  nullable: true
+  description: Soil classification attribute of the uc towers record.
+- name: foundation_status
+  type: TEXT
+  nullable: true
+  description: Foundation status attribute of the uc towers record.
+- name: row_status
+  type: TEXT
+  nullable: true
+  description: Row status attribute of the uc towers record.
+- name: erection_status
+  type: TEXT
+  nullable: true
+  description: Erection status attribute of the uc towers record.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: circle
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational circle under which this record falls.
+- name: division
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational division under which this record falls.
+- name: remarks_if_any
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding if any.
+- name: latitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Latitude coordinate of the feature location.
+- name: longitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Longitude coordinate of the feature location.
+- name: name_of_contractor
+  type: TEXT
+  nullable: true
+  description: Name of contractor attribute of the uc towers record.
+- name: district
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational district under which this record falls.
+- name: farwar_span_length
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Farwar span length attribute of the uc towers record.
+- name: foundation_completed_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Date value for foundation completed date.
+- name: erection_completed_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Date value for erection completed date.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: row_remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding row.
+- name: type_of_work
+  type: TEXT
+  nullable: true
+  description: Type of work attribute of the uc towers record.
+- name: funding_agency
+  type: TEXT
+  nullable: true
+  description: Funding agency attribute of the uc towers record.
+- name: revenue_district
+  type: TEXT
+  nullable: true
+  description: Revenue district attribute of the uc towers record.
+- name: survey_number
+  type: TEXT
+  nullable: true
+  description: Survey number attribute of the uc towers record.
+- name: cadastrial_district
+  type: TEXT
+  nullable: true
+  description: Cadastrial district attribute of the uc towers record.
+- name: cadastrial_mandal
+  type: TEXT
+  nullable: true
+  description: Cadastrial mandal attribute of the uc towers record.
+- name: cadastrial_village
+  type: TEXT
+  nullable: true
+  description: Cadastrial village attribute of the uc towers record.
+- name: cadastrial_parcel_type
+  type: TEXT
+  nullable: true
+  description: Cadastrial parcel type attribute of the uc towers record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

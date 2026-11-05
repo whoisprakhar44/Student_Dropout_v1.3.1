@@ -1,0 +1,400 @@
+database: BILLPDB (CPDCL)
+table: LC_TAB
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LC_TAB under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LC_TAB (\n    LC_TRACKING_ID VARCHAR2(30 BYTE),\n\
+  \    LC_REQUESTED_ID VARCHAR2(30 BYTE),\n    LC_REQUESTED_NAME VARCHAR2(80 BYTE),\n\
+  \    LC_REQUESTED_DESG VARCHAR2(20 BYTE),\n    SUBSTATION_NAME VARCHAR2(40 BYTE),\n\
+  \    FEEDER_NAME VARCHAR2(50 BYTE),\n    FEEDER_CODE VARCHAR2(15 BYTE),\n    LC_REQUIRED_DATE\
+  \ DATE,\n    LC_FROM_TIME VARCHAR2(10 BYTE),\n    LC_TO_TIME VARCHAR2(10 BYTE),\n\
+  \    REASON_FOR_LC VARCHAR2(60 BYTE),\n    ENTRY_DATE DATE,\n    ENTERED_IP VARCHAR2(50\
+  \ BYTE),\n    LC_APPROVED1 VARCHAR2(10 BYTE),\n    LC_APPROVED1_DATE DATE,\n   \
+  \ LC_APPROVED1_TIME VARCHAR2(10 BYTE),\n    LC_APPROVED1_ID VARCHAR2(30 BYTE),\n\
+  \    LC_APPROVED1_NAME VARCHAR2(50 BYTE),\n    LC_APPROVED1_DESG VARCHAR2(20 BYTE),\n\
+  \    LC_APPROVED1_IP VARCHAR2(50 BYTE),\n    LC_APPROVED2 VARCHAR2(10 BYTE),\n \
+  \   LC_APPROVED2_DATE DATE,\n    LC_APPROVED2_TIME VARCHAR2(10 BYTE),\n    LC_APPROVED2_ID\
+  \ VARCHAR2(30 BYTE),\n    LC_APPROVED2_NAME VARCHAR2(50 BYTE),\n    LC_APPROVED2_DESG\
+  \ VARCHAR2(20 BYTE),\n    LC_APPROVED2_IP VARCHAR2(50 BYTE),\n    LC_NO VARCHAR2(20\
+  \ BYTE),\n    LC_ISSUED_DATE DATE,\n    LC_ISSUED_TIME VARCHAR2(10 BYTE),\n    LC_ISSUED_ID\
+  \ VARCHAR2(20 BYTE),\n    LC_ISSUED_NAME VARCHAR2(50 BYTE),\n    LC_ISSUED_DESG\
+  \ VARCHAR2(20 BYTE),\n    LC_ISSUED_IP VARCHAR2(50 BYTE),\n    LC_RETURNED_DATE\
+  \ DATE,\n    LC_RETURNED_TIME VARCHAR2(10 BYTE),\n    LC_RETURNED_ID VARCHAR2(20\
+  \ BYTE),\n    LC_RETURNED_NAME VARCHAR2(50 BYTE),\n    LC_RETURNED_DESG VARCHAR2(20\
+  \ BYTE),\n    LC_RETURNED_IP VARCHAR2(50 BYTE),\n    LC_CLOSED_DATE DATE,\n    LC_CLOSED_TIME\
+  \ VARCHAR2(10 BYTE),\n    LC_CLOSED_ID VARCHAR2(20 BYTE),\n    LC_CLOSED_NAME VARCHAR2(50\
+  \ BYTE),\n    LC_CLOSED_DESG VARCHAR2(20 BYTE),\n    LC_CLOSED_IP VARCHAR2(20 BYTE),\n\
+  \    FEEDER_CHARGE_TIME VARCHAR2(20 BYTE),\n    DIVISION_ID VARCHAR2(2 BYTE),\n\
+  \    SECTION_ID VARCHAR2(5 BYTE),\n    REQUESTED_SEC_ID VARCHAR2(5 BYTE),\n    STATUS\
+  \ VARCHAR2(10 BYTE),\n    FLAG1 VARCHAR2(10 BYTE),\n    FLAG2 VARCHAR2(10 BYTE),\n\
+  \    FLAG3 VARCHAR2(20 BYTE),\n    APPROVED2_FLAG VARCHAR2(10 BYTE),\n    TRACKING_STATUS\
+  \ VARCHAR2(20 BYTE),\n    AB_SWITCH_OPENED VARCHAR2(5 BYTE),\n    EARTH_ROD_PROVIDED\
+  \ VARCHAR2(5 BYTE),\n    BACK_FEEDING VARCHAR2(5 BYTE),\n    BREAKER_OPENED VARCHAR2(5\
+  \ BYTE),\n    LINE_CLEARED VARCHAR2(5 BYTE),\n    LM_MOBILE_NUM VARCHAR2(10 BYTE),\n\
+  \    SSO_MOBILE_NUM VARCHAR2(10 BYTE),\n    SECTION_MOBILE_NUM VARCHAR2(10 BYTE),\n\
+  \    REQ_SECTION_MOBILE_NUM VARCHAR2(10 BYTE),\n    EARTH_ROD_REMOVED VARCHAR2(5\
+  \ BYTE),\n    NO_BACK_FEEDING VARCHAR2(5 BYTE),\n    CREATED_DATE DATE,\n    EXACTWORKPLACE\
+  \ VARCHAR2(200 BYTE),\n    ISEARTHREADY VARCHAR2(10 BYTE),\n    ISALLMENMATREADY\
+  \ VARCHAR2(10 BYTE),\n    ISLCREASONGINFORMEDTOAE VARCHAR2(10 BYTE),\n    REMARKS\
+  \ VARCHAR2(200 BYTE),\n    ISAFTTRIPPINGVCB VARCHAR2(10 BYTE),\n    ISAFTOPENINGINCABSWITCH\
+  \ VARCHAR2(10 BYTE),\n    ISAFTOPENINGOUTABSWITCH VARCHAR2(10 BYTE),\n    ISAFTCHECKCURRENTINFMETER\
+  \ VARCHAR2(10 BYTE),\n    ISAFTEARTHINGDONE VARCHAR2(10 BYTE),\n    ISAFTLOCKABSWITCH\
+  \ VARCHAR2(10 BYTE),\n    ISAFTPLACECAUTBORAD VARCHAR2(10 BYTE),\n    ISREMOVALOFLOCALEARTHING\
+  \ VARCHAR2(10 BYTE),\n    ISINFORMEDTOAEOPERCOMPLETED VARCHAR2(10 BYTE),\n    ISAFTREMOVCAUTBORAD\
+  \ VARCHAR2(10 BYTE),\n    ISLOCKPROVIDEDTOAB VARCHAR2(10 BYTE),\n    WORKDONE VARCHAR2(100\
+  \ BYTE),\n    ISFEEDERCHARGE VARCHAR2(20 BYTE),\n    FEEDERCHARGENOREM VARCHAR2(50\
+  \ BYTE),\n    SMS_STATUS VARCHAR2(20 BYTE)\n);"
+columns:
+- name: LC_TRACKING_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Line Clearance Request Tracking ID
+- name: LC_REQUESTED_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Line Clearance Requesting Employee ID
+- name: LC_REQUESTED_NAME
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Line Clearance Requesting Employee Name
+- name: LC_REQUESTED_DESG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Requesting Employee Designation
+- name: SUBSTATION_NAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Substation Name
+- name: FEEDER_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Feeder Name
+- name: FEEDER_CODE
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Feeder Code
+- name: LC_REQUIRED_DATE
+  type: DATE
+  nullable: true
+  description: Line Clearance Required Date
+- name: LC_FROM_TIME
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Line Clearance Start Time
+- name: LC_TO_TIME
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Line Clearance End Time
+- name: REASON_FOR_LC
+  type: VARCHAR2(60 BYTE)
+  nullable: true
+  description: Reason for Line Clearance
+- name: ENTRY_DATE
+  type: DATE
+  nullable: true
+  description: Record Entry Date
+- name: ENTERED_IP
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: IP Address Used for Entry
+- name: LC_APPROVED1
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: First-Level Line Clearance Approval Status
+- name: LC_APPROVED1_DATE
+  type: DATE
+  nullable: true
+  description: First-Level Approval Date
+- name: LC_APPROVED1_TIME
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: First-Level Approval Time
+- name: LC_APPROVED1_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: First-Level Approver ID
+- name: LC_APPROVED1_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: First-Level Approver Name
+- name: LC_APPROVED1_DESG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: First-Level Approver Designation
+- name: LC_APPROVED1_IP
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: First-Level Approver IP Address
+- name: LC_APPROVED2
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Second-Level Line Clearance Approval Status
+- name: LC_APPROVED2_DATE
+  type: DATE
+  nullable: true
+  description: Second-Level Approval Date
+- name: LC_APPROVED2_TIME
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Second-Level Approval Time
+- name: LC_APPROVED2_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Second-Level Approver ID
+- name: LC_APPROVED2_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Second-Level Approver Name
+- name: LC_APPROVED2_DESG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Second-Level Approver Designation
+- name: LC_APPROVED2_IP
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Second-Level Approver IP Address
+- name: LC_NO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Number
+- name: LC_ISSUED_DATE
+  type: DATE
+  nullable: true
+  description: Line Clearance Issued Date
+- name: LC_ISSUED_TIME
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Line Clearance Issued Time
+- name: LC_ISSUED_ID
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Issued By Employee ID
+- name: LC_ISSUED_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Line Clearance Issued By Employee Name
+- name: LC_ISSUED_DESG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Issued By Designation
+- name: LC_ISSUED_IP
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Line Clearance Issued From IP Address
+- name: LC_RETURNED_DATE
+  type: DATE
+  nullable: true
+  description: Line Clearance Returned Date
+- name: LC_RETURNED_TIME
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Line Clearance Returned Time
+- name: LC_RETURNED_ID
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Returned By Employee ID
+- name: LC_RETURNED_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Line Clearance Returned By Employee Name
+- name: LC_RETURNED_DESG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Returned By Designation
+- name: LC_RETURNED_IP
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Line Clearance Returned From IP Address
+- name: LC_CLOSED_DATE
+  type: DATE
+  nullable: true
+  description: Line Clearance Closed Date
+- name: LC_CLOSED_TIME
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Line Clearance Closed Time
+- name: LC_CLOSED_ID
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Closed By Employee ID
+- name: LC_CLOSED_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Line Clearance Closed By Employee Name
+- name: LC_CLOSED_DESG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Closed By Designation
+- name: LC_CLOSED_IP
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Closed From IP Address
+- name: FEEDER_CHARGE_TIME
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Feeder Charging Time
+- name: DIVISION_ID
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Division ID
+- name: SECTION_ID
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Section ID
+- name: REQUESTED_SEC_ID
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Requested Section ID
+- name: STATUS
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Line Clearance Request Status
+- name: FLAG1
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Processing Flag 1
+- name: FLAG2
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Processing Flag 2
+- name: FLAG3
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Processing Flag 3
+- name: APPROVED2_FLAG
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Second-Level Approval Flag
+- name: TRACKING_STATUS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Line Clearance Tracking Status
+- name: AB_SWITCH_OPENED
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: AB Switch Opened Status
+- name: EARTH_ROD_PROVIDED
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Earth Rod Provided Status
+- name: BACK_FEEDING
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Back Feeding Status
+- name: BREAKER_OPENED
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Breaker Opened Status
+- name: LINE_CLEARED
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Line Cleared Status
+- name: LM_MOBILE_NUM
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Lineman Mobile Number
+- name: SSO_MOBILE_NUM
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Substation Operator Mobile Number
+- name: SECTION_MOBILE_NUM
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Section Mobile Number
+- name: REQ_SECTION_MOBILE_NUM
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Requested Section Mobile Number
+- name: EARTH_ROD_REMOVED
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Earth Rod Removed Status
+- name: NO_BACK_FEEDING
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: No Back Feeding Confirmation Status
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Record Creation Date
+- name: EXACTWORKPLACE
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Exact Work Place
+- name: ISEARTHREADY
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Earthing Ready Status
+- name: ISALLMENMATREADY
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Men and Materials Ready Status
+- name: ISLCREASONGINFORMEDTOAE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Line Clearance Reason Informed to AE Status
+- name: REMARKS
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Remarks or Comments
+- name: ISAFTTRIPPINGVCB
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Tripping VCB Status
+- name: ISAFTOPENINGINCABSWITCH
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Opening Incoming AB Switch Status
+- name: ISAFTOPENINGOUTABSWITCH
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Opening Outgoing AB Switch Status
+- name: ISAFTCHECKCURRENTINFMETER
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Opening Current Check in Meter Status
+- name: ISAFTEARTHINGDONE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Earthing Completed Status
+- name: ISAFTLOCKABSWITCH
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Locking AB Switch Status
+- name: ISAFTPLACECAUTBORAD
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Placing Caution Board Status
+- name: ISREMOVALOFLOCALEARTHING
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Removal of Local Earthing Status
+- name: ISINFORMEDTOAEOPERCOMPLETED
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Work Completion Informed to AE Status
+- name: ISAFTREMOVCAUTBORAD
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: After Removal of Caution Board Status
+- name: ISLOCKPROVIDEDTOAB
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: AB Switch Lock Provided Status
+- name: WORKDONE
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Work Done Details
+- name: ISFEEDERCHARGE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Feeder Charging Status
+- name: FEEDERCHARGENOREM
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Feeder Charging Number or Remarks
+- name: SMS_STATUS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: SMS Notification Status

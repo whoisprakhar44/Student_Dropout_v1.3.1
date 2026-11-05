@@ -1,0 +1,139 @@
+database: aptransco_vbts
+table: sap_invoice_posting_records
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table sap_invoice_posting_records under aptransco_vbts (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.sap_invoice_posting_records (\n    id uuid,\n\
+  \    invoice_id varchar,\n    po_number varchar,\n    work_name varchar,\n    project_id\
+  \ varchar,\n    post1 varchar,\n    vendor_id varchar,\n    vendor_name varchar,\n\
+  \    invoice_doc_no varchar,\n    invoice_doc_year varchar,\n    accounting_doc_no\
+  \ varchar,\n    accounting_doc_year varchar,\n    invoice_creation_date date,\n\
+  \    gross_amount numeric,\n    it_bank_recovery numeric,\n    sgst_tds numeric,\n\
+  \    cgst_tds numeric,\n    igst_tds numeric,\n    sgst_rcm_tds numeric,\n    cgst_rcm_tds\
+  \ numeric,\n    igst_rcm_tds numeric,\n    penalty_recovery numeric,\n    retention_recovery\
+  \ numeric,\n    other_recovery numeric,\n    net_amount numeric,\n    inv_factor\
+  \ numeric,\n    payment_terms varchar,\n    raw_data jsonb,\n    created_at timestamp,\n\
+  \    updated_at timestamp\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: System-generated primary key.
+- name: invoice_id
+  type: VARCHAR
+  nullable: true
+  description: Bill this row belongs to, held as the bill number (see invoices.invoice_number).
+- name: po_number
+  type: VARCHAR
+  nullable: true
+  description: SAP purchase order number.
+- name: work_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the work the purchase order covers.
+- name: project_id
+  type: VARCHAR
+  nullable: true
+  description: Project id.
+- name: post1
+  type: VARCHAR
+  nullable: true
+  description: SAP short text for the project position.
+- name: vendor_id
+  type: VARCHAR
+  nullable: true
+  description: SAP vendor code.
+- name: vendor_name
+  type: VARCHAR
+  nullable: true
+  description: Vendor name as recorded in SAP.
+- name: invoice_doc_no
+  type: VARCHAR
+  nullable: true
+  description: SAP invoice document number.
+- name: invoice_doc_year
+  type: VARCHAR
+  nullable: true
+  description: Financial year of the SAP invoice document.
+- name: accounting_doc_no
+  type: VARCHAR
+  nullable: true
+  description: Accounting doc no.
+- name: accounting_doc_year
+  type: VARCHAR
+  nullable: true
+  description: Accounting doc year.
+- name: invoice_creation_date
+  type: DATE
+  nullable: true
+  description: Date the invoice document was created in SAP.
+- name: gross_amount
+  type: NUMERIC
+  nullable: true
+  description: Gross amount posted.
+- name: it_bank_recovery
+  type: NUMERIC
+  nullable: true
+  description: Income tax recovered at bank level.
+- name: sgst_tds
+  type: NUMERIC
+  nullable: true
+  description: SGST tax deducted at source.
+- name: cgst_tds
+  type: NUMERIC
+  nullable: true
+  description: CGST tax deducted at source.
+- name: igst_tds
+  type: NUMERIC
+  nullable: true
+  description: IGST tax deducted at source.
+- name: sgst_rcm_tds
+  type: NUMERIC
+  nullable: true
+  description: SGST deducted under reverse charge.
+- name: cgst_rcm_tds
+  type: NUMERIC
+  nullable: true
+  description: CGST deducted under reverse charge.
+- name: igst_rcm_tds
+  type: NUMERIC
+  nullable: true
+  description: IGST deducted under reverse charge.
+- name: penalty_recovery
+  type: NUMERIC
+  nullable: true
+  description: Penalty recovery.
+- name: retention_recovery
+  type: NUMERIC
+  nullable: true
+  description: Retention recovery.
+- name: other_recovery
+  type: NUMERIC
+  nullable: true
+  description: Other recovery.
+- name: net_amount
+  type: NUMERIC
+  nullable: true
+  description: Net amount payable after all deductions.
+- name: inv_factor
+  type: NUMERIC
+  nullable: true
+  description: SAP invoice factor.
+- name: payment_terms
+  type: VARCHAR
+  nullable: true
+  description: Payment terms code; LC indicates a Letter of Credit route.
+- name: raw_data
+  type: JSONB
+  nullable: true
+  description: The original SAP or inbound payload, retained unaltered for audit.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was last updated.

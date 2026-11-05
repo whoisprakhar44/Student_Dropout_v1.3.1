@@ -1,0 +1,58 @@
+database: aptransco
+table: generation_connectivity_substation_option
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_substation_option under aptransco
+  (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_substation_option (\n   \
+  \ id bigint,\n    application_id uuid,\n    option_no integer,\n    substation_name\
+  \ varchar,\n    voltage_level_kv varchar,\n    distance_bucket varchar,\n    distance_km\
+  \ numeric,\n    created_at timestamp with time zone,\n    updated_at timestamp with\
+  \ time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of GenerationConnectivitySubstationOption model (connectivity
+    app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of GenerationConnectivitySubstationOption model (connectivity
+    app)
+- name: option_no
+  type: INTEGER
+  nullable: true
+  description: option_no field of GenerationConnectivitySubstationOption model (connectivity
+    app)
+- name: substation_name
+  type: VARCHAR
+  nullable: true
+  description: substation_name field of GenerationConnectivitySubstationOption model
+    (connectivity app)
+- name: voltage_level_kv
+  type: VARCHAR
+  nullable: true
+  description: voltage_level_kv field of GenerationConnectivitySubstationOption model
+    (connectivity app)
+- name: distance_bucket
+  type: VARCHAR
+  nullable: true
+  description: distance_bucket field of GenerationConnectivitySubstationOption model
+    (connectivity app)
+- name: distance_km
+  type: NUMERIC
+  nullable: true
+  description: distance_km field of GenerationConnectivitySubstationOption model (connectivity
+    app)
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: created_at field of GenerationConnectivitySubstationOption model (connectivity
+    app)
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: updated_at field of GenerationConnectivitySubstationOption model (connectivity
+    app)

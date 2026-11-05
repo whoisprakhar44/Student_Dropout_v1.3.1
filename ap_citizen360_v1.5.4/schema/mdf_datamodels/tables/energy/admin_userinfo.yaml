@@ -1,0 +1,72 @@
+database: in22_apgencodb
+table: admin_userinfo
+department: energy
+sub_department: AP GENCO
+description: Schema layer table admin_userinfo under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.admin_userinfo (\n    id int,\n    admin_id\
+  \ varchar,\n    usertype int,\n    name varchar,\n    design varchar,\n    department\
+  \ varchar,\n    address text,\n    pincode int,\n    phone varchar,\n    mobile\
+  \ varchar,\n    email varchar,\n    photo varchar,\n    status enum,\n    created_at\
+  \ datetime,\n    updated_at timestamp\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: admin_id
+  type: VARCHAR
+  nullable: true
+  description: Admin user account ID
+- name: usertype
+  type: INT
+  nullable: true
+  description: User role type — super admin/editor/viewer
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: design
+  type: VARCHAR
+  nullable: true
+  description: Designation
+- name: department
+  type: VARCHAR
+  nullable: true
+  description: Department name
+- name: address
+  type: TEXT
+  nullable: true
+  description: Postal address
+- name: pincode
+  type: INT
+  nullable: true
+  description: PIN code
+- name: phone
+  type: VARCHAR
+  nullable: true
+  description: Phone number
+- name: mobile
+  type: VARCHAR
+  nullable: true
+  description: Mobile phone number
+- name: email
+  type: VARCHAR
+  nullable: true
+  description: Email address
+- name: photo
+  type: VARCHAR
+  nullable: true
+  description: Image file path
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp

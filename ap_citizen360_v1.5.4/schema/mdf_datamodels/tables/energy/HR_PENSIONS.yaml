@@ -1,0 +1,99 @@
+database: CPDPDB
+table: HR_PENSIONS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HR_PENSIONS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.HR_PENSIONS (\n    YEAR NUMBER,\n    MONTH_NO VARCHAR2,\n\
+  \    YEAR_MONTH VARCHAR2,\n    MONTH_NAME VARCHAR2,\n    NO_ACC_SERVICES NUMBER,\n\
+  \    NO_ENG_SERV_CIVIL_ NUMBER,\n    NO_ENG_SERV_ELECTR NUMBER,\n    NO_GENERAL_SERVICE_\
+  \ NUMBER,\n    NO_O_M_SERVICES_ NUMBER,\n    NO_OTHER_SERVICES_ NUMBER,\n    NO_P_G_SERVICES_\
+  \ NUMBER,\n    NO_GRAND_TOTAL_ NUMBER,\n    AMT_ACC_SERVICES_ NUMBER,\n    AMT_ENG_SERV_CIVIL\
+  \ NUMBER,\n    AMT_ENG_SERV_ELECTR NUMBER,\n    AMT_GENERAL_SERVICE NUMBER,\n  \
+  \  AMT_O_M_SERVICES_ NUMBER,\n    AMT_OTHER_SERVICES NUMBER,\n    AMT_P_G_SERVICES\
+  \ NUMBER,\n    AMT_GRAND_TOTAL NUMBER,\n    TRANDT DATE\n);"
+columns:
+- name: YEAR
+  type: NUMBER
+  nullable: true
+  description: Financial/calendar year of the record.
+- name: MONTH_NO
+  type: VARCHAR2
+  nullable: true
+  description: Numeric month.
+- name: YEAR_MONTH
+  type: VARCHAR2
+  nullable: true
+  description: Combined year and month.
+- name: MONTH_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Month name.
+- name: NO_ACC_SERVICES
+  type: NUMBER
+  nullable: true
+  description: Number of employees in Accounts services.
+- name: NO_ENG_SERV_CIVIL_
+  type: NUMBER
+  nullable: true
+  description: Number of pensioners associated with Engineering Civil services.
+- name: NO_ENG_SERV_ELECTR
+  type: NUMBER
+  nullable: true
+  description: Number of employees in Engineering Electrical services.
+- name: NO_GENERAL_SERVICE_
+  type: NUMBER
+  nullable: true
+  description: Number of pensioners in General Services.
+- name: NO_O_M_SERVICES_
+  type: NUMBER
+  nullable: true
+  description: Number of pensioners in O&M services.
+- name: NO_OTHER_SERVICES_
+  type: NUMBER
+  nullable: true
+  description: Number of pensioners in other services.
+- name: NO_P_G_SERVICES_
+  type: NUMBER
+  nullable: true
+  description: Number of pensioners in P&G/related services.
+- name: NO_GRAND_TOTAL_
+  type: NUMBER
+  nullable: true
+  description: Total number of pensioners.
+- name: AMT_ACC_SERVICES_
+  type: NUMBER
+  nullable: true
+  description: Pension amount for Accounts services.
+- name: AMT_ENG_SERV_CIVIL
+  type: NUMBER
+  nullable: true
+  description: Salary amount for Engineering Civil services.
+- name: AMT_ENG_SERV_ELECTR
+  type: NUMBER
+  nullable: true
+  description: Salary amount for Engineering Electrical services.
+- name: AMT_GENERAL_SERVICE
+  type: NUMBER
+  nullable: true
+  description: Salary amount for General Services.
+- name: AMT_O_M_SERVICES_
+  type: NUMBER
+  nullable: true
+  description: Pension amount for O&M services.
+- name: AMT_OTHER_SERVICES
+  type: NUMBER
+  nullable: true
+  description: Salary amount for other services.
+- name: AMT_P_G_SERVICES
+  type: NUMBER
+  nullable: true
+  description: Pension amount for P&G/related services.
+- name: AMT_GRAND_TOTAL
+  type: NUMBER
+  nullable: true
+  description: Total pension amount.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

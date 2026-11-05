@@ -1,0 +1,569 @@
+database: nredcap
+table: AppDetails
+department: energy
+sub_department: NREDCAP
+description: Schema layer table AppDetails under nredcap (NREDCAP).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE nredcap.AppDetails (\n    sno bigint,\n    Applydate datetime,\n\
+  \    OrganizationName varchar,\n    RegOffAddress nvarchar,\n    OrgType nvarchar,\n\
+  \    OtherizationName varchar,\n    OrgEmail nvarchar,\n    OrgMobile nvarchar,\n\
+  \    PresentBusiness nvarchar,\n    PANCard nvarchar,\n    GSTNumber nvarchar,\n\
+  \    TurnOver nvarchar,\n    NetProfit nvarchar,\n    NetWorth nvarchar,\n    ExperineceRE\
+  \ nvarchar,\n    ExpPumpedHydro nvarchar,\n    ExpStorage nvarchar,\n    TechCollabaration\
+  \ nvarchar,\n    DetaislJointVenture nvarchar,\n    DetailsOfRE nvarchar,\n    TypeOfProjects\
+  \ nvarchar,\n    ProjectLocation nvarchar,\n    PrjCapacity nvarchar,\n    CommissionDate\
+  \ nvarchar,\n    SaletoDISCOMS nvarchar,\n    Solar_Capacity nvarchar,\n    Solar_Village\
+  \ nvarchar,\n    Solar_Mandal varchar,\n    Solar_Dist varchar,\n    Solar_SurveyNo\
+  \ nvarchar,\n    Solar_LandExtent nvarchar,\n    Solar_IsGovt nvarchar,\n    Solar_Coordinates\
+  \ nvarchar,\n    Solar_LandAcq varchar,\n    Wind_Capacity nvarchar,\n    Wind_Village\
+  \ nvarchar,\n    Wind_Mandal nvarchar,\n    Wind_Dist varchar,\n    Wind_SurveyNo\
+  \ nvarchar,\n    Wind_LandExtent nvarchar,\n    Wind_IsGovt nvarchar,\n    Wind_Coodinates\
+  \ nvarchar,\n    Wind_LandAcq varchar,\n    WindSolar_WindPower nvarchar,\n    WindSolar_SolarPower\
+  \ nvarchar,\n    WindSolar_Village nvarchar,\n    WindSolar_Mandal nvarchar,\n \
+  \   WindSolar_Dist varchar,\n    WindSolar_SurveyNo nvarchar,\n    WindSolar_LandExtent\
+  \ nvarchar,\n    WindSolar_IsGovt nvarchar,\n    WindSolar_Coodinates nvarchar,\n\
+  \    WindSolar_LandAcq varchar,\n    Hybrid_Solar nvarchar,\n    Hybrid_Wind nvarchar,\n\
+  \    Hybrid_EnergyStorage nvarchar,\n    Hybrid_TechAdopted nvarchar,\n    Hybrid_Village\
+  \ nvarchar,\n    Hybrid_Mandal nvarchar,\n    Hybrid_Dist varchar,\n    Hybrid_SurveyNo\
+  \ nvarchar,\n    Hybrid_LandExtent nvarchar,\n    Hybrid_IsGovt nvarchar,\n    Hybrid_Coodinates\
+  \ nvarchar,\n    Hybrid_LandAcq varchar,\n    Other_CUF nvarchar,\n    Other_PumpingHrs\
+  \ nvarchar,\n    Other_GenerationHrs nvarchar,\n    Other_RTC varchar,\n    Other_VoltageRatio\
+  \ nvarchar,\n    Other_APTRANSCO nvarchar,\n    Other_PowerDetails nvarchar,\n \
+  \   Other_EstimatedProjectCost nvarchar,\n    Other_SourceOFFinance varchar,\n \
+  \   Other_DetailedProjectReport varchar,\n    Fee_Application nvarchar,\n    Fee_GST\
+  \ nvarchar,\n    Fee_Total nvarchar,\n    Fee_Date varchar,\n    Fee_Bank nvarchar,\n\
+  \    Planned_Duration nvarchar,\n    Any_OtherDetails1 nvarchar,\n    Any_OtherDetails2\
+  \ nvarchar,\n    Any_OtherDetails3 nvarchar,\n    ProjectApplicationFor varchar\n\
+  );"
+columns:
+- name: sno
+  type: BIGINT
+  nullable: true
+  description: 'Stores the system-generated identifier for the AppDetails record.
+    It provides a stable row-level reference for uniquely identifying and tracing
+    the record. The value follows the rule that unique system-generated identifier
+    for each application. Database constraint/behavior: Primary Key, Identity. Stored
+    as bigint data.'
+- name: Applydate
+  type: DATETIME
+  nullable: true
+  description: Stores application date for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    application submission date and time. Stored as datetime data.
+- name: OrganizationName
+  type: VARCHAR
+  nullable: true
+  description: Stores organization/company name (developer) for the AppDetails record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the applicant/developer organization name. Stored as varchar data.
+- name: RegOffAddress
+  type: NVARCHAR
+  nullable: true
+  description: Stores registered office address for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the registered office address of the applicant. Stored as nvarchar data.
+- name: OrgType
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores organization type (Pvt Ltd/LLP/PSU/JV) for the AppDetails record
+    and makes the value available for business processing and reporting. Business
+    rule: Identifies the applicant organization type. Stored as nvarchar data.'
+- name: OtherizationName
+  type: VARCHAR
+  nullable: true
+  description: Stores other organization name (if joint venture) for the AppDetails
+    record and makes the value available for business processing and reporting. This
+    supports the rule that the other/jv organization name, where applicable. Stored
+    as varchar data.
+- name: OrgEmail
+  type: NVARCHAR
+  nullable: true
+  description: Stores organization email for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    official email address of the applicant. Stored as nvarchar data.
+- name: OrgMobile
+  type: NVARCHAR
+  nullable: true
+  description: Stores organization phone/mobile for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the official mobile/contact number of the applicant. Stored as nvarchar data.
+- name: PresentBusiness
+  type: NVARCHAR
+  nullable: true
+  description: Stores present business activity for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the applicant's current business activity. Stored as nvarchar data.
+- name: PANCard
+  type: NVARCHAR
+  nullable: true
+  description: Stores PAN number for the AppDetails record and makes the value available
+    for business processing and reporting. This supports the rule that the applicant's
+    pan for identification and statutory purposes. Stored as nvarchar data.
+- name: GSTNumber
+  type: NVARCHAR
+  nullable: true
+  description: Stores GST registration number for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the applicant's gst registration number. Stored as nvarchar data.
+- name: TurnOver
+  type: NVARCHAR
+  nullable: true
+  description: Stores annual turnover (Rs Cr) for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that annual turnover in rs. crore. Stored as nvarchar data.
+- name: NetProfit
+  type: NVARCHAR
+  nullable: true
+  description: Stores net profit (Rs Cr) for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that annual
+    net profit in rs. crore. Stored as nvarchar data.
+- name: NetWorth
+  type: NVARCHAR
+  nullable: true
+  description: Stores net worth (Rs Cr) for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    applicant's net worth in rs. crore. Stored as nvarchar data.
+- name: ExperineceRE
+  type: NVARCHAR
+  nullable: true
+  description: Stores experience in renewable energy (years/details) for the AppDetails
+    record and makes the value available for business processing and reporting. This
+    supports the rule that the applicant's experience in the renewable energy sector.
+    Stored as nvarchar data.
+- name: ExpPumpedHydro
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores experience in pumped hydro storage for the AppDetails record
+    and makes the value available for business processing and reporting. Business
+    rule: Captures experience in pumped hydro storage projects. Stored as nvarchar
+    data.'
+- name: ExpStorage
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores experience in energy storage for the AppDetails record and
+    makes the value available for business processing and reporting. Business rule:
+    Captures experience in energy storage projects. Stored as nvarchar data.'
+- name: TechCollabaration
+  type: NVARCHAR
+  nullable: true
+  description: Stores technology collaboration details for the AppDetails record and
+    makes the value available for business processing and reporting. This supports
+    the rule that technology collaboration details with other organizations. Stored
+    as nvarchar data.
+- name: DetaislJointVenture
+  type: NVARCHAR
+  nullable: true
+  description: Stores joint venture details for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that details of joint venture arrangements. Stored as nvarchar data.
+- name: DetailsOfRE
+  type: NVARCHAR
+  nullable: true
+  description: Stores details of existing RE projects for the AppDetails record and
+    makes the value available for business processing and reporting. This supports
+    the rule that details of existing renewable energy projects. Stored as nvarchar
+    data.
+- name: TypeOfProjects
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores project type (Solar/Wind/Hybrid/Wind-Solar) for the AppDetails
+    record and makes the value available for business processing and reporting. Business
+    rule: Identifies the type of renewable energy project. Stored as nvarchar data.'
+- name: ProjectLocation
+  type: NVARCHAR
+  nullable: true
+  description: Stores project location for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    proposed project location. Stored as nvarchar data.
+- name: PrjCapacity
+  type: NVARCHAR
+  nullable: true
+  description: Stores project capacity (MW) for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the total project capacity in mw. Stored as nvarchar data.
+- name: CommissionDate
+  type: NVARCHAR
+  nullable: true
+  description: Stores commissioning date for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    date on which the project was commissioned. Stored as nvarchar data.
+- name: SaletoDISCOMS
+  type: NVARCHAR
+  nullable: true
+  description: Stores sale to DISCOMs details for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that details of power sale to discoms. Stored as nvarchar data.
+- name: Solar_Capacity
+  type: NVARCHAR
+  nullable: true
+  description: Stores total power capacity (MW) for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the total solar power capacity in mw. Stored as nvarchar data.
+- name: Solar_Village
+  type: NVARCHAR
+  nullable: true
+  description: Stores project village for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    village where the solar project is located. Stored as nvarchar data.
+- name: Solar_Mandal
+  type: VARCHAR
+  nullable: true
+  description: Stores project mandal for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    mandal where the solar project is located. Stored as varchar data.
+- name: Solar_Dist
+  type: VARCHAR
+  nullable: true
+  description: Stores project district for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    district where the solar project is located. Stored as varchar data.
+- name: Solar_SurveyNo
+  type: NVARCHAR
+  nullable: true
+  description: Stores land survey number for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    land survey number of the solar project. Stored as nvarchar data.
+- name: Solar_LandExtent
+  type: NVARCHAR
+  nullable: true
+  description: Stores land extent (acres) for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the land extent of the solar project in acres. Stored as nvarchar data.
+- name: Solar_IsGovt
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores government land flag for the AppDetails record and makes the
+    value available for business processing and reporting. Business rule: Indicates
+    whether the solar project is located on government land. Stored as nvarchar data.'
+- name: Solar_Coordinates
+  type: NVARCHAR
+  nullable: true
+  description: Stores gPS coordinates for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    gps coordinates of the solar project location. Stored as nvarchar data.
+- name: Solar_LandAcq
+  type: VARCHAR
+  nullable: true
+  description: Stores land acquisition status for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the land acquisition status of the solar project. Stored as varchar data.
+- name: Wind_Capacity
+  type: NVARCHAR
+  nullable: true
+  description: Stores total power capacity (MW) for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the total wind power capacity in mw. Stored as nvarchar data.
+- name: Wind_Village
+  type: NVARCHAR
+  nullable: true
+  description: Stores project village for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    village where the wind project is located. Stored as nvarchar data.
+- name: Wind_Mandal
+  type: NVARCHAR
+  nullable: true
+  description: Stores project mandal for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    mandal where the wind project is located. Stored as nvarchar data.
+- name: Wind_Dist
+  type: VARCHAR
+  nullable: true
+  description: Stores project district for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    district where the wind project is located. Stored as varchar data.
+- name: Wind_SurveyNo
+  type: NVARCHAR
+  nullable: true
+  description: Stores land survey number for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    land survey number of the wind project. Stored as nvarchar data.
+- name: Wind_LandExtent
+  type: NVARCHAR
+  nullable: true
+  description: Stores land extent (acres) for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the land extent of the wind project in acres. Stored as nvarchar data.
+- name: Wind_IsGovt
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores government land flag for the AppDetails record and makes the
+    value available for business processing and reporting. Business rule: Indicates
+    whether the wind project is located on government land. Stored as nvarchar data.'
+- name: Wind_Coodinates
+  type: NVARCHAR
+  nullable: true
+  description: Stores gPS coordinates for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    gps coordinates of the wind project location. Stored as nvarchar data.
+- name: Wind_LandAcq
+  type: VARCHAR
+  nullable: true
+  description: Stores land acquisition status for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the land acquisition status of the wind project. Stored as varchar data.
+- name: WindSolar_WindPower
+  type: NVARCHAR
+  nullable: true
+  description: Stores solar power component (MW) — site for the AppDetails record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the wind power component capacity of the wind-solar project in mw.
+    Stored as nvarchar data.
+- name: WindSolar_SolarPower
+  type: NVARCHAR
+  nullable: true
+  description: Stores solar power component (MW) — site for the AppDetails record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the solar power component capacity of the wind-solar project in
+    mw. Stored as nvarchar data.
+- name: WindSolar_Village
+  type: NVARCHAR
+  nullable: true
+  description: Stores project village for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    village where the wind-solar project is located. Stored as nvarchar data.
+- name: WindSolar_Mandal
+  type: NVARCHAR
+  nullable: true
+  description: Stores project mandal for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    mandal where the wind-solar project is located. Stored as nvarchar data.
+- name: WindSolar_Dist
+  type: VARCHAR
+  nullable: true
+  description: Stores project district for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    district where the wind-solar project is located. Stored as varchar data.
+- name: WindSolar_SurveyNo
+  type: NVARCHAR
+  nullable: true
+  description: Stores land survey number for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    land survey number of the wind-solar project. Stored as nvarchar data.
+- name: WindSolar_LandExtent
+  type: NVARCHAR
+  nullable: true
+  description: Stores land extent (acres) for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the land extent of the wind-solar project in acres. Stored as nvarchar data.
+- name: WindSolar_IsGovt
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores government land flag for the AppDetails record and makes the
+    value available for business processing and reporting. Business rule: Indicates
+    whether the Wind-Solar project is located on government land. Stored as nvarchar
+    data.'
+- name: WindSolar_Coodinates
+  type: NVARCHAR
+  nullable: true
+  description: Stores gPS coordinates for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    gps coordinates of the wind-solar project location. Stored as nvarchar data.
+- name: WindSolar_LandAcq
+  type: VARCHAR
+  nullable: true
+  description: Stores land acquisition status for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the land acquisition status of the wind-solar project. Stored as varchar
+    data.
+- name: Hybrid_Solar
+  type: NVARCHAR
+  nullable: true
+  description: Stores nREDCAP field — hybrid_solar for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the solar component details of the hybrid project. Stored as nvarchar data.
+- name: Hybrid_Wind
+  type: NVARCHAR
+  nullable: true
+  description: Stores nREDCAP field — hybrid_wind for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the wind component details of the hybrid project. Stored as nvarchar data.
+- name: Hybrid_EnergyStorage
+  type: NVARCHAR
+  nullable: true
+  description: Stores energy storage capacity (MWh) for the AppDetails record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the energy storage capacity of the hybrid project in mwh. Stored
+    as nvarchar data.
+- name: Hybrid_TechAdopted
+  type: NVARCHAR
+  nullable: true
+  description: Stores technology adopted (storage type) for the AppDetails record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the technology or storage type adopted for the hybrid project. Stored
+    as nvarchar data.
+- name: Hybrid_Village
+  type: NVARCHAR
+  nullable: true
+  description: Stores project village for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    village where the hybrid project is located. Stored as nvarchar data.
+- name: Hybrid_Mandal
+  type: NVARCHAR
+  nullable: true
+  description: Stores project mandal for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    mandal where the hybrid project is located. Stored as nvarchar data.
+- name: Hybrid_Dist
+  type: VARCHAR
+  nullable: true
+  description: Stores project district for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    district where the hybrid project is located. Stored as varchar data.
+- name: Hybrid_SurveyNo
+  type: NVARCHAR
+  nullable: true
+  description: Stores land survey number for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    land survey number of the hybrid project. Stored as nvarchar data.
+- name: Hybrid_LandExtent
+  type: NVARCHAR
+  nullable: true
+  description: Stores land extent (acres) for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the land extent of the hybrid project in acres. Stored as nvarchar data.
+- name: Hybrid_IsGovt
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores government land flag for the AppDetails record and makes the
+    value available for business processing and reporting. Business rule: Indicates
+    whether the hybrid project is located on government land. Stored as nvarchar data.'
+- name: Hybrid_Coodinates
+  type: NVARCHAR
+  nullable: true
+  description: Stores GPS coordinates for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    gps coordinates of the hybrid project location. Stored as nvarchar data.
+- name: Hybrid_LandAcq
+  type: VARCHAR
+  nullable: true
+  description: Stores land acquisition status for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the land acquisition status of the hybrid project. Stored as varchar data.
+- name: Other_CUF
+  type: NVARCHAR
+  nullable: true
+  description: Stores capacity Utilization Factor (%) for the AppDetails record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the capacity utilization factor of the project in percentage. Stored
+    as nvarchar data.
+- name: Other_PumpingHrs
+  type: NVARCHAR
+  nullable: true
+  description: Stores pumping hours (pumped hydro) for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the pumping hours for the pumped hydro project. Stored as nvarchar data.
+- name: Other_GenerationHrs
+  type: NVARCHAR
+  nullable: true
+  description: Stores generation hours for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    generation hours of the project. Stored as nvarchar data.
+- name: Other_RTC
+  type: VARCHAR
+  nullable: true
+  description: 'Stores round-the-clock (RTC) supply flag for the AppDetails record
+    and makes the value available for business processing and reporting. Business
+    rule: Indicates whether round-the-clock power supply is proposed. Stored as varchar
+    data.'
+- name: Other_VoltageRatio
+  type: NVARCHAR
+  nullable: true
+  description: Stores voltage ratio (kV) for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    voltage ratio applicable to the project in kv. Stored as nvarchar data.
+- name: Other_APTRANSCO
+  type: NVARCHAR
+  nullable: true
+  description: Stores APTRANSCO substation for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the aptransco substation associated with the project. Stored as nvarchar
+    data.
+- name: Other_PowerDetails
+  type: NVARCHAR
+  nullable: true
+  description: Stores power evacuation details for the AppDetails record and makes
+    the value available for business processing and reporting. This supports the rule
+    that power evacuation and related power infrastructure details. Stored as nvarchar
+    data.
+- name: Other_EstimatedProjectCost
+  type: NVARCHAR
+  nullable: true
+  description: Stores estimated project cost (Rs Cr) for the AppDetails record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the estimated project cost in rs. crore. Stored as nvarchar data.
+- name: Other_SourceOFFinance
+  type: VARCHAR
+  nullable: true
+  description: Stores source of finance for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    proposed source of project finance. Stored as varchar data.
+- name: Other_DetailedProjectReport
+  type: VARCHAR
+  nullable: true
+  description: 'Stores detailed Project Report (DPR) flag for the AppDetails record
+    and makes the value available for business processing and reporting. Business
+    rule: Indicates whether the Detailed Project Report (DPR) has been provided. Stored
+    as varchar data.'
+- name: Fee_Application
+  type: NVARCHAR
+  nullable: true
+  description: Stores application fee (Rs) for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the application fee amount in rs. Stored as nvarchar data.
+- name: Fee_GST
+  type: NVARCHAR
+  nullable: true
+  description: Stores gST on fee for the AppDetails record and makes the value available
+    for business processing and reporting. This supports the rule that gst charged
+    on the application fee. Stored as nvarchar data.
+- name: Fee_Total
+  type: NVARCHAR
+  nullable: true
+  description: Stores total fee paid for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    total fee paid by the applicant. Stored as nvarchar data.
+- name: Fee_Date
+  type: VARCHAR
+  nullable: true
+  description: Stores fee payment date for the AppDetails record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    date of fee payment. Stored as varchar data.
+- name: Fee_Bank
+  type: NVARCHAR
+  nullable: true
+  description: Stores fee bank/DD details for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that bank/dd details associated with the fee payment. Stored as nvarchar data.
+- name: Planned_Duration
+  type: NVARCHAR
+  nullable: true
+  description: Stores planned project duration (months) for the AppDetails record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the planned project duration in months. Stored as nvarchar data.
+- name: Any_OtherDetails1
+  type: NVARCHAR
+  nullable: true
+  description: Stores additional details 1 for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that additional project/application details provided by the applicant. Stored
+    as nvarchar data.
+- name: Any_OtherDetails2
+  type: NVARCHAR
+  nullable: true
+  description: Stores additional details 2 for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that additional project/application details provided by the applicant. Stored
+    as nvarchar data.
+- name: Any_OtherDetails3
+  type: NVARCHAR
+  nullable: true
+  description: Stores additional details 3 for the AppDetails record and makes the
+    value available for business processing and reporting. This supports the rule
+    that additional project/application details provided by the applicant. Stored
+    as nvarchar data.
+- name: ProjectApplicationFor
+  type: VARCHAR
+  nullable: true
+  description: 'Stores project application type for the AppDetails record and makes
+    the value available for business processing and reporting. Business rule: Identifies
+    the type/purpose of project application. Stored as varchar data.'

@@ -1,0 +1,489 @@
+database: aptransco
+table: applications
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table applications under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.applications (\n    id uuid,\n    application_number\
+  \ varchar(30),\n    applicant_user_id uuid,\n    applicant_name varchar(250),\n\
+  \    applicant_type applicant_type,\n    address text,\n    mobile_number varchar(15),\n\
+  \    registered_address text,\n    registered_district varchar(150),\n    registered_state\
+  \ varchar(150),\n    registered_pincode varchar(10),\n    communication_same_as_registered\
+  \ boolean,\n    communication_address text,\n    communication_district varchar(150),\n\
+  \    communication_state varchar(150),\n    communication_pincode varchar(10),\n\
+  \    contact_person_name varchar(200),\n    contact_person_designation varchar(200),\n\
+  \    contact_person_mobile varchar(15),\n    contact_person_email varchar(254),\n\
+  \    alternate_contact_person_name varchar(200),\n    alternate_contact_person_designation\
+  \ varchar(200),\n    alternate_contact_person_mobile varchar(15),\n    alternate_contact_person_email\
+  \ varchar(254),\n    pan varchar(10),\n    gstin varchar(15),\n    gst_customer_classification\
+  \ varchar(50),\n    cin_no varchar(21),\n    account_holder_name varchar(200),\n\
+  \    account_number varchar(30),\n    branch_name varchar(200),\n    branch_address\
+  \ text,\n    entry_discom_id uuid,\n    exit_discom_id uuid,\n    generator_id uuid,\n\
+  \    access_type access_type,\n    open_access_contracted_capacity_mw numeric(12,2),\n\
+  \    status application_status,\n    current_stage workflow_stage,\n    pending_with_role\
+  \ user_role_type,\n    pending_with_user_id uuid,\n    fee_amount numeric(14,2),\n\
+  \    payment_status payment_status,\n    feasibility_status feasibility_status,\n\
+  \    abt_validated boolean,\n    scada_check boolean,\n    dsm_check boolean,\n\
+  \    has_dues boolean,\n    dues_amount numeric(14,2),\n    submitted_at timestamptz,\n\
+  \    approved_at timestamptz,\n    rejected_at timestamptz,\n    declaration_accepted\
+  \ boolean,\n    created_at timestamptz,\n    updated_at timestamptz,\n    created_by\
+  \ uuid,\n    updated_by uuid,\n    is_deleted boolean,\n    version int,\n    stoa_approval_no\
+  \ varchar(100),\n    stoa_open_access_details text,\n    returned_at timestamptz,\n\
+  \    returned_by_user_id uuid,\n    returned_from_stage varchar(50),\n    return_count\
+  \ int,\n    stoa_date_of_approval date,\n    stoa_entries jsonb,\n    signature_name\
+  \ varchar(255),\n    signature_role varchar(100),\n    signature_timestamp timestamptz,\n\
+  \    signature_consent_text text,\n    contact_person_same_as_signatory boolean,\n\
+  \    application_category varchar(50),\n    parent_application_id uuid,\n    amendment_type\
+  \ varchar(400),\n    amendment_parallel_config varchar(200),\n    gna_status_of_entity\
+  \ varchar(50),\n    gna_type_of_generation varchar(100),\n    gna_type_of_fuel varchar(100),\n\
+  \    gna_date_of_synchronization date,\n    gna_nredcap_capacity varchar(20),\n\
+  \    gna_max_mw varchar(20),\n    gna_mw_type varchar(20),\n    gna_validity_from\
+  \ date,\n    gna_validity_to date,\n    gna_gst_no varchar(50),\n    gna_counterparty_name\
+  \ varchar(200),\n    gna_counterparty_address text,\n    gna_counterparty_region\
+  \ varchar(20),\n    gna_counterparty_capacity_mw varchar(20),\n    gna_counterparty_generation_type\
+  \ varchar(100),\n    gna_counterparties text,\n    gna_standby_meter_location varchar(50),\n\
+  \    pending_officer_level int,\n    intra_wing_active boolean,\n    ce_zone_code\
+  \ varchar(10),\n    ce_zone_ee_user_id uuid,\n    ce_zone_se_user_id uuid,\n   \
+  \ ce_zone_officers_assigned_at timestamptz,\n    ce_zone_officers_assigned_by uuid,\n\
+  \    ifsc_code varchar(11),\n    sldc_uses_hierarchy boolean,\n    ce_zone_dee_user_id\
+  \ uuid,\n    is_legacy_parent boolean,\n    legacy_history_id int\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_number
+  type: VARCHAR(30)
+  nullable: true
+  description: System-generated unique application reference number quoted in all
+    correspondence.
+- name: applicant_user_id
+  type: UUID
+  nullable: true
+  description: Portal user account that filed the application.
+- name: applicant_name
+  type: VARCHAR(250)
+  nullable: true
+  description: Legal name of the applicant entity.
+- name: applicant_type
+  type: APPLICANT_TYPE
+  nullable: true
+  description: Whether the applicant is a Generator, Seller or Trader.
+- name: address
+  type: TEXT
+  nullable: true
+  description: Address of the applicant as entered on the application.
+- name: mobile_number
+  type: VARCHAR(15)
+  nullable: true
+  description: Mobile number of the applicant.
+- name: registered_address
+  type: TEXT
+  nullable: true
+  description: Registered office address of the applicant entity.
+- name: registered_district
+  type: VARCHAR(150)
+  nullable: true
+  description: District of the registered office.
+- name: registered_state
+  type: VARCHAR(150)
+  nullable: true
+  description: State of the registered office.
+- name: registered_pincode
+  type: VARCHAR(10)
+  nullable: true
+  description: PIN code of the registered office.
+- name: communication_same_as_registered
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the communication address is identical to the registered
+    address.
+- name: communication_address
+  type: TEXT
+  nullable: true
+  description: Address for correspondence, when different from the registered address.
+- name: communication_district
+  type: VARCHAR(150)
+  nullable: true
+  description: District of the communication address.
+- name: communication_state
+  type: VARCHAR(150)
+  nullable: true
+  description: State of the communication address.
+- name: communication_pincode
+  type: VARCHAR(10)
+  nullable: true
+  description: PIN code of the communication address.
+- name: contact_person_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of the primary contact person for the application.
+- name: contact_person_designation
+  type: VARCHAR(200)
+  nullable: true
+  description: Designation of the primary contact person.
+- name: contact_person_mobile
+  type: VARCHAR(15)
+  nullable: true
+  description: Mobile number of the primary contact person.
+- name: contact_person_email
+  type: VARCHAR(254)
+  nullable: true
+  description: Email address of the primary contact person.
+- name: alternate_contact_person_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of the alternate contact person.
+- name: alternate_contact_person_designation
+  type: VARCHAR(200)
+  nullable: true
+  description: Designation of the alternate contact person.
+- name: alternate_contact_person_mobile
+  type: VARCHAR(15)
+  nullable: true
+  description: Mobile number of the alternate contact person.
+- name: alternate_contact_person_email
+  type: VARCHAR(254)
+  nullable: true
+  description: Email address of the alternate contact person.
+- name: pan
+  type: VARCHAR(10)
+  nullable: true
+  description: Permanent Account Number (PAN) of the applicant entity.
+- name: gstin
+  type: VARCHAR(15)
+  nullable: true
+  description: Goods and Services Tax Identification Number of the applicant.
+- name: gst_customer_classification
+  type: VARCHAR(50)
+  nullable: true
+  description: GST customer classification of the applicant, used for tax treatment
+    on invoices.
+- name: cin_no
+  type: VARCHAR(21)
+  nullable: true
+  description: Corporate Identity Number of the applicant company as issued by the
+    MCA.
+- name: account_holder_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of the bank account holder for refunds and payment correspondence.
+- name: account_number
+  type: VARCHAR(30)
+  nullable: true
+  description: Bank account number of the applicant.
+- name: branch_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Bank branch name of the applicant account.
+- name: branch_address
+  type: TEXT
+  nullable: true
+  description: Bank branch address of the applicant account.
+- name: entry_discom_id
+  type: UUID
+  nullable: true
+  description: DISCOM in whose area the entry point (generator) is located.
+- name: exit_discom_id
+  type: UUID
+  nullable: true
+  description: DISCOM in whose area the exit point (consumer) is located.
+- name: generator_id
+  type: UUID
+  nullable: true
+  description: Generating station recorded as the entry point of this application.
+- name: access_type
+  type: ACCESS_TYPE
+  nullable: true
+  description: Whether open access is sought on a Captive or Third Party basis.
+- name: open_access_contracted_capacity_mw
+  type: NUMERIC(12,2)
+  nullable: true
+  description: Capacity in MW for which long-term open access is applied.
+- name: status
+  type: APPLICATION_STATUS
+  nullable: true
+  description: Current lifecycle status of the application.
+- name: current_stage
+  type: WORKFLOW_STAGE
+  nullable: true
+  description: Workflow stage the application is presently in.
+- name: pending_with_role
+  type: USER_ROLE_TYPE
+  nullable: true
+  description: Role currently responsible for acting on the application.
+- name: pending_with_user_id
+  type: UUID
+  nullable: true
+  description: Specific officer the application is currently pending with.
+- name: fee_amount
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Application processing fee payable, in Indian Rupees.
+- name: payment_status
+  type: PAYMENT_STATUS
+  nullable: true
+  description: Verification status of the application processing fee.
+- name: feasibility_status
+  type: FEASIBILITY_STATUS
+  nullable: true
+  description: Technical feasibility outcome recorded by the reviewing wing.
+- name: abt_validated
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the ABT (Availability Based Tariff) compatibility check has
+    been cleared.
+- name: scada_check
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the SCADA connectivity and data-reporting check has been
+    cleared.
+- name: dsm_check
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the Deviation Settlement Mechanism (DSM) check has been cleared.
+- name: has_dues
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the Finance wing found outstanding dues against the applicant.
+- name: dues_amount
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Total outstanding dues against the applicant, in Indian Rupees.
+- name: submitted_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the applicant submitted the application for scrutiny.
+- name: approved_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the application received final approval.
+- name: rejected_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the application was rejected.
+- name: declaration_accepted
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the applicant accepted the statutory declaration and undertaking.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: stoa_approval_no
+  type: VARCHAR(100)
+  nullable: true
+  description: Reference number of the existing Short-Term Open Access (STOA) approval,
+    where applicable.
+- name: stoa_open_access_details
+  type: TEXT
+  nullable: true
+  description: Narrative details of the existing short-term open access arrangement.
+- name: returned_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the application was last returned to the applicant for
+    clarification.
+- name: returned_by_user_id
+  type: UUID
+  nullable: true
+  description: Officer who returned the application to the applicant.
+- name: returned_from_stage
+  type: VARCHAR(50)
+  nullable: true
+  description: Workflow stage from which the application was returned.
+- name: return_count
+  type: INT
+  nullable: true
+  description: Number of times the application has been returned to the applicant.
+- name: stoa_date_of_approval
+  type: DATE
+  nullable: true
+  description: Date on which the referenced STOA approval was granted.
+- name: stoa_entries
+  type: JSONB
+  nullable: true
+  description: JSON array of multiple STOA approval entries attached to the application.
+- name: signature_name
+  type: VARCHAR(255)
+  nullable: true
+  description: Name of the authorised signatory who e-signed the application.
+- name: signature_role
+  type: VARCHAR(100)
+  nullable: true
+  description: Designation or capacity in which the signatory signed.
+- name: signature_timestamp
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp at which the application was e-signed.
+- name: signature_consent_text
+  type: TEXT
+  nullable: true
+  description: Exact consent text the signatory agreed to at the time of e-signing.
+- name: contact_person_same_as_signatory
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the contact person is the same as the authorised signatory.
+- name: application_category
+  type: VARCHAR(50)
+  nullable: true
+  description: Category of the application - LTOA, GNA or Amendment.
+- name: parent_application_id
+  type: UUID
+  nullable: true
+  description: For an amendment, the original application being amended.
+- name: amendment_type
+  type: VARCHAR(400)
+  nullable: true
+  description: Nature of the amendment sought (for example change of name, capacity
+    or exit point).
+- name: amendment_parallel_config
+  type: VARCHAR(200)
+  nullable: true
+  description: Configuration string controlling which wings review this amendment
+    in parallel.
+- name: gna_status_of_entity
+  type: VARCHAR(50)
+  nullable: true
+  description: GNA - status of the applicant entity as declared in the GNA application.
+- name: gna_type_of_generation
+  type: VARCHAR(100)
+  nullable: true
+  description: GNA - type of generation of the applicant entity.
+- name: gna_type_of_fuel
+  type: VARCHAR(100)
+  nullable: true
+  description: GNA - type of fuel used by the generating station.
+- name: gna_date_of_synchronization
+  type: DATE
+  nullable: true
+  description: GNA - date of synchronisation of the generating unit with the grid.
+- name: gna_nredcap_capacity
+  type: VARCHAR(20)
+  nullable: true
+  description: GNA - capacity approved by NREDCAP for the renewable project.
+- name: gna_max_mw
+  type: VARCHAR(20)
+  nullable: true
+  description: GNA - maximum MW sought under General Network Access.
+- name: gna_mw_type
+  type: VARCHAR(20)
+  nullable: true
+  description: GNA - basis on which the MW quantum is expressed (for example AC or
+    DC).
+- name: gna_validity_from
+  type: DATE
+  nullable: true
+  description: GNA - start date of the requested General Network Access validity period.
+- name: gna_validity_to
+  type: DATE
+  nullable: true
+  description: GNA - end date of the requested General Network Access validity period.
+- name: gna_gst_no
+  type: VARCHAR(50)
+  nullable: true
+  description: GNA - GST registration number declared in the GNA application.
+- name: gna_counterparty_name
+  type: VARCHAR(200)
+  nullable: true
+  description: GNA - name of the counterparty to the power transaction.
+- name: gna_counterparty_address
+  type: TEXT
+  nullable: true
+  description: GNA - address of the counterparty.
+- name: gna_counterparty_region
+  type: VARCHAR(20)
+  nullable: true
+  description: GNA - region or state of the counterparty.
+- name: gna_counterparty_capacity_mw
+  type: VARCHAR(20)
+  nullable: true
+  description: GNA - capacity in MW contracted with the counterparty.
+- name: gna_counterparty_generation_type
+  type: VARCHAR(100)
+  nullable: true
+  description: GNA - generation type of the counterparty.
+- name: gna_counterparties
+  type: TEXT
+  nullable: true
+  description: GNA - serialised list of all counterparties where more than one is
+    involved.
+- name: gna_standby_meter_location
+  type: VARCHAR(50)
+  nullable: true
+  description: GNA - location of the standby energy meter.
+- name: pending_officer_level
+  type: INT
+  nullable: true
+  description: Hierarchy level (AEE, DEE, EE, SE, CE) of the officer currently holding
+    the file.
+- name: intra_wing_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates an intra-wing hierarchical approval chain is currently in
+    progress.
+- name: ce_zone_code
+  type: VARCHAR(10)
+  nullable: true
+  description: Code of the CE Zone responsible for field scrutiny of this application.
+- name: ce_zone_ee_user_id
+  type: UUID
+  nullable: true
+  description: Executive Engineer of the CE Zone assigned to this application.
+- name: ce_zone_se_user_id
+  type: UUID
+  nullable: true
+  description: Superintending Engineer of the CE Zone assigned to this application.
+- name: ce_zone_officers_assigned_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when CE Zone officers were assigned to the application.
+- name: ce_zone_officers_assigned_by
+  type: UUID
+  nullable: true
+  description: Officer who assigned the CE Zone officers.
+- name: ifsc_code
+  type: VARCHAR(11)
+  nullable: true
+  description: IFSC code of the applicant bank branch.
+- name: sldc_uses_hierarchy
+  type: BOOLEAN
+  nullable: true
+  description: Indicates SLDC scrutiny follows the per-point officer hierarchy rather
+    than a single reviewer.
+- name: ce_zone_dee_user_id
+  type: UUID
+  nullable: true
+  description: Deputy Executive Engineer of the CE Zone assigned to this application.
+- name: is_legacy_parent
+  type: BOOLEAN
+  nullable: true
+  description: Indicates the record represents a legacy approval migrated from the
+    pre-portal register.
+- name: legacy_history_id
+  type: INT
+  nullable: true
+  description: Reference to the migrated legacy LTOA approval record.

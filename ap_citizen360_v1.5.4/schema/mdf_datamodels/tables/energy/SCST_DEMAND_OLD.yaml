@@ -1,0 +1,117 @@
+database: LTBILL
+table: SCST_DEMAND_OLD
+department: energy
+sub_department: APSPDCL
+description: Schema layer table SCST_DEMAND_OLD under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.SCST_DEMAND_OLD (\n    ARREARS NUMBER(15,2),\n    ASSSEMBLY\
+  \ VARCHAR2(20 BYTE),\n    BLAMT NUMBER(15,2),\n    BLGRP VARCHAR2(2 BYTE),\n   \
+  \ CLSTATUS VARCHAR2(2 BYTE),\n    CNAME VARCHAR2(100 BYTE),\n    CNCAT VARCHAR2(6\
+  \ BYTE),\n    COLONY_NAME VARCHAR2(20 BYTE),\n    DISTNAME VARCHAR2(40 BYTE),\n\
+  \    DIVNAME VARCHAR2(30 BYTE),\n    ERONAME VARCHAR2(30 BYTE),\n    LEDMON DATE,\n\
+  \    MANDALCD NUMBER(5,0),\n    MANDALNAME VARCHAR2(30 BYTE),\n    NOMB NUMBER(3,0),\n\
+  \    PTBLAMT NUMBER(10,2),\n    RDGDT DATE,\n    REMARKS VARCHAR2(100 BYTE),\n \
+  \   SCSTACCT_ID VARCHAR2(12 BYTE),\n    SECCD NUMBER(5,0),\n    SECNAME VARCHAR2(30\
+  \ BYTE),\n    SOCIALCAT VARCHAR2(10 BYTE),\n    TRANDT DATE,\n    UNITS NUMBER(10,3),\n\
+  \    USCNO VARCHAR2(15 BYTE)\n);"
+columns:
+- name: ARREARS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Arrear amount
+- name: ASSSEMBLY
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Assembly name
+- name: BLAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Bill amount — total billed amount (₹)
+- name: BLGRP
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Bill group
+- name: CLSTATUS
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Closing status (meter status at reading)
+- name: CNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: consumer name
+- name: CNCAT
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: category
+- name: COLONY_NAME
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: colony name
+- name: DISTNAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: distribution name
+- name: DIVNAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: division name
+- name: ERONAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: ero name
+- name: LEDMON
+  type: DATE
+  nullable: true
+  description: ledger month
+- name: MANDALCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: mandal code
+- name: MANDALNAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: mandal name
+- name: NOMB
+  type: NUMBER(3,0)
+  nullable: true
+  description: Number of months billed
+- name: PTBLAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: collected amount
+- name: RDGDT
+  type: DATE
+  nullable: true
+  description: bill date
+- name: REMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: remarks if any
+- name: SCSTACCT_ID
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Account ID — internal billing account reference
+- name: SECCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: section code
+- name: SECNAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: section name
+- name: SOCIALCAT
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: social category
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: transaction date
+- name: UNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed Units (kWh consumed this cycle)
+- name: USCNO
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Consumer unique number

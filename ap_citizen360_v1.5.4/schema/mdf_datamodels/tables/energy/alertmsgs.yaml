@@ -1,0 +1,26 @@
+database: lineclear
+table: alertmsgs
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table alertmsgs under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.alertmsgs (\n    msgid bigserial,\n    msgtype varchar,\n\
+  \    message text,\n    delind varchar\n);"
+columns:
+- name: msgid
+  type: BIGSERIAL
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: msgtype
+  type: VARCHAR
+  nullable: true
+  description: Type/category of the alert message.
+- name: message
+  type: TEXT
+  nullable: true
+  description: Text content of the alert message.
+- name: delind
+  type: VARCHAR
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.

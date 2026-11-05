@@ -1,0 +1,21 @@
+database: isgs
+table: userroles
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table userroles under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.userroles (\n    username varchar,\n    urole varchar,\n\
+  \    status varchar\n);"
+columns:
+- name: username
+  type: VARCHAR
+  nullable: true
+  description: Unique login name for the user.
+- name: urole
+  type: VARCHAR
+  nullable: true
+  description: Role assigned to the user.
+- name: status
+  type: VARCHAR
+  nullable: true
+  description: Current status of this record.

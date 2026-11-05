@@ -1,0 +1,444 @@
+database: DTRAPP
+table: cm_complaint
+department: energy
+sub_department: APSPDCL
+description: Schema layer table cm_complaint under DTRAPP (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE DTRAPP.cm_complaint (\n    COMPLAINT_ID varchar(20),\n    CREATED_BY\
+  \ varchar(30),\n    CLOSED_BY varchar(30),\n    COMPLAINT_STATUS varchar(20),\n\
+  \    SCNO varchar(25),\n    COMPLAINT_TYPE varchar(20),\n    COMPLAINT_SUB_TYPE\
+  \ varchar(20),\n    DISCOM_AUTHORITY varchar(30),\n    DISCOM_COMP_NO varchar(20),\n\
+  \    PHONE varchar(20),\n    COMPLAINT_DETAILS text,\n    REMARKS text,\n    FEEDBACK\
+  \ text,\n    REMAINDER_SMS_DT datetime,\n    CREATED_DT datetime,\n    CLOSED_DT\
+  \ datetime,\n    COMPLAINT_REG_DT date,\n    DISPATCH_DT date,\n    DISPATCHED_BY\
+  \ varchar(30),\n    COMPLETED_BY varchar(30),\n    COMPLETED_DT datetime,\n    ETR\
+  \ varchar(20),\n    CALLER_NAME varchar(254),\n    DISCOM_ETR varchar(20),\n   \
+  \ SUB_SOURCE varchar(20),\n    DISCOM_AUTHORITY_AF varchar(30),\n    REMARKS_AF\
+  \ varchar(512),\n    REASON text,\n    DISPATCHED_FLAG varchar(3),\n    NOT_DISPATCHED_FLAG\
+  \ varchar(3),\n    LIFTED_FLAG varchar(3),\n    NOT_LIFTED_FLAG varchar(3),\n  \
+  \  CLEARED_FLAG varchar(3),\n    NOT_CLEARED_FLAG varchar(3),\n    CATEGORY varchar(10),\n\
+  \    COMPLAINT_DAY_ID varchar(30),\n    POLE_NUM varchar(30),\n    EMP_REF_NUM1\
+  \ varchar(30),\n    EMP_DESG1 varchar(50),\n    EMP_REF_NUM2 varchar(30),\n    EMP_DESG2\
+  \ varchar(50),\n    NOT_DISPATCHED_CNT smallint,\n    NOT_CLEARED_CNT smallint,\n\
+  \    DISP_PHONE_NUM1 varchar(20),\n    DISP_CALL_TIME1 date,\n    DISP_REMARKS1\
+  \ varchar(250),\n    DISP_PHONE_NUM2 varchar(20),\n    DISP_CALL_TIME2 date,\n \
+  \   DISP_REMARKS2 varchar(250),\n    DISP_PHONE_NUM3 varchar(20),\n    DISP_CALL_TIME3\
+  \ date,\n    DISP_REMARKS3 varchar(250),\n    PEN_PHONE_NUM1 varchar(20),\n    PEN_CALL_TIME1\
+  \ date,\n    PEN_REMARKS1 varchar(250),\n    PEN_PHONE_NUM2 varchar(20),\n    PEN_CALL_TIME2\
+  \ date,\n    PEN_REMARKS2 varchar(250),\n    PEN_PHONE_NUM3 varchar(20),\n    PEN_CALL_TIME3\
+  \ date,\n    PEN_REMARKS3 varchar(250),\n    SUB_CATEGORY varchar(10),\n    PREV_COMPLAINT_TYPE\
+  \ varchar(20),\n    PREV_COMPLAINT_SUB_TYPE varchar(20),\n    PREV_COMPLAINT_DETAILS\
+  \ varchar(512),\n    DTR_FAIL_DT_TIME date,\n    DTR_MAKE varchar(30),\n    DTR_SERIAL_NO\
+  \ varchar(30),\n    DTR_CAPACITY varchar(30),\n    DTR_LOCATION varchar(30),\n \
+  \   SEC_NAME varchar(255),\n    AREA_CLASSIFICATION varchar(20),\n    REC_TIME int,\n\
+  \    LANDMARK varchar(100),\n    POLE_NUM_TEMP varchar(30),\n    STRUCTURE_CODE\
+  \ varchar(80),\n    DTR_DATE date,\n    MAKE varchar(100),\n    RECTIFIED_ON date,\n\
+  \    CAPACITY varchar(200),\n    COMPLAINANT_NAME varchar(200),\n    ACTUAL_COMPLETED_DT\
+  \ datetime,\n    TRANS_VEHICLE varchar(30),\n    CUST_SAT varchar(30),\n    DTR_REPLACED\
+  \ varchar(5),\n    CALL_TO_CUST varchar(25),\n    COMPLAINTBY varchar(30),\n   \
+  \ STATUS varchar(30),\n    ID int,\n    SECCD varchar(5),\n    RESOLUTION varchar(3),\n\
+  \    timetaken time,\n    lastrun datetime,\n    MANUAL_FB varchar(25),\n    TO_BE_RECTIFIED_TIME\
+  \ datetime,\n    BRT_SMS_SENT_ON datetime,\n    REG_SMS_SENT_ON datetime,\n    CONTACT_TYPE\
+  \ varchar(5),\n    FEEDBACK_STATUS varchar(45),\n    FEEDBACK_CLOSED_TIME datetime\n\
+  );"
+columns:
+- name: COMPLAINT_ID
+  type: VARCHAR(20)
+  nullable: true
+  description: Unique identifier for the complaint record
+- name: CREATED_BY
+  type: VARCHAR(30)
+  nullable: true
+  description: User/operator who created/registered the complaint
+- name: CLOSED_BY
+  type: VARCHAR(30)
+  nullable: true
+  description: User/operator who closed the complaint
+- name: COMPLAINT_STATUS
+  type: VARCHAR(20)
+  nullable: true
+  description: Current status of the complaint
+- name: SCNO
+  type: VARCHAR(25)
+  nullable: true
+  description: Service Connection Number of the customer like 5522101136942
+- name: COMPLAINT_TYPE
+  type: VARCHAR(20)
+  nullable: true
+  description: Main category of complaint from cm_complaint_type table
+- name: COMPLAINT_SUB_TYPE
+  type: VARCHAR(20)
+  nullable: true
+  description: Sub-category or detailed type of complaint cm_complaint_type table
+- name: DISCOM_AUTHORITY
+  type: VARCHAR(30)
+  nullable: true
+  description: Name of the Distribution Company authority handling complaint
+- name: DISCOM_COMP_NO
+  type: VARCHAR(20)
+  nullable: true
+  description: Distribution Company complaint reference number
+- name: PHONE
+  type: VARCHAR(20)
+  nullable: true
+  description: Contact phone number of the complainant
+- name: COMPLAINT_DETAILS
+  type: TEXT
+  nullable: true
+  description: Detailed description of the complaint
+- name: REMARKS
+  type: TEXT
+  nullable: true
+  description: Internal remarks/notes about the complaint resolution
+- name: FEEDBACK
+  type: TEXT
+  nullable: true
+  description: Customer feedback on complaint resolution
+- name: REMAINDER_SMS_DT
+  type: DATETIME
+  nullable: true
+  description: Date and time when reminder SMS was sent
+- name: CREATED_DT
+  type: DATETIME
+  nullable: true
+  description: Date and time when complaint was created
+- name: CLOSED_DT
+  type: DATETIME
+  nullable: true
+  description: Date and time when complaint was closed
+- name: COMPLAINT_REG_DT
+  type: DATE
+  nullable: true
+  description: Date when complaint was registered
+- name: DISPATCH_DT
+  type: DATE
+  nullable: true
+  description: Date when complaint was dispatched for resolution
+- name: DISPATCHED_BY
+  type: VARCHAR(30)
+  nullable: true
+  description: User/operator who dispatched the complaint
+- name: COMPLETED_BY
+  type: VARCHAR(30)
+  nullable: true
+  description: User/operator who completed the complaint resolution
+- name: COMPLETED_DT
+  type: DATETIME
+  nullable: true
+  description: Date and time when complaint was completed
+- name: ETR
+  type: VARCHAR(20)
+  nullable: true
+  description: Estimated Time to Resolution (in hours/days)
+- name: CALLER_NAME
+  type: VARCHAR(254)
+  nullable: true
+  description: Name of the person who called/registered complaint
+- name: DISCOM_ETR
+  type: VARCHAR(20)
+  nullable: true
+  description: Distribution Company's Estimated Time to Resolution
+- name: SUB_SOURCE
+  type: VARCHAR(20)
+  nullable: true
+  description: Sub-source/channel through which complaint was received
+- name: DISCOM_AUTHORITY_AF
+  type: VARCHAR(30)
+  nullable: true
+  description: Distribution Company authority for after-forward actions
+- name: REMARKS_AF
+  type: VARCHAR(512)
+  nullable: true
+  description: Remarks related to after-forward/post-resolution actions
+- name: REASON
+  type: TEXT
+  nullable: true
+  description: Reason for complaint or reason for delay in resolution
+- name: DISPATCHED_FLAG
+  type: VARCHAR(3)
+  nullable: true
+  description: Flag indicating if complaint was dispatched (Y/N)
+- name: NOT_DISPATCHED_FLAG
+  type: VARCHAR(3)
+  nullable: true
+  description: Flag indicating if complaint was not dispatched (Y/N)
+- name: LIFTED_FLAG
+  type: VARCHAR(3)
+  nullable: true
+  description: Flag indicating if issue was lifted/resolved (Y/N)
+- name: NOT_LIFTED_FLAG
+  type: VARCHAR(3)
+  nullable: true
+  description: Flag indicating if issue was not lifted (Y/N)
+- name: CLEARED_FLAG
+  type: VARCHAR(3)
+  nullable: true
+  description: Flag indicating if complaint was cleared (Y/N)
+- name: NOT_CLEARED_FLAG
+  type: VARCHAR(3)
+  nullable: true
+  description: Flag indicating if complaint was not cleared (Y/N)
+- name: CATEGORY
+  type: VARCHAR(10)
+  nullable: true
+  description: High-level category classification
+- name: COMPLAINT_DAY_ID
+  type: VARCHAR(30)
+  nullable: true
+  description: Unique identifier for complaint day/batch
+- name: POLE_NUM
+  type: VARCHAR(30)
+  nullable: true
+  description: Electric pole number related to complaint location
+- name: EMP_REF_NUM1
+  type: VARCHAR(30)
+  nullable: true
+  description: First employee reference number assigned
+- name: EMP_DESG1
+  type: VARCHAR(50)
+  nullable: true
+  description: Designation of first assigned employee
+- name: EMP_REF_NUM2
+  type: VARCHAR(30)
+  nullable: true
+  description: Second employee reference number assigned
+- name: EMP_DESG2
+  type: VARCHAR(50)
+  nullable: true
+  description: Designation of second assigned employee
+- name: NOT_DISPATCHED_CNT
+  type: SMALLINT
+  nullable: true
+  description: Count of times complaint was not dispatched
+- name: NOT_CLEARED_CNT
+  type: SMALLINT
+  nullable: true
+  description: Count of times complaint was not cleared
+- name: DISP_PHONE_NUM1
+  type: VARCHAR(20)
+  nullable: true
+  description: First dispatch contact phone number
+- name: DISP_CALL_TIME1
+  type: DATE
+  nullable: true
+  description: Date of first dispatch call
+- name: DISP_REMARKS1
+  type: VARCHAR(250)
+  nullable: true
+  description: Remarks from first dispatch
+- name: DISP_PHONE_NUM2
+  type: VARCHAR(20)
+  nullable: true
+  description: Second dispatch contact phone number
+- name: DISP_CALL_TIME2
+  type: DATE
+  nullable: true
+  description: Date of second dispatch call
+- name: DISP_REMARKS2
+  type: VARCHAR(250)
+  nullable: true
+  description: Remarks from second dispatch
+- name: DISP_PHONE_NUM3
+  type: VARCHAR(20)
+  nullable: true
+  description: Third dispatch contact phone number
+- name: DISP_CALL_TIME3
+  type: DATE
+  nullable: true
+  description: Date of third dispatch call
+- name: DISP_REMARKS3
+  type: VARCHAR(250)
+  nullable: true
+  description: Remarks from third dispatch
+- name: PEN_PHONE_NUM1
+  type: VARCHAR(20)
+  nullable: true
+  description: First pending status contact phone number
+- name: PEN_CALL_TIME1
+  type: DATE
+  nullable: true
+  description: Date of first pending status call
+- name: PEN_REMARKS1
+  type: VARCHAR(250)
+  nullable: true
+  description: Remarks from first pending status call
+- name: PEN_PHONE_NUM2
+  type: VARCHAR(20)
+  nullable: true
+  description: Second pending status contact phone number
+- name: PEN_CALL_TIME2
+  type: DATE
+  nullable: true
+  description: Date of second pending status call
+- name: PEN_REMARKS2
+  type: VARCHAR(250)
+  nullable: true
+  description: Remarks from second pending status call
+- name: PEN_PHONE_NUM3
+  type: VARCHAR(20)
+  nullable: true
+  description: Third pending status contact phone number
+- name: PEN_CALL_TIME3
+  type: DATE
+  nullable: true
+  description: Date of third pending status call
+- name: PEN_REMARKS3
+  type: VARCHAR(250)
+  nullable: true
+  description: Remarks from third pending status call
+- name: SUB_CATEGORY
+  type: VARCHAR(10)
+  nullable: true
+  description: Further sub-classification of complaint category
+- name: PREV_COMPLAINT_TYPE
+  type: VARCHAR(20)
+  nullable: true
+  description: Type of previous complaint (if recurring)
+- name: PREV_COMPLAINT_SUB_TYPE
+  type: VARCHAR(20)
+  nullable: true
+  description: Sub-type of previous complaint (if recurring)
+- name: PREV_COMPLAINT_DETAILS
+  type: VARCHAR(512)
+  nullable: true
+  description: Details of previous complaint (if recurring)
+- name: DTR_FAIL_DT_TIME
+  type: DATE
+  nullable: true
+  description: Date and time of Distribution Transformer (DTR) failure
+- name: DTR_MAKE
+  type: VARCHAR(30)
+  nullable: true
+  description: Make/manufacturer of the Distribution Transformer
+- name: DTR_SERIAL_NO
+  type: VARCHAR(30)
+  nullable: true
+  description: Serial number of the Distribution Transformer
+- name: DTR_CAPACITY
+  type: VARCHAR(30)
+  nullable: true
+  description: Capacity/rating of the Distribution Transformer (in KVA)
+- name: DTR_LOCATION
+  type: VARCHAR(30)
+  nullable: true
+  description: Location/area of the Distribution Transformer
+- name: SEC_NAME
+  type: VARCHAR(255)
+  nullable: true
+  description: Sector/section name where complaint location is
+- name: AREA_CLASSIFICATION
+  type: VARCHAR(20)
+  nullable: true
+  description: Classification of area (Urban/Rural/Semi-urban)
+- name: REC_TIME
+  type: INT
+  nullable: true
+  description: Recovery time in minutes/hours
+- name: LANDMARK
+  type: VARCHAR(100)
+  nullable: true
+  description: Landmark near the complaint location for easy identification
+- name: POLE_NUM_TEMP
+  type: VARCHAR(30)
+  nullable: true
+  description: Temporary pole number if applicable
+- name: STRUCTURE_CODE
+  type: VARCHAR(80)
+  nullable: true
+  description: Code identifying the structure/infrastructure type
+- name: DTR_DATE
+  type: DATE
+  nullable: true
+  description: Date related to Distribution Transformer
+- name: MAKE
+  type: VARCHAR(100)
+  nullable: true
+  description: Make/brand of equipment
+- name: RECTIFIED_ON
+  type: DATE
+  nullable: true
+  description: Date when issue was rectified/repaired
+- name: CAPACITY
+  type: VARCHAR(200)
+  nullable: true
+  description: Capacity/specification of equipment
+- name: COMPLAINANT_NAME
+  type: VARCHAR(200)
+  nullable: true
+  description: Full name of the person filing complaint
+- name: ACTUAL_COMPLETED_DT
+  type: DATETIME
+  nullable: true
+  description: Actual date and time of completion
+- name: TRANS_VEHICLE
+  type: VARCHAR(30)
+  nullable: true
+  description: Vehicle number/identifier used for complaint resolution
+- name: CUST_SAT
+  type: VARCHAR(30)
+  nullable: true
+  description: Customer satisfaction rating/feedback
+- name: DTR_REPLACED
+  type: VARCHAR(5)
+  nullable: true
+  description: Flag indicating if Distribution Transformer was replaced (Y/N)
+- name: CALL_TO_CUST
+  type: VARCHAR(25)
+  nullable: true
+  description: Flag indicating if customer was called for update
+- name: COMPLAINTBY
+  type: VARCHAR(30)
+  nullable: true
+  description: Channel through which complaint was filed (Phone/Online/Walk-in)
+- name: STATUS
+  type: VARCHAR(30)
+  nullable: true
+  description: Current operational status of complaint
+- name: ID
+  type: INT
+  nullable: true
+  description: Unique primary key/sequential number
+- name: SECCD
+  type: VARCHAR(5)
+  nullable: true
+  description: Section code for organizational categorization
+- name: RESOLUTION
+  type: VARCHAR(3)
+  nullable: true
+  description: Resolution status indicator (1=Resolved
+- name: timetaken
+  type: TIME
+  nullable: true
+  description: Total time taken to resolve complaint
+- name: lastrun
+  type: DATETIME
+  nullable: true
+  description: Last run/update time for this record
+- name: MANUAL_FB
+  type: VARCHAR(25)
+  nullable: true
+  description: Manual feedback entry indicator
+- name: TO_BE_RECTIFIED_TIME
+  type: DATETIME
+  nullable: true
+  description: Target/deadline time for rectification
+- name: BRT_SMS_SENT_ON
+  type: DATETIME
+  nullable: true
+  description: Date and time when Broadcast SMS was sent
+- name: REG_SMS_SENT_ON
+  type: DATETIME
+  nullable: true
+  description: Date and time when Registration Confirmation SMS was sent
+- name: CONTACT_TYPE
+  type: VARCHAR(5)
+  nullable: true
+  description: Type of contact method used
+- name: FEEDBACK_STATUS
+  type: VARCHAR(45)
+  nullable: true
+  description: Status of feedback collection (Pending/Received/Not Required)
+- name: FEEDBACK_CLOSED_TIME
+  type: DATETIME
+  nullable: true
+  description: Date and time when feedback was closed/finalized

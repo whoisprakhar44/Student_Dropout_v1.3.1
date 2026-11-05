@@ -1,0 +1,67 @@
+database: aptransco
+table: generation_connectivity_stage_review
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_stage_review under aptransco
+  (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_stage_review (\n    id bigint,\n\
+  \    application_id uuid,\n    stage_code varchar,\n    option_no integer,\n   \
+  \ reviewed_by_id bigint,\n    result varchar,\n    remarks text,\n    checklist\
+  \ jsonb,\n    payload jsonb,\n    signature_date date,\n    created_at timestamp\
+  \ with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of GenerationConnectivityStageReview model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: stage_code
+  type: VARCHAR
+  nullable: true
+  description: stage_code field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: option_no
+  type: INTEGER
+  nullable: true
+  description: option_no field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: reviewed_by_id
+  type: BIGINT
+  nullable: true
+  description: reviewed_by field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: result
+  type: VARCHAR
+  nullable: true
+  description: result field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: remarks field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: checklist
+  type: JSONB
+  nullable: true
+  description: checklist field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: payload
+  type: JSONB
+  nullable: true
+  description: payload field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: signature_date
+  type: DATE
+  nullable: true
+  description: signature_date field of GenerationConnectivityStageReview model (connectivity
+    app)
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: created_at field of GenerationConnectivityStageReview model (connectivity
+    app)

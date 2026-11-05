@@ -1,0 +1,63 @@
+database: CPDPDB
+table: DTRS_FAILURE_RFC
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTRS_FAILURE_RFC under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.DTRS_FAILURE_RFC (\n    WERKS VARCHAR2,\n    PRCTR VARCHAR2,\n\
+  \    SUB_DIV VARCHAR2,\n    KOSTL VARCHAR2,\n    QMDAT VARCHAR2,\n    PHASE VARCHAR2,\n\
+  \    CAPACITY VARCHAR2,\n    NAME1 VARCHAR2,\n    KTEXT VARCHAR2,\n    SUB_DIVT\
+  \ VARCHAR2,\n    KOSTLT VARCHAR2,\n    TOTAL NUMBER,\n    TRANDT DATE\n);"
+columns:
+- name: WERKS
+  type: VARCHAR2
+  nullable: true
+  description: SAP plant code.
+- name: PRCTR
+  type: VARCHAR2
+  nullable: true
+  description: Profit center code.
+- name: SUB_DIV
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision code.
+- name: KOSTL
+  type: VARCHAR2
+  nullable: true
+  description: Cost center code.
+- name: QMDAT
+  type: VARCHAR2
+  nullable: true
+  description: Date of DTR failure/notification.
+- name: PHASE
+  type: VARCHAR2
+  nullable: true
+  description: Phase of the failed transformer.
+- name: CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Transformer capacity.
+- name: NAME1
+  type: VARCHAR2
+  nullable: true
+  description: Name associated with the organizational/location record.
+- name: KTEXT
+  type: VARCHAR2
+  nullable: true
+  description: Short text/description of the order.
+- name: SUB_DIVT
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision description.
+- name: KOSTLT
+  type: VARCHAR2
+  nullable: true
+  description: Cost center description.
+- name: TOTAL
+  type: NUMBER
+  nullable: true
+  description: Total number of failures.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

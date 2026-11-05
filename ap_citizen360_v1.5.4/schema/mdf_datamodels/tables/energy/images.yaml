@@ -1,0 +1,30 @@
+database: apspcldatabase
+table: images
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table images under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.images (\n    __v Integer,\n    _id ObjectId,\n\
+  \    description String,\n    imageUrl String\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: description
+  type: STRING
+  nullable: true
+  description: Detailed explanatory text or summary describing the associated CMS
+    content, document, news item, report or resource.
+- name: imageUrl
+  type: STRING
+  nullable: true
+  description: URL or storage path used by the website to retrieve and display the
+    image.

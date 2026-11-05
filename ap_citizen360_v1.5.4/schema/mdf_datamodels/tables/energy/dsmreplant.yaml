@@ -1,0 +1,46 @@
+database: isgs
+table: dsmreplant
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table dsmreplant under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.dsmreplant (\n    id bigint,\n    dsmid varchar,\n   \
+  \ plantid varchar,\n    fromdt date,\n    todt date,\n    createdby varchar,\n \
+  \   createdts timestamp,\n    modifiedby varchar,\n    modifiedts timestamp\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: dsmid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the DSM entity (dsmmaster) this record relates to.
+- name: plantid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the RE plant (replant_master) this record relates to.
+- name: fromdt
+  type: DATE
+  nullable: true
+  description: Start date of the validity/applicability period for this record.
+- name: todt
+  type: DATE
+  nullable: true
+  description: End date of the validity/applicability period for this record.
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created this record.
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was created.
+- name: modifiedby
+  type: VARCHAR
+  nullable: true
+  description: User who last modified this record.
+- name: modifiedts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was last modified.

@@ -1,0 +1,51 @@
+database: in22_apgencodb
+table: page_data_10
+department: energy
+sub_department: AP GENCO
+description: Schema layer table page_data_10 under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.page_data_10 (\n    id int,\n    cate_id int,\n\
+  \    cate_name text,\n    menu_id int,\n    album_id varchar,\n    photo_desc varchar,\n\
+  \    photo varchar,\n    status enum,\n    created_at datetime,\n    updated_at\
+  \ timestamp\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: cate_id
+  type: INT
+  nullable: true
+  description: Content category ID (maps to data_page_cate)
+- name: cate_name
+  type: TEXT
+  nullable: true
+  description: Content category name (denormalized)
+- name: menu_id
+  type: INT
+  nullable: true
+  description: Website menu item ID (maps to apgenco_menu)
+- name: album_id
+  type: VARCHAR
+  nullable: true
+  description: Photo gallery album ID
+- name: photo_desc
+  type: VARCHAR
+  nullable: true
+  description: Image/photo description
+- name: photo
+  type: VARCHAR
+  nullable: true
+  description: Image file path
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp

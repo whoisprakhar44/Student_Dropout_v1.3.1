@@ -1,0 +1,17 @@
+database: lineclear
+table: aptrunits
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table aptrunits under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.aptrunits (\n    unit varchar,\n    textval text\n\
+  );"
+columns:
+- name: unit
+  type: VARCHAR
+  nullable: true
+  description: APTRANSCO circle code (primary key).
+- name: textval
+  type: TEXT
+  nullable: true
+  description: Name/description of the APTRANSCO circle.

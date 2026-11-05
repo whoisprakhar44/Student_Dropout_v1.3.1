@@ -1,0 +1,89 @@
+database: CPDPDB
+table: CYCLONE_PM_ORDERS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CYCLONE_PM_ORDERS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.CYCLONE_PM_ORDERS (\n    AUFNR VARCHAR2,\n    KTEXT\
+  \ VARCHAR2,\n    ZZPERNR_NUMC NUMBER,\n    ZEMPNAME VARCHAR2,\n    ZCIRCODE VARCHAR2,\n\
+  \    CITXT VARCHAR2,\n    ZDIVCODE VARCHAR2,\n    ZDT_DVTXT VARCHAR2,\n    ZSUB_DIVCODE\
+  \ VARCHAR2,\n    ZSUB_DIVTXT VARCHAR2,\n    KOSTL VARCHAR2,\n    KOSTLTXT VARCHAR2,\n\
+  \    AUART VARCHAR2,\n    ZORDDATE DATE,\n    ZORDRELDAT DATE,\n    ZPLANCOST NUMBER,\n\
+  \    ZACTCOST NUMBER,\n    ZSTATUS VARCHAR2,\n    TRANDT DATE\n);"
+columns:
+- name: AUFNR
+  type: VARCHAR2
+  nullable: true
+  description: SAP maintenance/order number.
+- name: KTEXT
+  type: VARCHAR2
+  nullable: true
+  description: Short text/description of the order.
+- name: ZZPERNR_NUMC
+  type: NUMBER
+  nullable: true
+  description: Employee/personnel number.
+- name: ZEMPNAME
+  type: VARCHAR2
+  nullable: true
+  description: Employee name.
+- name: ZCIRCODE
+  type: VARCHAR2
+  nullable: true
+  description: Circle code.
+- name: CITXT
+  type: VARCHAR2
+  nullable: true
+  description: Circle description.
+- name: ZDIVCODE
+  type: VARCHAR2
+  nullable: true
+  description: Division code.
+- name: ZDT_DVTXT
+  type: VARCHAR2
+  nullable: true
+  description: Division description.
+- name: ZSUB_DIVCODE
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision code.
+- name: ZSUB_DIVTXT
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision description.
+- name: KOSTL
+  type: VARCHAR2
+  nullable: true
+  description: Cost center code.
+- name: KOSTLTXT
+  type: VARCHAR2
+  nullable: true
+  description: Cost center description.
+- name: AUART
+  type: VARCHAR2
+  nullable: true
+  description: SAP order type.
+- name: ZORDDATE
+  type: DATE
+  nullable: true
+  description: Order creation/order date.
+- name: ZORDRELDAT
+  type: DATE
+  nullable: true
+  description: Order release date.
+- name: ZPLANCOST
+  type: NUMBER
+  nullable: true
+  description: Planned cost of the order.
+- name: ZACTCOST
+  type: NUMBER
+  nullable: true
+  description: Actual cost incurred against the order.
+- name: ZSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Current order status.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

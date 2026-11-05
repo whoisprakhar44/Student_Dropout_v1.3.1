@@ -1,0 +1,59 @@
+database: aptransco
+table: generation_connectivity_document
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_document under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_document (\n    id bigint,\n\
+  \    application_id uuid,\n    doc_key varchar,\n    file varchar,\n    original_name\
+  \ varchar,\n    content_type varchar,\n    size bigint,\n    sha256 varchar,\n \
+  \   uploaded_by_id bigint,\n    uploaded_at timestamp with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of GenerationConnectivityDocument model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of GenerationConnectivityDocument model (connectivity
+    app)
+- name: doc_key
+  type: VARCHAR
+  nullable: true
+  description: doc_key field of GenerationConnectivityDocument model (connectivity
+    app)
+- name: file
+  type: VARCHAR
+  nullable: true
+  description: file field of GenerationConnectivityDocument model (connectivity app)
+- name: original_name
+  type: VARCHAR
+  nullable: true
+  description: original_name field of GenerationConnectivityDocument model (connectivity
+    app)
+- name: content_type
+  type: VARCHAR
+  nullable: true
+  description: content_type field of GenerationConnectivityDocument model (connectivity
+    app)
+- name: size
+  type: BIGINT
+  nullable: true
+  description: size field of GenerationConnectivityDocument model (connectivity app)
+- name: sha256
+  type: VARCHAR
+  nullable: true
+  description: sha256 field of GenerationConnectivityDocument model (connectivity
+    app)
+- name: uploaded_by_id
+  type: BIGINT
+  nullable: true
+  description: uploaded_by field of GenerationConnectivityDocument model (connectivity
+    app)
+- name: uploaded_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: uploaded_at field of GenerationConnectivityDocument model (connectivity
+    app)

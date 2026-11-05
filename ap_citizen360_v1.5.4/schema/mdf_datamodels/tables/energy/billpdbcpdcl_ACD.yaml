@@ -1,0 +1,167 @@
+database: BILLPDB (CPDCL)
+table: ACD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ACD under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ACD (\n    ACDACCT_ID VARCHAR2,\n    ACDAMOUNT\
+  \ NUMBER,\n    ACDCALDT DATE,\n    ACDIHCSCNO VARCHAR2,\n    ACDMAU NUMBER,\n  \
+  \  ACDPAACD VARCHAR2,\n    ACDPAY NUMBER,\n    ACDSD NUMBER,\n    ACDSDPER NUMBER,\n\
+  \    ACDTEMPDT DATE,\n    ACDTEMPNUM NUMBER,\n    ACDTEMPVAR VARCHAR2,\n    ACDTOT\
+  \ NUMBER,\n    ACDUNQSLNO NUMBER,\n    ACDUSCNO VARCHAR2,\n    ACDDMDT DATE,\n \
+  \   CIRNAME VARCHAR2(15),\n    DIVNAME VARCHAR2(20),\n    ERONAME VARCHAR2(35),\n\
+  \    SUBNAME VARCHAR2(30),\n    SECNAME VARCHAR2(100),\n    USCNO VARCHAR2(13),\n\
+  \    PARTCD NUMBER(5),\n    CAT VARCHAR2(3),\n    SUBCAT VARCHAR2(2),\n    GOVT\
+  \ VARCHAR2(4),\n    SOCIALCAT VARCHAR2(5),\n    ACDPAY NUMBER(10,2),\n    SDOB NUMBER(10,2),\n\
+  \    ACDDR NUMBER(10,2),\n    ACDCR NUMBER(10,2),\n    ACDRJ NUMBER(10,2),\n   \
+  \ PENACD NUMBER(10,2),\n    YESTERDAY_SCS NUMBER(5),\n    YESTERDAY_COLL NUMBER(10,2),\n\
+  \    TRANDT DATE,\n    REMARKS VARCHAR2(50)\n);"
+columns:
+- name: ACDACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer account Id
+- name: ACDAMOUNT
+  type: NUMBER
+  nullable: true
+  description: ACD calculation amount
+- name: ACDCALDT
+  type: DATE
+  nullable: true
+  description: ACD demand calculation date
+- name: ACDIHCSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: ACDMAU
+  type: NUMBER
+  nullable: true
+  description: ACD Monthly Average units
+- name: ACDPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private Accounting Agency code
+- name: ACDPAY
+  type: NUMBER
+  nullable: true
+  description: ACD to be paid by the consumer
+- name: ACDSD
+  type: NUMBER
+  nullable: true
+  description: Security Deposit avaialble
+- name: ACDSDPER
+  type: NUMBER
+  nullable: true
+  description: 110% of Percentage of SD.
+- name: ACDTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary date
+- name: ACDTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Temporary numberic value
+- name: ACDTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Temporary varchar
+- name: ACDTOT
+  type: NUMBER
+  nullable: true
+  description: Total Calculated ACD amount
+- name: ACDUNQSLNO
+  type: NUMBER
+  nullable: true
+  description: ACD unique serial number
+- name: ACDUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique Service Connection Number
+- name: ACDDMDT
+  type: DATE
+  nullable: true
+  description: ACD demand date
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the electrical section
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique consumer/service connection number
+- name: PARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: CAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer category code
+- name: SUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer sub-category code
+- name: GOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government consumer indicator or code
+- name: SOCIALCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Social category of the consumer
+- name: ACDPAY
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD payment amount
+- name: SDOB
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit or related outstanding balance amount
+- name: ACDDR
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD debit amount
+- name: ACDCR
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD credit amount
+- name: ACDRJ
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD adjustment/reversal journal amount
+- name: PENACD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Pending ACD amount
+- name: YESTERDAY_SCS
+  type: NUMBER(5)
+  nullable: true
+  description: Previous day's service/consumer count
+- name: YESTERDAY_COLL
+  type: NUMBER(10,2)
+  nullable: true
+  description: Previous day's collection amount
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks or comments about the record

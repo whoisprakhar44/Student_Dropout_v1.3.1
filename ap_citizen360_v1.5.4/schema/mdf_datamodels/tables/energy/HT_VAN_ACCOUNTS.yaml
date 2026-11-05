@@ -1,0 +1,82 @@
+database: HTPDB (HTCPDCL)
+table: HT_VAN_ACCOUNTS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_VAN_ACCOUNTS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_VAN_ACCOUNTS (\n    CLIENT_ID NUMBER(19,0),\n\
+  \    CREATED_AT TIMESTAMP(6),\n    BANK_CODE VARCHAR2(255),\n    BANK_NAME VARCHAR2(255),\n\
+  \    BRANCH_NAME VARCHAR2(255),\n    IFSC_CODE VARCHAR2(255),\n    VAN VARCHAR2(255),\n\
+  \    VAN_ACCT_ID VARCHAR2(255),\n    VAN_SCNO VARCHAR2(255),\n    VAN_STATUS VARCHAR2(255),\n\
+  \    ID NUMBER(19,0),\n    ACCOUNT_NAME VARCHAR2(255),\n    LINKED_ACCOUNT_NUMBER\
+  \ VARCHAR2(255),\n    STATUS VARCHAR2(255),\n    UPDATED_AT TIMESTAMP(9),\n    OLD_VAN_SCNO\
+  \ VARCHAR2(8),\n    OLD_ISCNO VARCHAR2(8)\n);"
+columns:
+- name: CLIENT_ID
+  type: NUMBER(19,0)
+  nullable: true
+  description: Unique client identifier associated with the VAN account.
+- name: CREATED_AT
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the VAN account record was created.
+- name: BANK_CODE
+  type: VARCHAR2(255)
+  nullable: true
+  description: Code identifying the bank associated with the VAN account.
+- name: BANK_NAME
+  type: VARCHAR2(255)
+  nullable: true
+  description: Name of the bank associated with the VAN account.
+- name: BRANCH_NAME
+  type: VARCHAR2(255)
+  nullable: true
+  description: Name of the bank branch associated with the VAN account.
+- name: IFSC_CODE
+  type: VARCHAR2(255)
+  nullable: true
+  description: IFSC code of the associated bank branch.
+- name: VAN
+  type: VARCHAR2(255)
+  nullable: true
+  description: Virtual Account Number assigned to the account.
+- name: VAN_ACCT_ID
+  type: VARCHAR2(255)
+  nullable: true
+  description: Unique identifier for the VAN account record.
+- name: VAN_SCNO
+  type: VARCHAR2(255)
+  nullable: true
+  description: Service connection number associated with the VAN.
+- name: VAN_STATUS
+  type: VARCHAR2(255)
+  nullable: true
+  description: Status of the VAN account.
+- name: ID
+  type: NUMBER(19,0)
+  nullable: true
+  description: Internal identifier for the account record.
+- name: ACCOUNT_NAME
+  type: VARCHAR2(255)
+  nullable: true
+  description: Name of the account holder.
+- name: LINKED_ACCOUNT_NUMBER
+  type: VARCHAR2(255)
+  nullable: true
+  description: Bank account number linked to the VAN account.
+- name: STATUS
+  type: VARCHAR2(255)
+  nullable: true
+  description: Current status of the account record.
+- name: UPDATED_AT
+  type: TIMESTAMP(9)
+  nullable: true
+  description: Date and time when the account record was last updated.
+- name: OLD_VAN_SCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous VAN service connection number.
+- name: OLD_ISCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old internal service connection number.

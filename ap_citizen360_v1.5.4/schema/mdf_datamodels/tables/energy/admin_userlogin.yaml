@@ -1,0 +1,111 @@
+database: in22_apgencodb
+table: admin_userlogin
+department: energy
+sub_department: AP GENCO
+description: Schema layer table admin_userlogin under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.admin_userlogin (\n    sno int,\n    userid\
+  \ varchar,\n    usertype int,\n    ipaddress varchar,\n    username varchar,\n \
+  \   password varchar,\n    logged_in datetime,\n    last_logged_in datetime,\n \
+  \   pswd_check int,\n    login_status int,\n    logged_out datetime,\n    email\
+  \ varchar,\n    mobile varchar,\n    fingerprint mediumtext,\n    locationdata text,\n\
+  \    mobile_regid varchar,\n    status enum,\n    login_date date,\n    login_attempt\
+  \ int,\n    print_track int,\n    timestamp timestamp,\n    temp_log int,\n    temp_log1\
+  \ int,\n    ref varchar\n);"
+columns:
+- name: sno
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: userid
+  type: VARCHAR
+  nullable: true
+  description: Admin user account ID
+- name: usertype
+  type: INT
+  nullable: true
+  description: User role type — super admin/editor/viewer
+- name: ipaddress
+  type: VARCHAR
+  nullable: true
+  description: Login IP address (audit)
+- name: username
+  type: VARCHAR
+  nullable: true
+  description: Login username
+- name: password
+  type: VARCHAR
+  nullable: true
+  description: Login password (hashed)
+- name: logged_in
+  type: DATETIME
+  nullable: true
+  description: Currently logged in flag
+- name: last_logged_in
+  type: DATETIME
+  nullable: true
+  description: Last login timestamp
+- name: pswd_check
+  type: INT
+  nullable: true
+  description: Password change required flag
+- name: login_status
+  type: INT
+  nullable: true
+  description: Login active/locked status
+- name: logged_out
+  type: DATETIME
+  nullable: true
+  description: Logout timestamp
+- name: email
+  type: VARCHAR
+  nullable: true
+  description: Email address
+- name: mobile
+  type: VARCHAR
+  nullable: true
+  description: Mobile phone number
+- name: fingerprint
+  type: MEDIUMTEXT
+  nullable: true
+  description: Browser fingerprint for device identification
+- name: locationdata
+  type: TEXT
+  nullable: true
+  description: Geolocation data from login device
+- name: mobile_regid
+  type: VARCHAR
+  nullable: true
+  description: Mobile app push notification registration ID
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: login_date
+  type: DATE
+  nullable: true
+  description: Login date
+- name: login_attempt
+  type: INT
+  nullable: true
+  description: Failed login attempt count
+- name: print_track
+  type: INT
+  nullable: true
+  description: Document print tracking flag
+- name: timestamp
+  type: TIMESTAMP
+  nullable: true
+  description: Generic timestamp
+- name: temp_log
+  type: INT
+  nullable: true
+  description: Temporary logging field
+- name: temp_log1
+  type: INT
+  nullable: true
+  description: Temporary logging field
+- name: ref
+  type: VARCHAR
+  nullable: true
+  description: Reference field

@@ -1,0 +1,26 @@
+database: isgs
+table: auth_permission
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table auth_permission under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.auth_permission (\n    id integer,\n    name varchar(255),\n\
+  \    content_type_id integer,\n    codename varchar(100)\n);"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: Primary key - system-generated identifier for the permission.
+- name: name
+  type: VARCHAR(255)
+  nullable: true
+  description: Human-readable name of the permission (e.g. "Can add log entry").
+- name: content_type_id
+  type: INTEGER
+  nullable: true
+  description: Reference to the Django content type (model) that this permission applies
+    to.
+- name: codename
+  type: VARCHAR(100)
+  nullable: true
+  description: Machine-readable permission code used in code/templates (e.g. add_logentry).

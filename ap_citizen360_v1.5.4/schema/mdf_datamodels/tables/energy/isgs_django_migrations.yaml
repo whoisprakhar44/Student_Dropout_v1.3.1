@@ -1,0 +1,25 @@
+database: isgs
+table: django_migrations
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table django_migrations under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.django_migrations (\n    id bigint,\n    app varchar(255),\n\
+  \    name varchar(255),\n    applied timestamptz\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the migration record.
+- name: app
+  type: VARCHAR(255)
+  nullable: true
+  description: Name of the Django app the migration belongs to.
+- name: name
+  type: VARCHAR(255)
+  nullable: true
+  description: Name of the migration file that was applied.
+- name: applied
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Date/time the migration was applied to this database.

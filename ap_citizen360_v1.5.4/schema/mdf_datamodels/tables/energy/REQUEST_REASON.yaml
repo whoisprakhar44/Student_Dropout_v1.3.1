@@ -1,0 +1,26 @@
+database: HTPDB (HTCPDCL)
+table: REQUEST_REASON
+department: energy
+sub_department: APCPDCL
+description: Schema layer table REQUEST_REASON under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).REQUEST_REASON (\n    REQ_REASON_ID VARCHAR2(2),\n\
+  \    REQ_REASON_DESC VARCHAR2(32),\n    STATUS NUMBER,\n    REQ_CHG_TYPE_ID VARCHAR2(5)\n\
+  );"
+columns:
+- name: REQ_REASON_ID
+  type: VARCHAR2(2)
+  nullable: true
+  description: Request reason identifier.
+- name: REQ_REASON_DESC
+  type: VARCHAR2(32)
+  nullable: true
+  description: Description of the meter request reason.
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: Current status of the request reason.
+- name: REQ_CHG_TYPE_ID
+  type: VARCHAR2(5)
+  nullable: true
+  description: Request change type identifier associated with the request reason.

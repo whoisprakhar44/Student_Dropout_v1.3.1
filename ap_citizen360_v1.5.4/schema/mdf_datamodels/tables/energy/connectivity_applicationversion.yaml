@@ -1,0 +1,94 @@
+database: aptransco
+table: connectivity_applicationversion
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table connectivity_applicationversion under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.connectivity_applicationversion (\n    id bigint,\n\
+  \    application_id uuid,\n    version integer,\n    source varchar,\n    submitted_by_id\
+  \ bigint,\n    submitted_at timestamp with time zone,\n    remarks text,\n    applicant_name\
+  \ varchar,\n    capacity numeric,\n    nature_of_generation varchar,\n    corr_address\
+  \ jsonb,\n    reg_address jsonb,\n    contact_person jsonb,\n    alt_contact_person\
+  \ jsonb,\n    project_details jsonb,\n    project_permits jsonb,\n    connectivity_ss_details\
+  \ jsonb,\n    fee_details jsonb,\n    declaration jsonb\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of ApplicationVersion model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of ApplicationVersion model (connectivity app)
+- name: version
+  type: INTEGER
+  nullable: true
+  description: version field of ApplicationVersion model (connectivity app)
+- name: source
+  type: VARCHAR
+  nullable: true
+  description: source field of ApplicationVersion model (connectivity app)
+- name: submitted_by_id
+  type: BIGINT
+  nullable: true
+  description: submitted_by field of ApplicationVersion model (connectivity app)
+- name: submitted_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: submitted_at field of ApplicationVersion model (connectivity app)
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: remarks field of ApplicationVersion model (connectivity app)
+- name: applicant_name
+  type: VARCHAR
+  nullable: true
+  description: applicant_name field of ApplicationVersion model (connectivity app)
+- name: capacity
+  type: NUMERIC
+  nullable: true
+  description: capacity field of ApplicationVersion model (connectivity app)
+- name: nature_of_generation
+  type: VARCHAR
+  nullable: true
+  description: nature_of_generation field of ApplicationVersion model (connectivity
+    app)
+- name: corr_address
+  type: JSONB
+  nullable: true
+  description: corr_address field of ApplicationVersion model (connectivity app)
+- name: reg_address
+  type: JSONB
+  nullable: true
+  description: reg_address field of ApplicationVersion model (connectivity app)
+- name: contact_person
+  type: JSONB
+  nullable: true
+  description: contact_person field of ApplicationVersion model (connectivity app)
+- name: alt_contact_person
+  type: JSONB
+  nullable: true
+  description: alt_contact_person field of ApplicationVersion model (connectivity
+    app)
+- name: project_details
+  type: JSONB
+  nullable: true
+  description: project_details field of ApplicationVersion model (connectivity app)
+- name: project_permits
+  type: JSONB
+  nullable: true
+  description: project_permits field of ApplicationVersion model (connectivity app)
+- name: connectivity_ss_details
+  type: JSONB
+  nullable: true
+  description: connectivity_ss_details field of ApplicationVersion model (connectivity
+    app)
+- name: fee_details
+  type: JSONB
+  nullable: true
+  description: fee_details field of ApplicationVersion model (connectivity app)
+- name: declaration
+  type: JSONB
+  nullable: true
+  description: declaration field of ApplicationVersion model (connectivity app)

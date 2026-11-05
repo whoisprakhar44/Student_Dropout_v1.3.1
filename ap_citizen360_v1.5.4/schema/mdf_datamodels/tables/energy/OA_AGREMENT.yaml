@@ -1,0 +1,34 @@
+database: HTPDB (HTCPDCL)
+table: OA_AGREMENT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OA_AGREMENT under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).OA_AGREMENT (\n    OA_AGR_ID VARCHAR2(10),\n\
+  \    GEN_ID VARCHAR2(10),\n    CTUSCNO VARCHAR2(20),\n    INJ_CAP NUMBER(10,3),\n\
+  \    CREATED_DATE DATE,\n    USERNAME VARCHAR2(50)\n);"
+columns:
+- name: OA_AGR_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Unique open access agreement identifier.
+- name: GEN_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Generator identifier associated with the open access agreement.
+- name: CTUSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer service connection number associated with the agreement.
+- name: INJ_CAP
+  type: NUMBER(10,3)
+  nullable: true
+  description: Injection capacity under the open access agreement.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the open access agreement record was created.
+- name: USERNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Username of the person who created or maintained the agreement record.

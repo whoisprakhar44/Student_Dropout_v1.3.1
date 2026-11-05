@@ -1,0 +1,68 @@
+database: BILLPDB (CPDCL)
+table: OB_CB_PCB_DATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OB_CB_PCB_DATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).OB_CB_PCB_DATA (\n    CIRNAME VARCHAR2(45),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECNAME VARCHAR2(75),\n    FLAG CHAR(2),\n    LSPARTCD NUMBER(6),\n    STATUS\
+  \ VARCHAR2(8),\n    CNT NUMBER,\n    OB NUMBER,\n    CB NUMBER,\n    PCB NUMBER,\n\
+  \    TYP VARCHAR2(100),\n    LAST_UPDATED DATE\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(45)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the electrical section
+- name: FLAG
+  type: CHAR(2)
+  nullable: true
+  description: Indicator flag identifying the record type or category
+- name: LSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: STATUS
+  type: VARCHAR2(8)
+  nullable: true
+  description: Status of the consumer or record
+- name: CNT
+  type: NUMBER
+  nullable: true
+  description: Count of records or service connections
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance amount
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: Closing balance amount
+- name: PCB
+  type: NUMBER
+  nullable: true
+  description: Previous closing balance amount
+- name: TYP
+  type: VARCHAR2(100)
+  nullable: true
+  description: Type or classification of the record
+- name: LAST_UPDATED
+  type: DATE
+  nullable: true
+  description: Date and time when the record was last updated

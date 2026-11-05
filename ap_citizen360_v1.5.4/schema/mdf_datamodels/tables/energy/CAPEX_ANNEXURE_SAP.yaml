@@ -1,0 +1,34 @@
+database: SMTPDB (SMTDB)
+table: CAPEX_ANNEXURE_SAP
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CAPEX_ANNEXURE_SAP under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).CAPEX_ANNEXURE_SAP (\n    METER_TYPE VARCHAR2(26),\n\
+  \    CIRCLE_DIVISION_SUBDIVISION VARCHAR2(128),\n    BASIC_RATE NUMBER,\n    QTY\
+  \ NUMBER,\n    AMOUNT NUMBER,\n    AMOUNT_INCL_GST NUMBER\n);"
+columns:
+- name: METER_TYPE
+  type: VARCHAR2(26)
+  nullable: true
+  description: Type of meter.
+- name: CIRCLE_DIVISION_SUBDIVISION
+  type: VARCHAR2(128)
+  nullable: true
+  description: Circle, division, and subdivision associated with the meter installation.
+- name: BASIC_RATE
+  type: NUMBER
+  nullable: true
+  description: Basic rate applicable for the meter.
+- name: QTY
+  type: NUMBER
+  nullable: true
+  description: Quantity of meters.
+- name: AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount calculated based on the quantity and basic rate.
+- name: AMOUNT_INCL_GST
+  type: NUMBER
+  nullable: true
+  description: Amount including GST.

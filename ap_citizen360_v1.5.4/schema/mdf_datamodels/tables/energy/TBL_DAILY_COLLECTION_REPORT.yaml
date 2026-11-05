@@ -1,0 +1,57 @@
+database: BILLPDB (CPDCL)
+table: TBL_DAILY_COLLECTION_REPORT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_DAILY_COLLECTION_REPORT under BILLPDB (CPDCL)
+  (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_DAILY_COLLECTION_REPORT (\n    NCIRNAME\
+  \ VARCHAR2(1800),\n    DIVNAME VARCHAR2(600),\n    ERONAME VARCHAR2(600),\n    SECCD\
+  \ VARCHAR2(600),\n    SECNAME VARCHAR2(300),\n    SCS NUMBER(15),\n    PTBLAMT NUMBER(15,2),\n\
+  \    TRANDT DATE,\n    SUBDIV VARCHAR2(600),\n    DISTRIBUTION VARCHAR2(200),\n\
+  \    LASTUPDATE_DATE DATE\n);"
+columns:
+- name: NCIRNAME
+  type: VARCHAR2(1800)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(600)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(600)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SECCD
+  type: VARCHAR2(600)
+  nullable: true
+  description: Code identifying the electrical section
+- name: SECNAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: Name of the electrical section
+- name: SCS
+  type: NUMBER(15)
+  nullable: true
+  description: Number or identifier associated with the service connections
+- name: PTBLAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Bill or payment amount recorded for the reporting period
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: SUBDIV
+  type: VARCHAR2(600)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: DISTRIBUTION
+  type: VARCHAR2(200)
+  nullable: true
+  description: Distribution area or distribution details
+- name: LASTUPDATE_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the record was last updated

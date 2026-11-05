@@ -1,0 +1,68 @@
+database: BILLPDB (CPDCL)
+table: csc2sapcoll_rfc
+department: energy
+sub_department: APCPDCL
+description: Schema layer table csc2sapcoll_rfc under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).csc2sapcoll_rfc (\n    CSREGNO VARCHAR2(25),\n\
+  \    CSDEVCHG NUMBER,\n    CSSD NUMBER,\n    CSSLCHG NUMBER,\n    CONCHGS NUMBER,\n\
+  \    CSSVCHG NUMBER,\n    CSADVCCCHGS NUMBER,\n    CSOTHERCHGS NUMBER,\n    CSPRNO\
+  \ VARCHAR2(50),\n    CSPRDT DATE,\n    TRANDT DATE,\n    SAPSTATUS VARCHAR2(1),\n\
+  \    CSREGDATE DATE,\n    CSCOUNTER VARCHAR2(50)\n);"
+columns:
+- name: CSREGNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer service registration number
+- name: CSDEVCHG
+  type: NUMBER
+  nullable: true
+  description: Development charges
+- name: CSSD
+  type: NUMBER
+  nullable: true
+  description: Security deposit amount
+- name: CSSLCHG
+  type: NUMBER
+  nullable: true
+  description: Service line/line-related charges
+- name: CONCHGS
+  type: NUMBER
+  nullable: true
+  description: Connection charges
+- name: CSSVCHG
+  type: NUMBER
+  nullable: true
+  description: Service-related charges
+- name: CSADVCCCHGS
+  type: NUMBER
+  nullable: true
+  description: Advance/current consumption charges or related advance charges
+- name: CSOTHERCHGS
+  type: NUMBER
+  nullable: true
+  description: Other applicable charges
+- name: CSPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/receipt/reference number
+- name: CSPRDT
+  type: DATE
+  nullable: true
+  description: Payment/receipt date
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: SAPSTATUS
+  type: VARCHAR2(1)
+  nullable: true
+  description: SAP processing/integration status
+- name: CSREGDATE
+  type: DATE
+  nullable: true
+  description: Consumer service registration date
+- name: CSCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter/payment collection counter identifier

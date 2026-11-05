@@ -1,0 +1,59 @@
+database: in22_apgencodb
+table: admin_menuaccessrights
+department: energy
+sub_department: AP GENCO
+description: Schema layer table admin_menuaccessrights under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.admin_menuaccessrights (\n    id int,\n    userroleid\
+  \ int,\n    moduleid int,\n    lid int,\n    menuid varchar,\n    submenuid varchar,\n\
+  \    activestatus tinyint,\n    updatedby varchar,\n    updateddate timestamp,\n\
+  \    createdby varchar,\n    createddate timestamp,\n    status int\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: userroleid
+  type: INT
+  nullable: true
+  description: User role ID for access control
+- name: moduleid
+  type: INT
+  nullable: true
+  description: Module ID reference
+- name: lid
+  type: INT
+  nullable: true
+  description: Level/link ID in menu hierarchy
+- name: menuid
+  type: VARCHAR
+  nullable: true
+  description: Menu item ID reference
+- name: submenuid
+  type: VARCHAR
+  nullable: true
+  description: Sub-menu item ID reference
+- name: activestatus
+  type: TINYINT
+  nullable: true
+  description: Active/published status
+- name: updatedby
+  type: VARCHAR
+  nullable: true
+  description: User who last modified the record
+- name: updateddate
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created the record
+- name: createddate
+  type: TIMESTAMP
+  nullable: true
+  description: Record creation timestamp
+- name: status
+  type: INT
+  nullable: true
+  description: Record status — active/inactive/published/draft

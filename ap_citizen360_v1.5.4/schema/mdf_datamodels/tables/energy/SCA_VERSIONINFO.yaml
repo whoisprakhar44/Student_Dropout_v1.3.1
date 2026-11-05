@@ -1,0 +1,43 @@
+database: BILLPDB (CPDCL)
+table: SCA_VERSIONINFO
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SCA_VERSIONINFO under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SCA_VERSIONINFO (\n    APKVERSION VARCHAR2(9),\n\
+  \    APKPATH VARCHAR2(80),\n    APKREMARKS VARCHAR2(200),\n    TARIFFVERSION VARCHAR2(9),\n\
+  \    TARIFFREMARKS VARCHAR2(200),\n    VDATE DATE,\n    ISVALID NUMBER(1),\n   \
+  \ SNO NUMBER\n);"
+columns:
+- name: APKVERSION
+  type: VARCHAR2(9)
+  nullable: true
+  description: APK version
+- name: APKPATH
+  type: VARCHAR2(80)
+  nullable: true
+  description: URL
+- name: APKREMARKS
+  type: VARCHAR2(200)
+  nullable: true
+  description: APK remarks
+- name: TARIFFVERSION
+  type: VARCHAR2(9)
+  nullable: true
+  description: Tariff version
+- name: TARIFFREMARKS
+  type: VARCHAR2(200)
+  nullable: true
+  description: Tariff remarks
+- name: VDATE
+  type: DATE
+  nullable: true
+  description: Version date
+- name: ISVALID
+  type: NUMBER(1)
+  nullable: true
+  description: Isvalid
+- name: SNO
+  type: NUMBER
+  nullable: true
+  description: Serial Number

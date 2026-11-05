@@ -1,0 +1,38 @@
+database: BILLPDB (CPDCL)
+table: CONS_FLAGS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CONS_FLAGS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CONS_FLAGS (\n    CMUSCNO VARCHAR2(13),\n \
+  \   FLAG_TYPE VARCHAR2(20),\n    FLAG_VALUE VARCHAR2(30),\n    VALID VARCHAR2(1),\n\
+  \    TRANDT DATE,\n    CHANGEDT DATE,\n    CMACCT_ID VARCHAR2(12)\n);"
+columns:
+- name: CMUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: FLAG_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Flag Type
+- name: FLAG_VALUE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Flag Value
+- name: VALID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Validity Status Flag
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: CHANGEDT
+  type: DATE
+  nullable: true
+  description: Last Changed Date
+- name: CMACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID

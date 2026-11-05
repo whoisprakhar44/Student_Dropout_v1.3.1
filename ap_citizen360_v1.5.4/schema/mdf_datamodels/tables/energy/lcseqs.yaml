@@ -1,0 +1,25 @@
+database: lineclear
+table: lcseqs
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table lcseqs under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.lcseqs (\n    dt date,\n    lctype varchar,\n   \
+  \ seqno int8,\n    id serial4\n);"
+columns:
+- name: dt
+  type: DATE
+  nullable: true
+  description: Date the sequence number applies to.
+- name: lctype
+  type: VARCHAR
+  nullable: true
+  description: Type of line clearance the sequence number applies to.
+- name: seqno
+  type: INT8
+  nullable: true
+  description: Sequence number generated for line clearance requests.
+- name: id
+  type: SERIAL4
+  nullable: true
+  description: Primary key - system-generated identifier for the record.

@@ -1,0 +1,92 @@
+database: LTBILL
+table: INDIANBANKMASTER
+department: energy
+sub_department: APSPDCL
+description: Schema layer table INDIANBANKMASTER under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.INDIANBANKMASTER (\n    MERCHANT_ACCNO VARCHAR2(25),\n\
+  \    AMOUNT NUMBER(10,2),\n    TRANSACTION_DATE VARCHAR2(30),\n    CONSUMER_NAME\
+  \ VARCHAR2(100),\n    FROM_VPA VARCHAR2(75),\n    MOBILENO VARCHAR2(15),\n    TRANSACTION_NO\
+  \ VARCHAR2(50),\n    TRANSACTION_ID VARCHAR2(50),\n    REF_ID VARCHAR2(50),\n  \
+  \  TRANSACTION_STATUS VARCHAR2(15),\n    ERROR_DESCRIPTION VARCHAR2(25),\n    MERCHANT_VPA\
+  \ VARCHAR2(50),\n    REMARKS VARCHAR2(50),\n    USCNO VARCHAR2(13),\n    UPLOAD_DATE\
+  \ DATE,\n    PRNO_MATCHED VARCHAR2(5),\n    AMOUNT_MATCHED VARCHAR2(5),\n    TRANSACTION_STATUS_MATCHED\
+  \ VARCHAR2(5),\n    CALLBACK_STATUS VARCHAR2(50)\n);"
+columns:
+- name: MERCHANT_ACCNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Merchant bank account number associated with the transaction
+- name: AMOUNT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Transaction amount
+- name: TRANSACTION_DATE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Date and time of the transaction
+- name: CONSUMER_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the consumer/customer
+- name: FROM_VPA
+  type: VARCHAR2(75)
+  nullable: true
+  description: Virtual Payment Address (VPA) from which the payment was initiated
+- name: MOBILENO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Mobile number associated with the transaction/customer
+- name: TRANSACTION_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Transaction number/reference generated for the payment
+- name: TRANSACTION_ID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Unique transaction identifier
+- name: REF_ID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Reference ID associated with the transaction
+- name: TRANSACTION_STATUS
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current status of the transaction
+- name: ERROR_DESCRIPTION
+  type: VARCHAR2(25)
+  nullable: true
+  description: Description of the error when the transaction fails
+- name: MERCHANT_VPA
+  type: VARCHAR2(50)
+  nullable: true
+  description: Merchant's Virtual Payment Address (VPA)
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks or transaction-related information
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number of the consumer
+- name: UPLOAD_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the transaction record was uploaded into the system
+- name: PRNO_MATCHED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Indicates whether the transaction was matched with the corresponding
+    PR number
+- name: AMOUNT_MATCHED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Indicates whether the transaction amount was successfully matched
+- name: TRANSACTION_STATUS_MATCHED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Indicates whether the transaction status was successfully matched
+- name: CALLBACK_STATUS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Status of the callback received from the payment service/provider

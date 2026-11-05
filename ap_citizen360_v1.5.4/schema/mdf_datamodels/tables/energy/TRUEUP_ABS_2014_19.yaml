@@ -1,0 +1,56 @@
+database: BILLPDB (CPDCL)
+table: TRUEUP_ABS_2014_19
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TRUEUP_ABS_2014_19 under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TRUEUP_ABS_2014_19 (\n    USCNO VARCHAR2,\n\
+  \    TOT_UNITS NUMBER,\n    TOT_AMOUNT NUMBER,\n    TRUEUP_PERMONTH NUMBER,\n  \
+  \  STATUS VARCHAR2,\n    RJ_AMT NUMBER,\n    RJ_MONTH DATE,\n    TFLAG VARCHAR2,\n\
+  \    REF_SCNO VARCHAR2,\n    REMARKS VARCHAR2\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: TOT_UNITS
+  type: NUMBER
+  nullable: true
+  description: Total units consumed by the consumer during financial year - 2014to
+    2018.
+- name: TOT_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount to be levied to the consumer based on the consumption and the
+    additional rate approved by aperc.
+- name: TRUEUP_PERMONTH
+  type: NUMBER
+  nullable: true
+  description: Dividing the total amounts in to 36 months to get the required instalment
+    per month amount.
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the pending installment.
+- name: RJ_AMT
+  type: NUMBER
+  nullable: true
+  description: Raised rj amount againest this true - up amount.
+- name: RJ_MONTH
+  type: DATE
+  nullable: true
+  description: Rj month raised on which month.
+- name: TFLAG
+  type: VARCHAR2
+  nullable: true
+  description: To indicate closed or pending during the installment period to avoid
+    or to continue to raise emi amount in the bill.
+- name: REF_SCNO
+  type: VARCHAR2
+  nullable: true
+  description: Reference service number where the consumer shifts its amount to another
+    number.
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: If it is ratified or closed before its actual duration.

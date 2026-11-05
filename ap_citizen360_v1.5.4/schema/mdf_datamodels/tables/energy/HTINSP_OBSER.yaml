@@ -1,0 +1,38 @@
+database: HTPDB (HTCPDCL)
+table: HTINSP_OBSER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HTINSP_OBSER under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HTINSP_OBSER (\n    INCR_PTS VARCHAR2,\n  \
+  \  OBS_SHOWN VARCHAR2,\n    ACTION_TAKEN VARCHAR2,\n    CONS_REP VARCHAR2,\n   \
+  \ IOCASEID NUMBER,\n    ACTION_DUE VARCHAR2,\n    MTR_DISP_PARAM VARCHAR2\n);"
+columns:
+- name: INCR_PTS
+  type: VARCHAR2
+  nullable: true
+  description: incriminating points identified during inspection,
+- name: OBS_SHOWN
+  type: VARCHAR2
+  nullable: true
+  description: observations were shown to the consumer
+- name: ACTION_TAKEN
+  type: VARCHAR2
+  nullable: true
+  description: action taken based on the inspection.
+- name: CONS_REP
+  type: VARCHAR2
+  nullable: true
+  description: consumer's representation.
+- name: IOCASEID
+  type: NUMBER
+  nullable: true
+  description: Inspection Officer (IO) case associated with the record
+- name: ACTION_DUE
+  type: VARCHAR2
+  nullable: true
+  description: action due/pending action required to be taken in the case
+- name: MTR_DISP_PARAM
+  type: VARCHAR2
+  nullable: true
+  description: meter disposal/disposition parameters

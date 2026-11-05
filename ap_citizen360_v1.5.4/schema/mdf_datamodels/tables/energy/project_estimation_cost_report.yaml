@@ -1,0 +1,164 @@
+database: aptransco
+table: project_estimation_cost_report
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table project_estimation_cost_report under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.project_estimation_cost_report (\n    id bigint,\n\
+  \    application_number character varying(100),\n    demand_kva character varying(100),\n\
+  \    demand_kv_voltage character varying(100),\n    address text,\n    ht_category\
+  \ character varying(100),\n    proposed_network text,\n    survey_work_awarded boolean,\n\
+  \    preliminary_survey_completed boolean,\n    route_approval_submitted boolean,\n\
+  \    route_approval_issued boolean,\n    detailed_survey_completed boolean,\n  \
+  \  estimates_prepared_submitted boolean,\n    scrutiny_civil_estimates boolean,\n\
+  \    scrutiny_telecom_estimates boolean,\n    scrutiny_consolidated_estimates boolean,\n\
+  \    scrutiny_audit_finance boolean,\n    approval_scheme_cost boolean,\n    scheme_cost\
+  \ text,\n    specific_remark text,\n    created_at timestamp with time zone,\n \
+  \   application_id bigint,\n    scheme_cost_summary jsonb,\n    aptransco_cost_rows\
+  \ jsonb,\n    consent_cost_rows jsonb,\n    draft_saved_by_role character varying(100),\n\
+  \    is_draft boolean,\n    commercial_wing_scheme_cost text,\n    field_survey_scheme_cost\
+  \ text,\n    field_specific_remark text,\n    scrutiny_electical_estimates boolean,\n\
+  \    checklist_dates jsonb\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: demand_kva
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Demand/load/payment amount value for Demand kva.
+- name: demand_kv_voltage
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Demand kv voltage captured for the Project Estimation / Scheme Cost
+    module.
+- name: address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Address.'
+- name: ht_category
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Ht category captured for the Project Estimation / Scheme Cost module.
+- name: proposed_network
+  type: TEXT
+  nullable: true
+  description: Proposed network captured for the Project Estimation / Scheme Cost
+    module.
+- name: survey_work_awarded
+  type: BOOLEAN
+  nullable: true
+  description: Survey work awarded captured for the Project Estimation / Scheme Cost
+    module.
+- name: preliminary_survey_completed
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Preliminary survey completed.
+- name: route_approval_submitted
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Route approval submitted.
+- name: route_approval_issued
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Route approval issued.
+- name: detailed_survey_completed
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Detailed survey completed.
+- name: estimates_prepared_submitted
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Estimates prepared submitted.
+- name: scrutiny_civil_estimates
+  type: BOOLEAN
+  nullable: true
+  description: Scrutiny civil estimates captured for the Project Estimation / Scheme
+    Cost module.
+- name: scrutiny_telecom_estimates
+  type: BOOLEAN
+  nullable: true
+  description: Scrutiny telecom estimates captured for the Project Estimation / Scheme
+    Cost module.
+- name: scrutiny_consolidated_estimates
+  type: BOOLEAN
+  nullable: true
+  description: Scrutiny consolidated estimates captured for the Project Estimation
+    / Scheme Cost module.
+- name: scrutiny_audit_finance
+  type: BOOLEAN
+  nullable: true
+  description: Scrutiny audit finance captured for the Project Estimation / Scheme
+    Cost module.
+- name: approval_scheme_cost
+  type: BOOLEAN
+  nullable: true
+  description: Approval scheme cost captured for the Project Estimation / Scheme Cost
+    module.
+- name: scheme_cost
+  type: TEXT
+  nullable: true
+  description: Scheme cost captured for the Project Estimation / Scheme Cost module.
+- name: specific_remark
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.
+- name: scheme_cost_summary
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: aptransco_cost_rows
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: consent_cost_rows
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: draft_saved_by_role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Draft saved by role.
+- name: is_draft
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is draft.
+- name: commercial_wing_scheme_cost
+  type: TEXT
+  nullable: true
+  description: Commercial wing scheme cost captured for the Project Estimation / Scheme
+    Cost module.
+- name: field_survey_scheme_cost
+  type: TEXT
+  nullable: true
+  description: Field survey scheme cost captured for the Project Estimation / Scheme
+    Cost module.
+- name: field_specific_remark
+  type: TEXT
+  nullable: true
+  description: Field specific remark captured for the Project Estimation / Scheme
+    Cost module.
+- name: scrutiny_electical_estimates
+  type: BOOLEAN
+  nullable: true
+  description: Scrutiny electical estimates captured for the Project Estimation /
+    Scheme Cost module.
+- name: checklist_dates
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.

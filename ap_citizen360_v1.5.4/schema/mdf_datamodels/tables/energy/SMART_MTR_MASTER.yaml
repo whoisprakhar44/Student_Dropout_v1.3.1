@@ -1,0 +1,60 @@
+database: LTBILL
+table: SMART_MTR_MASTER
+department: energy
+sub_department: APSPDCL
+description: Schema layer table SMART_MTR_MASTER under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.SMART_MTR_MASTER (\n    USCNO VARCHAR2(13),\n    MTNUMBER\
+  \ VARCHAR2(20),\n    ACCTID VARCHAR2(12),\n    COMPANY VARCHAR2(30),\n    REMARKS\
+  \ VARCHAR2(50),\n    TRANDT DATE,\n    INSTALL_DT DATE,\n    CHK_STATUS VARCHAR2(1),\n\
+  \    CHK_MTNUM VARCHAR2(25),\n    CHK_MTMAKE VARCHAR2(25),\n    PREPAID_FLAG VARCHAR2(1),\n\
+  \    PREPAID_DT DATE\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique service connection number
+- name: MTNUMBER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter Number
+- name: ACCTID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Unique Account ID
+- name: COMPANY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Smart meter provider
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: remarks if any
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: transaction date
+- name: INSTALL_DT
+  type: DATE
+  nullable: true
+  description: Installed Date
+- name: CHK_STATUS
+  type: VARCHAR2(1)
+  nullable: true
+  description: Check meter status
+- name: CHK_MTNUM
+  type: VARCHAR2(25)
+  nullable: true
+  description: Check meter Number
+- name: CHK_MTMAKE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Check meter Make
+- name: PREPAID_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: prepaid service
+- name: PREPAID_DT
+  type: DATE
+  nullable: true
+  description: prepaid initiation date

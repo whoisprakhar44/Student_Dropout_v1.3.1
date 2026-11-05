@@ -1,0 +1,71 @@
+database: aptransco
+table: application_dues
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table application_dues under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.application_dues (\n    id uuid,\n    application_id\
+  \ uuid,\n    category dues_category,\n    particulars text,\n    amount numeric(14,2),\n\
+  \    status varchar(20),\n    verified_by uuid,\n    verified_at timestamptz,\n\
+  \    created_at timestamptz,\n    updated_at timestamptz,\n    created_by uuid,\n\
+  \    updated_by uuid,\n    is_deleted boolean,\n    version int\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: category
+  type: DUES_CATEGORY
+  nullable: true
+  description: Category of dues outstanding against the applicant.
+- name: particulars
+  type: TEXT
+  nullable: true
+  description: Narrative particulars of the dues item.
+- name: amount
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Amount outstanding under this dues category, in Indian Rupees.
+- name: status
+  type: VARCHAR(20)
+  nullable: true
+  description: Whether the dues item is cleared or still outstanding.
+- name: verified_by
+  type: UUID
+  nullable: true
+  description: Finance-wing officer who verified this dues entry.
+- name: verified_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the dues entry was verified.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.

@@ -1,0 +1,94 @@
+database: aptransco
+table: intra_wing_steps
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table intra_wing_steps under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.intra_wing_steps (\n    id uuid,\n    application_id\
+  \ uuid,\n    wing_id uuid,\n    responsible_role varchar(50),\n    stage varchar(50),\n\
+  \    current_level int,\n    status varchar(30),\n    started_at timestamptz,\n\
+  \    completed_at timestamptz,\n    completed_by uuid,\n    is_active boolean,\n\
+  \    return_count int,\n    created_at timestamptz,\n    updated_at timestamptz,\n\
+  \    created_by uuid,\n    updated_by uuid,\n    is_deleted boolean,\n    version\
+  \ int,\n    checklist_metadata jsonb\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: wing_id
+  type: UUID
+  nullable: true
+  description: Wing within which this hierarchical approval step is being executed.
+- name: responsible_role
+  type: VARCHAR(50)
+  nullable: true
+  description: Role responsible for acting at this officer level.
+- name: stage
+  type: VARCHAR(50)
+  nullable: true
+  description: Workflow stage during which this intra-wing step is executed.
+- name: current_level
+  type: INT
+  nullable: true
+  description: Numeric value of current level.
+- name: status
+  type: VARCHAR(30)
+  nullable: true
+  description: Status of this intra-wing approval step.
+- name: started_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when started.
+- name: completed_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when completed.
+- name: completed_by
+  type: UUID
+  nullable: true
+  description: Officer who completed the step.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the record is currently active and available for
+    use.
+- name: return_count
+  type: INT
+  nullable: true
+  description: Count of return count.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: checklist_metadata
+  type: JSONB
+  nullable: true
+  description: JSON structure holding checklist metadata.

@@ -1,0 +1,66 @@
+database: OMSPDB (OMSDB)
+table: DAILY_LOAD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DAILY_LOAD under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).DAILY_LOAD (\n    KVAH_EXPORT NUMBER(15,3),\n\
+  \    KVAH_IMPORT NUMBER(15,3),\n    KVARH_HIGH NUMBER(15,3),\n    KVARH_LAG_EXP\
+  \ ORT NUMBER(15,3),\n    KVARH_LAG_IMP ORT NUMBER(15,3),\n    KVARH_LEAD_EX PORT\
+  \ NUMBER(15,3),\n    KVARH_LEAD_IM PORT NUMBER(15,3),\n    KVARH_LOW NUMBER(15,3),\n\
+  \    KWH_EXPORT NUMBER(15,3),\n    KWH_IMPORT NUMBER(15,3),\n    METER_ID NUMBER,\n\
+  \    SERVERTIME TIMESTAMP(6),\n    TIME_STAMP TIMESTAMP(6)\n);"
+columns:
+- name: KVAH_EXPORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Apparent energy exported by the meter
+- name: KVAH_IMPORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Apparent energy imported by the meter
+- name: KVARH_HIGH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Reactive energy recorded during high tariff period
+- name: KVARH_LAG_EXP ORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Lagging reactive energy exported by the meter
+- name: KVARH_LAG_IMP ORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Lagging reactive energy imported by the meter
+- name: KVARH_LEAD_EX PORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Leading reactive energy exported by the meter
+- name: KVARH_LEAD_IM PORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Leading reactive energy imported by the meter
+- name: KVARH_LOW
+  type: NUMBER(15,3)
+  nullable: true
+  description: Reactive energy recorded during low tariff period
+- name: KWH_EXPORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Active energy exported by the meter
+- name: KWH_IMPORT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Active energy imported by the meter
+- name: METER_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier code of meter
+- name: SERVERTIME
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which meter data was received or processed by the
+    server
+- name: TIME_STAMP
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time associated with the recorded meter energy data

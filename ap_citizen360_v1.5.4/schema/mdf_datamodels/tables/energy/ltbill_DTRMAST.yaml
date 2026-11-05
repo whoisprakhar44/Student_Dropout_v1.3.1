@@ -1,0 +1,87 @@
+database: LTBILL
+table: DTRMAST
+department: energy
+sub_department: APSPDCL
+description: Schema layer table DTRMAST under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.DTRMAST (\n    DTCIRCLE VARCHAR2(12 BYTE),\n    DTSTRCD\
+  \ VARCHAR2(12 BYTE),\n    DTSTRLOCATION VARCHAR2(70 BYTE),\n    DTFDRCD VARCHAR2(12\
+  \ BYTE),\n    DTSUBSTATIONCD VARCHAR2(12 BYTE),\n    DTSAPSECCD VARCHAR2(10 BYTE),\n\
+  \    DTSECCODE NUMBER(6,0),\n    REMARKS VARCHAR2(100 BYTE),\n    TRANDT DATE,\n\
+  \    DTSTATUS VARCHAR2(5 BYTE),\n    DTCAPACITY NUMBER(5,0),\n    DTPHASE VARCHAR2(2\
+  \ BYTE),\n    DTLONG VARCHAR2(20 BYTE),\n    DTLATI VARCHAR2(20 BYTE),\n    EQUIPMENTNO\
+  \ VARCHAR2(18 BYTE),\n    MANMAKE VARCHAR2(30 BYTE),\n    MANSLNO VARCHAR2(30 BYTE),\n\
+  \    STARTDT DATE\n);"
+columns:
+- name: DTCIRCLE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: CIRCLE NAME
+- name: DTSTRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: DTR STRUCTURE CODE
+- name: DTSTRLOCATION
+  type: VARCHAR2(70 BYTE)
+  nullable: true
+  description: DTR STRUCTURE LOCATION
+- name: DTFDRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: FEEDER CODE
+- name: DTSUBSTATIONCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: SUBSTATION CODE
+- name: DTSAPSECCD
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: SAP SECTION CODE
+- name: DTSECCODE
+  type: NUMBER(6,0)
+  nullable: true
+  description: SECTION CODE
+- name: REMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: REMARKS IF ANY
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: TRANSACTION DATE
+- name: DTSTATUS
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: DTR STATUS
+- name: DTCAPACITY
+  type: NUMBER(5,0)
+  nullable: true
+  description: TRANSFORMER CAPACITY
+- name: DTPHASE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: TRANSFORMER PHASE
+- name: DTLONG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: LONGITUDE
+- name: DTLATI
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: LATITTUDE
+- name: EQUIPMENTNO
+  type: VARCHAR2(18 BYTE)
+  nullable: true
+  description: EQUIPMENT NUMBER
+- name: MANMAKE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: MANUFACTURER MAKE
+- name: MANSLNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: MANUFACTURER SERIAL NUMBER
+- name: STARTDT
+  type: DATE
+  nullable: true
+  description: DATE FROM WHICH COMMISINED

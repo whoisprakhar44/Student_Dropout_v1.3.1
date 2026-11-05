@@ -1,0 +1,57 @@
+database: aptransco
+table: form_submission_version
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table form_submission_version under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.form_submission_version (\n    id bigint,\n    application_number\
+  \ character varying(100),\n    form_type character varying(100),\n    version integer,\n\
+  \    submitted_by_role character varying(100),\n    form_data jsonb,\n    review_message\
+  \ text,\n    status_before character varying(100),\n    status_after character varying(100),\n\
+  \    created_at timestamp with time zone,\n    application_id bigint\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: form_type
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Form type captured for the Forms & Version History module.
+- name: version
+  type: INTEGER
+  nullable: true
+  description: Numeric value representing Version.
+- name: submitted_by_role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Submitted by role.
+- name: form_data
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: review_message
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: status_before
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Status before.
+- name: status_after
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Status after.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.

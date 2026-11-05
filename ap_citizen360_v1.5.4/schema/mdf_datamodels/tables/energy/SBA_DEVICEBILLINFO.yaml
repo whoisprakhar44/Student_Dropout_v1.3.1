@@ -1,0 +1,38 @@
+database: BILLPDB (CPDCL)
+table: SBA_DEVICEBILLINFO
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SBA_DEVICEBILLINFO under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SBA_DEVICEBILLINFO (\n    DEVICEKEY VARCHAR2(10),\n\
+  \    SECTIONCODE VARCHAR2(5),\n    SERVICETYPE VARCHAR2(2),\n    SNO NUMBER,\n \
+  \   USERIP VARCHAR2(15),\n    USERID VARCHAR2(15),\n    TRANDT DATE\n);"
+columns:
+- name: DEVICEKEY
+  type: VARCHAR2(10)
+  nullable: true
+  description: Device key
+- name: SECTIONCODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Section code
+- name: SERVICETYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service type (Slab, Non Slab)
+- name: SNO
+  type: NUMBER
+  nullable: true
+  description: Serial Number
+- name: USERIP
+  type: VARCHAR2(15)
+  nullable: true
+  description: User IP
+- name: USERID
+  type: VARCHAR2(15)
+  nullable: true
+  description: User ID
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transcation Date

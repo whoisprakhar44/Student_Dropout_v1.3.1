@@ -1,0 +1,97 @@
+database: aptransco
+table: bulkload_user_profile
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bulkload_user_profile under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.bulkload_user_profile (\n    id bigint,\n    user_id\
+  \ character varying(50),\n    position_id character varying(50),\n    name character\
+  \ varying(200),\n    role character varying(50),\n    level_label character varying(20),\n\
+  \    designation character varying(200),\n    zone character varying(50),\n    updated_at\
+  \ timestamp with time zone,\n    discom character varying(50),\n    phone character\
+  \ varying(30),\n    email character varying(255),\n    whatsapp_number character\
+  \ varying(30),\n    section character varying(200),\n    office character varying(200),\n\
+  \    department character varying(200),\n    location character varying(200),\n\
+  \    passwd character varying(256),\n    is_active boolean,\n    is_demo boolean\n\
+  );"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: user_id
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Reference identifier for the related User.
+- name: position_id
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Reference identifier for the related Position.
+- name: name
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Name captured for the User & Role Management module.
+- name: role
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Workflow, role, status or classification value for Role.
+- name: level_label
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Level label captured for the User & Role Management module.
+- name: designation
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Designation captured for the User & Role Management module.
+- name: zone
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: 'Organizational, location or address information: Zone.'
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Updated at timestamp for record lifecycle tracking.
+- name: discom
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: 'Organizational, location or address information: Discom.'
+- name: phone
+  type: CHARACTER VARYING(30)
+  nullable: true
+  description: Contact/mobile number associated with the record.
+- name: email
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Email address associated with the record.
+- name: whatsapp_number
+  type: CHARACTER VARYING(30)
+  nullable: true
+  description: Contact/mobile number associated with the record.
+- name: section
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: 'Organizational, location or address information: Section.'
+- name: office
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: 'Organizational, location or address information: Office.'
+- name: department
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: 'Organizational, location or address information: Department.'
+- name: location
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: 'Organizational, location or address information: Location.'
+- name: passwd
+  type: CHARACTER VARYING(256)
+  nullable: true
+  description: Passwd captured for the User & Role Management module.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is active.
+- name: is_demo
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is demo.

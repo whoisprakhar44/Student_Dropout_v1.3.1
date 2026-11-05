@@ -1,0 +1,100 @@
+database: aptransco
+table: generation_connectivity_scheme_cost
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_scheme_cost under aptransco
+  (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_scheme_cost (\n    id bigint,\n\
+  \    application_id uuid,\n    option_no integer,\n    requested_by_id bigint,\n\
+  \    approved_by_id bigint,\n    evacuation_execution_mode varchar,\n    evacuation_amount\
+  \ numeric,\n    land_mode varchar,\n    land_amount numeric,\n    ats_execution_mode\
+  \ varchar,\n    ats_amount numeric,\n    beneficiary_details jsonb,\n    terms_and_conditions\
+  \ jsonb,\n    requested_at timestamp with time zone,\n    approved_at timestamp\
+  \ with time zone,\n    intimated_at timestamp with time zone,\n    payload jsonb\n\
+  );"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of GenerationConnectivitySchemeCost model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: option_no
+  type: INTEGER
+  nullable: true
+  description: option_no field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: requested_by_id
+  type: BIGINT
+  nullable: true
+  description: requested_by field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: approved_by_id
+  type: BIGINT
+  nullable: true
+  description: approved_by field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: evacuation_execution_mode
+  type: VARCHAR
+  nullable: true
+  description: evacuation_execution_mode field of GenerationConnectivitySchemeCost
+    model (connectivity app)
+- name: evacuation_amount
+  type: NUMERIC
+  nullable: true
+  description: evacuation_amount field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: land_mode
+  type: VARCHAR
+  nullable: true
+  description: land_mode field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: land_amount
+  type: NUMERIC
+  nullable: true
+  description: land_amount field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: ats_execution_mode
+  type: VARCHAR
+  nullable: true
+  description: ats_execution_mode field of GenerationConnectivitySchemeCost model
+    (connectivity app)
+- name: ats_amount
+  type: NUMERIC
+  nullable: true
+  description: ats_amount field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: beneficiary_details
+  type: JSONB
+  nullable: true
+  description: beneficiary_details field of GenerationConnectivitySchemeCost model
+    (connectivity app)
+- name: terms_and_conditions
+  type: JSONB
+  nullable: true
+  description: terms_and_conditions field of GenerationConnectivitySchemeCost model
+    (connectivity app)
+- name: requested_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: requested_at field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: approved_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: approved_at field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: intimated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: intimated_at field of GenerationConnectivitySchemeCost model (connectivity
+    app)
+- name: payload
+  type: JSONB
+  nullable: true
+  description: payload field of GenerationConnectivitySchemeCost model (connectivity
+    app)

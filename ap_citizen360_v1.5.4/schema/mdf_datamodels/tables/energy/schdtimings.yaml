@@ -1,0 +1,29 @@
+database: isgs
+table: schdtimings
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table schdtimings under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.schdtimings (\n    id integer,\n    schd varchar,\n  \
+  \  schdtype varchar,\n    stimings integer,\n    etimings integer\n);"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: schd
+  type: VARCHAR
+  nullable: true
+  description: Schedule identifier/name this timing entry applies to.
+- name: schdtype
+  type: VARCHAR
+  nullable: true
+  description: Type of schedule (e.g. day-ahead, intraday).
+- name: stimings
+  type: INTEGER
+  nullable: true
+  description: Start time (time block) of the schedule upload window.
+- name: etimings
+  type: INTEGER
+  nullable: true
+  description: End time (time block) of the schedule upload window.

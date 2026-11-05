@@ -1,0 +1,326 @@
+database: LTCOLL
+table: rep_final
+department: energy
+sub_department: APSPDCL
+description: Schema layer table rep_final under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.rep_final (\n    CIRCLE_CODE VARCHAR2(4 BYTE),\n   \
+  \ ESTSTATUS VARCHAR2(4 BYTE),\n    REG_NO VARCHAR2(30 BYTE),\n    REG_DATE DATE,\n\
+  \    CONSUMER_NAME VARCHAR2(80 BYTE),\n    ADDRESS VARCHAR2(100 BYTE),\n    PURPOSE_OF_SUPPLY\
+  \ NUMBER(3,0),\n    CATEGORY_SUPPLY VARCHAR2(40 BYTE),\n    CONTRACTED_LOAD NUMBER(8,0),\n\
+  \    AADHAAR VARCHAR2(30 BYTE),\n    PHONE_NO VARCHAR2(50 BYTE),\n    INTIMATE_DATE\
+  \ DATE,\n    SLCPRDT DATE,\n    SDPRDT DATE,\n    MAXPRDT DATE,\n    SUPPLY_RELEASE_DATE\
+  \ DATE,\n    USCNO VARCHAR2(30 BYTE),\n    RESPONSE_DATE DATE,\n    PENDING_AT NUMBER(2,0),\n\
+  \    REJECTED VARCHAR2(5 BYTE),\n    NCPARTCD VARCHAR2(6 BYTE),\n    TOWN_CITY VARCHAR2(50\
+  \ BYTE),\n    SAPDEM NUMBER,\n    EXTDEM NUMBER,\n    TOTAMT NUMBER,\n    MESEVA_REF\
+  \ VARCHAR2(50 BYTE),\n    EMAIL VARCHAR2(50 BYTE),\n    TINNO VARCHAR2(30 BYTE),\n\
+  \    EXECUTION_TYPE VARCHAR2(20 BYTE),\n    METER_NO VARCHAR2(20 BYTE),\n    METER_MAKE\
+  \ VARCHAR2(30 BYTE),\n    CAPACITY VARCHAR2(30 BYTE),\n    INITIAL_READING VARCHAR2(30\
+  \ BYTE),\n    METER_TYPE VARCHAR2(20 BYTE),\n    METERMNF_DATE DATE,\n    TC_SEAL_NO\
+  \ VARCHAR2(35 BYTE),\n    IMPRESSION VARCHAR2(30 BYTE),\n    METERNODIG VARCHAR2(20\
+  \ BYTE),\n    MTCLASS VARCHAR2(10 BYTE),\n    NTRJALASIRIFLAG VARCHAR2(5 BYTE),\n\
+  \    CONSUMER_STATUS_VAL VARCHAR2(20 BYTE),\n    PHASE NUMBER(1,0),\n    CLOSE_STATUS\
+  \ VARCHAR2(1 BYTE),\n    GRPAPPNUM VARCHAR2(20 BYTE),\n    GRP_DEMAND NUMBER(20,2),\n\
+  \    GRP_COLL NUMBER(20,2),\n    GRP_PRDT DATE,\n    EXTDEM_SD NUMBER,\n    EXTDEM_APPFEE\
+  \ NUMBER,\n    SOCIAL_GROUP NUMBER(1,0),\n    ESTIMATEFLAG VARCHAR2(4 BYTE),\n \
+  \   FDR_CODE VARCHAR2(20 BYTE),\n    VOLTAGE VARCHAR2(20 BYTE),\n    REL_SOPDAYS\
+  \ NUMBER,\n    DEM_SOPDAYS NUMBER,\n    MIN_TRANDT DATE,\n    APP_DATE DATE,\n \
+  \   COLL_APPFEE NUMBER,\n    MAX_DEMDT DATE,\n    GRP_DEM_MAXDT DATE,\n    AREA_TYPE\
+  \ VARCHAR2(15 BYTE),\n    SMS_STATUS TIMESTAMP(6),\n    REL_NOOFDAYS NUMBER(10,0),\n\
+  \    REL_PENALTY NUMBER(10,0),\n    DEM_NOOFDAYS NUMBER(10,0),\n    DEM_PENALTY\
+  \ NUMBER(15,0),\n    PENDING_STAT VARCHAR2(3 BYTE),\n    SLADT DATE,\n    SLADAYS\
+  \ NUMBER(3,0),\n    SLASTAT VARCHAR2(2 BYTE),\n    SLADESC VARCHAR2(50 BYTE),\n\
+  \    REPSTAT VARCHAR2(25 BYTE),\n    PURPOSE VARCHAR2(25 BYTE)\n);"
+columns:
+- name: CIRCLE_CODE
+  type: VARCHAR2(4 BYTE)
+  nullable: true
+  description: circle code
+- name: ESTSTATUS
+  type: VARCHAR2(4 BYTE)
+  nullable: true
+  description: estimation status (simplified/extension)
+- name: REG_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: registration number
+- name: REG_DATE
+  type: DATE
+  nullable: true
+  description: registartion date
+- name: CONSUMER_NAME
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: consumer name
+- name: ADDRESS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: consumer address
+- name: PURPOSE_OF_SUPPLY
+  type: NUMBER(3,0)
+  nullable: true
+  description: purpose of supply
+- name: CATEGORY_SUPPLY
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: supply category
+- name: CONTRACTED_LOAD
+  type: NUMBER(8,0)
+  nullable: true
+  description: contracted load
+- name: AADHAAR
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: aadhar number
+- name: PHONE_NO
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: phone number
+- name: INTIMATE_DATE
+  type: DATE
+  nullable: true
+  description: ''
+- name: SLCPRDT
+  type: DATE
+  nullable: true
+  description: ''
+- name: SDPRDT
+  type: DATE
+  nullable: true
+  description: ''
+- name: MAXPRDT
+  type: DATE
+  nullable: true
+  description: maxium pr date
+- name: SUPPLY_RELEASE_DATE
+  type: DATE
+  nullable: true
+  description: service release date
+- name: USCNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: service connection number
+- name: RESPONSE_DATE
+  type: DATE
+  nullable: true
+  description: response date
+- name: PENDING_AT
+  type: NUMBER(2,0)
+  nullable: true
+  description: pendaing status
+- name: REJECTED
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: rejected or not
+- name: NCPARTCD
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: section code
+- name: TOWN_CITY
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: tonw city information
+- name: SAPDEM
+  type: NUMBER
+  nullable: true
+  description: sap demand
+- name: EXTDEM
+  type: NUMBER
+  nullable: true
+  description: extension demand
+- name: TOTAMT
+  type: NUMBER
+  nullable: true
+  description: total amount
+- name: MESEVA_REF
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: application reference number
+- name: EMAIL
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: email
+- name: TINNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: tax identification number
+- name: EXECUTION_TYPE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: execution type (department/turnkey)
+- name: METER_NO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: meter number
+- name: METER_MAKE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Meter make
+- name: CAPACITY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: meter capacity
+- name: INITIAL_READING
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: meter initial reading
+- name: METER_TYPE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: type of the meter
+- name: METERMNF_DATE
+  type: DATE
+  nullable: true
+  description: meter manufacturing date
+- name: TC_SEAL_NO
+  type: VARCHAR2(35 BYTE)
+  nullable: true
+  description: tc seal number
+- name: IMPRESSION
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: ''
+- name: METERNODIG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: meter number of digits
+- name: MTCLASS
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: meter class
+- name: NTRJALASIRIFLAG
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: ''
+- name: CONSUMER_STATUS_VAL
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: consumer status flag
+- name: PHASE
+  type: NUMBER(1,0)
+  nullable: true
+  description: Meter phase
+- name: CLOSE_STATUS
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: application closed status
+- name: GRPAPPNUM
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: group application number
+- name: GRP_DEMAND
+  type: NUMBER(20,2)
+  nullable: true
+  description: group registration demand
+- name: GRP_COLL
+  type: NUMBER(20,2)
+  nullable: true
+  description: ''
+- name: GRP_PRDT
+  type: DATE
+  nullable: true
+  description: ''
+- name: EXTDEM_SD
+  type: NUMBER
+  nullable: true
+  description: ''
+- name: EXTDEM_APPFEE
+  type: NUMBER
+  nullable: true
+  description: ''
+- name: SOCIAL_GROUP
+  type: NUMBER(1,0)
+  nullable: true
+  description: social category
+- name: ESTIMATEFLAG
+  type: VARCHAR2(4 BYTE)
+  nullable: true
+  description: estatimated flag
+- name: FDR_CODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: feeder code
+- name: VOLTAGE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: supply voltage level
+- name: REL_SOPDAYS
+  type: NUMBER
+  nullable: true
+  description: service relase dop days
+- name: DEM_SOPDAYS
+  type: NUMBER
+  nullable: true
+  description: ''
+- name: MIN_TRANDT
+  type: DATE
+  nullable: true
+  description: ''
+- name: APP_DATE
+  type: DATE
+  nullable: true
+  description: application date
+- name: COLL_APPFEE
+  type: NUMBER
+  nullable: true
+  description: ''
+- name: MAX_DEMDT
+  type: DATE
+  nullable: true
+  description: maximum demand raised date
+- name: GRP_DEM_MAXDT
+  type: DATE
+  nullable: true
+  description: group demand raised maximum date
+- name: AREA_TYPE
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: area type
+- name: SMS_STATUS
+  type: TIMESTAMP(6)
+  nullable: true
+  description: ''
+- name: REL_NOOFDAYS
+  type: NUMBER(10,0)
+  nullable: true
+  description: ''
+- name: REL_PENALTY
+  type: NUMBER(10,0)
+  nullable: true
+  description: ''
+- name: DEM_NOOFDAYS
+  type: NUMBER(10,0)
+  nullable: true
+  description: ''
+- name: DEM_PENALTY
+  type: NUMBER(15,0)
+  nullable: true
+  description: ''
+- name: PENDING_STAT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: application pending status
+- name: SLADT
+  type: DATE
+  nullable: true
+  description: sla date of application
+- name: SLADAYS
+  type: NUMBER(3,0)
+  nullable: true
+  description: sla days of application
+- name: SLASTAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: sla status of application
+- name: SLADESC
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: application status
+- name: REPSTAT
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: ''
+- name: PURPOSE
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: purpsoe of the application

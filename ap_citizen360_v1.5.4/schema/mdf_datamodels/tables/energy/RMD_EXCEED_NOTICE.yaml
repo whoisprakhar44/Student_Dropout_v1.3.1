@@ -1,0 +1,47 @@
+database: HTPDB (HTCPDCL)
+table: RMD_EXCEED_NOTICE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table RMD_EXCEED_NOTICE under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).RMD_EXCEED_NOTICE (\n    RMD_NOTICE_ID VARCHAR2(20),\n\
+  \    SUB_DIV_ID NUMBER,\n    MON_YEAR VARCHAR2(10),\n    LR_NO VARCHAR2(128),\n\
+  \    MEMO_NO VARCHAR2(128),\n    DOWNLOAD_DATE DATE,\n    DOWNLOAD_BY VARCHAR2(20),\n\
+  \    INSERTION_DATE DATE,\n    STATUS NUMBER\n);"
+columns:
+- name: RMD_NOTICE_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: RMD exceed notice identifier.
+- name: SUB_DIV_ID
+  type: NUMBER
+  nullable: true
+  description: Sub-division identifier associated with the RMD notice.
+- name: MON_YEAR
+  type: VARCHAR2(10)
+  nullable: true
+  description: Month and year for which the RMD exceed notice is applicable.
+- name: LR_NO
+  type: VARCHAR2(128)
+  nullable: true
+  description: Letter reference number for the RMD exceed notice.
+- name: MEMO_NO
+  type: VARCHAR2(128)
+  nullable: true
+  description: Memo number associated with the RMD exceed notice.
+- name: DOWNLOAD_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the notice was downloaded.
+- name: DOWNLOAD_BY
+  type: VARCHAR2(20)
+  nullable: true
+  description: User who downloaded the notice.
+- name: INSERTION_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the RMD notice record was inserted.
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: Current status of the RMD notice record.

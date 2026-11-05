@@ -1,0 +1,124 @@
+database: HTPDB (HTCPDCL)
+table: OTHER_CHARGES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OTHER_CHARGES under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).OTHER_CHARGES (\n    TRN_ID VARCHAR2(12),\n\
+  \    ACCT_ID VARCHAR2(10),\n    OCSCNO VARCHAR2(20),\n    OTH_DT DATE,\n    ENGCHG\
+  \ NUMBER(15,2),\n    DEMCHG NUMBER(15,2),\n    ED NUMBER(15,2),\n    EDI NUMBER(15,2),\n\
+  \    LPC NUMBER(15,2),\n    ACD_SURCHG NUMBER(15,2),\n    CUSTCHG NUMBER(15,2),\n\
+  \    FSA NUMBER(15,2),\n    OTHCHG NUMBER(15,2),\n    THEFT NUMBER(15,2),\n    TOTOTH_AMT\
+  \ NUMBER(15,2),\n    OCFLAG VARCHAR2(2),\n    COMMENTS VARCHAR2(254),\n    CRE_DTTM\
+  \ DATE,\n    USER_ID VARCHAR2(8),\n    USER_IP VARCHAR2(30),\n    KVAH_UNITS NUMBER(10,2),\n\
+  \    KWH_UNITS NUMBER(10,2),\n    KVA_MAIN NUMBER(10,2),\n    TOD_UNITS NUMBER(10,2),\n\
+  \    LEDGER_DT DATE,\n    TUPC NUMBER(15,3),\n    OLD_OCSCNO VARCHAR2(8)\n);"
+columns:
+- name: TRN_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Transaction identifier for the other charges record.
+- name: ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Account identifier associated with the other charges.
+- name: OCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service connection number associated with the other charges.
+- name: OTH_DT
+  type: DATE
+  nullable: true
+  description: Date of the other charges transaction.
+- name: ENGCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Energy charges.
+- name: DEMCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Demand charges.
+- name: ED
+  type: NUMBER(15,2)
+  nullable: true
+  description: Electricity duty charges.
+- name: EDI
+  type: NUMBER(15,2)
+  nullable: true
+  description: Electricity duty interest or adjustment.
+- name: LPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Late payment charges.
+- name: ACD_SURCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Additional current deposit surcharge.
+- name: CUSTCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Customer-related charges.
+- name: FSA
+  type: NUMBER(15,2)
+  nullable: true
+  description: Fuel surcharge adjustment.
+- name: OTHCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other charges.
+- name: THEFT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Theft-related assessment or charges.
+- name: TOTOTH_AMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount of other charges.
+- name: OCFLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Other charges status or condition flag.
+- name: COMMENTS
+  type: VARCHAR2(254)
+  nullable: true
+  description: Comments or remarks for the other charges record.
+- name: CRE_DTTM
+  type: DATE
+  nullable: true
+  description: Date and time when the record was created.
+- name: USER_ID
+  type: VARCHAR2(8)
+  nullable: true
+  description: User identifier who created or updated the record.
+- name: USER_IP
+  type: VARCHAR2(30)
+  nullable: true
+  description: IP address of the user who created or updated the record.
+- name: KVAH_UNITS
+  type: NUMBER(10,2)
+  nullable: true
+  description: kVAh units associated with the other charges.
+- name: KWH_UNITS
+  type: NUMBER(10,2)
+  nullable: true
+  description: kWh units associated with the other charges.
+- name: KVA_MAIN
+  type: NUMBER(10,2)
+  nullable: true
+  description: Main kVA value associated with the other charges.
+- name: TOD_UNITS
+  type: NUMBER(10,2)
+  nullable: true
+  description: Time-of-day units associated with the other charges.
+- name: LEDGER_DT
+  type: DATE
+  nullable: true
+  description: Ledger date associated with the other charges.
+- name: TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: TUPC amount or rate associated with the other charges.
+- name: OLD_OCSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.

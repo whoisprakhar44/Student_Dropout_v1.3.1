@@ -1,0 +1,160 @@
+database: HTPDB (HTCPDCL)
+table: GENERATOR_MASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table GENERATOR_MASTER under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).GENERATOR_MASTER (\n    GEN_ID VARCHAR2(20),\n\
+  \    GEN_NAME VARCHAR2(200),\n    GEN_TYPE VARCHAR2(50),\n    ADDRESS VARCHAR2(500),\n\
+  \    VILLAGE VARCHAR2(100),\n    MANDAL VARCHAR2(100),\n    DISTRICT VARCHAR2(100),\n\
+  \    AGREEMENT_TYPE VARCHAR2(20),\n    INST_CAPACITY NUMBER(10,2),\n    COD DATE,\n\
+  \    VOLTAGE_LEVEL VARCHAR2(50),\n    SUB_STATION VARCHAR2(100),\n    WITHIN_DISCOM\
+  \ VARCHAR2(20),\n    GEN_SC_NO VARCHAR2(50),\n    SERVICE_OFFERED_BY VARCHAR2(100),\n\
+  \    ALLOC_CAPACITY NUMBER(10,2),\n    OFFERED_FROM DATE,\n    OFFERED_TO DATE,\n\
+  \    APSLDC_APPROVAL_NO VARCHAR2(100),\n    LC_REF_NO VARCHAR2(100),\n    LC_AMOUNT\
+  \ NUMBER(12,2),\n    LC_BANK VARCHAR2(100),\n    LC_VALID_UPTO DATE,\n    WHEEL_BANK\
+  \ VARCHAR2(100),\n    WHEEL_BANK_ADDR VARCHAR2(200),\n    WHEEL_BEARING_NO VARCHAR2(50),\n\
+  \    WHEEL_BEARING_DATE DATE,\n    WHEEL_AMOUNT NUMBER(12,2),\n    CREATED_BY VARCHAR2(50),\n\
+  \    CREATED_DATE DATE,\n    UPDATED_BY VARCHAR2(50),\n    UPDATED_DATE DATE,\n\
+  \    PLYCOV VARCHAR2(100),\n    USAGE VARCHAR2(100),\n    TEST_REPORT BLOB\n);"
+columns:
+- name: GEN_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique identifier for the generator.
+- name: GEN_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the generator.
+- name: GEN_TYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Type of generator.
+- name: ADDRESS
+  type: VARCHAR2(500)
+  nullable: true
+  description: Address of the generator.
+- name: VILLAGE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Village where the generator is located.
+- name: MANDAL
+  type: VARCHAR2(100)
+  nullable: true
+  description: Mandal where the generator is located.
+- name: DISTRICT
+  type: VARCHAR2(100)
+  nullable: true
+  description: District where the generator is located.
+- name: AGREEMENT_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type of agreement associated with the generator.
+- name: INST_CAPACITY
+  type: NUMBER(10,2)
+  nullable: true
+  description: Installed generation capacity.
+- name: COD
+  type: DATE
+  nullable: true
+  description: Commercial operation date of the generator.
+- name: VOLTAGE_LEVEL
+  type: VARCHAR2(50)
+  nullable: true
+  description: Voltage level at which the generator is connected.
+- name: SUB_STATION
+  type: VARCHAR2(100)
+  nullable: true
+  description: Substation associated with the generator.
+- name: WITHIN_DISCOM
+  type: VARCHAR2(20)
+  nullable: true
+  description: Indicates whether the generator is within the DISCOM area.
+- name: GEN_SC_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Service connection number of the generator.
+- name: SERVICE_OFFERED_BY
+  type: VARCHAR2(100)
+  nullable: true
+  description: Entity or organization offering the service.
+- name: ALLOC_CAPACITY
+  type: NUMBER(10,2)
+  nullable: true
+  description: Allocated generation capacity.
+- name: OFFERED_FROM
+  type: DATE
+  nullable: true
+  description: Start date of the offered service/capacity.
+- name: OFFERED_TO
+  type: DATE
+  nullable: true
+  description: End date of the offered service/capacity.
+- name: APSLDC_APPROVAL_NO
+  type: VARCHAR2(100)
+  nullable: true
+  description: APSLDC approval number.
+- name: LC_REF_NO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Letter of Credit reference number.
+- name: LC_AMOUNT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Letter of Credit amount.
+- name: LC_BANK
+  type: VARCHAR2(100)
+  nullable: true
+  description: Bank associated with the Letter of Credit.
+- name: LC_VALID_UPTO
+  type: DATE
+  nullable: true
+  description: Validity date of the Letter of Credit.
+- name: WHEEL_BANK
+  type: VARCHAR2(100)
+  nullable: true
+  description: Wheeling bank name.
+- name: WHEEL_BANK_ADDR
+  type: VARCHAR2(200)
+  nullable: true
+  description: Address of the wheeling bank.
+- name: WHEEL_BEARING_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Wheeling agreement or bearing number.
+- name: WHEEL_BEARING_DATE
+  type: DATE
+  nullable: true
+  description: Date associated with the wheeling agreement/bearing.
+- name: WHEEL_AMOUNT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Wheeling amount.
+- name: CREATED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: User who created the generator record.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the generator record was created.
+- name: UPDATED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: User who last updated the generator record.
+- name: UPDATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the generator record was last updated.
+- name: PLYCOV
+  type: VARCHAR2(100)
+  nullable: true
+  description: Policy or insurance coverage details.
+- name: USAGE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Usage or purpose of the generated power.
+- name: TEST_REPORT
+  type: BLOB
+  nullable: true
+  description: Generator test report document.

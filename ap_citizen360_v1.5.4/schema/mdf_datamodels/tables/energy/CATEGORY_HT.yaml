@@ -1,0 +1,38 @@
+database: HTPDB (HTCPDCL)
+table: CATEGORY_HT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CATEGORY_HT under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CATEGORY_HT (\n    FROM_DT DATE,\n    TO_DT\
+  \ DATE,\n    CAT VARCHAR2(3),\n    CAT_DESC VARCHAR2(60),\n    SUBCAT VARCHAR2(5),\n\
+  \    SCAT_DESC VARCHAR2(200),\n    TOT_CAT VARCHAR2(40)\n);"
+columns:
+- name: FROM_DT
+  type: DATE
+  nullable: true
+  description: Effective From Date
+- name: TO_DT
+  type: DATE
+  nullable: true
+  description: Effective To Date
+- name: CAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Category Code
+- name: CAT_DESC
+  type: VARCHAR2(60)
+  nullable: true
+  description: Category Description
+- name: SUBCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Subcategory Code
+- name: SCAT_DESC
+  type: VARCHAR2(200)
+  nullable: true
+  description: Subcategory Description
+- name: TOT_CAT
+  type: VARCHAR2(40)
+  nullable: true
+  description: Total Category

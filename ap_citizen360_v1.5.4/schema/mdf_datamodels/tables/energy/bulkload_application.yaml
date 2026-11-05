@@ -1,0 +1,184 @@
+database: aptransco
+table: bulkload_application
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bulkload_application under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.bulkload_application (\n    id bigint,\n    discom\
+  \ character varying(50),\n    application_no character varying(100),\n    application_date\
+  \ date,\n    supply_required character varying(50),\n    applicant_name character\
+  \ varying(255),\n    firm_type character varying(50),\n    proprietor_name character\
+  \ varying(255),\n    premises_address text,\n    communication_address text,\n \
+  \   circle_name character varying(100),\n    longitude character varying(50),\n\
+  \    latitude character varying(50),\n    contact_no character varying(15),\n  \
+  \  email_id character varying(254),\n    pan_number character varying(20),\n   \
+  \ gst_number character varying(30),\n    gst_classification character varying(50),\n\
+  \    aadhaar character varying(20),\n    bank_details text,\n    service_type character\
+  \ varying(50),\n    supply_category character varying(50),\n    organization_type\
+  \ character varying(100),\n    industry_type character varying(100),\n    existing_scno\
+  \ character varying(50),\n    existing_cmd character varying(50),\n    requested_cmd\
+  \ character varying(50),\n    total_cmd character varying(50),\n    supply_voltage\
+  \ character varying(50),\n    contracted_cmd_phase_details text,\n    expected_supply_date\
+  \ date,\n    connected_load character varying(50),\n    feasibility_ref_no character\
+  \ varying(100),\n    feasibility_req_date date,\n    created_at timestamp with time\
+  \ zone,\n    updated_at timestamp with time zone,\n    documents character varying(100),\n\
+  \    zone_wing_zone character varying(50),\n    documents_original_name character\
+  \ varying(255)\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: discom
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: 'Organizational, location or address information: Discom.'
+- name: application_no
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: application_date
+  type: DATE
+  nullable: true
+  description: Application date captured for the Application Intake module.
+- name: supply_required
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Supply required captured for the Application Intake module.
+- name: applicant_name
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Applicant name captured for the Application Intake module.
+- name: firm_type
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Firm type captured for the Application Intake module.
+- name: proprietor_name
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Proprietor name captured for the Application Intake module.
+- name: premises_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Premises address.'
+- name: communication_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Communication address.'
+- name: circle_name
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: 'Organizational, location or address information: Circle name.'
+- name: longitude
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: 'Geographic coordinate: Longitude.'
+- name: latitude
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: 'Geographic coordinate: Latitude.'
+- name: contact_no
+  type: CHARACTER VARYING(15)
+  nullable: true
+  description: Contact/mobile number associated with the record.
+- name: email_id
+  type: CHARACTER VARYING(254)
+  nullable: true
+  description: Reference identifier for the related Email.
+- name: pan_number
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: 'Applicant/business identification value: Pan number.'
+- name: gst_number
+  type: CHARACTER VARYING(30)
+  nullable: true
+  description: 'Applicant/business identification value: Gst number.'
+- name: gst_classification
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Gst classification captured for the Application Intake module.
+- name: aadhaar
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: 'Applicant/business identification value: Aadhaar.'
+- name: bank_details
+  type: TEXT
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: service_type
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Service type captured for the Application Intake module.
+- name: supply_category
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Supply category captured for the Application Intake module.
+- name: organization_type
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Organization type captured for the Application Intake module.
+- name: industry_type
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Industry type captured for the Application Intake module.
+- name: existing_scno
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Existing scno captured for the Application Intake module.
+- name: existing_cmd
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Demand/load/payment amount value for Existing cmd.
+- name: requested_cmd
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Demand/load/payment amount value for Requested cmd.
+- name: total_cmd
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Demand/load/payment amount value for Total cmd.
+- name: supply_voltage
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Supply voltage captured for the Application Intake module.
+- name: contracted_cmd_phase_details
+  type: TEXT
+  nullable: true
+  description: Contracted cmd phase details captured for the Application Intake module.
+- name: expected_supply_date
+  type: DATE
+  nullable: true
+  description: Expected supply date captured for the Application Intake module.
+- name: connected_load
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Demand/load/payment amount value for Connected load.
+- name: feasibility_ref_no
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Feasibility ref no captured for the Application Intake module.
+- name: feasibility_req_date
+  type: DATE
+  nullable: true
+  description: Feasibility req date captured for the Application Intake module.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Updated at timestamp for record lifecycle tracking.
+- name: documents
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Uploaded/generated document reference or file path.
+- name: zone_wing_zone
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Zone wing zone captured for the Application Intake module.
+- name: documents_original_name
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Original uploaded document filename.

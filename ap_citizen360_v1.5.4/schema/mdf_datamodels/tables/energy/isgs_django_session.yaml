@@ -1,0 +1,22 @@
+database: isgs
+table: django_session
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table django_session under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.django_session (\n    session_key varchar(40),\n    session_data\
+  \ text,\n    expire_date timestamptz\n);"
+columns:
+- name: session_key
+  type: VARCHAR(40)
+  nullable: true
+  description: Primary key - unique session identifier, stored in the client’s session
+    cookie.
+- name: session_data
+  type: TEXT
+  nullable: true
+  description: Encoded/serialized session payload (Django's session store contents).
+- name: expire_date
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Date/time after which the session is no longer valid.

@@ -1,0 +1,87 @@
+database: gis_db
+table: under_tender_ss
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table under_tender_ss under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.under_tender_ss (\n    objectid bigint,\n    district\
+  \ text,\n    planned_phase text,\n    voltage text,\n    proposed_ss_name text,\n\
+  \    proposed_connectivity text,\n    latitude double precision,\n    longitude\
+  \ double precision,\n    land_status text,\n    estimate_status text,\n    remarks\
+  \ text,\n    survey_no text,\n    land_remarks text,\n    approach_road_details\
+  \ text,\n    soil_remarks text,\n    dem_remarks text,\n    gis_overall_remarks\
+  \ text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each under tender ss record.
+- name: district
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational district under which this record falls.
+- name: planned_phase
+  type: TEXT
+  nullable: true
+  description: Planned phase attribute of the under tender ss record.
+- name: voltage
+  type: TEXT
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: proposed_ss_name
+  type: TEXT
+  nullable: true
+  description: Name of the proposed ss.
+- name: proposed_connectivity
+  type: TEXT
+  nullable: true
+  description: Proposed connectivity attribute of the under tender ss record.
+- name: latitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Latitude coordinate of the feature location.
+- name: longitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Longitude coordinate of the feature location.
+- name: land_status
+  type: TEXT
+  nullable: true
+  description: Land status attribute of the under tender ss record.
+- name: estimate_status
+  type: TEXT
+  nullable: true
+  description: Estimate status attribute of the under tender ss record.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding the record.
+- name: survey_no
+  type: TEXT
+  nullable: true
+  description: Survey no attribute of the under tender ss record.
+- name: land_remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding land.
+- name: approach_road_details
+  type: TEXT
+  nullable: true
+  description: Approach road details attribute of the under tender ss record.
+- name: soil_remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding soil.
+- name: dem_remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding dem.
+- name: gis_overall_remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding gis overall.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

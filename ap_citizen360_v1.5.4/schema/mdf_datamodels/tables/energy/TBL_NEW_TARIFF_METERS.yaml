@@ -1,0 +1,64 @@
+database: BILLPDB (CPDCL)
+table: TBL_NEW_TARIFF_METERS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_NEW_TARIFF_METERS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_NEW_TARIFF_METERS (\n    CIRNAME VARCHAR2(45),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECCD VARCHAR2(15),\n    SECNAME VARCHAR2(75),\n    DISTNAME VARCHAR2(150),\n\
+  \    CMCAT VARCHAR2(9),\n    SNM VARCHAR2(9),\n    CNT VARCHAR2(39),\n    LOAD_CAT\
+  \ VARCHAR2(12),\n    SMORNOT VARCHAR2(15),\n    PHASE_TYPE VARCHAR2(12)\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(45)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECCD
+  type: VARCHAR2(15)
+  nullable: true
+  description: Code identifying the electrical section
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the electrical section
+- name: DISTNAME
+  type: VARCHAR2(150)
+  nullable: true
+  description: Name of the distribution area
+- name: CMCAT
+  type: VARCHAR2(9)
+  nullable: true
+  description: Current month consumer category
+- name: SNM
+  type: VARCHAR2(9)
+  nullable: true
+  description: Service or tariff classification code
+- name: CNT
+  type: VARCHAR2(39)
+  nullable: true
+  description: Service connection number or count identifier
+- name: LOAD_CAT
+  type: VARCHAR2(12)
+  nullable: true
+  description: Load category classification
+- name: SMORNOT
+  type: VARCHAR2(15)
+  nullable: true
+  description: Smart meter status or smart meter indicator
+- name: PHASE_TYPE
+  type: VARCHAR2(12)
+  nullable: true
+  description: Electrical phase type of the service connection

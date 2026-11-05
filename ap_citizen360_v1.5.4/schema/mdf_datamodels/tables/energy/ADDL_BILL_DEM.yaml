@@ -1,0 +1,85 @@
+database: BILLPDB (CPDCL)
+table: ADDL_BILL_DEM
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ADDL_BILL_DEM under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ADDL_BILL_DEM (\n    USCNO VARCHAR2(13),\n\
+  \    PARTCD NUMBER(5),\n    EC NUMBER(10,2),\n    CC NUMBER(10,2),\n    ED NUMBER(10,2),\n\
+  \    FC NUMBER(10,2),\n    SUR NUMBER(10,2),\n    IED NUMBER(10,2),\n    CAP NUMBER(10,2),\n\
+  \    FSA NUMBER(10,2),\n    OTHER NUMBER(10,2),\n    TOTDEM NUMBER(10,2),\n    REMARKS\
+  \ VARCHAR2(100),\n    TRANDT DATE,\n    ACCT_ID VARCHAR2(12),\n    BILLEDON DATE,\n\
+  \    UNITS NUMBER(8),\n    SOURCE VARCHAR2(200)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: PARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: EC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Energy Charges
+- name: CC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Customer/Fixed Charges
+- name: ED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Duty
+- name: FC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Fuel/Power Purchase Adjustment Charges
+- name: SUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Surcharge amount
+- name: IED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Interest/Electricity Duty related charges
+- name: CAP
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Adjustment/Capital related charges
+- name: FSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Fuel Surcharge Adjustment
+- name: OTHER
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other charges
+- name: TOTDEM
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total Demand amount
+- name: REMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or additional information
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: ACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: BILLEDON
+  type: DATE
+  nullable: true
+  description: Billing date
+- name: UNITS
+  type: NUMBER(8)
+  nullable: true
+  description: Units consumed/billed
+- name: SOURCE
+  type: VARCHAR2(200)
+  nullable: true
+  description: Source of the record/data

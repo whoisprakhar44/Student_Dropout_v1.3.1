@@ -1,0 +1,30 @@
+database: apspcldatabase
+table: galleries
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table galleries under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.galleries (\n    __v Integer,\n    _id ObjectId,\n\
+  \    images Array,\n    title String\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: images
+  type: ARRAY
+  nullable: true
+  description: Stores the images value associated with the galleries CMS record. The
+    field is used by the application to maintain, retrieve or display the corresponding
+    website content.
+- name: title
+  type: STRING
+  nullable: true
+  description: Display title/name of the image gallery.

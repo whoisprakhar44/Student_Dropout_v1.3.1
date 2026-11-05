@@ -1,0 +1,56 @@
+database: isgs
+table: plantmaster
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table plantmaster under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.plantmaster (\n    pid integer,\n    plant varchar,\n\
+  \    plantname varchar,\n    stage varchar,\n    stagename varchar,\n    unitid\
+  \ varchar,\n    unitname varchar,\n    uorder integer,\n    planttype varchar,\n\
+  \    porder integer,\n    active varchar\n);"
+columns:
+- name: pid
+  type: INTEGER
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: plant
+  type: VARCHAR
+  nullable: true
+  description: Plant code.
+- name: plantname
+  type: VARCHAR
+  nullable: true
+  description: Name of the plant.
+- name: stage
+  type: VARCHAR
+  nullable: true
+  description: Stage of the power plant (e.g. Stage-I, Stage-II).
+- name: stagename
+  type: VARCHAR
+  nullable: true
+  description: Name of the plant stage.
+- name: unitid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the generating unit (unitsmaster) this record relates
+    to.
+- name: unitname
+  type: VARCHAR
+  nullable: true
+  description: Name of the generating unit.
+- name: uorder
+  type: INTEGER
+  nullable: true
+  description: Display/sort order used when listing records.
+- name: planttype
+  type: VARCHAR
+  nullable: true
+  description: Type/category of the power plant (e.g. thermal, hydro, gas).
+- name: porder
+  type: INTEGER
+  nullable: true
+  description: Display/sort order used when listing records.
+- name: active
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether this record is currently active.

@@ -1,0 +1,93 @@
+database: OMSPDB (OMSDB)
+table: DTR_COMMUNICATION
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTR_COMMUNICATION under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).DTR_COMMUNICATION (\n    CIRCLE_NAME VARCHAR2(90\
+  \ BYTE),\n    CIRCLE_ID VARCHAR2(50 BYTE),\n    DIVISION_NAME VARCHAR2(90 BYTE),\n\
+  \    DIVISION_ID VARCHAR2(50 BYTE),\n    SUB_DIVISION_NAME VARCHAR2(90 BYTE),\n\
+  \    SUB_DIVISION_ID VARCHAR2(50 BYTE),\n    SECTION_NAME VARCHAR2(90 BYTE),\n \
+  \   SECTION_ID VARCHAR2(50 BYTE),\n    SUB_STATION_NAME VARCHAR2(40 BYTE),\n   \
+  \ SUB_STATION_ID VARCHAR2(15 BYTE),\n    FEEDER_NAME VARCHAR2(50 BYTE),\n    FEEDER_ID\
+  \ VARCHAR2(30 BYTE),\n    DTR_ID VARCHAR2(32 BYTE),\n    METER_NUMBER VARCHAR2(20\
+  \ BYTE),\n    METER_ID VARCHAR2(30 BYTE),\n    SM_METER_NO VARCHAR2(30 BYTE),\n\
+  \    COMM VARCHAR2(17 BYTE),\n    DTR_NODE_ID VARCHAR2(20 BYTE)\n);"
+columns:
+- name: CIRCLE_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Circle associated with the electrical distribution network
+    hierarchy
+- name: CIRCLE_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Circle
+- name: DIVISION_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Division associated with the respective Circle
+- name: DIVISION_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Division
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Sub Division associated with the respective Division
+- name: SUB_DIVISION_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Sub Division
+- name: SECTION_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Section associated with the respective Sub Division
+- name: SECTION_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Section
+- name: SUB_STATION_NAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Name of the Sub Station associated with the respective Section
+- name: SUB_STATION_ID
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique identifier code of the Sub Station
+- name: FEEDER_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Name of the feeder associated with the respective Sub Station
+- name: FEEDER_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Unique identifier code of the feeder
+- name: DTR_ID
+  type: VARCHAR2(32 BYTE)
+  nullable: true
+  description: Unique identifier code of the Distribution Transformer DTR associated
+    with the feeder
+- name: METER_NUMBER
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter number associated with the respective DTR or electrical asset
+- name: METER_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Unique identifier code of the meter associated with the respective
+    electrical asset
+- name: SM_METER_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Smart meter number associated with the respective DTR or electrical
+    asset
+- name: COMM
+  type: VARCHAR2(17 BYTE)
+  nullable: true
+  description: Communication status of the DTR
+- name: DTR_NODE_ID
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Unique identifier code of the DTR node within the electrical network
+    or metering communication hierarchy

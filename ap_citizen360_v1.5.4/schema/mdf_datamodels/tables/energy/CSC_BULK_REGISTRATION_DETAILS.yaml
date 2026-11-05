@@ -1,0 +1,210 @@
+database: HTPDB (HTCPDCL)
+table: CSC_BULK_REGISTRATION_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSC_BULK_REGISTRATION_DETAILS under HTPDB (HTCPDCL)
+  (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CSC_BULK_REGISTRATION_DETAILS (\n    TRNC_REQ_ID\
+  \ VARCHAR2(50),\n    REG_NO VARCHAR2(50),\n    REG_DATE VARCHAR2(20),\n    APPLICANT_NAME\
+  \ VARCHAR2(200),\n    PHONE VARCHAR2(10),\n    EMAIL VARCHAR2(254),\n    AADHAAR\
+  \ VARCHAR2(12),\n    PAN_NUMBER VARCHAR2(10),\n    GST_NUMBER VARCHAR2(15),\n  \
+  \  GST_CUSTOMER_TYPE VARCHAR2(30),\n    CIRCLE_CD VARCHAR2(20),\n    LOCATION VARCHAR2(500),\n\
+  \    COMM_ADDRESS VARCHAR2(500),\n    APPLICANT_PRO_NAME VARCHAR2(200),\n    ACC_HOLDER\
+  \ VARCHAR2(200),\n    ACC_NO VARCHAR2(50),\n    IFSC VARCHAR2(11),\n    BANK_NAME\
+  \ VARCHAR2(200),\n    BRANCH_ADDRESS VARCHAR2(500),\n    SERVICE_TYPE VARCHAR2(30),\n\
+  \    CATEGORY VARCHAR2(50),\n    FIRM_TYPE VARCHAR2(20),\n    SUPPLY_REQUIRED VARCHAR2(20),\n\
+  \    ORG_TYPE VARCHAR2(30),\n    INDUSTRY VARCHAR2(200),\n    EXISTING_SCNO VARCHAR2(50),\n\
+  \    EXISTING_CMD NUMBER(10,2),\n    CMD_REQUESTED NUMBER(10,2),\n    TOTAL_CMD\
+  \ NUMBER(10,2),\n    SUPPLY_VOLTAGE NUMBER(3,0),\n    PHASE1 NUMBER(10,2),\n   \
+  \ PHASE1_DATE DATE,\n    PHASE2 NUMBER(10,2),\n    PHASE2_DATE DATE,\n    EXPECTED_DATE\
+  \ DATE,\n    TOTAL_CONNECTED_LOAD NUMBER(12,2),\n    BULK_REG_STATUS_ID NUMBER,\n\
+  \    TRANSCO_REQ_NO VARCHAR2(50),\n    TRANSCO_REQ_DATE DATE,\n    CREATED_DATE\
+  \ DATE,\n    FORWARDED_DATE DATE,\n    CONFIRMED_DATE DATE,\n    TRANSCO_RESPONSE\
+  \ CLOB,\n    TRANSCO_STATUS VARCHAR2(50),\n    UPDATED_DATE DATE,\n    SE_FORWARDED_TO_CGM\
+  \ DATE\n);"
+columns:
+- name: TRNC_REQ_ID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Transaction request ID associated with the bulk registration.
+- name: REG_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Registration number assigned to the application.
+- name: REG_DATE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Registration date of the application.
+- name: APPLICANT_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the applicant.
+- name: PHONE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Phone number of the applicant.
+- name: EMAIL
+  type: VARCHAR2(254)
+  nullable: true
+  description: Email address of the applicant.
+- name: AADHAAR
+  type: VARCHAR2(12)
+  nullable: true
+  description: Aadhaar number of the applicant.
+- name: PAN_NUMBER
+  type: VARCHAR2(10)
+  nullable: true
+  description: PAN number of the applicant.
+- name: GST_NUMBER
+  type: VARCHAR2(15)
+  nullable: true
+  description: GST registration number of the applicant.
+- name: GST_CUSTOMER_TYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: GST customer type.
+- name: CIRCLE_CD
+  type: VARCHAR2(20)
+  nullable: true
+  description: Circle code associated with the application.
+- name: LOCATION
+  type: VARCHAR2(500)
+  nullable: true
+  description: Location of the applicant or proposed service.
+- name: COMM_ADDRESS
+  type: VARCHAR2(500)
+  nullable: true
+  description: Communication address of the applicant.
+- name: APPLICANT_PRO_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the applicant's proprietor.
+- name: ACC_HOLDER
+  type: VARCHAR2(200)
+  nullable: true
+  description: Account holder name.
+- name: ACC_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank account number.
+- name: IFSC
+  type: VARCHAR2(11)
+  nullable: true
+  description: IFSC code of the bank branch.
+- name: BANK_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the bank.
+- name: BRANCH_ADDRESS
+  type: VARCHAR2(500)
+  nullable: true
+  description: Address of the bank branch.
+- name: SERVICE_TYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Type of service requested.
+- name: CATEGORY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Category of the applicant or service.
+- name: FIRM_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type of firm or business organization.
+- name: SUPPLY_REQUIRED
+  type: VARCHAR2(20)
+  nullable: true
+  description: Required supply type or supply requirement.
+- name: ORG_TYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Type of organization.
+- name: INDUSTRY
+  type: VARCHAR2(200)
+  nullable: true
+  description: Industry or business activity of the applicant.
+- name: EXISTING_SCNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Existing service connection number.
+- name: EXISTING_CMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Existing contracted maximum demand (CMD).
+- name: CMD_REQUESTED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Requested contracted maximum demand (CMD).
+- name: TOTAL_CMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total contracted maximum demand (CMD).
+- name: SUPPLY_VOLTAGE
+  type: NUMBER(3,0)
+  nullable: true
+  description: Required supply voltage.
+- name: PHASE1
+  type: NUMBER(10,2)
+  nullable: true
+  description: Phase 1 demand or load value.
+- name: PHASE1_DATE
+  type: DATE
+  nullable: true
+  description: Date associated with Phase 1.
+- name: PHASE2
+  type: NUMBER(10,2)
+  nullable: true
+  description: Phase 2 demand or load value.
+- name: PHASE2_DATE
+  type: DATE
+  nullable: true
+  description: Date associated with Phase 2.
+- name: EXPECTED_DATE
+  type: DATE
+  nullable: true
+  description: Expected date for the required service or supply.
+- name: TOTAL_CONNECTED_LOAD
+  type: NUMBER(12,2)
+  nullable: true
+  description: Total connected load.
+- name: BULK_REG_STATUS_ID
+  type: NUMBER
+  nullable: true
+  description: Identifier of the bulk registration status.
+- name: TRANSCO_REQ_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: TRANSCO request number associated with the application.
+- name: TRANSCO_REQ_DATE
+  type: DATE
+  nullable: true
+  description: Date of the TRANSCO request.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date when the record was created.
+- name: FORWARDED_DATE
+  type: DATE
+  nullable: true
+  description: Date when the application was forwarded.
+- name: CONFIRMED_DATE
+  type: DATE
+  nullable: true
+  description: Date when the application was confirmed.
+- name: TRANSCO_RESPONSE
+  type: CLOB
+  nullable: true
+  description: Response received from TRANSCO.
+- name: TRANSCO_STATUS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Current status of the TRANSCO request.
+- name: UPDATED_DATE
+  type: DATE
+  nullable: true
+  description: Date when the record was last updated.
+- name: SE_FORWARDED_TO_CGM
+  type: DATE
+  nullable: true
+  description: Date when the application was forwarded by SE to CGM

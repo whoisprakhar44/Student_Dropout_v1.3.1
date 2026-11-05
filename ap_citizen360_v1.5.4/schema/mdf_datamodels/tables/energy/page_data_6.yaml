@@ -1,0 +1,68 @@
+database: in22_apgencodb
+table: page_data_6
+department: energy
+sub_department: AP GENCO
+description: Schema layer table page_data_6 under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.page_data_6 (\n    id int,\n    cate_id int,\n\
+  \    cate_name varchar,\n    menu_id int,\n    station_name varchar,\n    notification_id\
+  \ varchar,\n    description text,\n    file_upload varchar,\n    corrigendum_upload\
+  \ varchar,\n    closing_date varchar,\n    office_of text,\n    status enum,\n \
+  \   created_at datetime,\n    updated_at timestamp\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: cate_id
+  type: INT
+  nullable: true
+  description: Content category ID (maps to data_page_cate)
+- name: cate_name
+  type: VARCHAR
+  nullable: true
+  description: Content category name (denormalized)
+- name: menu_id
+  type: INT
+  nullable: true
+  description: Website menu item ID (maps to apgenco_menu)
+- name: station_name
+  type: VARCHAR
+  nullable: true
+  description: Power station name (RTPP/VTPS/Srisailam/Nagarjunasagar etc.)
+- name: notification_id
+  type: VARCHAR
+  nullable: true
+  description: Notification reference ID
+- name: description
+  type: TEXT
+  nullable: true
+  description: Description/content text
+- name: file_upload
+  type: VARCHAR
+  nullable: true
+  description: Uploaded document file path
+- name: corrigendum_upload
+  type: VARCHAR
+  nullable: true
+  description: Tender corrigendum/amendment document
+- name: closing_date
+  type: VARCHAR
+  nullable: true
+  description: Application/tender closing date
+- name: office_of
+  type: TEXT
+  nullable: true
+  description: APGenco field — power generation/corporate operations
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp

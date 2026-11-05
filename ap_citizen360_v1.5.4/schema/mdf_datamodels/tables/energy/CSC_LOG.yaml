@@ -1,0 +1,30 @@
+database: BILLPDB (CPDCL)
+table: CSC_LOG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSC_LOG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CSC_LOG (\n    COUNTER VARCHAR2(20),\n    TRANDT\
+  \ DATE,\n    INPUT VARCHAR2(2000),\n    STATUS VARCHAR2(100),\n    OUTPUT VARCHAR2(1000)\n\
+  );"
+columns:
+- name: COUNTER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Counter / System Identifier
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date and Time
+- name: INPUT
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Input Request Data / Request Payload
+- name: STATUS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Transaction Processing Status
+- name: OUTPUT
+  type: VARCHAR2(1000)
+  nullable: true
+  description: Output Response Data / Response Payload

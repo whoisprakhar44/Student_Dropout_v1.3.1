@@ -1,0 +1,494 @@
+database: OTHPDB
+table: MAIN_TRAN_SGUNSAT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MAIN_TRAN_SGUNSAT under OTHPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB.MAIN_TRAN_SGUNSAT (\n    POWERAMT NUMBER,\n    OMLTPF\
+  \ NUMBER,\n    USCNO VARCHAR2,\n    FEEDERCODE VARCHAR2,\n    ADJEC NUMBER,\n  \
+  \  ADJCC NUMBER,\n    ADJED NUMBER,\n    ADJUNITS NUMBER,\n    DISCDT DATE,\n  \
+  \  KVAHU NUMBER,\n    PF NUMBER,\n    LG NUMBER,\n    LSLPDT DATE,\n    KVFLAG NUMBER,\n\
+  \    RMD NUMBER,\n    BLTYPE VARCHAR2,\n    MTTYPE VARCHAR2,\n    BCKWHPM NUMBER,\n\
+  \    IRDA VARCHAR2,\n    METERNUM VARCHAR2,\n    PAACD VARCHAR2,\n    SD NUMBER,\n\
+  \    ACD NUMBER,\n    ACCTID VARCHAR2,\n    OPNSTAT VARCHAR2,\n    SECNAME VARCHAR2,\n\
+  \    ERONAME VARCHAR2,\n    SUBNAME VARCHAR2,\n    DIVNAME VARCHAR2,\n    CIRNAME\
+  \ VARCHAR2,\n    SCNO VARCHAR2,\n    MONTH VARCHAR2,\n    YEAR VARCHAR2,\n    STATUS\
+  \ CHAR,\n    BA NUMBER,\n    BA_SURCH NUMBER,\n    UNITS NUMBER,\n    OP_RDNG NUMBER,\n\
+  \    CL_RDNG NUMBER,\n    PREV_MTR_RDG_DATE VARCHAR2,\n    PRES_MTR_RDG_DATE VARCHAR2,\n\
+  \    BILL_DATE VARCHAR2,\n    DUEDT_BILL_PAY VARCHAR2,\n    CP NUMBER,\n    CP_SURCH\
+  \ NUMBER,\n    CP_DETAILS VARCHAR2,\n    CP_SURCH_DETAILS VARCHAR2,\n    JE_AMT_DR\
+  \ NUMBER,\n    JE_AMT_DR_S NUMBER,\n    JE_AMT_CR NUMBER,\n    JE_AMT_CR_S NUMBER,\n\
+  \    JE_DR_DETAILS VARCHAR2,\n    JE_DR_S_DETAILS VARCHAR2,\n    JE_CR_DETAILS VARCHAR2,\n\
+  \    JE_CR_S_DETAILS VARCHAR2,\n    CB NUMBER,\n    CB_SURCH NUMBER,\n    DIST_CODE\
+  \ VARCHAR2,\n    SEC_CODE VARCHAR2,\n    SUBDIV_CODE VARCHAR2,\n    DIV_CODE VARCHAR2,\n\
+  \    PAA_CODE VARCHAR2,\n    ERO_CODE VARCHAR2,\n    CIRCLE_CODE VARCHAR2,\n   \
+  \ DISCOM_CODE VARCHAR2,\n    DCHAR NUMBER,\n    ECHAR NUMBER,\n    CCHAR NUMBER,\n\
+  \    OCHAR NUMBER,\n    OCRSN VARCHAR2,\n    ED NUMBER,\n    EDI NUMBER,\n    SURCH\
+  \ NUMBER,\n    PENINT NUMBER,\n    RECFEE NUMBER,\n    OTHCHAR NUMBER,\n    TCHAR\
+  \ VARCHAR2,\n    BLNBR VARCHAR2,\n    OB NUMBER,\n    OB_SURCH NUMBER,\n    BILLSTD\
+  \ VARCHAR2,\n    MSTATUS VARCHAR2,\n    FSCRG NUMBER,\n    NOMB NUMBER,\n    CATEGORY\
+  \ VARCHAR2,\n    PHASE VARCHAR2,\n    MLTPF NUMBER,\n    CONNLOAD NUMBER,\n    CONTLOAD\
+  \ NUMBER,\n    M_STATUS VARCHAR2,\n    SUB_CATEGORY VARCHAR2,\n    GRP VARCHAR2,\n\
+  \    RCMR NUMBER,\n    OMR NUMBER,\n    OCMR NUMBER,\n    NOMR NUMBER,\n    MONTH1\
+  \ VARCHAR2,\n    SUBCATDESC VARCHAR2,\n    ESLAB VARCHAR2,\n    CSLAB VARCHAR2,\n\
+  \    DSLAB VARCHAR2,\n    PSLAB VARCHAR2,\n    BSLAB VARCHAR2,\n    TRANSNUM VARCHAR2,\n\
+  \    CECHAR NUMBER,\n    CAPSURCH NUMBER,\n    LPFSURCH NUMBER,\n    LVSURCH NUMBER,\n\
+  \    ADJAMT NUMBER,\n    EDADJAMT NUMBER,\n    OPNKVAH NUMBER,\n    CLKVAH NUMBER,\n\
+  \    OPNKVA NUMBER,\n    CLKVA NUMBER\n);"
+columns:
+- name: POWERAMT
+  type: NUMBER
+  nullable: true
+  description: Bill Amount
+- name: OMLTPF
+  type: NUMBER
+  nullable: true
+  description: old meter multiplication factor
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: unique service number
+- name: FEEDERCODE
+  type: VARCHAR2
+  nullable: true
+  description: feeder code
+- name: ADJEC
+  type: NUMBER
+  nullable: true
+  description: Adjustment Energy Charges
+- name: ADJCC
+  type: NUMBER
+  nullable: true
+  description: Adjustment Customer Charges
+- name: ADJED
+  type: NUMBER
+  nullable: true
+  description: Adjustment Electricity Duty
+- name: ADJUNITS
+  type: NUMBER
+  nullable: true
+  description: adjusted Units
+- name: DISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection date
+- name: KVAHU
+  type: NUMBER
+  nullable: true
+  description: KVAHU Units
+- name: PF
+  type: NUMBER
+  nullable: true
+  description: Power Factor
+- name: LG
+  type: NUMBER
+  nullable: true
+  description: Loss or Gain
+- name: LSLPDT
+  type: DATE
+  nullable: true
+  description: Last Paid date
+- name: KVFLAG
+  type: NUMBER
+  nullable: true
+  description: kilo volt flag
+- name: RMD
+  type: NUMBER
+  nullable: true
+  description: Recorded maximum demand
+- name: BLTYPE
+  type: VARCHAR2
+  nullable: true
+  description: bill type
+- name: MTTYPE
+  type: VARCHAR2
+  nullable: true
+  description: meter type
+- name: BCKWHPM
+  type: NUMBER
+  nullable: true
+  description: additional column
+- name: IRDA
+  type: VARCHAR2
+  nullable: true
+  description: is the nmeter is IRDA or not
+- name: METERNUM
+  type: VARCHAR2
+  nullable: true
+  description: Meter Number
+- name: PAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private Accounting Agency Code
+- name: SD
+  type: NUMBER
+  nullable: true
+  description: Security desposut available againest the consumer
+- name: ACD
+  type: NUMBER
+  nullable: true
+  description: additional Consumption Deposit amount Demand
+- name: ACCTID
+  type: VARCHAR2
+  nullable: true
+  description: Account Id of the Consumer
+- name: OPNSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Opening Status
+- name: SECNAME
+  type: VARCHAR2
+  nullable: true
+  description: Section Name
+- name: ERONAME
+  type: VARCHAR2
+  nullable: true
+  description: ero Name
+- name: SUBNAME
+  type: VARCHAR2
+  nullable: true
+  description: Sub Division Name
+- name: DIVNAME
+  type: VARCHAR2
+  nullable: true
+  description: Division Name
+- name: CIRNAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle Name
+- name: SCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service Number
+- name: MONTH
+  type: VARCHAR2
+  nullable: true
+  description: Month OF THE RECORD
+- name: YEAR
+  type: VARCHAR2
+  nullable: true
+  description: Year of the record
+- name: STATUS
+  type: CHAR
+  nullable: true
+  description: Status of the consumeer
+- name: BA
+  type: NUMBER
+  nullable: true
+  description: Bill Amount
+- name: BA_SURCH
+  type: NUMBER
+  nullable: true
+  description: Bill Amount with Surcharge
+- name: UNITS
+  type: NUMBER
+  nullable: true
+  description: Number of Billed Units
+- name: OP_RDNG
+  type: NUMBER
+  nullable: true
+  description: opening reading
+- name: CL_RDNG
+  type: NUMBER
+  nullable: true
+  description: closing readings
+- name: PREV_MTR_RDG_DATE
+  type: VARCHAR2
+  nullable: true
+  description: previous meter reading date
+- name: PRES_MTR_RDG_DATE
+  type: VARCHAR2
+  nullable: true
+  description: present Meter Reading Date
+- name: BILL_DATE
+  type: VARCHAR2
+  nullable: true
+  description: Bill date
+- name: DUEDT_BILL_PAY
+  type: VARCHAR2
+  nullable: true
+  description: Due date for Payment
+- name: CP
+  type: NUMBER
+  nullable: true
+  description: Collection Amount
+- name: CP_SURCH
+  type: NUMBER
+  nullable: true
+  description: Collection with Surcharge Amount
+- name: CP_DETAILS
+  type: VARCHAR2
+  nullable: true
+  description: Details of the Paymentr
+- name: CP_SURCH_DETAILS
+  type: VARCHAR2
+  nullable: true
+  description: Details of the Payment with Surcharge
+- name: JE_AMT_DR
+  type: NUMBER
+  nullable: true
+  description: Rejestry Journal Debit Amount of the consumer
+- name: JE_AMT_DR_S
+  type: NUMBER
+  nullable: true
+  description: Rejestry Journal Debit Amount with Surcharge of the consumer
+- name: JE_AMT_CR
+  type: NUMBER
+  nullable: true
+  description: rj Credit Amount
+- name: JE_AMT_CR_S
+  type: NUMBER
+  nullable: true
+  description: RJ Credit Amount with Surcharge
+- name: JE_DR_DETAILS
+  type: VARCHAR2
+  nullable: true
+  description: RJ Debit Details
+- name: JE_DR_S_DETAILS
+  type: VARCHAR2
+  nullable: true
+  description: RJ Debit with Surcharge Details
+- name: JE_CR_DETAILS
+  type: VARCHAR2
+  nullable: true
+  description: RJ Credit Details
+- name: JE_CR_S_DETAILS
+  type: VARCHAR2
+  nullable: true
+  description: RJ Credit with Surcharge Details
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: Closing Balance
+- name: CB_SURCH
+  type: NUMBER
+  nullable: true
+  description: Closing Balance with Surcharge
+- name: DIST_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution Code
+- name: SEC_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Section Code
+- name: SUBDIV_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Sub Division Code
+- name: DIV_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Divisio Code
+- name: PAA_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Private Account Agency with service Type code
+- name: ERO_CODE
+  type: VARCHAR2
+  nullable: true
+  description: ERO code
+- name: CIRCLE_CODE
+  type: VARCHAR2
+  nullable: true
+  description: circle code
+- name: DISCOM_CODE
+  type: VARCHAR2
+  nullable: true
+  description: discom code
+- name: DCHAR
+  type: NUMBER
+  nullable: true
+  description: fixed Charges
+- name: ECHAR
+  type: NUMBER
+  nullable: true
+  description: Energy Charges
+- name: CCHAR
+  type: NUMBER
+  nullable: true
+  description: Customer Charges
+- name: OCHAR
+  type: NUMBER
+  nullable: true
+  description: Other Charges
+- name: OCRSN
+  type: VARCHAR2
+  nullable: true
+  description: OCR Service Number
+- name: ED
+  type: NUMBER
+  nullable: true
+  description: Electricity Duty
+- name: EDI
+  type: NUMBER
+  nullable: true
+  description: Interest on Electricity Duty
+- name: SURCH
+  type: NUMBER
+  nullable: true
+  description: Surcharge due to late payment
+- name: PENINT
+  type: NUMBER
+  nullable: true
+  description: penal Interest
+- name: RECFEE
+  type: NUMBER
+  nullable: true
+  description: re connection fees
+- name: OTHCHAR
+  type: NUMBER
+  nullable: true
+  description: Other Charges
+- name: TCHAR
+  type: VARCHAR2
+  nullable: true
+  description: Transformer Charges
+- name: BLNBR
+  type: VARCHAR2
+  nullable: true
+  description: bill number
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening Balance
+- name: OB_SURCH
+  type: NUMBER
+  nullable: true
+  description: Opening Balance with Surcharge
+- name: BILLSTD
+  type: VARCHAR2
+  nullable: true
+  description: Bill Stopped date
+- name: MSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Consumer Status
+- name: FSCRG
+  type: NUMBER
+  nullable: true
+  description: fual surcharge amount
+- name: NOMB
+  type: NUMBER
+  nullable: true
+  description: number of months billed
+- name: CATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: category of the consumer
+- name: PHASE
+  type: VARCHAR2
+  nullable: true
+  description: supply phase
+- name: MLTPF
+  type: NUMBER
+  nullable: true
+  description: multiplication factor
+- name: CONNLOAD
+  type: NUMBER
+  nullable: true
+  description: connected load
+- name: CONTLOAD
+  type: NUMBER
+  nullable: true
+  description: contracted load
+- name: M_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Billing Status
+- name: SUB_CATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: Sub Category of the consumer
+- name: GRP
+  type: VARCHAR2
+  nullable: true
+  description: group of billing
+- name: RCMR
+  type: NUMBER
+  nullable: true
+  description: Meter Reading At Re connection of meter
+- name: OMR
+  type: NUMBER
+  nullable: true
+  description: old meter opening reading
+- name: OCMR
+  type: NUMBER
+  nullable: true
+  description: old meter closing reading
+- name: NOMR
+  type: NUMBER
+  nullable: true
+  description: new meter opening reading
+- name: MONTH1
+  type: VARCHAR2
+  nullable: true
+  description: month
+- name: SUBCATDESC
+  type: VARCHAR2
+  nullable: true
+  description: sub category description
+- name: ESLAB
+  type: VARCHAR2
+  nullable: true
+  description: additional column
+- name: CSLAB
+  type: VARCHAR2
+  nullable: true
+  description: additional column
+- name: DSLAB
+  type: VARCHAR2
+  nullable: true
+  description: additional column
+- name: PSLAB
+  type: VARCHAR2
+  nullable: true
+  description: additional column
+- name: BSLAB
+  type: VARCHAR2
+  nullable: true
+  description: additional column
+- name: TRANSNUM
+  type: VARCHAR2
+  nullable: true
+  description: Transformer Number
+- name: CECHAR
+  type: NUMBER
+  nullable: true
+  description: additional column
+- name: CAPSURCH
+  type: NUMBER
+  nullable: true
+  description: Capacitor Surcharge
+- name: LPFSURCH
+  type: NUMBER
+  nullable: true
+  description: low power factor surcharge
+- name: LVSURCH
+  type: NUMBER
+  nullable: true
+  description: low voltage surcharge
+- name: ADJAMT
+  type: NUMBER
+  nullable: true
+  description: Adjustment Amount
+- name: EDADJAMT
+  type: NUMBER
+  nullable: true
+  description: Electricity Duty Adjustment Amount
+- name: OPNKVAH
+  type: NUMBER
+  nullable: true
+  description: Opening KVAH reading
+- name: CLKVAH
+  type: NUMBER
+  nullable: true
+  description: closing KVAH reading
+- name: OPNKVA
+  type: NUMBER
+  nullable: true
+  description: opening kva reading
+- name: CLKVA
+  type: NUMBER
+  nullable: true
+  description: closing KVA reading

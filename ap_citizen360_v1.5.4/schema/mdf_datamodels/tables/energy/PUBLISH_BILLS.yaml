@@ -1,0 +1,26 @@
+database: HTPDB (HTCPDCL)
+table: PUBLISH_BILLS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PUBLISH_BILLS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).PUBLISH_BILLS (\n    MON_YEAR VARCHAR2(20),\n\
+  \    PUBLISHED_DATE DATE,\n    PUBLISHED_BY VARCHAR2(20),\n    INSERTION_DATE DATE\n\
+  );"
+columns:
+- name: MON_YEAR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Billing month and year for the published bills.
+- name: PUBLISHED_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the bills were published.
+- name: PUBLISHED_BY
+  type: VARCHAR2(20)
+  nullable: true
+  description: User who published the bills.
+- name: INSERTION_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the publish bill record was inserted.

@@ -1,0 +1,40 @@
+database: BILLPDB (CPDCL)
+table: AGLSALES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AGLSALES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).AGLSALES (\n    RDGDATE DATE,\n    FEEDERCODE\
+  \ VARCHAR2(45 BYTE),\n    INPUNITS NUMBER(15,3),\n    ENTRYDATE DATE,\n    ENTEREDBY\
+  \ VARCHAR2(30 BYTE),\n    ENTEREDIP VARCHAR2(45 BYTE),\n    REMARKS VARCHAR2(150\
+  \ BYTE)\n);"
+columns:
+- name: RDGDATE
+  type: DATE
+  nullable: true
+  description: Date for which the feeder input energy units are recorded
+- name: FEEDERCODE
+  type: VARCHAR2(45 BYTE)
+  nullable: true
+  description: Unique identifier code of feeder
+- name: INPUNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Input energy units Assessed for the Meter defective or VCB defective
+    for the feeder
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time on which the feeder input unit record was entered
+- name: ENTEREDBY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Login ID of the user who entered the feeder input unit details
+- name: ENTEREDIP
+  type: VARCHAR2(45 BYTE)
+  nullable: true
+  description: IP address from which the feeder input unit details were entered
+- name: REMARKS
+  type: VARCHAR2(150 BYTE)
+  nullable: true
+  description: Additional remarks or observations related to the feeder input units

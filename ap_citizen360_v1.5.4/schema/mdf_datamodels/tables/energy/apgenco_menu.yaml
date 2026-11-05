@@ -1,0 +1,76 @@
+database: in22_apgencodb
+table: apgenco_menu
+department: energy
+sub_department: AP GENCO
+description: Schema layer table apgenco_menu under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.apgenco_menu (\n    id int,\n    name varchar,\n\
+  \    name_telugu varchar,\n    icon varchar,\n    parentid int,\n    link varchar,\n\
+  \    displayorder int,\n    ltype int,\n    page_cate int,\n    activestatus tinyint,\n\
+  \    page_field text,\n    updatedby int,\n    updateddate timestamp,\n    createdby\
+  \ int,\n    createddate timestamp,\n    status tinyint\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: name_telugu
+  type: VARCHAR
+  nullable: true
+  description: Menu name in Telugu language
+- name: icon
+  type: VARCHAR
+  nullable: true
+  description: Menu/item icon reference
+- name: parentid
+  type: INT
+  nullable: true
+  description: Parent menu item ID (hierarchy)
+- name: link
+  type: VARCHAR
+  nullable: true
+  description: URL/hyperlink
+- name: displayorder
+  type: INT
+  nullable: true
+  description: Display order/sort sequence
+- name: ltype
+  type: INT
+  nullable: true
+  description: Link type — internal page/external URL
+- name: page_cate
+  type: INT
+  nullable: true
+  description: Page category reference
+- name: activestatus
+  type: TINYINT
+  nullable: true
+  description: Active/published status
+- name: page_field
+  type: TEXT
+  nullable: true
+  description: Page field configuration
+- name: updatedby
+  type: INT
+  nullable: true
+  description: User who last modified the record
+- name: updateddate
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp
+- name: createdby
+  type: INT
+  nullable: true
+  description: User who created the record
+- name: createddate
+  type: TIMESTAMP
+  nullable: true
+  description: Record creation timestamp
+- name: status
+  type: TINYINT
+  nullable: true
+  description: Record status — active/inactive/published/draft

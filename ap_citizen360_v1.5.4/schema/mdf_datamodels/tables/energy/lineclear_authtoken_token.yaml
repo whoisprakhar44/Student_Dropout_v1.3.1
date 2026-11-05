@@ -1,0 +1,23 @@
+database: lineclear
+table: authtoken_token
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table authtoken_token under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.authtoken_token (\n    key varchar(40),\n    created\
+  \ timestamptz,\n    user_id int4\n);"
+columns:
+- name: key
+  type: VARCHAR(40)
+  nullable: true
+  description: Primary key - the API authentication token string (Django REST Framework
+    TokenAuthentication).
+- name: created
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Date/time the token was created/issued.
+- name: user_id
+  type: INT4
+  nullable: true
+  description: Reference to the auth_user record this token authenticates (one token
+    per user).

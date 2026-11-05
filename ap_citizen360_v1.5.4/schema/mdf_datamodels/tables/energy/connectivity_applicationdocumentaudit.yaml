@@ -1,0 +1,53 @@
+database: aptransco
+table: connectivity_applicationdocumentaudit
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table connectivity_applicationdocumentaudit under aptransco
+  (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.connectivity_applicationdocumentaudit (\n    id bigint,\n\
+  \    application_id uuid,\n    document_id bigint,\n    action varchar,\n    doc_key\
+  \ varchar,\n    performed_by_id bigint,\n    ip_address inet,\n    user_agent varchar,\n\
+  \    detail text,\n    created_at timestamp with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of ApplicationDocumentAudit model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of ApplicationDocumentAudit model (connectivity app)
+- name: document_id
+  type: BIGINT
+  nullable: true
+  description: document field of ApplicationDocumentAudit model (connectivity app)
+- name: action
+  type: VARCHAR
+  nullable: true
+  description: action field of ApplicationDocumentAudit model (connectivity app)
+- name: doc_key
+  type: VARCHAR
+  nullable: true
+  description: doc_key field of ApplicationDocumentAudit model (connectivity app)
+- name: performed_by_id
+  type: BIGINT
+  nullable: true
+  description: performed_by field of ApplicationDocumentAudit model (connectivity
+    app)
+- name: ip_address
+  type: INET
+  nullable: true
+  description: ip_address field of ApplicationDocumentAudit model (connectivity app)
+- name: user_agent
+  type: VARCHAR
+  nullable: true
+  description: user_agent field of ApplicationDocumentAudit model (connectivity app)
+- name: detail
+  type: TEXT
+  nullable: true
+  description: detail field of ApplicationDocumentAudit model (connectivity app)
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: created_at field of ApplicationDocumentAudit model (connectivity app)

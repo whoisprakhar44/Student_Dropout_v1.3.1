@@ -1,0 +1,69 @@
+database: SMTPDB (SMTDB)
+table: SAT_WISE_OPEX_ABSTRACT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SAT_WISE_OPEX_ABSTRACT under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).SAT_WISE_OPEX_ABSTRACT (\n    INVOICE_BILL_MONTH\
+  \ CHAR(8),\n    SAT_NO VARCHAR2(26),\n    SLA VARCHAR2(3),\n    TARGET VARCHAR2(5),\n\
+  \    ACHIEVED NUMBER,\n    DIFF NUMBER,\n    NO_OF_PARTS_IN_DIFF NUMBER,\n    PERCENTAGE_TO_BE_DEDUCTED\
+  \ CHAR(10),\n    INVOICE_AMT VARCHAR2(15),\n    PROPOIONAL_INVOICE_AMT NUMBER,\n\
+  \    PENALITY_AMT NUMBER,\n    INVOICE_NO CHAR(12),\n    INVOCIE_DATE DATE,\n  \
+  \  TRANDT DATE\n);"
+columns:
+- name: INVOICE_BILL_MONTH
+  type: CHAR(8)
+  nullable: true
+  description: Month of the invoice bill.
+- name: SAT_NO
+  type: VARCHAR2(26)
+  nullable: true
+  description: SAT reference number.
+- name: SLA
+  type: VARCHAR2(3)
+  nullable: true
+  description: SLA identifier.
+- name: TARGET
+  type: VARCHAR2(5)
+  nullable: true
+  description: Target value defined for the SLA.
+- name: ACHIEVED
+  type: NUMBER
+  nullable: true
+  description: Achieved value against the SLA target.
+- name: DIFF
+  type: NUMBER
+  nullable: true
+  description: Difference between the target and achieved value.
+- name: NO_OF_PARTS_IN_DIFF
+  type: NUMBER
+  nullable: true
+  description: Number of parts included in the difference.
+- name: PERCENTAGE_TO_BE_DEDUCTED
+  type: CHAR(10)
+  nullable: true
+  description: Percentage to be deducted based on the SLA performance.
+- name: INVOICE_AMT
+  type: VARCHAR2(15)
+  nullable: true
+  description: Invoice amount.
+- name: PROPOIONAL_INVOICE_AMT
+  type: NUMBER
+  nullable: true
+  description: Proportional invoice amount considered for the SLA calculation.
+- name: PENALITY_AMT
+  type: NUMBER
+  nullable: true
+  description: Penalty amount calculated based on the SLA performance.
+- name: INVOICE_NO
+  type: CHAR(12)
+  nullable: true
+  description: Invoice number.
+- name: INVOCIE_DATE
+  type: DATE
+  nullable: true
+  description: Date of the invoice.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date of the transaction.

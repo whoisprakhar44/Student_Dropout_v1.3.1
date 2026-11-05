@@ -1,0 +1,98 @@
+database: aptransco
+table: communicator_log
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table communicator_log under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.communicator_log (\n    id bigint,\n    application_no\
+  \ character varying(100),\n    application_status character varying(100),\n    workflow_action\
+  \ character varying(100),\n    template_id character varying(100),\n    receiver_type\
+  \ character varying(20),\n    receiver_name character varying(200),\n    employee_id\
+  \ character varying(100),\n    mobile_number character varying(20),\n    email_id\
+  \ character varying(255),\n    whatsapp_number character varying(20),\n    group_id\
+  \ character varying(100),\n    variables jsonb,\n    communicator_api character\
+  \ varying(500),\n    request_payload jsonb,\n    response_payload jsonb,\n    http_status\
+  \ integer,\n    delivery_status character varying(10),\n    error_message text,\n\
+  \    created_at timestamp with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_no
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: application_status
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Application status captured for the Communicator / Notifications module.
+- name: workflow_action
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow action captured for the Communicator / Notifications module.
+- name: template_id
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Reference identifier for the related Template.
+- name: receiver_type
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Workflow, role, status or classification value for Receiver type.
+- name: receiver_name
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Receiver name captured for the Communicator / Notifications module.
+- name: employee_id
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Reference identifier for the related Employee.
+- name: mobile_number
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Contact/mobile number associated with the record.
+- name: email_id
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Reference identifier for the related Email.
+- name: whatsapp_number
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Contact/mobile number associated with the record.
+- name: group_id
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Reference identifier for the related Group.
+- name: variables
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: communicator_api
+  type: CHARACTER VARYING(500)
+  nullable: true
+  description: Communicator api captured for the Communicator / Notifications module.
+- name: request_payload
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: response_payload
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: http_status
+  type: INTEGER
+  nullable: true
+  description: Http status captured for the Communicator / Notifications module.
+- name: delivery_status
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Workflow, role, status or classification value for Delivery status.
+- name: error_message
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.

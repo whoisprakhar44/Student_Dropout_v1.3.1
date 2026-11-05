@@ -1,0 +1,64 @@
+database: HTPDB (HTCPDCL)
+table: PAYMENT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PAYMENT under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).PAYMENT (\n    PCASEID NUMBER,\n    PRNUMBER\
+  \ NUMBER,\n    PRDATE DATE,\n    AMOUNT NUMBER,\n    CIRCLE_ID NUMBER,\n    RECONN_CHARGES\
+  \ NUMBER,\n    SPL_CHRS NUMBER,\n    ERONO NUMBER,\n    PRCANCELID VARCHAR2,\n \
+  \   ENTRYDT DATE,\n    USERID VARCHAR2,\n    UPFLAG VARCHAR2,\n    REMARKS VARCHAR2\n\
+  );"
+columns:
+- name: PCASEID
+  type: NUMBER
+  nullable: true
+  description: Payment case ID
+- name: PRNUMBER
+  type: NUMBER
+  nullable: true
+  description: Payment receipt number
+- name: PRDATE
+  type: DATE
+  nullable: true
+  description: Payment receipt date
+- name: AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Payment amount
+- name: CIRCLE_ID
+  type: NUMBER
+  nullable: true
+  description: Circle ID
+- name: RECONN_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Reconnection charges
+- name: SPL_CHRS
+  type: NUMBER
+  nullable: true
+  description: Special charges
+- name: ERONO
+  type: NUMBER
+  nullable: true
+  description: ERO number
+- name: PRCANCELID
+  type: VARCHAR2
+  nullable: true
+  description: Payment cancellation ID
+- name: ENTRYDT
+  type: DATE
+  nullable: true
+  description: Record entry date
+- name: USERID
+  type: VARCHAR2
+  nullable: true
+  description: User ID
+- name: UPFLAG
+  type: VARCHAR2
+  nullable: true
+  description: Update status flag
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Additional remarks

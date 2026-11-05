@@ -1,0 +1,29 @@
+database: BILLPDB (CPDCL)
+table: SBA_LATLONG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SBA_LATLONG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SBA_LATLONG (\n    SBUSCNO VARCHAR2,\n    SBLAT\
+  \ NUMBER,\n    SBLONG NUMBER,\n    SBTRANDT DATE,\n    SBIRDA NUMBER\n);"
+columns:
+- name: SBUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: SBLAT
+  type: NUMBER
+  nullable: true
+  description: Latitude of the service billed location.
+- name: SBLONG
+  type: NUMBER
+  nullable: true
+  description: Longitude of the service billed location.
+- name: SBTRANDT
+  type: DATE
+  nullable: true
+  description: Date of data capture.
+- name: SBIRDA
+  type: NUMBER
+  nullable: true
+  description: Indicates whether the meter an irda meter or not..

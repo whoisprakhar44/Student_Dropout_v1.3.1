@@ -1,0 +1,56 @@
+database: aptransco_vbts
+table: invoice_documents
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table invoice_documents under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.invoice_documents (\n    id uuid,\n    document_category\
+  \ varchar,\n    file_name varchar,\n    file_path text,\n    uploaded_by_type varchar,\n\
+  \    uploaded_at timestamp,\n    invoice_id varchar,\n    uploaded_by varchar,\n\
+  \    file_base64 text,\n    mime_type varchar,\n    round integer\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: System-generated primary key.
+- name: document_category
+  type: VARCHAR
+  nullable: true
+  description: What the document is, e.g. Form 13, Form 14, EE Review - Signed Certificates.
+- name: file_name
+  type: VARCHAR
+  nullable: true
+  description: Original file name as uploaded.
+- name: file_path
+  type: TEXT
+  nullable: true
+  description: Storage path, where the file is held on disk rather than in the row.
+- name: uploaded_by_type
+  type: VARCHAR
+  nullable: true
+  description: 'Who uploaded it: VENDOR, ENGINEER or ENGINEER_REVIEW.'
+- name: uploaded_at
+  type: TIMESTAMP
+  nullable: true
+  description: When the file was uploaded.
+- name: invoice_id
+  type: VARCHAR
+  nullable: true
+  description: Bill this row belongs to, held as the bill number (see invoices.invoice_number).
+- name: uploaded_by
+  type: VARCHAR
+  nullable: true
+  description: Employee id or vendor code of the uploader.
+- name: file_base64
+  type: TEXT
+  nullable: true
+  description: The file itself, base64 encoded.
+- name: mime_type
+  type: VARCHAR
+  nullable: true
+  description: File type, restricted to PDF and image formats.
+- name: round
+  type: INTEGER
+  nullable: true
+  description: Rejection round the file was attached in, so each round shows its own
+    documents.

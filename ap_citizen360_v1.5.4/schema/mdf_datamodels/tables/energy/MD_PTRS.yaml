@@ -1,0 +1,51 @@
+database: CPDPDB
+table: MD_PTRS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MD_PTRS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.MD_PTRS (\n    CIRCLE_NAME VARCHAR2,\n    DIVISION_NAME\
+  \ VARCHAR2,\n    SUB_DIVISION_NAME VARCHAR2,\n    SECTION_NAME VARCHAR2,\n    SS_ID\
+  \ NUMBER,\n    SUBSTATION_NAME VARCHAR2,\n    PTR_EQUIPMENT NUMBER,\n    PTR_EQUIPMENT_DESCRIPTION\
+  \ VARCHAR2,\n    PTR_CAPACITY VARCHAR2,\n    TRANDT DATE\n);"
+columns:
+- name: CIRCLE_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Sub Division Name
+- name: SECTION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: SS_ID
+  type: NUMBER
+  nullable: true
+  description: Unique substation identifier.
+- name: SUBSTATION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the substation.
+- name: PTR_EQUIPMENT
+  type: NUMBER
+  nullable: true
+  description: Power Transformer equipment identifier.
+- name: PTR_EQUIPMENT_DESCRIPTION
+  type: VARCHAR2
+  nullable: true
+  description: Description of the power transformer equipment.
+- name: PTR_CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Capacity of the power transformer.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

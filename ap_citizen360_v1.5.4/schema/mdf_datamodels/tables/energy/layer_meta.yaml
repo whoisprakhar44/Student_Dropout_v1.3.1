@@ -1,0 +1,77 @@
+database: gis_db
+table: layer_meta
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table layer_meta under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.layer_meta (\n    layer_key text,\n    table_name text,\n\
+  \    label text,\n    source_table text,\n    geometry_type text,\n    object_id_field\
+  \ text,\n    feature_count integer,\n    fields jsonb,\n    renderer jsonb,\n  \
+  \  service_info jsonb,\n    synced_at timestamp with time zone,\n    sync_ms integer,\n\
+  \    sync_error text,\n    service_url text,\n    emit_crs boolean,\n    is_static\
+  \ boolean\n);"
+columns:
+- name: layer_key
+  type: TEXT
+  nullable: true
+  description: Layer key attribute of the layer meta record.
+- name: table_name
+  type: TEXT
+  nullable: true
+  description: Name of the table.
+- name: label
+  type: TEXT
+  nullable: true
+  description: Label attribute of the layer meta record.
+- name: source_table
+  type: TEXT
+  nullable: true
+  description: Source table attribute of the layer meta record.
+- name: geometry_type
+  type: TEXT
+  nullable: true
+  description: Geometry type attribute of the layer meta record.
+- name: object_id_field
+  type: TEXT
+  nullable: true
+  description: Object id field attribute of the layer meta record.
+- name: feature_count
+  type: INTEGER
+  nullable: true
+  description: Feature count attribute of the layer meta record.
+- name: fields
+  type: JSONB
+  nullable: true
+  description: Fields attribute of the layer meta record.
+- name: renderer
+  type: JSONB
+  nullable: true
+  description: Renderer attribute of the layer meta record.
+- name: service_info
+  type: JSONB
+  nullable: true
+  description: Service info attribute of the layer meta record.
+- name: synced_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Synced at attribute of the layer meta record.
+- name: sync_ms
+  type: INTEGER
+  nullable: true
+  description: Sync ms attribute of the layer meta record.
+- name: sync_error
+  type: TEXT
+  nullable: true
+  description: Sync error attribute of the layer meta record.
+- name: service_url
+  type: TEXT
+  nullable: true
+  description: Service url attribute of the layer meta record.
+- name: emit_crs
+  type: BOOLEAN
+  nullable: true
+  description: Emit crs attribute of the layer meta record.
+- name: is_static
+  type: BOOLEAN
+  nullable: true
+  description: Is static attribute of the layer meta record.

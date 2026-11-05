@@ -1,0 +1,51 @@
+database: CPDPDB
+table: DTR_REPAIR_EXP
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTR_REPAIR_EXP under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.DTR_REPAIR_EXP (\n    MON_YEAR VARCHAR2,\n    CIRCLE_CODE\
+  \ NUMBER,\n    CIRCLE VARCHAR2,\n    NAME_OF__SPM VARCHAR2,\n    CAPACITY VARCHAR2,\n\
+  \    NO_OF_REPAIRS NUMBER,\n    REPAIR_COST NUMBER,\n    TRANDT DATE,\n    MONTH\
+  \ VARCHAR2,\n    YEAR VARCHAR2\n);"
+columns:
+- name: MON_YEAR
+  type: VARCHAR2
+  nullable: true
+  description: Month and year of repair expenditure.
+- name: CIRCLE_CODE
+  type: NUMBER
+  nullable: true
+  description: Unique circle code.
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Electricity distribution circle.
+- name: NAME_OF__SPM
+  type: VARCHAR2
+  nullable: true
+  description: Name/identifier of the SPM or repair facility.
+- name: CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Transformer capacity.
+- name: NO_OF_REPAIRS
+  type: NUMBER
+  nullable: true
+  description: Number of repairs performed.
+- name: REPAIR_COST
+  type: NUMBER
+  nullable: true
+  description: Cost incurred for repairs.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: MONTH
+  type: VARCHAR2
+  nullable: true
+  description: Month of DTR failure.
+- name: YEAR
+  type: VARCHAR2
+  nullable: true
+  description: Financial/calendar year of the record.

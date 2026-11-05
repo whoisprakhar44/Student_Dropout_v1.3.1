@@ -1,0 +1,96 @@
+database: aptransco
+table: generation_connectivity_scheme_cost_payment
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_scheme_cost_payment under
+  aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_scheme_cost_payment (\n \
+  \   id bigint,\n    application_id uuid,\n    option_no integer,\n    received_by_id\
+  \ bigint,\n    utr_rtgs_no varchar,\n    payment_date date,\n    amount_received\
+  \ numeric,\n    beneficiary_name varchar,\n    beneficiary_account_no varchar,\n\
+  \    beneficiary_bank_name varchar,\n    beneficiary_branch_address varchar,\n \
+  \   beneficiary_ifsc_code varchar,\n    receipt_checked_by_id bigint,\n    receipt_checked_at\
+  \ timestamp with time zone,\n    payload jsonb,\n    created_at timestamp with time\
+  \ zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of GenerationConnectivitySchemeCostPayment model (connectivity
+    app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of GenerationConnectivitySchemeCostPayment model
+    (connectivity app)
+- name: option_no
+  type: INTEGER
+  nullable: true
+  description: option_no field of GenerationConnectivitySchemeCostPayment model (connectivity
+    app)
+- name: received_by_id
+  type: BIGINT
+  nullable: true
+  description: received_by field of GenerationConnectivitySchemeCostPayment model
+    (connectivity app)
+- name: utr_rtgs_no
+  type: VARCHAR
+  nullable: true
+  description: utr_rtgs_no field of GenerationConnectivitySchemeCostPayment model
+    (connectivity app)
+- name: payment_date
+  type: DATE
+  nullable: true
+  description: payment_date field of GenerationConnectivitySchemeCostPayment model
+    (connectivity app)
+- name: amount_received
+  type: NUMERIC
+  nullable: true
+  description: amount_received field of GenerationConnectivitySchemeCostPayment model
+    (connectivity app)
+- name: beneficiary_name
+  type: VARCHAR
+  nullable: true
+  description: beneficiary_name field of GenerationConnectivitySchemeCostPayment model
+    (connectivity app)
+- name: beneficiary_account_no
+  type: VARCHAR
+  nullable: true
+  description: beneficiary_account_no field of GenerationConnectivitySchemeCostPayment
+    model (connectivity app)
+- name: beneficiary_bank_name
+  type: VARCHAR
+  nullable: true
+  description: beneficiary_bank_name field of GenerationConnectivitySchemeCostPayment
+    model (connectivity app)
+- name: beneficiary_branch_address
+  type: VARCHAR
+  nullable: true
+  description: beneficiary_branch_address field of GenerationConnectivitySchemeCostPayment
+    model (connectivity app)
+- name: beneficiary_ifsc_code
+  type: VARCHAR
+  nullable: true
+  description: beneficiary_ifsc_code field of GenerationConnectivitySchemeCostPayment
+    model (connectivity app)
+- name: receipt_checked_by_id
+  type: BIGINT
+  nullable: true
+  description: receipt_checked_by field of GenerationConnectivitySchemeCostPayment
+    model (connectivity app)
+- name: receipt_checked_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: receipt_checked_at field of GenerationConnectivitySchemeCostPayment
+    model (connectivity app)
+- name: payload
+  type: JSONB
+  nullable: true
+  description: payload field of GenerationConnectivitySchemeCostPayment model (connectivity
+    app)
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: created_at field of GenerationConnectivitySchemeCostPayment model (connectivity
+    app)

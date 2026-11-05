@@ -1,0 +1,154 @@
+database: BILLPDB (CPDCL)
+table: BILLDESK
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BILLDESK under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).BILLDESK (\n    BDATE DATE,\n    PAYMENT_ID\
+  \ VARCHAR2(20),\n    CSC_REGISTRATION_NUMBER VARCHAR2(25),\n    SECTION_CODE VARCHAR2(10),\n\
+  \    DIVISION VARCHAR2(5),\n    ERO VARCHAR2(20),\n    DIV_BA VARCHAR2(4),\n   \
+  \ DIV_PROF_CEN VARCHAR2(10),\n    ERO_BA VARCHAR2(4),\n    ERO_PROF_CEN VARCHAR2(10),\n\
+  \    CIRCLE_CODE VARCHAR2(10),\n    CUSTOMER_NAME VARCHAR2(100),\n    APPLICATION_FEES\
+  \ VARCHAR2(10),\n    DEVELOPMENT_CHARGES VARCHAR2(10),\n    SECURITY_DEPOSIT VARCHAR2(10),\n\
+  \    SERVICE_LINE_CHARGES VARCHAR2(10),\n    QC_TESTING_CHARGES VARCHAR2(10),\n\
+  \    ADVANCE_CC_CHARGES VARCHAR2(10),\n    OTHER_CHARGES VARCHAR2(10),\n    STATE_GST_CHARGES\
+  \ VARCHAR2(10),\n    CENTRAL_GST_CHARGES VARCHAR2(10),\n    SPDCL_REF_NO VARCHAR2(20),\n\
+  \    TRANSACTION_AMOUNT VARCHAR2(10),\n    SERVICE_TAX VARCHAR2(10),\n    SURCHARGE\
+  \ VARCHAR2(10),\n    TDS VARCHAR2(10),\n    NET_AMOUNT VARCHAR2(10),\n    P3_FILE_NAME\
+  \ VARCHAR2(25),\n    TRANSACTION_DATE VARCHAR2(10),\n    PAYMODE VARCHAR2(5),\n\
+  \    PAYMODE_P3_FILE_AMOUNT VARCHAR2(10),\n    BMATCH VARCHAR2(5),\n    CHARGES\
+  \ VARCHAR2(10)\n);"
+columns:
+- name: BDATE
+  type: DATE
+  nullable: true
+  description: Bill/payment record date.
+- name: PAYMENT_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique payment transaction identifier.
+- name: CSC_REGISTRATION_NUMBER
+  type: VARCHAR2(25)
+  nullable: true
+  description: CSC registration number of the new service application.
+- name: SECTION_CODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Electrical Section Code.
+- name: DIVISION
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electrical Division Code/identifier.
+- name: ERO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Electricity Revenue Office (ERO) code/identifier.
+- name: DIV_BA
+  type: VARCHAR2(4)
+  nullable: true
+  description: Division Business Area code used for financial/SAP processing.
+- name: DIV_PROF_CEN
+  type: VARCHAR2(10)
+  nullable: true
+  description: Division Profit Center code.
+- name: ERO_BA
+  type: VARCHAR2(4)
+  nullable: true
+  description: ERO Business Area code.
+- name: ERO_PROF_CEN
+  type: VARCHAR2(10)
+  nullable: true
+  description: ERO Profit Center code.
+- name: CIRCLE_CODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Electrical Circle Code.
+- name: CUSTOMER_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the customer/applicant.
+- name: APPLICATION_FEES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Application fee amount.
+- name: DEVELOPMENT_CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Development charges amount.
+- name: SECURITY_DEPOSIT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Security deposit amount.
+- name: SERVICE_LINE_CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Service line charges amount.
+- name: QC_TESTING_CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Quality Control/testing charges amount.
+- name: ADVANCE_CC_CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Advance consumption-related charges.
+- name: OTHER_CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Other applicable charges.
+- name: STATE_GST_CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: State GST (SGST) amount.
+- name: CENTRAL_GST_CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Central GST (CGST) amount.
+- name: SPDCL_REF_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Reference number from the SPDCL/system interface.
+- name: TRANSACTION_AMOUNT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Gross transaction amount.
+- name: SERVICE_TAX
+  type: VARCHAR2(10)
+  nullable: true
+  description: Service tax amount, where applicable.
+- name: SURCHARGE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Surcharge amount.
+- name: TDS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Tax Deducted at Source amount.
+- name: NET_AMOUNT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Net transaction amount after applicable deductions/adjustments.
+- name: P3_FILE_NAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: P3 payment/reconciliation file name.
+- name: TRANSACTION_DATE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Payment transaction date.
+- name: PAYMODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Payment mode used for the transaction.
+- name: PAYMODE_P3_FILE_AMOUNT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Payment amount reported in the P3 file for the corresponding payment
+    mode.
+- name: BMATCH
+  type: VARCHAR2(5)
+  nullable: true
+  description: Bank/payment reconciliation matching status or indicator.
+- name: CHARGES
+  type: VARCHAR2(10)
+  nullable: true
+  description: Total applicable charges associated with the transaction.

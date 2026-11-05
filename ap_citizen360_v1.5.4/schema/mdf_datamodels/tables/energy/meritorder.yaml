@@ -1,0 +1,39 @@
+database: isgs
+table: meritorder
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table meritorder under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.meritorder (\n    id bigint,\n    fromdate date,\n   \
+  \ todate date,\n    genid varchar,\n    morder bigint,\n    mrate real,\n    tmin\
+  \ float8\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: fromdate
+  type: DATE
+  nullable: true
+  description: Start date of the validity/applicability period for this record.
+- name: todate
+  type: DATE
+  nullable: true
+  description: End date of the validity/applicability period for this record.
+- name: genid
+  type: VARCHAR
+  nullable: true
+  description: Identifier of the generator (CGS) this merit-order entry relates to.
+- name: morder
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: mrate
+  type: REAL
+  nullable: true
+  description: Merit rate (per-unit cost used to rank this generator in the merit
+    order).
+- name: tmin
+  type: FLOAT8
+  nullable: true
+  description: Technical minimum generation level for this merit-order entry.

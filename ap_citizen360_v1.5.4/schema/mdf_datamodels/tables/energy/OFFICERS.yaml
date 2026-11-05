@@ -1,0 +1,64 @@
+database: BILLPDB (CPDCL)
+table: OFFICERS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OFFICERS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).OFFICERS (\n    USER_ID VARCHAR2,\n    SUBDIVISION_NAME\
+  \ VARCHAR2,\n    OFFICER_NAME VARCHAR2,\n    DESIG VARCHAR2,\n    INSP_OFFICER_DIVISION\
+  \ VARCHAR2,\n    SECTION_NAME VARCHAR2,\n    CIRCLE_NAME VARCHAR2,\n    INSP_OFFICER_SUBDIVISION\
+  \ VARCHAR2,\n    WING VARCHAR2,\n    CONTACTNO NUMBER,\n    DESIGNAME VARCHAR2,\n\
+  \    OLDDESIG VARCHAR2,\n    OLDDESIGNAME VARCHAR2\n);"
+columns:
+- name: USER_ID
+  type: VARCHAR2
+  nullable: true
+  description: Unique ID of the user
+- name: SUBDIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the subdivision
+- name: OFFICER_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the officer
+- name: DESIG
+  type: VARCHAR2
+  nullable: true
+  description: Designation of the officer
+- name: INSP_OFFICER_DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Name of the division under which the inspection officer works
+- name: SECTION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the section
+- name: CIRCLE_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the circle
+- name: INSP_OFFICER_SUBDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Name of the subdivision under which the inspection officer works
+- name: WING
+  type: VARCHAR2
+  nullable: true
+  description: concerned departmental wing(OPN/DPE)
+- name: CONTACTNO
+  type: NUMBER
+  nullable: true
+  description: Contact number of the user/officer
+- name: DESIGNAME
+  type: VARCHAR2
+  nullable: true
+  description: designation name
+- name: OLDDESIG
+  type: VARCHAR2
+  nullable: true
+  description: Previous designation of the officer
+- name: OLDDESIGNAME
+  type: VARCHAR2
+  nullable: true
+  description: Previous designation name

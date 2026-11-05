@@ -1,0 +1,77 @@
+database: HTPDB (HTCPDCL)
+table: SD_LEDGER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SD_LEDGER under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).SD_LEDGER (\n    ACCT_ID VARCHAR2(10),\n  \
+  \  ISCNO VARCHAR2(7),\n    OB_SD NUMBER(15,2),\n    PAID_ACD NUMBER(12,2),\n   \
+  \ RJ_SD NUMBER(12,2),\n    CB_SD NUMBER(15,2),\n    ISD_RATE NUMBER(10,2),\n   \
+  \ TOT_ISD NUMBER(12,2),\n    CRE_DTTM DATE,\n    FIN_YEAR VARCHAR2(9),\n    LEVI_MTH\
+  \ VARCHAR2(8),\n    LEVI_FLG VARCHAR2(1),\n    NET_ISD NUMBER(12,2),\n    TDS_AMT\
+  \ NUMBER(15,2),\n    CONSUMER_STATUS VARCHAR2(4),\n    OLD_ISCNO VARCHAR2(8)\n);"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Account identifier associated with the security deposit ledger.
+- name: ISCNO
+  type: VARCHAR2(7)
+  nullable: true
+  description: Service connection number associated with the security deposit ledger.
+- name: OB_SD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening security deposit balance.
+- name: PAID_ACD
+  type: NUMBER(12,2)
+  nullable: true
+  description: Additional current deposit amount paid.
+- name: RJ_SD
+  type: NUMBER(12,2)
+  nullable: true
+  description: Security deposit amount from revenue journal transactions.
+- name: CB_SD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing security deposit balance.
+- name: ISD_RATE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Interest on security deposit rate.
+- name: TOT_ISD
+  type: NUMBER(12,2)
+  nullable: true
+  description: Total interest on security deposit.
+- name: CRE_DTTM
+  type: DATE
+  nullable: true
+  description: Date and time when the record was created.
+- name: FIN_YEAR
+  type: VARCHAR2(9)
+  nullable: true
+  description: Financial year associated with the ledger record.
+- name: LEVI_MTH
+  type: VARCHAR2(8)
+  nullable: true
+  description: Levy month for the ISD ledger.
+- name: LEVI_FLG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Levy applicability or processing flag.
+- name: NET_ISD
+  type: NUMBER(12,2)
+  nullable: true
+  description: Net interest on security deposit.
+- name: TDS_AMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Tax deducted at source amount.
+- name: CONSUMER_STATUS
+  type: VARCHAR2(4)
+  nullable: true
+  description: Consumer status associated with the ledger record.
+- name: OLD_ISCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.

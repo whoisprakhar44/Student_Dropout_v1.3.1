@@ -1,0 +1,62 @@
+database: LTCOLL
+table: master_ltcategory_new
+department: energy
+sub_department: APSPDCL
+description: Schema layer table master_ltcategory_new under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.master_ltcategory_new (\n    CATEGORY_CODE NUMBER(2,0),\n\
+  \    CATEGORY_DESCRIPTION VARCHAR2(100 BYTE),\n    CATEGORY VARCHAR2(5 BYTE),\n\
+  \    CATEGORY_TYPE VARCHAR2(2 BYTE),\n    SUBCATEGORY_CODE NUMBER(2,0),\n    DEV_CHGS\
+  \ NUMBER(5,0),\n    SEC_DEPOSIT NUMBER(5,0),\n    APP_FEE NUMBER(5,0),\n    UNIT\
+  \ VARCHAR2(3 BYTE),\n    MIN_LOAD NUMBER(6,2),\n    MAX_LOAD NUMBER(6,2),\n    BILLDB_SUBCAEGORY\
+  \ VARCHAR2(50 BYTE)\n);"
+columns:
+- name: CATEGORY_CODE
+  type: NUMBER(2,0)
+  nullable: true
+  description: It contanis LT Category Codes
+- name: CATEGORY_DESCRIPTION
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: IT contains Category Description like Temporary Supply, Industry (General),
+    Start up Power based on minimum and maximum loads
+- name: CATEGORY
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Category Information (LT1, LT2A1 etc.,)
+- name: CATEGORY_TYPE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Category types available here
+- name: SUBCATEGORY_CODE
+  type: NUMBER(2,0)
+  nullable: true
+  description: ''
+- name: DEV_CHGS
+  type: NUMBER(5,0)
+  nullable: true
+  description: development charges information based on minimum and maximum loads
+- name: SEC_DEPOSIT
+  type: NUMBER(5,0)
+  nullable: true
+  description: security deposit charges information based on category
+- name: APP_FEE
+  type: NUMBER(5,0)
+  nullable: true
+  description: application fee related information based on category
+- name: UNIT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: it contains  unit information i.e, either KW/HP
+- name: MIN_LOAD
+  type: NUMBER(6,2)
+  nullable: true
+  description: category wise minimum  load
+- name: MAX_LOAD
+  type: NUMBER(6,2)
+  nullable: true
+  description: category wise maximum load
+- name: BILLDB_SUBCAEGORY
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: ''

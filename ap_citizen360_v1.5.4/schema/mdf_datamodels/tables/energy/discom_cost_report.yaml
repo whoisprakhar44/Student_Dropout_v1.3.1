@@ -1,0 +1,80 @@
+database: aptransco
+table: discom_cost_report
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table discom_cost_report under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.discom_cost_report (\n    id bigint,\n    application_number\
+  \ character varying(100),\n    discom_name character varying(200),\n    bank_name\
+  \ character varying(200),\n    bank_branch character varying(200),\n    ifsc_code\
+  \ character varying(20),\n    account_number character varying(100),\n    created_at\
+  \ timestamp with time zone,\n    application_id bigint,\n    account_holder_name\
+  \ character varying(200),\n    specific_remark text,\n    scheme_cost_summary numeric(14,2),\n\
+  \    discom_cost_rows jsonb,\n    draft_saved_by_role character varying(100),\n\
+  \    is_draft boolean,\n    bank_address text\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: discom_name
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: 'Organizational, location or address information: Discom name.'
+- name: bank_name
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Bank name captured for the Scheme Cost / DISCOM Cost module.
+- name: bank_branch
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Bank branch captured for the Scheme Cost / DISCOM Cost module.
+- name: ifsc_code
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Ifsc code captured for the Scheme Cost / DISCOM Cost module.
+- name: account_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Account number captured for the Scheme Cost / DISCOM Cost module.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.
+- name: account_holder_name
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Account holder name captured for the Scheme Cost / DISCOM Cost module.
+- name: specific_remark
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: scheme_cost_summary
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: discom_cost_rows
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: draft_saved_by_role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Draft saved by role.
+- name: is_draft
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is draft.
+- name: bank_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Bank address.'

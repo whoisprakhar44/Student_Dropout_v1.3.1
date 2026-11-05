@@ -1,0 +1,55 @@
+database: CPDPDB
+table: LT_MATS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LT_MATS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.LT_MATS (\n    CIRCLE VARCHAR2,\n    DIVISION VARCHAR2,\n\
+  \    SUBDIVISION VARCHAR2,\n    SECTION VARCHAR2,\n    ERO VARCHAR2,\n    TYPE_IRREGULARITY\
+  \ VARCHAR2,\n    CASES NUMBER,\n    BOOKED_AMOUNT NUMBER,\n    REALIZED_AMOUNT NUMBER,\n\
+  \    PENDING_AMOUNT NUMBER,\n    TRANDT DATE\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution circle.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution division.
+- name: SUBDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution section.
+- name: ERO
+  type: VARCHAR2
+  nullable: true
+  description: Electricity Revenue Office.
+- name: TYPE_IRREGULARITY
+  type: VARCHAR2
+  nullable: true
+  description: Type of irregularity identified.
+- name: CASES
+  type: NUMBER
+  nullable: true
+  description: Number of irregularity cases.
+- name: BOOKED_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount booked/assessed against irregularities.
+- name: REALIZED_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount realized/collected against booked amount.
+- name: PENDING_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Outstanding amount pending realization.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

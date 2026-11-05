@@ -1,0 +1,157 @@
+database: gis_db
+table: ss_ct
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ss_ct under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.ss_ct (\n    objectid bigint,\n    globalid text,\n\
+  \    operatingvoltage text,\n    labeltext text,\n    ssname text,\n    switchbay_number\
+  \ text,\n    switchbay_name text,\n    ctpurpose text,\n    phasedesignation text,\n\
+  \    make text,\n    slno text,\n    ctratio text,\n    yearofmfg integer,\n   \
+  \ age double precision,\n    dateofcommg timestamp with time zone,\n    voltagerating\
+  \ text,\n    tanktype text,\n    stc double precision,\n    durationofshorttimecurrent\
+  \ integer,\n    insulationlevel text,\n    ponoordino text,\n    zone text,\n  \
+  \  circle text,\n    division text,\n    subdivision text,\n    costofequipment\
+  \ double precision,\n    depreciation integer,\n    lifespan integer,\n    depreciationamount\
+  \ double precision,\n    created_user text,\n    created_date timestamp with time\
+  \ zone,\n    last_edited_user text,\n    last_edited_date timestamp with time zone,\n\
+  \    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each ss ct record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: operatingvoltage
+  type: TEXT
+  nullable: true
+  description: Operatingvoltage attribute of the ss ct record.
+- name: labeltext
+  type: TEXT
+  nullable: true
+  description: Labeltext attribute of the ss ct record.
+- name: ssname
+  type: TEXT
+  nullable: true
+  description: Ssname attribute of the ss ct record.
+- name: switchbay_number
+  type: TEXT
+  nullable: true
+  description: Switchbay number attribute of the ss ct record.
+- name: switchbay_name
+  type: TEXT
+  nullable: true
+  description: Name of the switchbay.
+- name: ctpurpose
+  type: TEXT
+  nullable: true
+  description: Ctpurpose attribute of the ss ct record.
+- name: phasedesignation
+  type: TEXT
+  nullable: true
+  description: Phasedesignation attribute of the ss ct record.
+- name: make
+  type: TEXT
+  nullable: true
+  description: Make attribute of the ss ct record.
+- name: slno
+  type: TEXT
+  nullable: true
+  description: Slno attribute of the ss ct record.
+- name: ctratio
+  type: TEXT
+  nullable: true
+  description: Ctratio attribute of the ss ct record.
+- name: yearofmfg
+  type: INTEGER
+  nullable: true
+  description: Yearofmfg attribute of the ss ct record.
+- name: age
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Age attribute of the ss ct record.
+- name: dateofcommg
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Date value for dateofcommg.
+- name: voltagerating
+  type: TEXT
+  nullable: true
+  description: Voltagerating attribute of the ss ct record.
+- name: tanktype
+  type: TEXT
+  nullable: true
+  description: Tanktype attribute of the ss ct record.
+- name: stc
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Stc attribute of the ss ct record.
+- name: durationofshorttimecurrent
+  type: INTEGER
+  nullable: true
+  description: Durationofshorttimecurrent attribute of the ss ct record.
+- name: insulationlevel
+  type: TEXT
+  nullable: true
+  description: Insulationlevel attribute of the ss ct record.
+- name: ponoordino
+  type: TEXT
+  nullable: true
+  description: Ponoordino attribute of the ss ct record.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: circle
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational circle under which this record falls.
+- name: division
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational division under which this record falls.
+- name: subdivision
+  type: TEXT
+  nullable: true
+  description: Subdivision attribute of the ss ct record.
+- name: costofequipment
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Costofequipment attribute of the ss ct record.
+- name: depreciation
+  type: INTEGER
+  nullable: true
+  description: Depreciation attribute of the ss ct record.
+- name: lifespan
+  type: INTEGER
+  nullable: true
+  description: Lifespan attribute of the ss ct record.
+- name: depreciationamount
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Depreciationamount attribute of the ss ct record.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

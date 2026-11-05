@@ -1,0 +1,25 @@
+database: in22_apgencodb
+table: ti_testcenter
+department: energy
+sub_department: AP GENCO
+description: Schema layer table ti_testcenter under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.ti_testcenter (\n    id int,\n    exam_center\
+  \ varchar,\n    center_address text,\n    created_at datetime\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: exam_center
+  type: VARCHAR
+  nullable: true
+  description: Exam/test center location
+- name: center_address
+  type: TEXT
+  nullable: true
+  description: Test center address
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp

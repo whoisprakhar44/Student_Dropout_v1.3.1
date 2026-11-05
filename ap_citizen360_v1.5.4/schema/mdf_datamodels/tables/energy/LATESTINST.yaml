@@ -1,0 +1,160 @@
+database: OMSPDB (OMSDB)
+table: LATESTINST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LATESTINST under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).LATESTINST (\n    METER_ID NUMBER,\n    REALTIMECLOCK\
+  \ TIMESTAMP(6),\n    I_R NUMBER(25,3),\n    I_Y NUMBER(25,3),\n    I_B NUMBER(25,3),\n\
+  \    V_RN NUMBER(25,3),\n    V_YN NUMBER(25,3),\n    V_BN NUMBER(25,3),\n    PF_R\
+  \ NUMBER(25,3),\n    PF_Y NUMBER(25,3),\n    PF_B NUMBER(25,3),\n    SYS_PF NUMBER(25,3),\n\
+  \    FREQUENCY NUMBER(25,3),\n    KVA NUMBER(25,3),\n    KW NUMBER(25,3),\n    KVAR\
+  \ NUMBER(25,3),\n    KWH NUMBER(25,3),\n    KVARH_LAG NUMBER(25,3),\n    KVARH_LEAD\
+  \ NUMBER(25,3),\n    KVAH NUMBER(25,3),\n    POWOFF_DURATION NUMBER,\n    POWOFF_COUNT\
+  \ NUMBER,\n    TAMPERCOUNT NUMBER,\n    MDRESETS_COUNT NUMBER,\n    METER_ON_DURATION\
+  \ NUMBER,\n    PROGRAM_COUNT NUMBER,\n    LASTMD_RESET TIMESTAMP(6),\n    MD_KW\
+  \ NUMBER(25,3),\n    KWMDDATE TIMESTAMP(6),\n    MD_KVA NUMBER(25,3),\n    KVAMDDATE\
+  \ TIMESTAMP(6),\n    SERVERTIME TIMESTAMP(6),\n    I_R_ANGLE NUMBER(25,3),\n   \
+  \ I_Y_ANGLE NUMBER(25,3),\n    I_B_ANGLE NUMBER(25,3)\n);"
+columns:
+- name: METER_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier code of the meter
+- name: REALTIMECLOCK
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Real time clock value reported by the meter or modem
+- name: I_R
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current measured in the R phase
+- name: I_Y
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current measured in the Y phase
+- name: I_B
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current measured in the B phase
+- name: V_RN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage measured between R phase and neutral
+- name: V_YN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage measured between Y phase and neutral
+- name: V_BN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage measured between B phase and neutral
+- name: PF_R
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor of the R phase
+- name: PF_Y
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor of the Y phase
+- name: PF_B
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor of the B phase
+- name: SYS_PF
+  type: NUMBER(25,3)
+  nullable: true
+  description: Overall system power factor
+- name: FREQUENCY
+  type: NUMBER(25,3)
+  nullable: true
+  description: Frequency of the electrical supply measured by the meter
+- name: KVA
+  type: NUMBER(25,3)
+  nullable: true
+  description: Apparent power measured by the meter
+- name: KW
+  type: NUMBER(25,3)
+  nullable: true
+  description: Active power measured by the meter
+- name: KVAR
+  type: NUMBER(25,3)
+  nullable: true
+  description: Reactive power measured by the meter
+- name: KWH
+  type: NUMBER(25,3)
+  nullable: true
+  description: Active energy recorded by the meter
+- name: KVARH_LAG
+  type: NUMBER(25,3)
+  nullable: true
+  description: Reactive energy recorded during lagging operation
+- name: KVARH_LEAD
+  type: NUMBER(25,3)
+  nullable: true
+  description: Reactive energy recorded during leading operation
+- name: KVAH
+  type: NUMBER(25,3)
+  nullable: true
+  description: Apparent energy recorded by the meter
+- name: POWOFF_DURATION
+  type: NUMBER
+  nullable: true
+  description: Duration for which the meter recorded power off condition
+- name: POWOFF_COUNT
+  type: NUMBER
+  nullable: true
+  description: Number of power off events recorded by the meter
+- name: TAMPERCOUNT
+  type: NUMBER
+  nullable: true
+  description: Number of tamper events recorded by the meter
+- name: MDRESETS_COUNT
+  type: NUMBER
+  nullable: true
+  description: Number of maximum demand reset operations recorded by the meter
+- name: METER_ON_DURATION
+  type: NUMBER
+  nullable: true
+  description: Duration for which the meter remained in the on state
+- name: PROGRAM_COUNT
+  type: NUMBER
+  nullable: true
+  description: Number of meter programming operations recorded
+- name: LASTMD_RESET
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time of the last maximum demand reset
+- name: MD_KW
+  type: NUMBER(25,3)
+  nullable: true
+  description: Maximum active demand recorded by the meter
+- name: KWMDDATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the maximum active demand was recorded
+- name: MD_KVA
+  type: NUMBER(25,3)
+  nullable: true
+  description: Maximum apparent demand recorded by the meter
+- name: KVAMDDATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the maximum apparent demand was recorded
+- name: SERVERTIME
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time recorded by the application server when the meter data
+    was received or processed
+- name: I_R_ANGLE
+  type: NUMBER(25,3)
+  nullable: true
+  description: Phase angle of the R phase current
+- name: I_Y_ANGLE
+  type: NUMBER(25,3)
+  nullable: true
+  description: Phase angle of the Y phase current
+- name: I_B_ANGLE
+  type: NUMBER(25,3)
+  nullable: true
+  description: Phase angle of the B phase current

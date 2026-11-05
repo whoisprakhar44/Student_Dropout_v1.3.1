@@ -1,0 +1,108 @@
+database: CPDPDB
+table: FEEDER_MAX_LOAD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FEEDER_MAX_LOAD under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.FEEDER_MAX_LOAD (\n    CIRCLE VARCHAR2,\n    CIRCLE_NAME\
+  \ VARCHAR2,\n    DIVISION VARCHAR2,\n    DIVISION_NAME VARCHAR2,\n    SUB_DIVISION\
+  \ VARCHAR2,\n    SUB_DIVISON_NAME VARCHAR2,\n    SECTION VARCHAR2,\n    SECTION_NAME\
+  \ VARCHAR2,\n    SUBSTATION_CODE VARCHAR2,\n    SUBSTATION_NAME VARCHAR2,\n    PTR_EQUIPMENT_NUMBER\
+  \ VARCHAR2,\n    PTR_EQUIPMENT_DESCRIPTION VARCHAR2,\n    FEEDER_NUMBER VARCHAR2,\n\
+  \    FEEDER_NAME VARCHAR2,\n    PTR_CAPACITY VARCHAR2,\n    TOTAL_PTRS_CAPACITY\
+  \ VARCHAR2,\n    DTR_FUNCTIONAL_LOCATION VARCHAR2,\n    EQUIPMENT_NUMBER VARCHAR2,\n\
+  \    DTR_CAPACITY NUMBER,\n    DTR_PHASE NUMBER,\n    FEEDER_LOAD_DATE VARCHAR2,\n\
+  \    FEEDER_LOAD_AS_ON_DATE VARCHAR2,\n    TRANDT DATE\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Electricity distribution circle.
+- name: CIRCLE_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Electricity distribution division.
+- name: DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: SUB_DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: SUB_DIVISON_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision name.
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution section.
+- name: SECTION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: SUBSTATION_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Unique substation code.
+- name: SUBSTATION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the substation.
+- name: PTR_EQUIPMENT_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Power transformer equipment number.
+- name: PTR_EQUIPMENT_DESCRIPTION
+  type: VARCHAR2
+  nullable: true
+  description: Description of the power transformer equipment.
+- name: FEEDER_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Feeder number/code.
+- name: FEEDER_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Feeder name.
+- name: PTR_CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Capacity of the power transformer.
+- name: TOTAL_PTRS_CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Total capacity of power transformers.
+- name: DTR_FUNCTIONAL_LOCATION
+  type: VARCHAR2
+  nullable: true
+  description: Functional location of the DTR.
+- name: EQUIPMENT_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: DTR/equipment number.
+- name: DTR_CAPACITY
+  type: NUMBER
+  nullable: true
+  description: DTR capacity.
+- name: DTR_PHASE
+  type: NUMBER
+  nullable: true
+  description: DTR phase configuration.
+- name: FEEDER_LOAD_DATE
+  type: VARCHAR2
+  nullable: true
+  description: Date of feeder load measurement.
+- name: FEEDER_LOAD_AS_ON_DATE
+  type: VARCHAR2
+  nullable: true
+  description: Effective/as-on date of feeder load.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

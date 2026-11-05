@@ -1,0 +1,43 @@
+database: aptransco_vbts
+table: recoveries
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table recoveries under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.recoveries (\n    id uuid,\n    recovery_type\
+  \ varchar,\n    amount numeric,\n    remarks text,\n    supporting_document uuid,\n\
+  \    created_at timestamp,\n    invoice_id varchar,\n    created_by varchar\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: System-generated primary key.
+- name: recovery_type
+  type: VARCHAR
+  nullable: true
+  description: Kind of recovery, e.g. Retention Amount, Income Tax, Penalty, Seigniorage,
+    or a named other.
+- name: amount
+  type: NUMERIC
+  nullable: true
+  description: Amount in Indian Rupees.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks entered by the officer.
+- name: supporting_document
+  type: UUID
+  nullable: true
+  description: Reference to the document supporting the recovery.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: invoice_id
+  type: VARCHAR
+  nullable: true
+  description: Bill this row belongs to, held as the bill number (see invoices.invoice_number).
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: Employee id of the officer who created the row.

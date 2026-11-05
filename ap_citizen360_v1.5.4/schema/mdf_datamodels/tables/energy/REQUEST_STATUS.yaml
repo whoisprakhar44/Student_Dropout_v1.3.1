@@ -1,0 +1,26 @@
+database: HTPDB (HTCPDCL)
+table: REQUEST_STATUS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table REQUEST_STATUS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).REQUEST_STATUS (\n    REQ_STATUS_ID NUMBER,\n\
+  \    REQ_STATUS_DESC VARCHAR2(64),\n    REQ_TYPE_ID NUMBER,\n    STATUS NUMBER\n\
+  );"
+columns:
+- name: REQ_STATUS_ID
+  type: NUMBER
+  nullable: true
+  description: Request status identifier.
+- name: REQ_STATUS_DESC
+  type: VARCHAR2(64)
+  nullable: true
+  description: Description of the request status.
+- name: REQ_TYPE_ID
+  type: NUMBER
+  nullable: true
+  description: Request type identifier associated with the status.
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: Current status indicator.

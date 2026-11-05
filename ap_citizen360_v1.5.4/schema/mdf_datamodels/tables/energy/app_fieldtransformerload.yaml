@@ -1,0 +1,43 @@
+database: aptransco
+table: app_fieldtransformerload
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table app_fieldtransformerload under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.app_fieldtransformerload (\n    id bigint,\n    capacity_type\
+  \ character varying(100),\n    conductor character varying(100),\n    load_max_mva\
+  \ character varying(50),\n    load_min_mva character varying(50),\n    year character\
+  \ varying(50),\n    lilo_entry_id bigint,\n    substation_id bigint\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: capacity_type
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Capacity type captured for the Field Feasibility module.
+- name: conductor
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Conductor captured for the Field Feasibility module.
+- name: load_max_mva
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Load max mva captured for the Field Feasibility module.
+- name: load_min_mva
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Load min mva captured for the Field Feasibility module.
+- name: year
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Numeric value representing Year.
+- name: lilo_entry_id
+  type: BIGINT
+  nullable: true
+  description: Reference identifier for the related Lilo entry.
+- name: substation_id
+  type: BIGINT
+  nullable: true
+  description: Reference identifier for the related Substation.

@@ -1,0 +1,51 @@
+database: BILLPDB (CPDCL)
+table: TBL_PAY_CANCEL
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_PAY_CANCEL under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_PAY_CANCEL (\n    PTUSCNO VARCHAR2,\n \
+  \   PTBCRCNO VARCHAR2,\n    PTPRNO VARCHAR2,\n    PTPRDT DATE,\n    PTCOUNTER VARCHAR2,\n\
+  \    PTBLAMT NUMBER,\n    PTRECONCHG NUMBER,\n    PTMIS NUMBER,\n    REMARKS VARCHAR2,\n\
+  \    CANCELLEDON DATE\n);"
+columns:
+- name: PTUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number
+- name: PTBCRCNO
+  type: VARCHAR2
+  nullable: true
+  description: BCRC number
+- name: PTPRNO
+  type: VARCHAR2
+  nullable: true
+  description: Receipt number
+- name: PTPRDT
+  type: DATE
+  nullable: true
+  description: Receipt date
+- name: PTCOUNTER
+  type: VARCHAR2
+  nullable: true
+  description: Counter
+- name: PTBLAMT
+  type: NUMBER
+  nullable: true
+  description: Bill amount
+- name: PTRECONCHG
+  type: NUMBER
+  nullable: true
+  description: Reconnection charge
+- name: PTMIS
+  type: NUMBER
+  nullable: true
+  description: Miscellaneous amount
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Payment Cancellation Remarks if any
+- name: CANCELLEDON
+  type: DATE
+  nullable: true
+  description: Cancellation date

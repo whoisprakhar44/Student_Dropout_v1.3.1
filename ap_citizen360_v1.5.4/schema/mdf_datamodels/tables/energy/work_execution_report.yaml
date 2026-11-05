@@ -1,0 +1,44 @@
+database: aptransco
+table: work_execution_report
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table work_execution_report under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.work_execution_report (\n    id bigint,\n    application_number\
+  \ character varying(100),\n    created_at timestamp with time zone,\n    application_id\
+  \ bigint,\n    specific_remark text,\n    execution_checklist jsonb,\n    draft_saved_by_role\
+  \ character varying(100),\n    is_draft boolean\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.
+- name: specific_remark
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: execution_checklist
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: draft_saved_by_role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Draft saved by role.
+- name: is_draft
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is draft.

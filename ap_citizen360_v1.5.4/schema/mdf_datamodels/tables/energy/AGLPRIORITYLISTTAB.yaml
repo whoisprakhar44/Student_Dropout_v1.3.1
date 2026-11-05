@@ -1,0 +1,108 @@
+database: BILLPDB (CPDCL)
+table: AGLPRIORITYLISTTAB
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AGLPRIORITYLISTTAB under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).AGLPRIORITYLISTTAB (\n    TRANDT DATE,\n  \
+  \  RANK NUMBER,\n    SUBDIV_RANK NUMBER,\n    DIV_RANK NUMBER,\n    CIRCLE_RANK\
+  \ NUMBER,\n    CIRCLE_NAME VARCHAR2(15),\n    DIVISION_NAME VARCHAR2(20),\n    SUB_DIVISION_NAME\
+  \ VARCHAR2(30),\n    SECTION_NAME VARCHAR2(25),\n    MD VARCHAR2(30),\n    APPLICATION_NO\
+  \ VARCHAR2(30),\n    CONSUMER_NAME VARCHAR2(80),\n    ADDRESS VARCHAR2(144),\n \
+  \   AADHAAR VARCHAR2(14),\n    SOCIAL_GROUP VARCHAR2(6),\n    STATUS VARCHAR2(5),\n\
+  \    SUPPLYRELEASE_DATE VARCHAR2(11),\n    SLADESC VARCHAR2(28),\n    MAXPRDT VARCHAR2(11),\n\
+  \    CSSD NUMBER,\n    CSSLCHG NUMBER,\n    DEPT VARCHAR2(8),\n    CONTRACTED_LOAD\
+  \ NUMBER(8)\n);"
+columns:
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction/report generation date and time
+- name: RANK
+  type: NUMBER
+  nullable: true
+  description: Overall rank of the application based on defined processing criteria
+- name: SUBDIV_RANK
+  type: NUMBER
+  nullable: true
+  description: Rank of the application within the sub-division
+- name: DIV_RANK
+  type: NUMBER
+  nullable: true
+  description: Rank of the application within the division
+- name: CIRCLE_RANK
+  type: NUMBER
+  nullable: true
+  description: Rank of the application within the circle
+- name: CIRCLE_NAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Electrical circle name
+- name: DIVISION_NAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Electrical division name
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Electrical sub-division name
+- name: SECTION_NAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Electrical section name
+- name: MD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Mandal or administrative/locality name
+- name: APPLICATION_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Unique application/registration number
+- name: CONSUMER_NAME
+  type: VARCHAR2(80)
+  nullable: true
+  description: Name of the consumer/applicant
+- name: ADDRESS
+  type: VARCHAR2(144)
+  nullable: true
+  description: Consumer/service premises address
+- name: AADHAAR
+  type: VARCHAR2(14)
+  nullable: true
+  description: Aadhaar identification number/reference
+- name: SOCIAL_GROUP
+  type: VARCHAR2(6)
+  nullable: true
+  description: Social group/category of the applicant
+- name: STATUS
+  type: VARCHAR2(5)
+  nullable: true
+  description: Current application/service status
+- name: SUPPLYRELEASE_DATE
+  type: VARCHAR2(11)
+  nullable: true
+  description: Date on which electricity supply was released
+- name: SLADESC
+  type: VARCHAR2(28)
+  nullable: true
+  description: Service Level Agreement (SLA) status/description
+- name: MAXPRDT
+  type: VARCHAR2(11)
+  nullable: true
+  description: Maximum/permissible payment or receipt date
+- name: CSSD
+  type: NUMBER
+  nullable: true
+  description: Security deposit amount
+- name: CSSLCHG
+  type: NUMBER
+  nullable: true
+  description: Service line charges
+- name: DEPT
+  type: VARCHAR2(8)
+  nullable: true
+  description: Department/type of department associated with the application
+- name: CONTRACTED_LOAD
+  type: NUMBER(8)
+  nullable: true
+  description: Contracted/sanctioned electrical load

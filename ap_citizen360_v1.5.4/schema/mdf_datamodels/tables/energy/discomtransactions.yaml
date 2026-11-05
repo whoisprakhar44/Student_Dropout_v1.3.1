@@ -1,0 +1,35 @@
+database: isgs
+table: discomtransactions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table discomtransactions under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.discomtransactions (\n    transid bigint,\n    dunitid\
+  \ varchar,\n    shddt date,\n    revno int,\n    revts timestamp,\n    blockfrm\
+  \ int\n);"
+columns:
+- name: transid
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: dunitid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the DISCOM unit (dunitsmaster) this record relates to.
+- name: shddt
+  type: DATE
+  nullable: true
+  description: Schedule date this record relates to.
+- name: revno
+  type: INT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: revts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp of this revision.
+- name: blockfrm
+  type: INT
+  nullable: true
+  description: Time block number from which this transaction applies (day divided
+    into fixed time blocks).

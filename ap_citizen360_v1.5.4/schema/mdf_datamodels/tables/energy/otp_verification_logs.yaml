@@ -1,0 +1,92 @@
+database: aptransco
+table: otp_verification_logs
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table otp_verification_logs under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.otp_verification_logs (\n    id bigint,\n    mobile\
+  \ character varying(20),\n    action character varying(10),\n    status character\
+  \ varying(10),\n    role character varying(100),\n    user_id character varying(100),\n\
+  \    upstream_status integer,\n    response_payload jsonb,\n    ip_address inet,\n\
+  \    created_at timestamp with time zone,\n    failure_reason character varying(255),\n\
+  \    identifier character varying(100),\n    login_type character varying(10),\n\
+  \    otp_requested_at timestamp with time zone,\n    otp_verified_at timestamp with\
+  \ time zone,\n    user_agent character varying(500),\n    username character varying(200),\n\
+  \    otp_session_id character varying(64),\n    resend_count smallint\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: mobile
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Contact/mobile number associated with the record.
+- name: action
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Workflow, role, status or classification value for Action.
+- name: status
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Workflow, role, status or classification value for Status.
+- name: role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Role.
+- name: user_id
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Reference identifier for the related User.
+- name: upstream_status
+  type: INTEGER
+  nullable: true
+  description: Upstream status captured for the OTP Authentication module.
+- name: response_payload
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: ip_address
+  type: INET
+  nullable: true
+  description: 'Organizational, location or address information: Ip address.'
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: failure_reason
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: identifier
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Identifier captured for the OTP Authentication module.
+- name: login_type
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Workflow, role, status or classification value for Login type.
+- name: otp_requested_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Otp requested at timestamp for record lifecycle tracking.
+- name: otp_verified_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Otp verified at timestamp for record lifecycle tracking.
+- name: user_agent
+  type: CHARACTER VARYING(500)
+  nullable: true
+  description: User agent captured for the OTP Authentication module.
+- name: username
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Username captured for the OTP Authentication module.
+- name: otp_session_id
+  type: CHARACTER VARYING(64)
+  nullable: true
+  description: Reference identifier for the related Otp session.
+- name: resend_count
+  type: SMALLINT
+  nullable: true
+  description: Numeric value representing Resend count.

@@ -1,0 +1,68 @@
+database: in22_apgencodb
+table: page_data_8
+department: energy
+sub_department: AP GENCO
+description: Schema layer table page_data_8 under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.page_data_8 (\n    id int,\n    cate_id int,\n\
+  \    cate_name varchar,\n    menu_id int,\n    pp_type varchar,\n    name text,\n\
+  \    capacity varchar,\n    units varchar,\n    latitude varchar,\n    longitude\
+  \ varchar,\n    fc_description longtext,\n    status enum,\n    created_at datetime,\n\
+  \    updated_at timestamp\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: cate_id
+  type: INT
+  nullable: true
+  description: Content category ID (maps to data_page_cate)
+- name: cate_name
+  type: VARCHAR
+  nullable: true
+  description: Content category name (denormalized)
+- name: menu_id
+  type: INT
+  nullable: true
+  description: Website menu item ID (maps to apgenco_menu)
+- name: pp_type
+  type: VARCHAR
+  nullable: true
+  description: Power plant type — thermal/hydel/solar/wind/pumped storage
+- name: name
+  type: TEXT
+  nullable: true
+  description: Person/entity name
+- name: capacity
+  type: VARCHAR
+  nullable: true
+  description: Installed capacity in MW
+- name: units
+  type: VARCHAR
+  nullable: true
+  description: Number of generating units at the station
+- name: latitude
+  type: VARCHAR
+  nullable: true
+  description: Power plant latitude coordinate
+- name: longitude
+  type: VARCHAR
+  nullable: true
+  description: Power plant longitude coordinate
+- name: fc_description
+  type: LONGTEXT
+  nullable: true
+  description: Description/content text
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp

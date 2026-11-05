@@ -1,0 +1,62 @@
+database: gis_db
+table: mandals
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table mandals under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.mandals (\n    objectid bigint,\n    dcode91 text,\n\
+  \    mcode91 text,\n    dmcode text,\n    district text,\n    mandal_nam text,\n\
+  \    population double precision,\n    globalid text,\n    area double precision,\n\
+  \    shape__area double precision,\n    shape__length double precision,\n    shape\
+  \ geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each mandals record.
+- name: dcode91
+  type: TEXT
+  nullable: true
+  description: Dcode91 attribute of the mandals record.
+- name: mcode91
+  type: TEXT
+  nullable: true
+  description: Mcode91 attribute of the mandals record.
+- name: dmcode
+  type: TEXT
+  nullable: true
+  description: Dmcode attribute of the mandals record.
+- name: district
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational district under which this record falls.
+- name: mandal_nam
+  type: TEXT
+  nullable: true
+  description: Mandal nam attribute of the mandals record.
+- name: population
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Population attribute of the mandals record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: area
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Area attribute of the mandals record.
+- name: shape__area
+  type: DOUBLE PRECISION
+  nullable: true
+  description: System-calculated area of the feature geometry.
+- name: shape__length
+  type: DOUBLE PRECISION
+  nullable: true
+  description: System-calculated length of the feature geometry.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

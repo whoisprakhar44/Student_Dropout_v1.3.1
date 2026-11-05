@@ -1,0 +1,21 @@
+database: BILLPDB (CPDCL)
+table: master_social_group
+department: energy
+sub_department: APCPDCL
+description: Schema layer table master_social_group under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).master_social_group (\n    GROUP_CODE NUMBER(1),\n\
+  \    GROUP_DESCRIPTION VARCHAR2(50),\n    SOCIAL_DESCRIPTION VARCHAR2(40)\n);"
+columns:
+- name: GROUP_CODE
+  type: NUMBER(1)
+  nullable: true
+  description: Unique numeric code for the social group
+- name: GROUP_DESCRIPTION
+  type: VARCHAR2(50)
+  nullable: true
+  description: Name/description of the social group
+- name: SOCIAL_DESCRIPTION
+  type: VARCHAR2(40)
+  nullable: true
+  description: Social category description

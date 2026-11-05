@@ -1,0 +1,78 @@
+database: OTHPDB (OTHDB)
+table: BANK_VERIFIED_DATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BANK_VERIFIED_DATA under OTHPDB (OTHDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB (OTHDB).BANK_VERIFIED_DATA (\n    USCNO VARCHAR2(20),\n\
+  \    NAME_BP VARCHAR2(256),\n    NAME_MF VARCHAR2(256),\n    BANK_MF VARCHAR2(256),\n\
+  \    NAME_AD VARCHAR2(256),\n    NAME_PB VARCHAR2(256),\n    NAME_DBT VARCHAR2(256),\n\
+  \    STATUS VARCHAR2(20),\n    TRANDT DATE,\n    VERIFY_USER VARCHAR2(256),\n  \
+  \  APPROVERNAME VARCHAR2(256),\n    APPROVALDATE DATE,\n    REMARKS VARCHAR2(512),\n\
+  \    KHATANO VARCHAR2(32),\n    PHONENO VARCHAR2(16),\n    BANKSTATUS VARCHAR2(20)\n\
+  );"
+columns:
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique service connection number
+- name: NAME_BP
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name as provided by BP
+- name: NAME_MF
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name as per MF
+- name: BANK_MF
+  type: VARCHAR2(256)
+  nullable: true
+  description: Bank name as per MF
+- name: NAME_AD
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name as per Aadhaar
+- name: NAME_PB
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name as per passbook
+- name: NAME_DBT
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name as per DBT
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Verification status
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction/verification date
+- name: VERIFY_USER
+  type: VARCHAR2(256)
+  nullable: true
+  description: User who verified the bank details
+- name: APPROVERNAME
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name of the user who approved the bank details
+- name: APPROVALDATE
+  type: DATE
+  nullable: true
+  description: Date on which the bank details were approved
+- name: REMARKS
+  type: VARCHAR2(512)
+  nullable: true
+  description: Remarks or comments related to verification/approval
+- name: KHATANO
+  type: VARCHAR2(32)
+  nullable: true
+  description: Khata number
+- name: PHONENO
+  type: VARCHAR2(16)
+  nullable: true
+  description: Registered phone/mobile number
+- name: BANKSTATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Bank verification/status information

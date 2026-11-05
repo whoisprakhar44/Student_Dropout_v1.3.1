@@ -1,0 +1,61 @@
+database: BILLPDB (CPDCL)
+table: CENSUSMASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CENSUSMASTER under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CENSUSMASTER (\n    STATE_CODE VARCHAR2(5),\n\
+  \    DISTRICT_CODE VARCHAR2(5),\n    SUBDISTT_CODE VARCHAR2(5),\n    CENSUS_CODE\
+  \ VARCHAR2(6),\n    WARD_CODE VARCHAR2(5),\n    LEVEL_TYPE VARCHAR2(15),\n    NAME\
+  \ VARCHAR2(100),\n    URBAN_RURAL VARCHAR2(10),\n    HOUSEHOLDS NUMBER(10),\n  \
+  \  CIRCLE VARCHAR2(15),\n    SUBDIST_NAME VARCHAR2(50),\n    REMARKS VARCHAR2(50)\n\
+  );"
+columns:
+- name: STATE_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Unique code identifying the state
+- name: DISTRICT_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Code identifying the district
+- name: SUBDISTT_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Code identifying the sub-district/mandal
+- name: CENSUS_CODE
+  type: VARCHAR2(6)
+  nullable: true
+  description: Census code assigned to the geographical area
+- name: WARD_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Code identifying the municipal/electoral ward
+- name: LEVEL_TYPE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Administrative/geographical level type of the record
+- name: NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the geographical/administrative area
+- name: URBAN_RURAL
+  type: VARCHAR2(10)
+  nullable: true
+  description: Indicates whether the area is classified as Urban or Rural
+- name: HOUSEHOLDS
+  type: NUMBER(10)
+  nullable: true
+  description: Number of households in the geographical area
+- name: CIRCLE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Electrical circle associated with the geographical area
+- name: SUBDIST_NAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Name of the sub-district/mandal
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks or comments about the geographical record

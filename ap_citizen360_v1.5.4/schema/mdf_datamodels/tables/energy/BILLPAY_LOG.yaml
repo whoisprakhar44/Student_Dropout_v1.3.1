@@ -1,0 +1,54 @@
+database: BILLPDB (CPDCL)
+table: BILLPAY_LOG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BILLPAY_LOG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).BILLPAY_LOG (\n    REQTYPE VARCHAR2(50),\n\
+  \    COUNTER VARCHAR2(100),\n    TRANDT DATE,\n    ENCRYPTEDREQUESTMSG VARCHAR2(2500),\n\
+  \    ENCRYPTEDRESPONSEMSG VARCHAR2(2500),\n    ENCRYPTEDAESKEY VARCHAR2(1500),\n\
+  \    DECRYPTEDAESKEY VARCHAR2(1500),\n    DECRYPTEDREQUESTMSG VARCHAR2(2500),\n\
+  \    DECRYPTEDRESPONSEMSG VARCHAR2(2500),\n    USCNO VARCHAR2(30)\n);"
+columns:
+- name: REQTYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Type of request being processed by the application or API.
+- name: COUNTER
+  type: VARCHAR2(100)
+  nullable: true
+  description: Counter, system, channel, or source identifier associated with the
+    transaction.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction/request was recorded.
+- name: ENCRYPTEDREQUESTMSG
+  type: VARCHAR2(2500)
+  nullable: true
+  description: Encrypted request message/payload received from the source system.
+- name: ENCRYPTEDRESPONSEMSG
+  type: VARCHAR2(2500)
+  nullable: true
+  description: Encrypted response message/payload generated or returned by the system.
+- name: ENCRYPTEDAESKEY
+  type: VARCHAR2(1500)
+  nullable: true
+  description: Encrypted AES key used for securing the request/response data.
+- name: DECRYPTEDAESKEY
+  type: VARCHAR2(1500)
+  nullable: true
+  description: Decrypted AES key obtained for encrypting/decrypting the transaction
+    data.
+- name: DECRYPTEDREQUESTMSG
+  type: VARCHAR2(2500)
+  nullable: true
+  description: Decrypted request message/payload used for processing the request.
+- name: DECRYPTEDRESPONSEMSG
+  type: VARCHAR2(2500)
+  nullable: true
+  description: Decrypted response message/payload generated after processing the request.
+- name: USCNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Unique Service Connection Number identifying the consumer/service connection.

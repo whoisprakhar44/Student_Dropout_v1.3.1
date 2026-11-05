@@ -1,0 +1,72 @@
+database: OMSPDB (OMSDB)
+table: FEEDER_MASTER_33KV
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FEEDER_MASTER_33KV under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).FEEDER_MASTER_33KV (\n    CIRCLE_CODE VARCHAR2(10\
+  \ BYTE),\n    CIRCLE_NAME VARCHAR2(100 BYTE),\n    DIVISION_CODE VARCHAR2(10 BYTE),\n\
+  \    DIVISION_NAME VARCHAR2(100 BYTE),\n    SUB_DIVISION_CODE VARCHAR2(100 BYTE),\n\
+  \    SUB_DIVISION_NAME VARCHAR2(100 BYTE),\n    SS_CODE_220_132_KV VARCHAR2(100\
+  \ BYTE),\n    SS_NAME_220_132_KV VARCHAR2(100 BYTE),\n    FEEDER_CODE_33KV VARCHAR2(50\
+  \ BYTE),\n    FEDDER_NAME_33KV VARCHAR2(100 BYTE),\n    SS_CONTACTS VARCHAR2(20\
+  \ BYTE),\n    SMART_METER_NO VARCHAR2(20 BYTE),\n    DE_CONTACT VARCHAR2(20 BYTE)\n\
+  );"
+columns:
+- name: CIRCLE_CODE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Unique identifier code of the Circle
+- name: CIRCLE_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Name of the Circle
+- name: DIVISION_CODE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Unique identifier code of the Division
+- name: DIVISION_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Name of the Division
+- name: SUB_DIVISION_CODE
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Unique identifier code of the Sub Division
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Name of the Sub Division
+- name: SS_CODE_220_132_KV
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Unique identifier code of the 220 KV or 132 KV Extra High Tension (EHT)
+    Sub Station
+- name: SS_NAME_220_132_KV
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Name of the 220 KV or 132 KV Extra High Tension (EHT) Sub Station
+- name: FEEDER_CODE_33KV
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the 33 KV feeder associated with the Extra
+    High Tension (EHT) Sub Station
+- name: FEDDER_NAME_33KV
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Name of the 33 KV feeder associated with the Extra High Tension (EHT)
+    Sub Station
+- name: SS_CONTACTS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Contact number of the Extra High Tension (EHT) Sub Station
+- name: SMART_METER_NO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Smart meter number associated with the respective 33 KV feeder or electrical
+    asset
+- name: DE_CONTACT
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Contact number of the designated Divisional Engineer DE responsible
+    for the respective operational area

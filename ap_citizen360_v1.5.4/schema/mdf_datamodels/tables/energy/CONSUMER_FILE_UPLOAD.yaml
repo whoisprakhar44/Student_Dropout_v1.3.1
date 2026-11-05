@@ -1,0 +1,69 @@
+database: OTHPDB (OTHDB)
+table: CONSUMER_FILE_UPLOAD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CONSUMER_FILE_UPLOAD under OTHPDB (OTHDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB (OTHDB).CONSUMER_FILE_UPLOAD (\n    CONSUMERID VARCHAR2(50),\n\
+  \    FILE_DATA BLOB,\n    FILE_UPLOAD_BY VARCHAR2(60),\n    FILE_UPLOAD_DATE DATE,\n\
+  \    FILE_TYPE VARCHAR2(20),\n    SERVICE_NO VARCHAR2(20),\n    AADHAR_FILE BLOB,\n\
+  \    AADHAR_UPLOADED_BY VARCHAR2(50),\n    PASSBOOK_UPLODED_DATE DATE,\n    AADHAR_UPLOADED_DATE\
+  \ DATE,\n    PASSBOOK_FILE BLOB,\n    PASSBOOK_UPLOADED_BY VARCHAR2(50),\n    AADHAR_FILE_TYPE\
+  \ VARCHAR2(30),\n    PASSBOOK_FILE_TYPE VARCHAR2(20)\n);"
+columns:
+- name: CONSUMERID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Consumer identifier
+- name: FILE_DATA
+  type: BLOB
+  nullable: true
+  description: Uploaded file data
+- name: FILE_UPLOAD_BY
+  type: VARCHAR2(60)
+  nullable: true
+  description: File uploader
+- name: FILE_UPLOAD_DATE
+  type: DATE
+  nullable: true
+  description: File upload date
+- name: FILE_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Uploaded file type
+- name: SERVICE_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service connection number
+- name: AADHAR_FILE
+  type: BLOB
+  nullable: true
+  description: Aadhaar document file
+- name: AADHAR_UPLOADED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Aadhaar file uploader
+- name: PASSBOOK_UPLODED_DATE
+  type: DATE
+  nullable: true
+  description: Passbook file upload date
+- name: AADHAR_UPLOADED_DATE
+  type: DATE
+  nullable: true
+  description: Aadhaar file upload date
+- name: PASSBOOK_FILE
+  type: BLOB
+  nullable: true
+  description: Passbook document file
+- name: PASSBOOK_UPLOADED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Passbook file uploader
+- name: AADHAR_FILE_TYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Aadhaar file type
+- name: PASSBOOK_FILE_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Passbook file type

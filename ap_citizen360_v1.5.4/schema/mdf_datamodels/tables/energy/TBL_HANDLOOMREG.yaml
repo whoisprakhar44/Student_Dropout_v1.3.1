@@ -1,0 +1,252 @@
+database: BILLPDB (CPDCL)
+table: TBL_HANDLOOMREG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_HANDLOOMREG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_HANDLOOMREG (\n    HREG_ID VARCHAR2(100\
+  \ BYTE),\n    APPUSER VARCHAR2(20 BYTE),\n    SECTION VARCHAR2(20 BYTE),\n    CONS_SERVNO\
+  \ VARCHAR2(20 BYTE),\n    CONS_NAME VARCHAR2(200 BYTE),\n    MOBILE VARCHAR2(20\
+  \ BYTE),\n    AADHAAR VARCHAR2(20 BYTE),\n    CATEGORY VARCHAR2(20 BYTE),\n    ADDRESS\
+  \ VARCHAR2(200 BYTE),\n    APPLICANT_TYPE VARCHAR2(20 BYTE),\n    RELATION VARCHAR2(30\
+  \ BYTE),\n    APPLICANT_NAME VARCHAR2(100 BYTE),\n    APPLICANT_MOBILE VARCHAR2(15\
+  \ BYTE),\n    LAT VARCHAR2(20 BYTE),\n    LANG VARCHAR2(20 BYTE),\n    APPLICANT_ADDRESS\
+  \ VARCHAR2(200 BYTE),\n    APPLICATION_IMG BLOB,\n    POWLOOM_CERTID_IMG BLOB,\n\
+  \    CHENETA_IMG BLOB,\n    HANDLOOMPHOTO BLOB,\n    APPLICANTADHAR_IMG BLOB,\n\
+  \    CURRENTBILL_IMG BLOB,\n    INDEMNITY_BOND_IMG BLOB,\n    OWNER_ADHAR_IMG BLOB,\n\
+  \    REG_TYPE VARCHAR2(100 BYTE),\n    STATUS VARCHAR2(50 BYTE),\n    TRAN_DATE\
+  \ DATE,\n    REMARKS VARCHAR2(300 BYTE),\n    HREG_ID VARCHAR2(100) NOT NULL,\n\
+  \    APPUSER VARCHAR2(20),\n    SECTION VARCHAR2(20),\n    CONS_SERVNO VARCHAR2(20),\n\
+  \    CONS_NAME VARCHAR2(200),\n    MOBILE VARCHAR2(20),\n    AADHAAR VARCHAR2(20),\n\
+  \    CATEGORY VARCHAR2(20),\n    ADDRESS VARCHAR2(200),\n    APPLICANT_TYPE VARCHAR2(20),\n\
+  \    RELATION VARCHAR2(30),\n    APPLICANT_NAME VARCHAR2(100),\n    APPLICANT_MOBILE\
+  \ VARCHAR2(15),\n    LAT VARCHAR2(20),\n    LANG VARCHAR2(20),\n    APPLICANT_ADDRESS\
+  \ VARCHAR2(200),\n    APPLICATION_IMG BLOB,\n    POWLOOM_CERTID_IMG BLOB,\n    CHENETA_IMG\
+  \ BLOB,\n    HANDLOOMPHOTO BLOB,\n    APPLICANTADHAR_IMG BLOB,\n    CURRENTBILL_IMG\
+  \ BLOB,\n    INDEMNITY_BOND_IMG BLOB,\n    OWNER_ADHAR_IMG BLOB,\n    REG_TYPE VARCHAR2(100),\n\
+  \    STATUS VARCHAR2(50),\n    TRAN_DATE DATE,\n    REMARKS VARCHAR2(300)\n);"
+columns:
+- name: HREG_ID
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Handloom registration ID
+- name: APPUSER
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Application user
+- name: SECTION
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Section code or name
+- name: CONS_SERVNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Consumer service number
+- name: CONS_NAME
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Consumer name
+- name: MOBILE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Consumer mobile number
+- name: AADHAAR
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Aadhaar number
+- name: CATEGORY
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Consumer category
+- name: ADDRESS
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Consumer address
+- name: APPLICANT_TYPE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Applicant type
+- name: RELATION
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Applicant relationship with consumer
+- name: APPLICANT_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Applicant name
+- name: APPLICANT_MOBILE
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Applicant mobile number
+- name: LAT
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Latitude coordinates
+- name: LANG
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Longitude coordinates
+- name: APPLICANT_ADDRESS
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Applicant address
+- name: APPLICATION_IMG
+  type: BLOB
+  nullable: true
+  description: Application document/image
+- name: POWLOOM_CERTID_IMG
+  type: BLOB
+  nullable: true
+  description: Powerloom certificate ID image
+- name: CHENETA_IMG
+  type: BLOB
+  nullable: true
+  description: Chenetha-related document/image
+- name: HANDLOOMPHOTO
+  type: BLOB
+  nullable: true
+  description: Handloom photograph
+- name: APPLICANTADHAR_IMG
+  type: BLOB
+  nullable: true
+  description: Applicant Aadhaar image
+- name: CURRENTBILL_IMG
+  type: BLOB
+  nullable: true
+  description: Current electricity bill image
+- name: INDEMNITY_BOND_IMG
+  type: BLOB
+  nullable: true
+  description: Indemnity bond image
+- name: OWNER_ADHAR_IMG
+  type: BLOB
+  nullable: true
+  description: Owner Aadhaar image
+- name: REG_TYPE
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Registration type
+- name: STATUS
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Registration application status
+- name: TRAN_DATE
+  type: DATE
+  nullable: true
+  description: Transaction date and time
+- name: REMARKS
+  type: VARCHAR2(300 BYTE)
+  nullable: true
+  description: Remarks or comments
+- name: HREG_ID
+  type: VARCHAR2(100) NOT NULL
+  nullable: true
+  description: Unique handloom/powerloom registration/application ID
+- name: APPUSER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Application/user ID or user who submitted the application
+- name: SECTION
+  type: VARCHAR2(20)
+  nullable: true
+  description: Electricity section associated with the application
+- name: CONS_SERVNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer/service connection number
+- name: CONS_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Consumer name
+- name: MOBILE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer mobile number
+- name: AADHAAR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer Aadhaar/identity number
+- name: CATEGORY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer/application category
+- name: ADDRESS
+  type: VARCHAR2(200)
+  nullable: true
+  description: Consumer address
+- name: APPLICANT_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type of applicant
+- name: RELATION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Applicant's relationship with consumer/owner
+- name: APPLICANT_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Applicant name
+- name: APPLICANT_MOBILE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Applicant mobile number
+- name: LAT
+  type: VARCHAR2(20)
+  nullable: true
+  description: Latitude of application/location
+- name: LANG
+  type: VARCHAR2(20)
+  nullable: true
+  description: Longitude of application/location; column may be intended as LONG/LON
+- name: APPLICANT_ADDRESS
+  type: VARCHAR2(200)
+  nullable: true
+  description: Applicant address
+- name: APPLICATION_IMG
+  type: BLOB
+  nullable: true
+  description: Application document/image
+- name: POWLOOM_CERTID_IMG
+  type: BLOB
+  nullable: true
+  description: Powerloom certificate/identification document image
+- name: CHENETA_IMG
+  type: BLOB
+  nullable: true
+  description: Chenetha/handloom-related certificate or document image
+- name: HANDLOOMPHOTO
+  type: BLOB
+  nullable: true
+  description: Handloom photograph
+- name: APPLICANTADHAR_IMG
+  type: BLOB
+  nullable: true
+  description: Applicant Aadhaar document image
+- name: CURRENTBILL_IMG
+  type: BLOB
+  nullable: true
+  description: Current electricity bill image
+- name: INDEMNITY_BOND_IMG
+  type: BLOB
+  nullable: true
+  description: Indemnity bond document image
+- name: OWNER_ADHAR_IMG
+  type: BLOB
+  nullable: true
+  description: Owner Aadhaar document image
+- name: REG_TYPE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Registration type
+- name: STATUS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Application/registration status
+- name: TRAN_DATE
+  type: DATE
+  nullable: true
+  description: Application/transaction date
+- name: REMARKS
+  type: VARCHAR2(300)
+  nullable: true
+  description: Additional remarks/comments

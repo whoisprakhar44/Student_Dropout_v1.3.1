@@ -1,0 +1,1076 @@
+database: HTPDB (HTCPDCL)
+table: ACCOUNTCOPY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ACCOUNTCOPY under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).ACCOUNTCOPY (\n    ACCT_ID VARCHAR2(25),\n\
+  \    MON_YEAR VARCHAR2(20),\n    NAM VARCHAR2(150),\n    USCNO VARCHAR2(15),\n \
+  \   DISCOM VARCHAR2(30),\n    CIRCLE VARCHAR2(30),\n    DIVISION VARCHAR2(30),\n\
+  \    ERO VARCHAR2(30),\n    SUBDIVISION VARCHAR2(30),\n    SECTION VARCHAR2(30),\n\
+  \    LOAD VARCHAR2(25),\n    CAT VARCHAR2(10),\n    SCAT VARCHAR2(10),\n    REC_KVAH\
+  \ NUMBER(15,2),\n    MN_KVAH NUMBER(15,2),\n    REC_MD NUMBER(15,2),\n    PF NUMBER(15,2),\n\
+  \    OB_EC NUMBER(15,3),\n    OB_ED NUMBER(15,3),\n    OB_LPC NUMBER(15,3),\n  \
+  \  OB_EDI NUMBER(15,3),\n    OB_FSA NUMBER(15,3),\n    TOT_OB NUMBER(15,3),\n  \
+  \  EC NUMBER(15,3),\n    LPC NUMBER(15,3),\n    ED NUMBER(15,3),\n    EDI NUMBER(15,3),\n\
+  \    FSA NUMBER(15,3),\n    CMD NUMBER(15,3),\n    DRJ_EC NUMBER(15,3),\n    DRJ_ED\
+  \ NUMBER(15,3),\n    DRJ_LPC NUMBER(15,3),\n    DRJ_IED NUMBER(15,3),\n    DRJ_FSA\
+  \ NUMBER(15,3),\n    DRJ NUMBER(15,3),\n    CRJ_EC NUMBER(15,3),\n    CRJ_ED NUMBER(15,3),\n\
+  \    CRJ_LPC NUMBER(15,3),\n    CRJ_IED NUMBER(15,3),\n    CRJ_FSA NUMBER(15,3),\n\
+  \    CRJ NUMBER(15,3),\n    PAID_EC NUMBER(15,3),\n    PAID_ED NUMBER(15,3),\n \
+  \   PAID_LPC NUMBER(15,3),\n    PAID_EDI NUMBER(15,3),\n    PAID_FSA NUMBER(15,3),\n\
+  \    TOT_PAY NUMBER(15,3),\n    CB_EC NUMBER(15,3),\n    CB_LPC NUMBER(15,3),\n\
+  \    CB_ED NUMBER(15,3),\n    CB_IED NUMBER(15,3),\n    CB_FSA NUMBER(15,3),\n \
+  \   CBTOT NUMBER(15,3),\n    REC_KWH NUMBER(15,3),\n    CB_SD NUMBER(15,3),\n  \
+  \  STATUS VARCHAR2(20),\n    BMD NUMBER(15,2),\n    OB_OTH NUMBER(15,2),\n    RJ_OTH\
+  \ NUMBER(15,2),\n    CB_OTH NUMBER(15,2),\n    OB_CCLPC NUMBER(15,2),\n    CCLPC\
+  \ NUMBER(15,2),\n    RJ_CCLPC NUMBER(15,2),\n    CB_CCLPC NUMBER(15,2),\n    OB_SD\
+  \ NUMBER(15,3),\n    OBNSC_SD NUMBER(15,3),\n    DRJ_SD NUMBER(15,3),\n    CRJ_SD\
+  \ NUMBER(15,3),\n    PAID_SD NUMBER(15,3),\n    OB_TUPC NUMBER(15,3),\n    TUPC\
+  \ NUMBER(15,3),\n    DRJ_TUPC NUMBER(15,3),\n    CRJ_TUPC NUMBER(15,3),\n    PAID_TUPC\
+  \ NUMBER(15,3),\n    CB_TUPC NUMBER(15,3),\n    OB_FPPCA_21_22 NUMBER(15,3),\n \
+  \   FPPCA_21_22 NUMBER(15,3),\n    DRJ_FPPCA_21_22 NUMBER(15,3),\n    CRJ_FPPCA_21_22\
+  \ NUMBER(15,3),\n    PAID_FPPCA_21_22 NUMBER(15,3),\n    CB_FPPCA_21_22 NUMBER(15,3),\n\
+  \    OB_FPPCA NUMBER(15,3),\n    FPPCA NUMBER(15,3),\n    DRJ_FPPCA NUMBER(15,3),\n\
+  \    CRJ_FPPCA NUMBER(15,3),\n    PAID_FPPCA NUMBER(15,3),\n    CB_FPPCA NUMBER(15,3),\n\
+  \    OB_ED_CC NUMBER(15,2),\n    RJ_ED_CC NUMBER(15,2),\n    CB_ED_CC NUMBER(15,2),\n\
+  \    OB_ED_CCLPC NUMBER(15,2),\n    ED_CCLPC NUMBER(15,2),\n    RJ_ED_CCLPC NUMBER(15,2),\n\
+  \    CB_ED_CCLPC NUMBER(15,2),\n    COL_KVAH NUMBER(15,2),\n    NEW_CIRCLE_CODE\
+  \ VARCHAR2(5),\n    OB_FPPCA_22_23 NUMBER(15,3),\n    FPPCA_22_23 NUMBER(15,3),\n\
+  \    DRJ_FPPCA_22_23 NUMBER(15,3),\n    CRJ_FPPCA_22_23 NUMBER(15,3),\n    PAID_FPPCA_22_23\
+  \ NUMBER(15,3),\n    CB_FPPCA_22_23 NUMBER(15,3),\n    OB_FPPCA_23_24 NUMBER(15,3),\n\
+  \    FPPCA_23_24 NUMBER(15,3),\n    DRJ_FPPCA_23_24 NUMBER(15,3),\n    CRJ_FPPCA_23_24\
+  \ NUMBER(15,3),\n    PAID_FPPCA_23_24 NUMBER(15,3),\n    CB_FPPCA_23_24 NUMBER(15,3),\n\
+  \    OB_OTH_CRT NUMBER(15,2),\n    OTH_CRT NUMBER(15,2),\n    RJ_OTH_CRT NUMBER(15,2),\n\
+  \    CB_OTH_CRT NUMBER(15,2),\n    OB_OTH_CRTLPC NUMBER(15,2),\n    OTH_CRTLPC NUMBER(15,2),\n\
+  \    RJ_OTH_CRTLPC NUMBER(15,2),\n    CB_OTH_CRTLPC NUMBER(15,2),\n    OB_FPPCA_TD_24_25\
+  \ NUMBER(15,3),\n    FPPCA_TD_24_25 NUMBER(15,3),\n    DRJ_FPPCA_TD_24_25 NUMBER(15,3),\n\
+  \    CRJ_FPPCA_TD_24_25 NUMBER(15,3),\n    PAID_FPPCA_TD_24_25 NUMBER(15,3),\n \
+  \   CB_FPPCA_TD_24_25 NUMBER(15,3),\n    OLD_USCNO VARCHAR2(8),\n    ACCT_ID VARCHAR2(25),\n\
+  \    MON_YEAR VARCHAR2(20),\n    NAM VARCHAR2(150),\n    USCNO VARCHAR2(15),\n \
+  \   DISCOM VARCHAR2(30),\n    CIRCLE VARCHAR2(30),\n    DIVISION VARCHAR2(30),\n\
+  \    ERO VARCHAR2(30),\n    SUBDIVISION VARCHAR2(30),\n    SECTION VARCHAR2(30),\n\
+  \    LOAD VARCHAR2(25),\n    CAT VARCHAR2(10),\n    SCAT VARCHAR2(10),\n    REC_KVAH\
+  \ NUMBER(15,2),\n    MN_KVAH NUMBER(15,2),\n    REC_MD NUMBER(15,2),\n    PF NUMBER(15,2),\n\
+  \    OB_EC NUMBER(15,3),\n    OB_ED NUMBER(15,3),\n    OB_LPC NUMBER(15,3),\n  \
+  \  OB_EDI NUMBER(15,3),\n    OB_FSA NUMBER(15,3),\n    TOT_OB NUMBER(15,3),\n  \
+  \  EC NUMBER(15,3),\n    LPC NUMBER(15,3),\n    ED NUMBER(15,3),\n    EDI NUMBER(15,3),\n\
+  \    FSA NUMBER(15,3),\n    CMD NUMBER(15,3),\n    DRJ_EC NUMBER(15,3),\n    DRJ_ED\
+  \ NUMBER(15,3),\n    DRJ_LPC NUMBER(15,3),\n    DRJ_IED NUMBER(15,3),\n    DRJ_FSA\
+  \ NUMBER(15,3),\n    DRJ NUMBER(15,3),\n    CRJ_EC NUMBER(15,3),\n    CRJ_ED NUMBER(15,3),\n\
+  \    CRJ_LPC NUMBER(15,3),\n    CRJ_IED NUMBER(15,3),\n    CRJ_FSA NUMBER(15,3),\n\
+  \    CRJ NUMBER(15,3),\n    PAID_EC NUMBER(15,3),\n    PAID_ED NUMBER(15,3),\n \
+  \   PAID_LPC NUMBER(15,3),\n    PAID_EDI NUMBER(15,3),\n    PAID_FSA NUMBER(15,3),\n\
+  \    TOT_PAY NUMBER(15,3),\n    CB_EC NUMBER(15,3),\n    CB_LPC NUMBER(15,3),\n\
+  \    CB_ED NUMBER(15,3),\n    CB_IED NUMBER(15,3),\n    CB_FSA NUMBER(15,3),\n \
+  \   CBTOT NUMBER(15,3),\n    REC_KWH NUMBER(15,3),\n    CB_SD NUMBER(15,3),\n  \
+  \  STATUS VARCHAR2(20),\n    BMD NUMBER(15,2),\n    OB_OTH NUMBER(15,2),\n    RJ_OTH\
+  \ NUMBER(15,2),\n    CB_OTH NUMBER(15,2),\n    OB_CCLPC NUMBER(15,2),\n    CCLPC\
+  \ NUMBER(15,2),\n    RJ_CCLPC NUMBER(15,2),\n    CB_CCLPC NUMBER(15,2),\n    OB_SD\
+  \ NUMBER(15,3),\n    OBNSC_SD NUMBER(15,3),\n    DRJ_SD NUMBER(15,3),\n    CRJ_SD\
+  \ NUMBER(15,3),\n    PAID_SD NUMBER(15,3),\n    OB_TUPC NUMBER(15,3),\n    TUPC\
+  \ NUMBER(15,3),\n    DRJ_TUPC NUMBER(15,3),\n    CRJ_TUPC NUMBER(15,3),\n    PAID_TUPC\
+  \ NUMBER(15,3),\n    CB_TUPC NUMBER(15,3),\n    OB_FPPCA_21_22 NUMBER(15,3),\n \
+  \   FPPCA_21_22 NUMBER(15,3),\n    DRJ_FPPCA_21_22 NUMBER(15,3),\n    CRJ_FPPCA_21_22\
+  \ NUMBER(15,3),\n    PAID_FPPCA_21_22 NUMBER(15,3),\n    CB_FPPCA_21_22 NUMBER(15,3),\n\
+  \    OB_FPPCA NUMBER(15,3),\n    FPPCA NUMBER(15,3),\n    DRJ_FPPCA NUMBER(15,3),\n\
+  \    CRJ_FPPCA NUMBER(15,3),\n    PAID_FPPCA NUMBER(15,3),\n    CB_FPPCA NUMBER(15,3),\n\
+  \    OB_ED_CC NUMBER(15,2),\n    RJ_ED_CC NUMBER(15,2),\n    CB_ED_CC NUMBER(15,2),\n\
+  \    OB_ED_CCLPC NUMBER(15,2),\n    ED_CCLPC NUMBER(15,2),\n    RJ_ED_CCLPC NUMBER(15,2),\n\
+  \    CB_ED_CCLPC NUMBER(15,2),\n    COL_KVAH NUMBER(15,2),\n    NEW_CIRCLE_CODE\
+  \ VARCHAR2(5),\n    OB_FPPCA_22_23 NUMBER(15,3),\n    FPPCA_22_23 NUMBER(15,3),\n\
+  \    DRJ_FPPCA_22_23 NUMBER(15,3),\n    CRJ_FPPCA_22_23 NUMBER(15,3),\n    PAID_FPPCA_22_23\
+  \ NUMBER(15,3),\n    CB_FPPCA_22_23 NUMBER(15,3),\n    OB_FPPCA_23_24 NUMBER(15,3),\n\
+  \    FPPCA_23_24 NUMBER(15,3),\n    DRJ_FPPCA_23_24 NUMBER(15,3),\n    CRJ_FPPCA_23_24\
+  \ NUMBER(15,3),\n    PAID_FPPCA_23_24 NUMBER(15,3),\n    CB_FPPCA_23_24 NUMBER(15,3),\n\
+  \    OB_OTH_CRT NUMBER(15,2),\n    OTH_CRT NUMBER(15,2),\n    RJ_OTH_CRT NUMBER(15,2),\n\
+  \    CB_OTH_CRT NUMBER(15,2),\n    OB_OTH_CRTLPC NUMBER(15,2),\n    OTH_CRTLPC NUMBER(15,2),\n\
+  \    RJ_OTH_CRTLPC NUMBER(15,2),\n    CB_OTH_CRTLPC NUMBER(15,2),\n    OB_FPPCA_TD_24_25\
+  \ NUMBER(15,3),\n    FPPCA_TD_24_25 NUMBER(15,3),\n    DRJ_FPPCA_TD_24_25 NUMBER(15,3),\n\
+  \    CRJ_FPPCA_TD_24_25 NUMBER(15,3),\n    PAID_FPPCA_TD_24_25 NUMBER(15,3),\n \
+  \   CB_FPPCA_TD_24_25 NUMBER(15,3),\n    OLD_USCNO VARCHAR2(8)\n);"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer account ID
+- name: MON_YEAR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Billing month and year
+- name: NAM
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer name
+- name: USCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Unique Service Connection Number
+- name: DISCOM
+  type: VARCHAR2(30)
+  nullable: true
+  description: Distribution company
+- name: CIRCLE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Circle name/code
+- name: DIVISION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Division name/code
+- name: ERO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Electrical Revenue Office
+- name: SUBDIVISION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Sub-division name/code
+- name: SECTION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Section name/code
+- name: LOAD
+  type: VARCHAR2(25)
+  nullable: true
+  description: Connected/sanctioned load
+- name: CAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer category
+- name: SCAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer sub-category
+- name: REC_KVAH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Recorded KVAH units
+- name: MN_KVAH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Minimum KVAH
+- name: REC_MD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Recorded Maximum Demand
+- name: PF
+  type: NUMBER(15,2)
+  nullable: true
+  description: Power Factor
+- name: OB_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening Energy Charges
+- name: OB_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening Electricity Duty
+- name: OB_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening Late Payment Charges
+- name: OB_EDI
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening ED Interest
+- name: OB_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening FSA
+- name: TOT_OB
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total Opening Balance
+- name: EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Energy Charges
+- name: LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Late Payment Charges
+- name: ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Electricity Duty
+- name: EDI
+  type: NUMBER(15,3)
+  nullable: true
+  description: Electricity Duty Interest
+- name: FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Fuel Surcharge Adjustment
+- name: CMD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Contracted Maximum Demand
+- name: DRJ_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal Journal Energy Charges
+- name: DRJ_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal Journal Electricity Duty
+- name: DRJ_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal Journal LPC
+- name: DRJ_IED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal Journal ED Interest
+- name: DRJ_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal Journal FSA
+- name: DRJ
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total Debit/Reversal Journal
+- name: CRJ_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal Journal Energy Charges
+- name: CRJ_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal Journal Electricity Duty
+- name: CRJ_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal Journal LPC
+- name: CRJ_IED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal Journal ED Interest
+- name: CRJ_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal Journal FSA
+- name: CRJ
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total Credit/Reversal Journal
+- name: PAID_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid Energy Charges
+- name: PAID_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid Electricity Duty
+- name: PAID_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid Late Payment Charges
+- name: PAID_EDI
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid ED Interest
+- name: PAID_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid FSA
+- name: TOT_PAY
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total Payment
+- name: CB_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing Energy Charges Balance
+- name: CB_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing LPC Balance
+- name: CB_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing Electricity Duty Balance
+- name: CB_IED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing ED Interest Balance
+- name: CB_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing FSA Balance
+- name: CBTOT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total Closing Balance
+- name: REC_KWH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Recorded KWH units
+- name: CB_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing Security Deposit
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Record status
+- name: BMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Billed Maximum Demand
+- name: OB_OTH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Other Charges
+- name: RJ_OTH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Reversal Journal Other Charges
+- name: CB_OTH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Other Charges
+- name: OB_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Customer Charge LPC
+- name: CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Customer Charge LPC
+- name: RJ_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Reversal Customer Charge LPC
+- name: CB_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Customer Charge LPC
+- name: OB_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening Security Deposit
+- name: OBNSC_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening NSC Security Deposit
+- name: DRJ_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal Journal Security Deposit
+- name: CRJ_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal Journal Security Deposit
+- name: PAID_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid Security Deposit
+- name: OB_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening TUPC
+- name: TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: TUPC Charge
+- name: DRJ_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal Journal TUPC
+- name: CRJ_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal Journal TUPC
+- name: PAID_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid TUPC
+- name: CB_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing TUPC
+- name: OB_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening FPPCA FY 2021-22
+- name: FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA FY 2021-22
+- name: DRJ_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal FPPCA FY 2021-22
+- name: CRJ_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal FPPCA FY 2021-22
+- name: PAID_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid FPPCA FY 2021-22
+- name: CB_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing FPPCA FY 2021-22
+- name: OB_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening FPPCA
+- name: FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: FUAL PURCHASE COST ADJUSTMENT AMOUNT
+- name: DRJ_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal FPPCA
+- name: CRJ_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal FPPCA
+- name: PAID_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid FPPCA
+- name: CB_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing FPPCA
+- name: OB_ED_CC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening ED Customer Charge
+- name: RJ_ED_CC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Reversal ED Customer Charge
+- name: CB_ED_CC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing ED Customer Charge
+- name: OB_ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening ED Customer Charge LPC
+- name: ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: ED Customer Charge LPC
+- name: RJ_ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Reversal ED Customer Charge LPC
+- name: CB_ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing ED Customer Charge LPC
+- name: COL_KVAH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Collected KVAH
+- name: NEW_CIRCLE_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: New circle code
+- name: OB_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening FPPCA FY 2022-23
+- name: FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA FY 2022-23
+- name: DRJ_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal FPPCA FY 2022-23
+- name: CRJ_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal FPPCA FY 2022-23
+- name: PAID_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid FPPCA FY 2022-23
+- name: CB_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing FPPCA FY 2022-23
+- name: OB_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening FPPCA FY 2023-24
+- name: FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA FY 2023-24
+- name: DRJ_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal FPPCA FY 2023-24
+- name: CRJ_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal FPPCA FY 2023-24
+- name: PAID_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid FPPCA FY 2023-24
+- name: CB_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing FPPCA FY 2023-24
+- name: OB_OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Other Current Charges
+- name: OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other Current Charges
+- name: RJ_OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Reversal Other Current Charges
+- name: CB_OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Other Current Charges
+- name: OB_OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Other Current Charges LPC
+- name: OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other Current Charges LPC
+- name: RJ_OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Reversal Other Current Charges LPC
+- name: CB_OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Other Current Charges LPC
+- name: OB_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening FPPCA TD FY 2024-25
+- name: FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA TD FY 2024-25
+- name: DRJ_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit/Reversal FPPCA TD FY 2024-25
+- name: CRJ_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit/Reversal FPPCA TD FY 2024-25
+- name: PAID_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Paid FPPCA TD FY 2024-25
+- name: CB_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing FPPCA TD FY 2024-25
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old Service Connection Number
+- name: ACCT_ID
+  type: VARCHAR2(25)
+  nullable: true
+  description: Unique account identifier
+- name: MON_YEAR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Month and year of the ledger record
+- name: NAM
+  type: VARCHAR2(150)
+  nullable: true
+  description: Name of the consumer/account holder
+- name: USCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Unique service connection number
+- name: DISCOM
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name or code of the distribution company
+- name: CIRCLE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVISION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical division
+- name: ERO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBDIVISION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECTION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical section
+- name: LOAD
+  type: VARCHAR2(25)
+  nullable: true
+  description: Connected or sanctioned electrical load
+- name: CAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer category code
+- name: SCAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer sub-category code
+- name: REC_KVAH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Recorded consumption in kVAh
+- name: MN_KVAH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Monthly consumption in kVAh
+- name: REC_MD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Recorded maximum demand
+- name: PF
+  type: NUMBER(15,2)
+  nullable: true
+  description: Power factor
+- name: OB_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for energy charges
+- name: OB_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for electricity duty
+- name: OB_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for late payment charges
+- name: OB_EDI
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for EDI charges
+- name: OB_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for fuel surcharge adjustment
+- name: TOT_OB
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total opening balance
+- name: EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Energy charge
+- name: LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Late payment charge
+- name: ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Electricity duty
+- name: EDI
+  type: NUMBER(15,3)
+  nullable: true
+  description: Electricity duty/interest component
+- name: FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Fuel surcharge adjustment
+- name: CMD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Current month demand
+- name: DRJ_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for energy charges
+- name: DRJ_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for electricity duty
+- name: DRJ_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for late payment charges
+- name: DRJ_IED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for IED
+- name: DRJ_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for FSA
+- name: DRJ
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total debit journal adjustment
+- name: CRJ_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for energy charges
+- name: CRJ_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for electricity duty
+- name: CRJ_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for late payment charges
+- name: CRJ_IED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for IED
+- name: CRJ_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for FSA
+- name: CRJ
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total credit journal adjustment
+- name: PAID_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward energy charges
+- name: PAID_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward electricity duty
+- name: PAID_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward late payment charges
+- name: PAID_EDI
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward EDI
+- name: PAID_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward FSA
+- name: TOT_PAY
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total amount paid
+- name: CB_EC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for energy charges
+- name: CB_LPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for late payment charges
+- name: CB_ED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for electricity duty
+- name: CB_IED
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for IED
+- name: CB_FSA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for FSA
+- name: CBTOT
+  type: NUMBER(15,3)
+  nullable: true
+  description: Total closing balance
+- name: REC_KWH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Recorded electricity consumption in kWh
+- name: CB_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance of security deposit
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Status of the consumer/account
+- name: BMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Billed maximum demand
+- name: OB_OTH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance for other charges
+- name: RJ_OTH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Journal adjustment for other charges
+- name: CB_OTH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance for other charges
+- name: OB_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance for CCLPC
+- name: CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current CCLPC charge
+- name: RJ_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Journal adjustment for CCLPC
+- name: CB_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance for CCLPC
+- name: OB_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance of security deposit
+- name: OBNSC_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance of non-service-connection security deposit
+- name: DRJ_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for security deposit
+- name: CRJ_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for security deposit
+- name: PAID_SD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward security deposit
+- name: OB_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for TUPC
+- name: TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: TUPC charge
+- name: DRJ_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for TUPC
+- name: CRJ_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for TUPC
+- name: PAID_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward TUPC
+- name: CB_TUPC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for TUPC
+- name: OB_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for FPPCA for FY 2021-22
+- name: FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA charge for FY 2021-22
+- name: DRJ_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for FY 2021-22 FPPCA
+- name: CRJ_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for FY 2021-22 FPPCA
+- name: PAID_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward FY 2021-22 FPPCA
+- name: CB_FPPCA_21_22
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for FY 2021-22 FPPCA
+- name: OB_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for FPPCA
+- name: FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA charge
+- name: DRJ_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for FPPCA
+- name: CRJ_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for FPPCA
+- name: PAID_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward FPPCA
+- name: CB_FPPCA
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for FPPCA
+- name: OB_ED_CC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance for electricity duty on current charges
+- name: RJ_ED_CC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Journal adjustment for electricity duty on current charges
+- name: CB_ED_CC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance for electricity duty on current charges
+- name: OB_ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance for electricity duty on CCLPC
+- name: ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Electricity duty on CCLPC
+- name: RJ_ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Journal adjustment for electricity duty on CCLPC
+- name: CB_ED_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance for electricity duty on CCLPC
+- name: COL_KVAH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Collected or recorded consumption in kVAh
+- name: NEW_CIRCLE_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: New electrical circle code
+- name: OB_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for FPPCA for FY 2022-23
+- name: FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA charge for FY 2022-23
+- name: DRJ_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for FY 2022-23 FPPCA
+- name: CRJ_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for FY 2022-23 FPPCA
+- name: PAID_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward FY 2022-23 FPPCA
+- name: CB_FPPCA_22_23
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for FY 2022-23 FPPCA
+- name: OB_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for FPPCA for FY 2023-24
+- name: FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA charge for FY 2023-24
+- name: DRJ_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for FY 2023-24 FPPCA
+- name: CRJ_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for FY 2023-24 FPPCA
+- name: PAID_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward FY 2023-24 FPPCA
+- name: CB_FPPCA_23_24
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for FY 2023-24 FPPCA
+- name: OB_OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance for other current charges
+- name: OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other current charges
+- name: RJ_OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Journal adjustment for other current charges
+- name: CB_OTH_CRT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance for other current charges
+- name: OB_OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance for other current late payment charges
+- name: OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other current late payment charges
+- name: RJ_OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Journal adjustment for other current late payment charges
+- name: CB_OTH_CRTLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance for other current late payment charges
+- name: OB_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening balance for FPPCA TD for FY 2024-25
+- name: FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: FPPCA TD charge for FY 2024-25
+- name: DRJ_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Debit journal adjustment for FY 2024-25 FPPCA TD
+- name: CRJ_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Credit journal adjustment for FY 2024-25 FPPCA TD
+- name: PAID_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Amount paid toward FY 2024-25 FPPCA TD
+- name: CB_FPPCA_TD_24_25
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing balance for FY 2024-25 FPPCA TD
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old unique service connection number

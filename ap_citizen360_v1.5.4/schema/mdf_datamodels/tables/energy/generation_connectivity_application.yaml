@@ -1,0 +1,522 @@
+database: aptransco
+table: generation_connectivity_application
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_application under aptransco
+  (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_application (\n    id uuid,\n\
+  \    application_no varchar,\n    applicant_id bigint,\n    workflow_variant varchar,\n\
+  \    applicant_name varchar,\n    correspondence_address text,\n    registered_office_address\
+  \ text,\n    gst_no varchar,\n    cea_registration_no varchar,\n    authorised_name\
+  \ varchar,\n    authorised_designation varchar,\n    authorised_mobile varchar,\n\
+  \    authorised_email varchar,\n    alternate_name varchar,\n    alternate_designation\
+  \ varchar,\n    alternate_mobile varchar,\n    alternate_email varchar,\n    nature_of_applicant\
+  \ varchar,\n    generator_developer_name varchar,\n    pooling_substation_name varchar,\n\
+  \    lead_generator_name varchar,\n    nature_of_generation varchar,\n    other_generation_specify\
+  \ varchar,\n    hybrid_configuration varchar,\n    other_hybrid_configuration varchar,\n\
+  \    hybrid_project_type varchar,\n    solar_installed_capacity_dc_mwp numeric,\n\
+  \    solar_installed_capacity_ac_mw numeric,\n    wind_installed_capacity_mw numeric,\n\
+  \    hydro_installed_capacity_mw numeric,\n    bess_power_drawal_capacity_mw numeric,\n\
+  \    bess_power_injection_capacity_mw numeric,\n    bess_energy_capacity_mwh numeric,\n\
+  \    psp_generating_capacity_mw numeric,\n    psp_pumping_capacity_mw numeric,\n\
+  \    combined_capacity_mw numeric,\n    other_hybrid_capacity_mw numeric,\n    other_installed_capacity_mw\
+  \ numeric,\n    whr_installed_capacity_mw numeric,\n    net_power_injection_mw numeric,\n\
+  \    integration_voltage_kv varchar,\n    utilization_type varchar,\n    proposed_grid_connection_voltage_kv\
+  \ varchar,\n    expected_cod date,\n    project_sy_no_plot_no varchar,\n    project_village\
+  \ varchar,\n    project_mandal varchar,\n    project_district varchar,\n    project_latitude\
+  \ varchar,\n    project_longitude varchar,\n    estimated_project_cost numeric,\n\
+  \    financial_closure_achieved boolean,\n    self_financed boolean,\n    financing_bank_name\
+  \ varchar,\n    financing_bank_ifsc varchar,\n    self_financed_net_worth_enclosed\
+  \ boolean,\n    total_land_required_acres numeric,\n    government_land_status varchar,\n\
+  \    private_land_status varchar,\n    forest_land_required boolean,\n    forest_clearance_enclosed\
+  \ boolean,\n    enhancement_applied boolean,\n    additional_capacity_requested_mw\
+  \ numeric,\n    existing_connectivity_permit_no varchar,\n    existing_connectivity_substation\
+  \ varchar,\n    existing_connectivity_voltage_level varchar,\n    existing_connectivity_distance\
+  \ varchar,\n    existing_connectivity_conductor_type varchar,\n    dedicated_transmission_ownership\
+  \ varchar,\n    application_fee_rtgs_dd_no varchar,\n    application_fee_bank_name\
+  \ varchar,\n    application_fee_ifsc_code varchar,\n    application_fee_amount_lakhs\
+  \ numeric,\n    application_fee_payment_date date,\n    quantum_of_power_to_be_injected_mw_ac\
+  \ numeric,\n    declarant_name varchar,\n    declarant_designation varchar,\n  \
+  \  declaration_accepted boolean,\n    declaration_points jsonb,\n    signatory_name\
+  \ varchar,\n    signatory_designation varchar,\n    signatory_date date,\n    applicant_remarks\
+  \ text,\n    current_stage varchar,\n    internal_stage varchar,\n    assigned_wing\
+  \ varchar,\n    assigned_position_code varchar,\n    is_draft boolean,\n    submitted_date\
+  \ date,\n    sla_due_date date,\n    sla_status varchar,\n    communication_log\
+  \ jsonb,\n    created_at timestamp with time zone,\n    updated_at timestamp with\
+  \ time zone,\n    last_action_at timestamp with time zone\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: id field of GenerationConnectivityApplication model (connectivity app)
+- name: application_no
+  type: VARCHAR
+  nullable: true
+  description: application_no field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: applicant_id
+  type: BIGINT
+  nullable: true
+  description: applicant field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: workflow_variant
+  type: VARCHAR
+  nullable: true
+  description: workflow_variant field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: applicant_name
+  type: VARCHAR
+  nullable: true
+  description: applicant_name field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: correspondence_address
+  type: TEXT
+  nullable: true
+  description: correspondence_address field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: registered_office_address
+  type: TEXT
+  nullable: true
+  description: registered_office_address field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: gst_no
+  type: VARCHAR
+  nullable: true
+  description: gst_no field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: cea_registration_no
+  type: VARCHAR
+  nullable: true
+  description: cea_registration_no field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: authorised_name
+  type: VARCHAR
+  nullable: true
+  description: authorised_name field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: authorised_designation
+  type: VARCHAR
+  nullable: true
+  description: authorised_designation field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: authorised_mobile
+  type: VARCHAR
+  nullable: true
+  description: authorised_mobile field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: authorised_email
+  type: VARCHAR
+  nullable: true
+  description: authorised_email field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: alternate_name
+  type: VARCHAR
+  nullable: true
+  description: alternate_name field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: alternate_designation
+  type: VARCHAR
+  nullable: true
+  description: alternate_designation field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: alternate_mobile
+  type: VARCHAR
+  nullable: true
+  description: alternate_mobile field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: alternate_email
+  type: VARCHAR
+  nullable: true
+  description: alternate_email field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: nature_of_applicant
+  type: VARCHAR
+  nullable: true
+  description: nature_of_applicant field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: generator_developer_name
+  type: VARCHAR
+  nullable: true
+  description: generator_developer_name field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: pooling_substation_name
+  type: VARCHAR
+  nullable: true
+  description: pooling_substation_name field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: lead_generator_name
+  type: VARCHAR
+  nullable: true
+  description: lead_generator_name field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: nature_of_generation
+  type: VARCHAR
+  nullable: true
+  description: nature_of_generation field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: other_generation_specify
+  type: VARCHAR
+  nullable: true
+  description: other_generation_specify field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: hybrid_configuration
+  type: VARCHAR
+  nullable: true
+  description: hybrid_configuration field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: other_hybrid_configuration
+  type: VARCHAR
+  nullable: true
+  description: other_hybrid_configuration field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: hybrid_project_type
+  type: VARCHAR
+  nullable: true
+  description: hybrid_project_type field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: solar_installed_capacity_dc_mwp
+  type: NUMERIC
+  nullable: true
+  description: solar_installed_capacity_dc_mwp field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: solar_installed_capacity_ac_mw
+  type: NUMERIC
+  nullable: true
+  description: solar_installed_capacity_ac_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: wind_installed_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: wind_installed_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: hydro_installed_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: hydro_installed_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: bess_power_drawal_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: bess_power_drawal_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: bess_power_injection_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: bess_power_injection_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: bess_energy_capacity_mwh
+  type: NUMERIC
+  nullable: true
+  description: bess_energy_capacity_mwh field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: psp_generating_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: psp_generating_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: psp_pumping_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: psp_pumping_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: combined_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: combined_capacity_mw field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: other_hybrid_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: other_hybrid_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: other_installed_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: other_installed_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: whr_installed_capacity_mw
+  type: NUMERIC
+  nullable: true
+  description: whr_installed_capacity_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: net_power_injection_mw
+  type: NUMERIC
+  nullable: true
+  description: net_power_injection_mw field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: integration_voltage_kv
+  type: VARCHAR
+  nullable: true
+  description: integration_voltage_kv field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: utilization_type
+  type: VARCHAR
+  nullable: true
+  description: utilization_type field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: proposed_grid_connection_voltage_kv
+  type: VARCHAR
+  nullable: true
+  description: proposed_grid_connection_voltage_kv field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: expected_cod
+  type: DATE
+  nullable: true
+  description: expected_cod field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: project_sy_no_plot_no
+  type: VARCHAR
+  nullable: true
+  description: project_sy_no_plot_no field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: project_village
+  type: VARCHAR
+  nullable: true
+  description: project_village field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: project_mandal
+  type: VARCHAR
+  nullable: true
+  description: project_mandal field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: project_district
+  type: VARCHAR
+  nullable: true
+  description: project_district field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: project_latitude
+  type: VARCHAR
+  nullable: true
+  description: project_latitude field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: project_longitude
+  type: VARCHAR
+  nullable: true
+  description: project_longitude field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: estimated_project_cost
+  type: NUMERIC
+  nullable: true
+  description: estimated_project_cost field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: financial_closure_achieved
+  type: BOOLEAN
+  nullable: true
+  description: financial_closure_achieved field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: self_financed
+  type: BOOLEAN
+  nullable: true
+  description: self_financed field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: financing_bank_name
+  type: VARCHAR
+  nullable: true
+  description: financing_bank_name field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: financing_bank_ifsc
+  type: VARCHAR
+  nullable: true
+  description: financing_bank_ifsc field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: self_financed_net_worth_enclosed
+  type: BOOLEAN
+  nullable: true
+  description: self_financed_net_worth_enclosed field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: total_land_required_acres
+  type: NUMERIC
+  nullable: true
+  description: total_land_required_acres field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: government_land_status
+  type: VARCHAR
+  nullable: true
+  description: government_land_status field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: private_land_status
+  type: VARCHAR
+  nullable: true
+  description: private_land_status field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: forest_land_required
+  type: BOOLEAN
+  nullable: true
+  description: forest_land_required field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: forest_clearance_enclosed
+  type: BOOLEAN
+  nullable: true
+  description: forest_clearance_enclosed field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: enhancement_applied
+  type: BOOLEAN
+  nullable: true
+  description: enhancement_applied field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: additional_capacity_requested_mw
+  type: NUMERIC
+  nullable: true
+  description: additional_capacity_requested_mw field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: existing_connectivity_permit_no
+  type: VARCHAR
+  nullable: true
+  description: existing_connectivity_permit_no field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: existing_connectivity_substation
+  type: VARCHAR
+  nullable: true
+  description: existing_connectivity_substation field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: existing_connectivity_voltage_level
+  type: VARCHAR
+  nullable: true
+  description: existing_connectivity_voltage_level field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: existing_connectivity_distance
+  type: VARCHAR
+  nullable: true
+  description: existing_connectivity_distance field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: existing_connectivity_conductor_type
+  type: VARCHAR
+  nullable: true
+  description: existing_connectivity_conductor_type field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: dedicated_transmission_ownership
+  type: VARCHAR
+  nullable: true
+  description: dedicated_transmission_ownership field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: application_fee_rtgs_dd_no
+  type: VARCHAR
+  nullable: true
+  description: application_fee_rtgs_dd_no field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: application_fee_bank_name
+  type: VARCHAR
+  nullable: true
+  description: application_fee_bank_name field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: application_fee_ifsc_code
+  type: VARCHAR
+  nullable: true
+  description: application_fee_ifsc_code field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: application_fee_amount_lakhs
+  type: NUMERIC
+  nullable: true
+  description: application_fee_amount_lakhs field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: application_fee_payment_date
+  type: DATE
+  nullable: true
+  description: application_fee_payment_date field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: quantum_of_power_to_be_injected_mw_ac
+  type: NUMERIC
+  nullable: true
+  description: quantum_of_power_to_be_injected_mw_ac field of GenerationConnectivityApplication
+    model (connectivity app)
+- name: declarant_name
+  type: VARCHAR
+  nullable: true
+  description: declarant_name field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: declarant_designation
+  type: VARCHAR
+  nullable: true
+  description: declarant_designation field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: declaration_accepted
+  type: BOOLEAN
+  nullable: true
+  description: declaration_accepted field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: declaration_points
+  type: JSONB
+  nullable: true
+  description: declaration_points field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: signatory_name
+  type: VARCHAR
+  nullable: true
+  description: signatory_name field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: signatory_designation
+  type: VARCHAR
+  nullable: true
+  description: signatory_designation field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: signatory_date
+  type: DATE
+  nullable: true
+  description: signatory_date field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: applicant_remarks
+  type: TEXT
+  nullable: true
+  description: applicant_remarks field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: current_stage
+  type: VARCHAR
+  nullable: true
+  description: current_stage field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: internal_stage
+  type: VARCHAR
+  nullable: true
+  description: internal_stage field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: assigned_wing
+  type: VARCHAR
+  nullable: true
+  description: assigned_wing field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: assigned_position_code
+  type: VARCHAR
+  nullable: true
+  description: assigned_position_code field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: is_draft
+  type: BOOLEAN
+  nullable: true
+  description: is_draft field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: submitted_date
+  type: DATE
+  nullable: true
+  description: submitted_date field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: sla_due_date
+  type: DATE
+  nullable: true
+  description: sla_due_date field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: sla_status
+  type: VARCHAR
+  nullable: true
+  description: sla_status field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: communication_log
+  type: JSONB
+  nullable: true
+  description: communication_log field of GenerationConnectivityApplication model
+    (connectivity app)
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: created_at field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: updated_at field of GenerationConnectivityApplication model (connectivity
+    app)
+- name: last_action_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: last_action_at field of GenerationConnectivityApplication model (connectivity
+    app)

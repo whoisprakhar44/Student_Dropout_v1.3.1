@@ -1,0 +1,369 @@
+database: HTPDB (HTCPDCL)
+table: MTRDAT_HIST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MTRDAT_HIST under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).MTRDAT_HIST (\n    MD_READ_ID VARCHAR2(12),\n\
+  \    MD_ACCT_ID VARCHAR2(10),\n    MSCNO VARCHAR2(8),\n    MD_METER_ID VARCHAR2(15),\n\
+  \    MDMTRNO VARCHAR2(20),\n    MDOPNKWH_HT NUMBER(17,5),\n    MDCLKWH_HT NUMBER(17,5),\n\
+  \    MDRKWH_HT NUMBER(15,6),\n    MDRECKWH_HT NUMBER(15,6),\n    MDCLKWHSTAT_HT\
+  \ VARCHAR2(3),\n    MDMONTH DATE,\n    MDENTDT DATE,\n    MDOPNRDG_DT DATE,\n  \
+  \  MDCLRDG_DT DATE,\n    MDOPNKVAH_HT NUMBER(17,5),\n    MDCLKVAH_HT NUMBER(17,5),\n\
+  \    MDRKVAH_HT NUMBER(15,6),\n    MDRECKVAH_HT NUMBER(15,6),\n    MDKVARDG_HT NUMBER(17,5),\n\
+  \    MDRECKVA_HT NUMBER(15,6),\n    MDPF_HT NUMBER(5,2),\n    MDMF_HT NUMBER(10,3),\n\
+  \    MDUNITS_LF NUMBER(14,2),\n    MDUNITS_CL NUMBER(14,2),\n    MDMRTFLAG_HT VARCHAR2(1),\n\
+  \    MDPF_LF NUMBER(5,2),\n    MDPF_CL NUMBER(5,2),\n    MDMRT_KWH NUMBER(12,2),\n\
+  \    MDMRT_KVAH NUMBER(12,2),\n    MDMRT_KVA NUMBER(10,3),\n    MDMRT_TOD1 NUMBER(10,2),\n\
+  \    MDMRT_TOD2 NUMBER(10,2),\n    MDMRT_TOD3 NUMBER(10,2),\n    MDMRT_TOD4 NUMBER(10,2),\n\
+  \    MDMRT_TOD5 NUMBER(10,2),\n    MDMRT_TOD6 NUMBER(10,2),\n    MDTOD1_OPN NUMBER(17,5),\n\
+  \    MDTOD1_CLS NUMBER(17,5),\n    MDTOD1_RKVAH NUMBER(17,5),\n    MDTOD1_RECKVAH\
+  \ NUMBER(17,5),\n    MDTOD2_OPN NUMBER(17,5),\n    MDTOD2_CLS NUMBER(17,5),\n  \
+  \  MDTOD2_RKVAH NUMBER(17,5),\n    MDTOD2_RECKVAH NUMBER(17,5),\n    MDTOD3_OPN\
+  \ NUMBER(17,5),\n    MDTOD3_CLS NUMBER(17,5),\n    MDTOD3_RKVAH NUMBER(17,5),\n\
+  \    MDTOD3_RECKVAH NUMBER(17,5),\n    MDTOD4_OPN NUMBER(17,5),\n    MDTOD4_CLS\
+  \ NUMBER(17,5),\n    MDTOD4_RKVAH NUMBER(17,5),\n    MDTOD4_RECKVAH NUMBER(17,5),\n\
+  \    MDTOD5_OPN NUMBER(17,5),\n    MDTOD5_CLS NUMBER(17,5),\n    MDTOD5_RKVAH NUMBER(17,5),\n\
+  \    MDTOD5_RECKVAH NUMBER(17,5),\n    MDTOD6_OPN NUMBER(17,5),\n    MDTOD6_CLS\
+  \ NUMBER(17,5),\n    MDTOD6_RKVAH NUMBER(17,5),\n    MDTOD6_RECKVAH NUMBER(17,5),\n\
+  \    MDTOD_PEAK NUMBER(17,5),\n    MDTOD_OFFPEAK NUMBER(17,5),\n    MDNETTOD_UNITS\
+  \ NUMBER(10,2),\n    SOLAR_KWH NUMBER(15,6),\n    MDAMR_FLAG VARCHAR2(3),\n    MD_USER_ID\
+  \ VARCHAR2(10),\n    MD_USER_IP VARCHAR2(30),\n    MIG_MNO VARCHAR2(15),\n    MIG_ENO\
+  \ VARCHAR2(20),\n    VR NUMBER(17,5),\n    VY NUMBER(17,5),\n    VB NUMBER(17,5),\n\
+  \    IR NUMBER(17,5),\n    IY NUMBER(17,5),\n    IB NUMBER(17,5),\n    CUM_MD NUMBER(17,5),\n\
+  \    SOLAR_KVAH NUMBER(15,6),\n    ADJ_EXP_TOD NUMBER(17,5),\n    ALWD_SRT_CAP NUMBER(12,2),\n\
+  \    CUM_MD_CLS NUMBER(17,5),\n    CUM_MD_RKVAH NUMBER(17,5),\n    CUM_MD_RECKVAH\
+  \ NUMBER(17,5),\n    OLD_MSCNO VARCHAR2(8)\n);"
+columns:
+- name: MD_READ_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Unique meter reading record identifier.
+- name: MD_ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Account identifier associated with the meter reading.
+- name: MSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Service connection number associated with the meter reading.
+- name: MD_METER_ID
+  type: VARCHAR2(15)
+  nullable: true
+  description: Meter identifier.
+- name: MDMTRNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter number.
+- name: MDOPNKWH_HT
+  type: NUMBER(17,5)
+  nullable: true
+  description: Opening HT kWh meter reading.
+- name: MDCLKWH_HT
+  type: NUMBER(17,5)
+  nullable: true
+  description: Closing HT kWh meter reading.
+- name: MDRKWH_HT
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded HT kWh consumption.
+- name: MDRECKWH_HT
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded HT kWh units used for billing.
+- name: MDCLKWHSTAT_HT
+  type: VARCHAR2(3)
+  nullable: true
+  description: HT closing kWh reading status.
+- name: MDMONTH
+  type: DATE
+  nullable: true
+  description: Meter reading month.
+- name: MDENTDT
+  type: DATE
+  nullable: true
+  description: Meter reading entry date.
+- name: MDOPNRDG_DT
+  type: DATE
+  nullable: true
+  description: Opening meter reading date.
+- name: MDCLRDG_DT
+  type: DATE
+  nullable: true
+  description: Closing meter reading date.
+- name: MDOPNKVAH_HT
+  type: NUMBER(17,5)
+  nullable: true
+  description: Opening HT kVAh meter reading.
+- name: MDCLKVAH_HT
+  type: NUMBER(17,5)
+  nullable: true
+  description: Closing HT kVAh meter reading.
+- name: MDRKVAH_HT
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded HT kVAh consumption.
+- name: MDRECKVAH_HT
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded HT kVAh units used for billing.
+- name: MDKVARDG_HT
+  type: NUMBER(17,5)
+  nullable: true
+  description: HT kVA demand reading.
+- name: MDRECKVA_HT
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded HT kVA demand used for billing.
+- name: MDPF_HT
+  type: NUMBER(5,2)
+  nullable: true
+  description: HT power factor reading.
+- name: MDMF_HT
+  type: NUMBER(10,3)
+  nullable: true
+  description: HT meter multiplying factor.
+- name: MDUNITS_LF
+  type: NUMBER(14,2)
+  nullable: true
+  description: Low factor units.
+- name: MDUNITS_CL
+  type: NUMBER(14,2)
+  nullable: true
+  description: Contracted load units.
+- name: MDMRTFLAG_HT
+  type: VARCHAR2(1)
+  nullable: true
+  description: HT meter reading flag.
+- name: MDPF_LF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Low factor power factor.
+- name: MDPF_CL
+  type: NUMBER(5,2)
+  nullable: true
+  description: Contracted load power factor.
+- name: MDMRT_KWH
+  type: NUMBER(12,2)
+  nullable: true
+  description: Meter reading kWh value.
+- name: MDMRT_KVAH
+  type: NUMBER(12,2)
+  nullable: true
+  description: Meter reading kVAh value.
+- name: MDMRT_KVA
+  type: NUMBER(10,3)
+  nullable: true
+  description: Meter reading kVA value.
+- name: MDMRT_TOD1
+  type: NUMBER(10,2)
+  nullable: true
+  description: Meter reading for TOD1.
+- name: MDMRT_TOD2
+  type: NUMBER(10,2)
+  nullable: true
+  description: Meter reading for TOD2.
+- name: MDMRT_TOD3
+  type: NUMBER(10,2)
+  nullable: true
+  description: Meter reading for TOD3.
+- name: MDMRT_TOD4
+  type: NUMBER(10,2)
+  nullable: true
+  description: Meter reading for TOD4.
+- name: MDMRT_TOD5
+  type: NUMBER(10,2)
+  nullable: true
+  description: Meter reading for TOD5.
+- name: MDMRT_TOD6
+  type: NUMBER(10,2)
+  nullable: true
+  description: Meter reading for TOD6.
+- name: MDTOD1_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD1 opening reading.
+- name: MDTOD1_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD1 closing reading.
+- name: MDTOD1_RKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD1 recorded kVAh reading.
+- name: MDTOD1_RECKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD1 recorded kVAh for billing reading.
+- name: MDTOD2_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD2 opening reading.
+- name: MDTOD2_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD2 closing reading.
+- name: MDTOD2_RKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD2 recorded kVAh reading.
+- name: MDTOD2_RECKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD2 recorded kVAh for billing reading.
+- name: MDTOD3_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD3 opening reading.
+- name: MDTOD3_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD3 closing reading.
+- name: MDTOD3_RKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD3 recorded kVAh reading.
+- name: MDTOD3_RECKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD3 recorded kVAh for billing reading.
+- name: MDTOD4_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD4 opening reading.
+- name: MDTOD4_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD4 closing reading.
+- name: MDTOD4_RKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD4 recorded kVAh reading.
+- name: MDTOD4_RECKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD4 recorded kVAh for billing reading.
+- name: MDTOD5_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD5 opening reading.
+- name: MDTOD5_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD5 closing reading.
+- name: MDTOD5_RKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD5 recorded kVAh reading.
+- name: MDTOD5_RECKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD5 recorded kVAh for billing reading.
+- name: MDTOD6_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD6 opening reading.
+- name: MDTOD6_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD6 closing reading.
+- name: MDTOD6_RKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD6 recorded kVAh reading.
+- name: MDTOD6_RECKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: TOD6 recorded kVAh for billing reading.
+- name: MDTOD_PEAK
+  type: NUMBER(17,5)
+  nullable: true
+  description: Peak TOD units.
+- name: MDTOD_OFFPEAK
+  type: NUMBER(17,5)
+  nullable: true
+  description: Off-peak TOD units.
+- name: MDNETTOD_UNITS
+  type: NUMBER(10,2)
+  nullable: true
+  description: Net TOD units.
+- name: SOLAR_KWH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Solar kWh units.
+- name: MDAMR_FLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: AMR meter reading flag.
+- name: MD_USER_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: User identifier who recorded or updated the meter reading.
+- name: MD_USER_IP
+  type: VARCHAR2(30)
+  nullable: true
+  description: User IP address.
+- name: MIG_MNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Migrated meter number.
+- name: MIG_ENO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Migrated equipment number.
+- name: VR
+  type: NUMBER(17,5)
+  nullable: true
+  description: R-phase voltage reading.
+- name: VY
+  type: NUMBER(17,5)
+  nullable: true
+  description: Y-phase voltage reading.
+- name: VB
+  type: NUMBER(17,5)
+  nullable: true
+  description: B-phase voltage reading.
+- name: IR
+  type: NUMBER(17,5)
+  nullable: true
+  description: R-phase current reading.
+- name: IY
+  type: NUMBER(17,5)
+  nullable: true
+  description: Y-phase current reading.
+- name: IB
+  type: NUMBER(17,5)
+  nullable: true
+  description: B-phase current reading.
+- name: CUM_MD
+  type: NUMBER(17,5)
+  nullable: true
+  description: Cumulative maximum demand.
+- name: SOLAR_KVAH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Solar kVAh units.
+- name: ADJ_EXP_TOD
+  type: NUMBER(17,5)
+  nullable: true
+  description: Adjusted export TOD units.
+- name: ALWD_SRT_CAP
+  type: NUMBER(12,2)
+  nullable: true
+  description: Allowed short-term capacity.
+- name: CUM_MD_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: Closing cumulative maximum demand.
+- name: CUM_MD_RKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Cumulative recorded kVAh.
+- name: CUM_MD_RECKVAH
+  type: NUMBER(17,5)
+  nullable: true
+  description: Cumulative recorded kVAh used for billing.
+- name: OLD_MSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.

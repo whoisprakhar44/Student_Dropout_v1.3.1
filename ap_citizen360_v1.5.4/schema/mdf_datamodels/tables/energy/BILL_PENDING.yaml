@@ -1,0 +1,90 @@
+database: CPDPDB
+table: BILL_PENDING
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BILL_PENDING under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.BILL_PENDING (\n    CIRCLE VARCHAR2,\n    DIVISION VARCHAR2,\n\
+  \    ERO VARCHAR2,\n    SUB_DIVISION VARCHAR2,\n    SECTION VARCHAR2,\n    LT1_TOTAL_SCS\
+  \ NUMBER,\n    LT1_BILLED_SCS NUMBER,\n    LT2_TOTAL_SCS NUMBER,\n    LT2_BILLED_SCS\
+  \ NUMBER,\n    LT3_TOTAL_SCS NUMBER,\n    LT3_BILLED_SCS NUMBER,\n    LT4_TOTAL_SCS\
+  \ NUMBER,\n    LT4_BILLED_SCS NUMBER,\n    LT5_TOTAL_SCS NUMBER,\n    LT5_BILLED_SCS\
+  \ NUMBER,\n    TOTAL_SCS NUMBER,\n    BILLED_SCS NUMBER,\n    PENDING_SERVICES NUMBER,\n\
+  \    TRANDT DATE\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution circle.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution division.
+- name: ERO
+  type: VARCHAR2
+  nullable: true
+  description: Electricity Revenue Office.
+- name: SUB_DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution section.
+- name: LT1_TOTAL_SCS
+  type: NUMBER
+  nullable: true
+  description: Total LT Category-1 service connections.
+- name: LT1_BILLED_SCS
+  type: NUMBER
+  nullable: true
+  description: LT Category-1 services billed.
+- name: LT2_TOTAL_SCS
+  type: NUMBER
+  nullable: true
+  description: Total LT Category-2 service connections.
+- name: LT2_BILLED_SCS
+  type: NUMBER
+  nullable: true
+  description: LT Category-2 services billed.
+- name: LT3_TOTAL_SCS
+  type: NUMBER
+  nullable: true
+  description: Total LT Category-3 service connections.
+- name: LT3_BILLED_SCS
+  type: NUMBER
+  nullable: true
+  description: LT Category-3 services billed.
+- name: LT4_TOTAL_SCS
+  type: NUMBER
+  nullable: true
+  description: Total LT Category-4 service connections.
+- name: LT4_BILLED_SCS
+  type: NUMBER
+  nullable: true
+  description: LT Category-4 services billed.
+- name: LT5_TOTAL_SCS
+  type: NUMBER
+  nullable: true
+  description: Total LT Category-5 service connections.
+- name: LT5_BILLED_SCS
+  type: NUMBER
+  nullable: true
+  description: LT Category-5 services billed.
+- name: TOTAL_SCS
+  type: NUMBER
+  nullable: true
+  description: Total number of service connections.
+- name: BILLED_SCS
+  type: NUMBER
+  nullable: true
+  description: Total number of services billed.
+- name: PENDING_SERVICES
+  type: NUMBER
+  nullable: true
+  description: Number of services for which billing is pending.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

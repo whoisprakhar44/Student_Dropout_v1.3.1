@@ -1,0 +1,56 @@
+database: gis_db
+table: temp_layer
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table temp_layer under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.temp_layer (\n    layer_key text,\n    name text,\n\
+  \    description text,\n    geometry_type text,\n    geojson jsonb,\n    extent\
+  \ jsonb,\n    is_visible boolean,\n    sort_order integer,\n    is_active boolean,\n\
+  \    created_at timestamp with time zone,\n    updated_at timestamp with time zone\n\
+  );"
+columns:
+- name: layer_key
+  type: TEXT
+  nullable: true
+  description: Layer key attribute of the temp layer record.
+- name: name
+  type: TEXT
+  nullable: true
+  description: Name of the temp layer.
+- name: description
+  type: TEXT
+  nullable: true
+  description: Description attribute of the temp layer record.
+- name: geometry_type
+  type: TEXT
+  nullable: true
+  description: Geometry type attribute of the temp layer record.
+- name: geojson
+  type: JSONB
+  nullable: true
+  description: Geojson attribute of the temp layer record.
+- name: extent
+  type: JSONB
+  nullable: true
+  description: Extent attribute of the temp layer record.
+- name: is_visible
+  type: BOOLEAN
+  nullable: true
+  description: Is visible attribute of the temp layer record.
+- name: sort_order
+  type: INTEGER
+  nullable: true
+  description: Sort order attribute of the temp layer record.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Is active attribute of the temp layer record.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at attribute of the temp layer record.
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Date value for updated at.

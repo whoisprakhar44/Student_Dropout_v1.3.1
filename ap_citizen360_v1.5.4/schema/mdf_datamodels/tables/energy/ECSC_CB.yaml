@@ -1,0 +1,30 @@
+database: BILLPDB (CPDCL)
+table: ECSC_CB
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ECSC_CB under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ECSC_CB (\n    OB NUMBER,\n    DEPOSIT NUMBER,\n\
+  \    COLLECTION NUMBER,\n    CANCELLED NUMBER,\n    CB NUMBER\n);"
+columns:
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening Balance at the beginning of the accounting/transaction period.
+- name: DEPOSIT
+  type: NUMBER
+  nullable: true
+  description: Total amount deposited or received during the period.
+- name: COLLECTION
+  type: NUMBER
+  nullable: true
+  description: Total amount collected during the period.
+- name: CANCELLED
+  type: NUMBER
+  nullable: true
+  description: Total amount or number of transactions cancelled during the period,
+    depending on the table's business logic.
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: Closing Balance at the end of the accounting/transaction period.

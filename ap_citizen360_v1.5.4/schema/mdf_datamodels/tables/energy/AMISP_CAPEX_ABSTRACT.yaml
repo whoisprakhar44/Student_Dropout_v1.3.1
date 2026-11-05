@@ -1,0 +1,36 @@
+database: SMTPDB (SMTDB)
+table: AMISP_CAPEX_ABSTRACT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AMISP_CAPEX_ABSTRACT under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).AMISP_CAPEX_ABSTRACT (\n    INVOICE_MONTH VARCHAR2(26),\n\
+  \    INVOICE_NO NUMBER(38),\n    INVOICE_DT DATE,\n    INVOICE_AMT_INCL_GST NUMBER,\n\
+  \    DEDUCTIONS_AMOUNT NUMBER,\n    NET_AMOUNT NUMBER\n);"
+columns:
+- name: INVOICE_MONTH
+  type: VARCHAR2(26)
+  nullable: true
+  description: Month corresponding to the invoice period.
+- name: INVOICE_NO
+  type: NUMBER(38)
+  nullable: true
+  description: Invoice number or unique invoice reference number.
+- name: INVOICE_DT
+  type: DATE
+  nullable: true
+  description: Date on which the invoice was generated.
+- name: INVOICE_AMT_INCL_GST
+  type: NUMBER
+  nullable: true
+  description: Total invoice amount including GST.
+- name: DEDUCTIONS_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount deducted from the invoice amount towards applicable deductions,
+    recoveries, penalties, or adjustments.
+- name: NET_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Net payable amount after deducting applicable deductions from the invoice
+    amount.

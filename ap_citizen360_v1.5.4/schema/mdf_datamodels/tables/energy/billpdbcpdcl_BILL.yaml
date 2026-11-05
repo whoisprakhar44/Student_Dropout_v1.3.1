@@ -1,0 +1,1004 @@
+database: BILLPDB (CPDCL)
+table: BILL
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BILL under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).BILL (\n    BLACCT_ID VARCHAR2,\n    BLACD\
+  \ NUMBER,\n    BLADJCC NUMBER,\n    BLADJEC NUMBER,\n    BLADJED NUMBER,\n    BLAGLDMD\
+  \ NUMBER,\n    BLAMT NUMBER,\n    BLAVGUNITS NUMBER,\n    BLBILLTYPE VARCHAR2,\n\
+  \    BLBU NUMBER,\n    BLCAPSUR NUMBER,\n    BLCAT VARCHAR2,\n    BLCC NUMBER,\n\
+  \    BLCLKVAH NUMBER,\n    BLCLRDG NUMBER,\n    BLCLRDT DATE,\n    BLCLRKVAH NUMBER,\n\
+  \    BLCLSTAT VARCHAR2,\n    BLCONAMT NUMBER,\n    BLCTRLOAD NUMBER,\n    BLDISCDT\
+  \ DATE,\n    BLDTRCD VARCHAR2,\n    BLDUEDT DATE,\n    BLEC NUMBER,\n    BLED NUMBER,\n\
+  \    BLFDRCD VARCHAR2,\n    BLFIXCHG NUMBER,\n    BLFSA NUMBER,\n    BLGRP VARCHAR2,\n\
+  \    BLIED NUMBER,\n    BLIHCSCNO VARCHAR2,\n    BLKVAHU NUMBER,\n    BLLEDDT DATE,\n\
+  \    BLLG NUMBER,\n    BLLPFSUR NUMBER,\n    BLLVSUR NUMBER,\n    BLMAKE VARCHAR2,\n\
+  \    BLMETERNO VARCHAR2,\n    BLMF NUMBER,\n    BLNMTRCDT DATE,\n    BLNMTRIR NUMBER,\n\
+  \    BLNMTRKVAH NUMBER,\n    BLNOMB NUMBER,\n    BLNUM VARCHAR2,\n    BLOLDMTRFR\
+  \ NUMBER,\n    BLOLDMTRMF NUMBER,\n    BLOLDMTRRMDMF NUMBER,\n    BLOLDMTRSTAT VARCHAR2,\n\
+  \    BLOMTRCLKVAH NUMBER,\n    BLOMTRCLRKAVH NUMBER,\n    BLOMTRRMD NUMBER,\n  \
+  \  BLOPB NUMBER,\n    BLOPNKVAH NUMBER,\n    BLOPNRKVAH NUMBER,\n    BLOPRDG NUMBER,\n\
+  \    BLOPRDT DATE,\n    BLOPSTAT VARCHAR2,\n    BLOTHCHG1 NUMBER,\n    BLOTHCHG2\
+  \ NUMBER,\n    BLOTHCHG3 NUMBER,\n    BLOTHCHG4 NUMBER,\n    BLPAACD VARCHAR2,\n\
+  \    BLPARTCD NUMBER,\n    BLPENINT NUMBER,\n    BLPF NUMBER,\n    BLPHVLT NUMBER,\n\
+  \    BLRMD NUMBER,\n    BLRMDMF NUMBER,\n    BLSSB NUMBER,\n    BLSUBCAT VARCHAR2,\n\
+  \    BLSUR NUMBER,\n    BLTEMPDT DATE,\n    BLTEMPNUM NUMBER,\n    BLTEMPVAR VARCHAR2,\n\
+  \    BLTIME VARCHAR2,\n    BLTRANDT DATE,\n    BLUSCNO VARCHAR2,\n    BLUSCNO VARCHAR2(13),\n\
+  \    BLPARTCD NUMBER(6),\n    BLIHCSCNO VARCHAR2(20),\n    BLNUM VARCHAR2(20),\n\
+  \    BLGRP VARCHAR2(2),\n    BLLEDDT DATE,\n    BLOPRDT DATE,\n    BLCLRDT DATE,\n\
+  \    BLTIME VARCHAR2(5),\n    BLDUEDT DATE,\n    BLDISCDT DATE,\n    BLOPSTAT VARCHAR2(2),\n\
+  \    BLCLSTAT VARCHAR2(2),\n    BLOPRDG NUMBER(15,3),\n    BLCLRDG NUMBER(15,3),\n\
+  \    BLBU NUMBER(10,3),\n    BLKVAHU NUMBER(10,3),\n    BLAVGUNITS NUMBER(10),\n\
+  \    BLNOMB NUMBER(3),\n    BLOPNKVAH NUMBER(15,3),\n    BLOPNRKVAH NUMBER(15,3),\n\
+  \    BLCLKVAH NUMBER(15,3),\n    BLCLRKVAH NUMBER(15,3),\n    BLRMD NUMBER(10,2),\n\
+  \    BLPF NUMBER(5,2),\n    BLOPB NUMBER(10,2),\n    BLAMT NUMBER(10,2),\n    BLEC\
+  \ NUMBER(10,2),\n    BLCC NUMBER(10,2),\n    BLED NUMBER(10,2),\n    BLSUR NUMBER(10,2),\n\
+  \    BLIED NUMBER(10,2),\n    BLFSA NUMBER(10,2),\n    BLSSB NUMBER(10,2),\n   \
+  \ BLOTHCHG1 NUMBER(10,2),\n    BLOTHCHG2 NUMBER(10,2),\n    BLOTHCHG3 NUMBER(10,2),\n\
+  \    BLOTHCHG4 NUMBER(10,2),\n    BLADJEC NUMBER(10,2),\n    BLADJCC NUMBER(10,2),\n\
+  \    BLADJED NUMBER(10,2),\n    BLLG NUMBER(5,2),\n    BLCAPSUR NUMBER(10,2),\n\
+  \    BLFIXCHG NUMBER(10,2),\n    BLPENINT NUMBER(10,2),\n    BLCONAMT NUMBER(10,2),\n\
+  \    BLLPFSUR NUMBER(10,2),\n    BLLVSUR NUMBER(10,2),\n    BLACD NUMBER(10,2),\n\
+  \    BLAGLDMD NUMBER(10,2),\n    BLBILLTYPE VARCHAR2(5),\n    BLOLDMTRFR NUMBER(10),\n\
+  \    BLOLDMTRSTAT VARCHAR2(2),\n    BLOMTRCLKVAH NUMBER(15,3),\n    BLOMTRCLRKAVH\
+  \ NUMBER(15,3),\n    BLOMTRRMD NUMBER(10,2),\n    BLNMTRCDT DATE,\n    BLNMTRIR\
+  \ NUMBER(8),\n    BLTEMPDT DATE,\n    BLTEMPVAR VARCHAR2(50),\n    BLTEMPNUM NUMBER(17,2),\n\
+  \    BLPAACD VARCHAR2(12),\n    BLCAT VARCHAR2(3),\n    BLSUBCAT VARCHAR2(2),\n\
+  \    BLPHVLT NUMBER(1),\n    BLCTRLOAD NUMBER(10,3),\n    BLTRANDT DATE,\n    BLDTRCD\
+  \ VARCHAR2(12),\n    BLFDRCD VARCHAR2(12),\n    BLNMTRKVAH NUMBER(15,3),\n    BLMF\
+  \ NUMBER(10,3),\n    BLRMDMF NUMBER(10,3),\n    BLOLDMTRMF NUMBER(10,3),\n    BLOLDMTRRMDMF\
+  \ NUMBER(10,3),\n    BLACCT_ID VARCHAR2(12),\n    BLMETERNO VARCHAR2(20),\n    BLMAKE\
+  \ VARCHAR2(30),\n    BLUSCNO VARCHAR2(13 BYTE),\n    BLPARTCD NUMBER(6,0),\n   \
+  \ BLIHCSCNO VARCHAR2(20 BYTE),\n    BLNUM VARCHAR2(20 BYTE),\n    BLGRP VARCHAR2(2\
+  \ BYTE),\n    BLLEDDT DATE,\n    BLOPRDT DATE,\n    BLCLRDT DATE,\n    BLTIME VARCHAR2(5\
+  \ BYTE),\n    BLDUEDT DATE,\n    BLDISCDT DATE,\n    BLOPSTAT VARCHAR2(2 BYTE),\n\
+  \    BLCLSTAT VARCHAR2(2 BYTE),\n    BLOPRDG NUMBER(15,3),\n    BLCLRDG NUMBER(15,3),\n\
+  \    BLBU NUMBER(10,3),\n    BLKVAHU NUMBER(10,3),\n    BLAVGUNITS NUMBER(10,0),\n\
+  \    BLNOMB NUMBER(3,0),\n    BLOPNKVAH NUMBER(15,3),\n    BLOPNRKVAH NUMBER(15,3),\n\
+  \    BLCLKVAH NUMBER(15,3),\n    BLCLRKVAH NUMBER(15,3),\n    BLRMD NUMBER(10,2),\n\
+  \    BLPF NUMBER(5,2),\n    BLOPB NUMBER(10,2),\n    BLAMT NUMBER(10,2),\n    BLEC\
+  \ NUMBER(10,2),\n    BLCC NUMBER(10,2),\n    BLED NUMBER(10,2),\n    BLSUR NUMBER(10,2),\n\
+  \    BLIED NUMBER(10,2),\n    BLFSA NUMBER(10,2),\n    BLSSB NUMBER(10,2),\n   \
+  \ BLOTHCHG1 NUMBER(10,2),\n    BLOTHCHG2 NUMBER(10,2),\n    BLOTHCHG3 NUMBER(10,2),\n\
+  \    BLOTHCHG4 NUMBER(10,2),\n    BLADJEC NUMBER(10,2),\n    BLADJCC NUMBER(10,2),\n\
+  \    BLADJED NUMBER(10,2),\n    BLLG NUMBER(5,2),\n    BLCAPSUR NUMBER(10,2),\n\
+  \    BLFIXCHG NUMBER(10,2),\n    BLPENINT NUMBER(10,2),\n    BLCONAMT NUMBER(10,2),\n\
+  \    BLLPFSUR NUMBER(10,2),\n    BLLVSUR NUMBER(10,2),\n    BLACD NUMBER(10,2),\n\
+  \    BLAGLDMD NUMBER(10,2),\n    BLBILLTYPE VARCHAR2(5 BYTE),\n    BLOLDMTRFR NUMBER(10,0),\n\
+  \    BLOLDMTRSTAT VARCHAR2(2 BYTE),\n    BLOMTRCLKVAH NUMBER(15,3),\n    BLOMTRCLRKAVH\
+  \ NUMBER(15,3),\n    BLOMTRRMD NUMBER(10,2),\n    BLNMTRCDT DATE,\n    BLNMTRIR\
+  \ NUMBER(8,0),\n    BLTEMPDT DATE,\n    BLTEMPVAR VARCHAR2(50 BYTE),\n    BLTEMPNUM\
+  \ NUMBER(17,2),\n    BLPAACD VARCHAR2(12 BYTE),\n    BLCAT VARCHAR2(3 BYTE),\n \
+  \   BLSUBCAT VARCHAR2(2 BYTE),\n    BLPHVLT NUMBER(1,0),\n    BLCTRLOAD NUMBER(10,3),\n\
+  \    BLTRANDT DATE,\n    BLDTRCD VARCHAR2(12 BYTE),\n    BLFDRCD VARCHAR2(12 BYTE),\n\
+  \    BLNMTRKVAH NUMBER(15,3),\n    BLMF NUMBER(10,3),\n    BLRMDMF NUMBER(10,3),\n\
+  \    BLOLDMTRMF NUMBER(10,3),\n    BLOLDMTRRMDMF NUMBER(10,3),\n    BLACCT_ID VARCHAR2(12\
+  \ BYTE),\n    BLMETERNO VARCHAR2(20 BYTE),\n    BLMAKE VARCHAR2(30 BYTE)\n);"
+columns:
+- name: BLACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer account Id
+- name: BLACD
+  type: NUMBER
+  nullable: true
+  description: ACD displayed in the bill given to the consumer
+- name: BLADJCC
+  type: NUMBER
+  nullable: true
+  description: Doorlock Adjustment Customer charges
+- name: BLADJEC
+  type: NUMBER
+  nullable: true
+  description: Doorlock Adjustment Energy charges
+- name: BLADJED
+  type: NUMBER
+  nullable: true
+  description: Doorlock Adjustment Electricity duty charges
+- name: BLAGLDMD
+  type: NUMBER
+  nullable: true
+  description: Agriculture customer charges.
+- name: BLAMT
+  type: NUMBER
+  nullable: true
+  description: Total of component wise charges printed in consumer bill
+- name: BLAVGUNITS
+  type: NUMBER
+  nullable: true
+  description: Average units
+- name: BLBILLTYPE
+  type: VARCHAR2
+  nullable: true
+  description: HW THE BILLING WAS DONE. CONSIDERED KWH UNITS OR KVAH UNITS AS BILLED
+    UNITS
+- name: BLBU
+  type: NUMBER
+  nullable: true
+  description: Billed units
+- name: BLCAPSUR
+  type: NUMBER
+  nullable: true
+  description: FPPCA 23-24 AMOUNTS
+- name: BLCAT
+  type: VARCHAR2
+  nullable: true
+  description: Billed category
+- name: BLCC
+  type: NUMBER
+  nullable: true
+  description: Billed Customer Charges
+- name: BLCLKVAH
+  type: NUMBER
+  nullable: true
+  description: Kvah reading
+- name: BLCLRDG
+  type: NUMBER
+  nullable: true
+  description: Kwh reading
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Closing reading date
+- name: BLCLRKVAH
+  type: NUMBER
+  nullable: true
+  description: Closing RKVAH reading
+- name: BLCLSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Closing status
+- name: BLCONAMT
+  type: NUMBER
+  nullable: true
+  description: Concession amount
+- name: BLCTRLOAD
+  type: NUMBER
+  nullable: true
+  description: Contracted load
+- name: BLDISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection date
+- name: BLDTRCD
+  type: VARCHAR2
+  nullable: true
+  description: DTR code
+- name: BLDUEDT
+  type: DATE
+  nullable: true
+  description: Due Date
+- name: BLEC
+  type: NUMBER
+  nullable: true
+  description: Energy charges
+- name: BLED
+  type: NUMBER
+  nullable: true
+  description: Electricity duty
+- name: BLFDRCD
+  type: VARCHAR2
+  nullable: true
+  description: Feeder code — 11kV feeder supplying the consumer DT
+- name: BLFIXCHG
+  type: NUMBER
+  nullable: true
+  description: Fixed charges
+- name: BLFSA
+  type: NUMBER
+  nullable: true
+  description: field that stores data of fual purchase cost adjustment  1 AND 3 AMOUNTS
+- name: BLGRP
+  type: VARCHAR2
+  nullable: true
+  description: Bill Group
+- name: BLIED
+  type: NUMBER
+  nullable: true
+  description: Interest on electricity duty
+- name: BLIHCSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: BLKVAHU
+  type: NUMBER
+  nullable: true
+  description: Kvah units
+- name: BLLEDDT
+  type: DATE
+  nullable: true
+  description: Ledger date
+- name: BLLG
+  type: NUMBER
+  nullable: true
+  description: Loss or gain
+- name: BLLPFSUR
+  type: NUMBER
+  nullable: true
+  description: NOT USING
+- name: BLLVSUR
+  type: NUMBER
+  nullable: true
+  description: TRUEUP AND TRUDOWN CHARGES
+- name: BLMAKE
+  type: VARCHAR2
+  nullable: true
+  description: Meter Make
+- name: BLMETERNO
+  type: VARCHAR2
+  nullable: true
+  description: Meter number
+- name: BLMF
+  type: NUMBER
+  nullable: true
+  description: Multiplication factor
+- name: BLNMTRCDT
+  type: DATE
+  nullable: true
+  description: New meter change date
+- name: BLNMTRIR
+  type: NUMBER
+  nullable: true
+  description: New meter initial reading
+- name: BLNMTRKVAH
+  type: NUMBER
+  nullable: true
+  description: New meter KVAH reading
+- name: BLNOMB
+  type: NUMBER
+  nullable: true
+  description: Number of months billed
+- name: BLNUM
+  type: VARCHAR2
+  nullable: true
+  description: Bill number
+- name: BLOLDMTRFR
+  type: NUMBER
+  nullable: true
+  description: Old Meter Final Reading
+- name: BLOLDMTRMF
+  type: NUMBER
+  nullable: true
+  description: Old meter MF
+- name: BLOLDMTRRMDMF
+  type: NUMBER
+  nullable: true
+  description: Old Meter RMD MF
+- name: BLOLDMTRSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Old Meter status
+- name: BLOMTRCLKVAH
+  type: NUMBER
+  nullable: true
+  description: Old Meter closing Kvah reading
+- name: BLOMTRCLRKAVH
+  type: NUMBER
+  nullable: true
+  description: Old Meter closing RKVAH reading
+- name: BLOMTRRMD
+  type: NUMBER
+  nullable: true
+  description: Old Meter Recorded maximum demand
+- name: BLOPB
+  type: NUMBER
+  nullable: true
+  description: Opending Balance at the time of billing
+- name: BLOPNKVAH
+  type: NUMBER
+  nullable: true
+  description: Opening KVAH reading
+- name: BLOPNRKVAH
+  type: NUMBER
+  nullable: true
+  description: Opening RKVAH reading
+- name: BLOPRDG
+  type: NUMBER
+  nullable: true
+  description: Opening KWH reading
+- name: BLOPRDT
+  type: DATE
+  nullable: true
+  description: Opening reading date
+- name: BLOPSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Opening reading status
+- name: BLOTHCHG1
+  type: NUMBER
+  nullable: true
+  description: MATS AND FIRST BILL CHARGES
+- name: BLOTHCHG2
+  type: NUMBER
+  nullable: true
+  description: GRID SUPPORT CHARGES
+- name: BLOTHCHG3
+  type: NUMBER
+  nullable: true
+  description: Other charges 3
+- name: BLOTHCHG4
+  type: NUMBER
+  nullable: true
+  description: CBBLFPPCA2425,  FPPCA2
+- name: BLPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private Accounting Agency code
+- name: BLPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code
+- name: BLPENINT
+  type: NUMBER
+  nullable: true
+  description: Penalty interest amount
+- name: BLPF
+  type: NUMBER
+  nullable: true
+  description: Power factor
+- name: BLPHVLT
+  type: NUMBER
+  nullable: true
+  description: Phase of billing
+- name: BLRMD
+  type: NUMBER
+  nullable: true
+  description: Recorded Maximum Demand
+- name: BLRMDMF
+  type: NUMBER
+  nullable: true
+  description: RMD MF
+- name: BLSSB
+  type: NUMBER
+  nullable: true
+  description: solar export units X rate per unit as per consumer contract ( upto
+    may 2023)
+- name: BLSUBCAT
+  type: VARCHAR2
+  nullable: true
+  description: Sub category
+- name: BLSUR
+  type: NUMBER
+  nullable: true
+  description: Surcharge amount
+- name: BLTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary date
+- name: BLTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Temporary number
+- name: BLTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Temporary Varchar
+- name: BLTIME
+  type: VARCHAR2
+  nullable: true
+  description: Billed Time
+- name: BLTRANDT
+  type: DATE
+  nullable: true
+  description: Bill uploaded date
+- name: BLUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number
+- name: BLUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: BLPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: BLIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: BLNUM
+  type: VARCHAR2(20)
+  nullable: true
+  description: Bill Number
+- name: BLGRP
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer/Billing Group
+- name: BLLEDDT
+  type: DATE
+  nullable: true
+  description: LED/Last Entry Date
+- name: BLOPRDT
+  type: DATE
+  nullable: true
+  description: Opening Reading Date
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Closing Reading Date
+- name: BLTIME
+  type: VARCHAR2(5)
+  nullable: true
+  description: Meter Reading/Billing Time
+- name: BLDUEDT
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: BLDISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: BLOPSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Opening Reading Status
+- name: BLCLSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Closing Reading Status
+- name: BLOPRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening Meter Reading
+- name: BLCLRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing Meter Reading
+- name: BLBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billable Units/Consumption
+- name: BLKVAHU
+  type: NUMBER(10,3)
+  nullable: true
+  description: KVAH Units
+- name: BLAVGUNITS
+  type: NUMBER(10)
+  nullable: true
+  description: Average Units
+- name: BLNOMB
+  type: NUMBER(3)
+  nullable: true
+  description: Number of Months/Units Used for Billing
+- name: BLOPNKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening KVAH Reading
+- name: BLOPNRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening KVAH Reactive Reading
+- name: BLCLKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing KVAH Reading
+- name: BLCLRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing KVAH Reactive Reading
+- name: BLRMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Recorded Maximum Demand
+- name: BLPF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Power Factor
+- name: BLOPB
+  type: NUMBER(10,2)
+  nullable: true
+  description: Opening/Previous Balance
+- name: BLAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total Bill Amount
+- name: BLEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Energy Charges
+- name: BLCC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Customer Charges
+- name: BLED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Duty
+- name: BLSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Surcharge
+- name: BLIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Interest/Electricity Duty Charges
+- name: BLFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Fuel Surcharge Adjustment
+- name: BLSSB
+  type: NUMBER(10,2)
+  nullable: true
+  description: Subsidy/State Support Benefit
+- name: BLOTHCHG1
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charge 1
+- name: BLOTHCHG2
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charge 2
+- name: BLOTHCHG3
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charge 3
+- name: BLOTHCHG4
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charge 4
+- name: BLADJEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Energy Charge Adjustment
+- name: BLADJCC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Customer Charge Adjustment
+- name: BLADJED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Duty Adjustment
+- name: BLLG
+  type: NUMBER(5,2)
+  nullable: true
+  description: Late/Load related Charges
+- name: BLCAPSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Capital Surcharge
+- name: BLFIXCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Fixed Charges
+- name: BLPENINT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Penal Interest
+- name: BLCONAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Consumption Amount
+- name: BLLPFSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Late Payment Fee Surcharge
+- name: BLLVSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Low Voltage Surcharge
+- name: BLACD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Additional Current Demand
+- name: BLAGLDMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Additional/Agreed Load Demand
+- name: BLBILLTYPE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Bill Type
+- name: BLOLDMTRFR
+  type: NUMBER(10)
+  nullable: true
+  description: Old Meter Final Reading/Reference
+- name: BLOLDMTRSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Old Meter Status
+- name: BLOMTRCLKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old Meter Closing KVAH Reading
+- name: BLOMTRCLRKAVH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old Meter Closing Reactive KVAH Reading
+- name: BLOMTRRMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Old Meter Recorded Maximum Demand
+- name: BLNMTRCDT
+  type: DATE
+  nullable: true
+  description: New Meter Connection/Installation Date
+- name: BLNMTRIR
+  type: NUMBER(8)
+  nullable: true
+  description: New Meter Initial Reading
+- name: BLTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: BLTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary Variable/Details
+- name: BLTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Temporary Numeric Value
+- name: BLPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PA Account/Code
+- name: BLCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer Category
+- name: BLSUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer Sub-Category
+- name: BLPHVLT
+  type: NUMBER(1)
+  nullable: true
+  description: Phase/Voltage Type Indicator
+- name: BLCTRLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Load
+- name: BLTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: BLDTRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Distribution Transformer Code
+- name: BLFDRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Feeder Code
+- name: BLNMTRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: New Meter KVAH Reading
+- name: BLMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Meter/Multiplication Factor
+- name: BLRMDMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Recorded Maximum Demand Multiplication Factor
+- name: BLOLDMTRMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Old Meter Multiplication Factor
+- name: BLOLDMTRRMDMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Old Meter RMD Multiplication Factor
+- name: BLACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: BLMETERNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter Number
+- name: BLMAKE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Make
+- name: BLUSCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Unique Service Connection Number
+- name: BLPARTCD
+  type: NUMBER(6,0)
+  nullable: true
+  description: Section code.
+- name: BLIHCSCNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: BLNUM
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Bill Number
+- name: BLGRP
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Consumer Group
+- name: BLLEDDT
+  type: DATE
+  nullable: true
+  description: Last Entry or Ledger Date
+- name: BLOPRDT
+  type: DATE
+  nullable: true
+  description: Bill Opening Reading Date
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Bill Closing Reading Date
+- name: BLTIME
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Bill Reading Time
+- name: BLDUEDT
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: BLDISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: BLOPSTAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Opening Reading Status
+- name: BLCLSTAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Closing Reading Status
+- name: BLOPRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening Meter Reading
+- name: BLCLRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing Meter Reading
+- name: BLBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed Units
+- name: BLKVAHU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed kVAh Units
+- name: BLAVGUNITS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Average Units
+- name: BLNOMB
+  type: NUMBER(3,0)
+  nullable: true
+  description: Number of Months Billed
+- name: BLOPNKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening kVAh Reading
+- name: BLOPNRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening kVAh Reading for Previous/Relevant Meter
+- name: BLCLKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing kVAh Reading
+- name: BLCLRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing kVAh Reading for Previous/Relevant Meter
+- name: BLRMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Recorded Maximum Demand
+- name: BLPF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Power Factor
+- name: BLOPB
+  type: NUMBER(10,2)
+  nullable: true
+  description: Opening Balance
+- name: BLAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Bill Amount
+- name: BLEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Charges
+- name: BLCC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Charges
+- name: BLED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Duty
+- name: BLSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Surcharge Amount
+- name: BLIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Interest or Electricity Duty Related Charges
+- name: BLFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: FSA Charges
+- name: BLSSB
+  type: NUMBER(10,2)
+  nullable: true
+  description: SSB Charges
+- name: BLOTHCHG1
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charges 1
+- name: BLOTHCHG2
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charges 2
+- name: BLOTHCHG3
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charges 3
+- name: BLOTHCHG4
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charges 4
+- name: BLADJEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Charges Adjustment
+- name: BLADJCC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Charges Adjustment
+- name: BLADJED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Duty Adjustment
+- name: BLLG
+  type: NUMBER(5,2)
+  nullable: true
+  description: Late or Load Related Charges
+- name: BLCAPSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Capacitor Surcharge
+- name: BLFIXCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Fixed Charges
+- name: BLPENINT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Penal Interest
+- name: BLCONAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Concession or Consumer Amount
+- name: BLLPFSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Late Payment Fee Surcharge
+- name: BLLVSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Low Voltage Surcharge
+- name: BLACD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Additional Current Demand Charges
+- name: BLAGLDMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Additional/Agreed Load Demand Charges
+- name: BLBILLTYPE
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Bill Type
+- name: BLOLDMTRFR
+  type: NUMBER(10,0)
+  nullable: true
+  description: Old Meter Final Reading
+- name: BLOLDMTRSTAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Old Meter Status
+- name: BLOMTRCLKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old Meter Closing kVAh Reading
+- name: BLOMTRCLRKAVH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old Meter Closing kVAh Reading
+- name: BLOMTRRMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Old Meter Recorded Maximum Demand
+- name: BLNMTRCDT
+  type: DATE
+  nullable: true
+  description: New Meter Connection/Installation Date
+- name: BLNMTRIR
+  type: NUMBER(8,0)
+  nullable: true
+  description: New Meter Initial Reading
+- name: BLTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: BLTEMPVAR
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Temporary Variable
+- name: BLTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Temporary Numeric Value
+- name: BLPAACD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: PAA Code
+- name: BLCAT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Consumer Category
+- name: BLSUBCAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Consumer Sub-Category
+- name: BLPHVLT
+  type: NUMBER(1,0)
+  nullable: true
+  description: Phase Voltage Indicator
+- name: BLCTRLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Load
+- name: BLTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date and Time
+- name: BLDTRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Distribution Transformer Code
+- name: BLFDRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Feeder Code
+- name: BLNMTRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: New Meter kVAh Reading
+- name: BLMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Metering Factor
+- name: BLRMDMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Maximum Demand Metering Factor
+- name: BLOLDMTRMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Old Meter Metering Factor
+- name: BLOLDMTRRMDMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Old Meter Maximum Demand Metering Factor
+- name: BLACCT_ID
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Account ID
+- name: BLMETERNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter Number
+- name: BLMAKE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Meter Make

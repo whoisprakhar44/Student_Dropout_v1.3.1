@@ -1,0 +1,72 @@
+database: aptransco
+table: workflow_transitions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table workflow_transitions under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.workflow_transitions (\n    id uuid,\n    from_state_id\
+  \ uuid,\n    to_state_id uuid,\n    trigger_action remark_action,\n    requires_all_parallel\
+  \ boolean,\n    guard_condition text,\n    description text,\n    is_active boolean,\n\
+  \    created_at timestamptz,\n    updated_at timestamptz,\n    created_by uuid,\n\
+  \    updated_by uuid,\n    is_deleted boolean,\n    version int\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: from_state_id
+  type: UUID
+  nullable: true
+  description: State the application transitions out of.
+- name: to_state_id
+  type: UUID
+  nullable: true
+  description: State the application transitions into.
+- name: trigger_action
+  type: REMARK_ACTION
+  nullable: true
+  description: Officer action that fires this transition.
+- name: requires_all_parallel
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating requires all parallel.
+- name: guard_condition
+  type: TEXT
+  nullable: true
+  description: Guard expression that must evaluate true before the transition is permitted.
+- name: description
+  type: TEXT
+  nullable: true
+  description: Description of the transition and the circumstances in which it applies.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the record is currently active and available for
+    use.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.

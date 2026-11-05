@@ -1,0 +1,53 @@
+database: OMSPDB (OMSDB)
+table: POWER_OUTAGE_DURATION
+department: energy
+sub_department: APCPDCL
+description: Schema layer table POWER_OUTAGE_DURATION under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).POWER_OUTAGE_DURATION (\n    METER_ID NUMBER,\n\
+  \    METER_NUMBER VARCHAR2(20 CHAR),\n    CODE NUMBER,\n    OCCURANCE_TIME_STAMP\
+  \ TIMESTAMP(6),\n    RESTORATION_TIME_STAMP TIMESTAMP(6),\n    INTERVAL NUMBER,\n\
+  \    FLAG NUMBER,\n    USER_ID VARCHAR2(20 CHAR),\n    USER_COMMENT VARCHAR2(500\
+  \ CHAR)\n);"
+columns:
+- name: METER_ID
+  type: NUMBER
+  nullable: true
+  description: System generated unique identifier code of the meter record
+- name: METER_NUMBER
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Meter number associated with the power outage record
+- name: CODE
+  type: NUMBER
+  nullable: true
+  description: Default value maintained as 0 This column is currently not used and
+    is retained for future purpose
+- name: OCCURANCE_TIME_STAMP
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the power outage occurred for the specific meter
+- name: RESTORATION_TIME_STAMP
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the power supply was restored for the specific
+    meter
+- name: INTERVAL
+  type: NUMBER
+  nullable: true
+  description: Difference between the power outage occurrence timestamp and power
+    restoration timestamp measured in milliseconds
+- name: FLAG
+  type: NUMBER
+  nullable: true
+  description: Flag indicating the phase outage status where 0 represents single phase
+    outage and 1 represents three phase outage
+- name: USER_ID
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: User ID of the authorized user who entered the outage related information
+- name: USER_COMMENT
+  type: VARCHAR2(500 CHAR)
+  nullable: true
+  description: Comments or observations entered by the user regarding the power outage
+    or restoration

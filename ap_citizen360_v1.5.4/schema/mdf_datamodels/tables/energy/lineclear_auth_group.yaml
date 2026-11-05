@@ -1,0 +1,18 @@
+database: lineclear
+table: auth_group
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table auth_group under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.auth_group (\n    id serial4,\n    name varchar(150)\n\
+  );"
+columns:
+- name: id
+  type: SERIAL4
+  nullable: true
+  description: Primary key - system-generated identifier for the group.
+- name: name
+  type: VARCHAR(150)
+  nullable: true
+  description: Name of the Django permission group (e.g. a role label used to bundle
+    permissions).

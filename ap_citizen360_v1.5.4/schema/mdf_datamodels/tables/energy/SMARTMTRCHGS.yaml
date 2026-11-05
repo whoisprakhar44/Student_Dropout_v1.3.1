@@ -1,0 +1,141 @@
+database: BILLPDB (CPDCL)
+table: SMARTMTRCHGS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SMARTMTRCHGS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SMARTMTRCHGS (\n    USCNO VARCHAR2,\n    CNAME\
+  \ VARCHAR2,\n    SERVICETYPE VARCHAR2,\n    SERVICEGROUP VARCHAR2,\n    CATEGORY\
+  \ VARCHAR2,\n    SUBCATEGORY VARCHAR2,\n    DTRCODE VARCHAR2,\n    MTRMAKE VARCHAR2,\n\
+  \    MTRNUMBER VARCHAR2,\n    MTRTYPE VARCHAR2,\n    PHASE VARCHAR2,\n    CAPACITY\
+  \ VARCHAR2,\n    MF VARCHAR2,\n    IRDA VARCHAR2,\n    SOLARMETER VARCHAR2,\n  \
+  \  KWH VARCHAR2,\n    KVAH VARCHAR2,\n    BLSTATUS VARCHAR2,\n    NETMTRRDG VARCHAR2,\n\
+  \    BLCLRDT VARCHAR2,\n    PRAPOSEDBY VARCHAR2,\n    PRAPOSEDDATE DATE,\n    PRAPOSEDIP\
+  \ VARCHAR2,\n    APPROVEDBY VARCHAR2,\n    APPROVEDDATE DATE,\n    APPROVEDIP VARCHAR2,\n\
+  \    APPROVESTATUS VARCHAR2,\n    CHANGEREASON VARCHAR2,\n    PAYMENT VARCHAR2,\n\
+  \    TRANSFERED NUMBER,\n    TRANSFER_DT DATE\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: CNAME
+  type: VARCHAR2
+  nullable: true
+  description: Consumer name.
+- name: SERVICETYPE
+  type: VARCHAR2
+  nullable: true
+  description: Service type.
+- name: SERVICEGROUP
+  type: VARCHAR2
+  nullable: true
+  description: Service group.
+- name: CATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: Category of the service.
+- name: SUBCATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: Sub category of the service.
+- name: DTRCODE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution transformer code.
+- name: MTRMAKE
+  type: VARCHAR2
+  nullable: true
+  description: Meter make.
+- name: MTRNUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Meter number.
+- name: MTRTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Meter type.
+- name: PHASE
+  type: VARCHAR2
+  nullable: true
+  description: Meter phase.
+- name: CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Meter capacity.
+- name: MF
+  type: VARCHAR2
+  nullable: true
+  description: Multiplication factor of meter readings.
+- name: IRDA
+  type: VARCHAR2
+  nullable: true
+  description: Indicates whether the meter irda.
+- name: SOLARMETER
+  type: VARCHAR2
+  nullable: true
+  description: Indicates whether the meter solar meter(export).
+- name: KWH
+  type: VARCHAR2
+  nullable: true
+  description: Initial kwh reading.
+- name: KVAH
+  type: VARCHAR2
+  nullable: true
+  description: Initial kvah reading.
+- name: BLSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Bill status.
+- name: NETMTRRDG
+  type: VARCHAR2
+  nullable: true
+  description: Net meter reading.
+- name: BLCLRDT
+  type: VARCHAR2
+  nullable: true
+  description: Month closing reading date.
+- name: PRAPOSEDBY
+  type: VARCHAR2
+  nullable: true
+  description: Meter change proposed by.
+- name: PRAPOSEDDATE
+  type: DATE
+  nullable: true
+  description: Meter change proposed date.
+- name: PRAPOSEDIP
+  type: VARCHAR2
+  nullable: true
+  description: Proposed from ip address.
+- name: APPROVEDBY
+  type: VARCHAR2
+  nullable: true
+  description: Meter change approved by.
+- name: APPROVEDDATE
+  type: DATE
+  nullable: true
+  description: Meter change approved date.
+- name: APPROVEDIP
+  type: VARCHAR2
+  nullable: true
+  description: Meter change approved from ipaddress.
+- name: APPROVESTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Meter change current status.
+- name: CHANGEREASON
+  type: VARCHAR2
+  nullable: true
+  description: Meter change reason.
+- name: PAYMENT
+  type: VARCHAR2
+  nullable: true
+  description: Is payment required for the meter change if yes how much.
+- name: TRANSFERED
+  type: NUMBER
+  nullable: true
+  description: Indicates whether the meter change transferred to amisp to execute.
+- name: TRANSFER_DT
+  type: DATE
+  nullable: true
+  description: Transferred date to the amisp for meter change execution.

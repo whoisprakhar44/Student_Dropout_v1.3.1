@@ -1,0 +1,169 @@
+database: aptransco
+table: generators
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generators under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generators (\n    id uuid,\n    generator_name varchar(250),\n\
+  \    htsc_no varchar(50),\n    plot_no varchar(100),\n    village varchar(150),\n\
+  \    mandal varchar(150),\n    district varchar(150),\n    discom_area varchar(150),\n\
+  \    connected_substation varchar(200),\n    connected_voltage_kv numeric(10,2),\n\
+  \    connected_to_eht_substation varchar(50),\n    diagram_substation varchar(300),\n\
+  \    type_of_generation varchar(100),\n    type_of_fuel varchar(100),\n    name_of_qca\
+  \ varchar(200),\n    units_and_capacity varchar(200),\n    total_capacity_mw numeric(12,2),\n\
+  \    station_type station_type,\n    estimated_running_hours int,\n    hydro_plant_type\
+  \ hydro_plant_type,\n    mu_generation_per_year numeric(12,2),\n    identified_project_cea\
+  \ boolean,\n    date_of_synchronization date,\n    discom_id uuid,\n    owner_user_id\
+  \ uuid,\n    is_active boolean,\n    created_at timestamptz,\n    updated_at timestamptz,\n\
+  \    created_by uuid,\n    updated_by uuid,\n    is_deleted boolean,\n    version\
+  \ int,\n    connected_substation_name varchar(200),\n    scada_das_approved boolean,\n\
+  \    synchronization_dates jsonb\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: generator_name
+  type: VARCHAR(250)
+  nullable: true
+  description: Name of the generating company or power plant at the entry point.
+- name: htsc_no
+  type: VARCHAR(50)
+  nullable: true
+  description: Number identifying htsc.
+- name: plot_no
+  type: VARCHAR(100)
+  nullable: true
+  description: Number identifying plot.
+- name: village
+  type: VARCHAR(150)
+  nullable: true
+  description: Village in which the generating station is located.
+- name: mandal
+  type: VARCHAR(150)
+  nullable: true
+  description: Mandal in which the generating station is located.
+- name: district
+  type: VARCHAR(150)
+  nullable: true
+  description: District in which the generating station is situated.
+- name: discom_area
+  type: VARCHAR(150)
+  nullable: true
+  description: DISCOM licence area in which the point is situated.
+- name: connected_substation
+  type: VARCHAR(200)
+  nullable: true
+  description: APTRANSCO substation to which the generating station is electrically
+    connected.
+- name: connected_voltage_kv
+  type: NUMERIC(10,2)
+  nullable: true
+  description: Voltage level of connected voltage, in kV.
+- name: connected_to_eht_substation
+  type: VARCHAR(50)
+  nullable: true
+  description: EHT substation to which the generating station is connected.
+- name: diagram_substation
+  type: VARCHAR(300)
+  nullable: true
+  description: Substation as depicted in the single line diagram submitted with the
+    application.
+- name: type_of_generation
+  type: VARCHAR(100)
+  nullable: true
+  description: Type of generation - solar, wind, hydro, thermal, biomass or hybrid.
+- name: type_of_fuel
+  type: VARCHAR(100)
+  nullable: true
+  description: Primary fuel used by the generating station.
+- name: name_of_qca
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of the Qualified Coordinating Agency (QCA) appointed for the generating
+    station.
+- name: units_and_capacity
+  type: VARCHAR(200)
+  nullable: true
+  description: Break-up of the generating units and the capacity of each unit.
+- name: total_capacity_mw
+  type: NUMERIC(12,2)
+  nullable: true
+  description: Capacity of total capacity, in MW.
+- name: station_type
+  type: STATION_TYPE
+  nullable: true
+  description: Whether the station operates as a base load or peak load station.
+- name: estimated_running_hours
+  type: INT
+  nullable: true
+  description: Numeric value of estimated running hours.
+- name: hydro_plant_type
+  type: HYDRO_PLANT_TYPE
+  nullable: true
+  description: For hydro stations, the plant configuration - run of the river, reservoir,
+    multi-purpose or pump storage.
+- name: mu_generation_per_year
+  type: NUMERIC(12,2)
+  nullable: true
+  description: Numeric value of mu generation per year.
+- name: identified_project_cea
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating identified project cea.
+- name: date_of_synchronization
+  type: DATE
+  nullable: true
+  description: Date on which the generating unit was first synchronised with the grid.
+- name: discom_id
+  type: UUID
+  nullable: true
+  description: Reference to the related discoms record.
+- name: owner_user_id
+  type: UUID
+  nullable: true
+  description: Reference to the related users record.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the record is currently active and available for
+    use.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: connected_substation_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of connected substation.
+- name: scada_das_approved
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating SCADA das approved.
+- name: synchronization_dates
+  type: JSONB
+  nullable: true
+  description: JSON structure holding synchronization dates.

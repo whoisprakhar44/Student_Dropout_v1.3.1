@@ -1,0 +1,53 @@
+database: aptransco
+table: discom_payment_verification
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table discom_payment_verification under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.discom_payment_verification (\n    id bigint,\n \
+  \   payment_reference character varying(200),\n    amount_received numeric(14,2),\n\
+  \    payment_date character varying(50),\n    payment_mode character varying(100),\n\
+  \    verification_date character varying(50),\n    verification_remarks text,\n\
+  \    created_at timestamp with time zone,\n    payment_verification_id bigint,\n\
+  \    draft_decision character varying(20)\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: payment_reference
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Payment reference captured for the Payment Verification module.
+- name: amount_received
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Demand/load/payment amount value for Amount received.
+- name: payment_date
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Payment date captured for the Payment Verification module.
+- name: payment_mode
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Payment mode captured for the Payment Verification module.
+- name: verification_date
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Verification date timestamp for record lifecycle tracking.
+- name: verification_remarks
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: payment_verification_id
+  type: BIGINT
+  nullable: true
+  description: Reference identifier for the related Payment verification.
+- name: draft_decision
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Workflow, role, status or classification value for Draft decision.

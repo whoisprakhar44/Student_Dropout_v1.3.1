@@ -1,0 +1,157 @@
+database: LTBILL
+table: BILLDESKMASTER
+department: energy
+sub_department: APSPDCL
+description: Schema layer table BILLDESKMASTER under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.BILLDESKMASTER (\n    PGREFNO VARCHAR2(50),\n    SERVICENUMBER\
+  \ VARCHAR2(13),\n    STYPE VARCHAR2(2),\n    CIRCLE VARCHAR2(25),\n    ERO NUMBER(3),\n\
+  \    ARREAR NUMBER(10,2),\n    DEMAND NUMBER(10,2),\n    ACD NUMBER(10,2),\n   \
+  \ RC NUMBER(6,2),\n    TXNAMT NUMBER(10,2),\n    CHARGES NUMBER(5,2),\n    SERVICETAX\
+  \ NUMBER(5,2),\n    SURCHARGE NUMBER(10,2),\n    TDS NUMBER(5,2),\n    NETAMOUNT\
+  \ NUMBER(10,2),\n    FILENAME VARCHAR2(150),\n    TXNDATE VARCHAR2(10),\n    FILEDATE\
+  \ VARCHAR2(10),\n    PAYMODE VARCHAR2(10),\n    CANCELID VARCHAR2(5),\n    TRANSTYPE\
+  \ VARCHAR2(25),\n    MACHED_PMTDB VARCHAR2(3),\n    REMARKS VARCHAR2(50),\n    APDRP\
+  \ VARCHAR2(5),\n    USER1 VARCHAR2(10),\n    REMITTANCEAMT NUMBER(12,2),\n    PAY_VERIFY\
+  \ VARCHAR2(10),\n    REMITTANCEAMT_CHK NUMBER(10,2)\n);"
+columns:
+- name: PGREFNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment Gateway Reference Number. Unique/reference number generated
+    by the payment gateway for identifying a payment transaction. Used for reconciliation
+    and tracking.
+- name: SERVICENUMBER
+  type: VARCHAR2(13)
+  nullable: true
+  description: Consumer Service Number / USCNO. Identifies the electricity service
+    connection for which the payment was made.
+- name: STYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service Type. Identifies the type/category of service or transaction.
+    Exact values depend on the application's business rules.
+- name: CIRCLE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Electrical Circle. Identifies the distribution circle under which the
+    consumer/service connection belongs.
+- name: ERO
+  type: NUMBER(3)
+  nullable: true
+  description: Electrical Revenue Office. Numeric code identifying the ERO responsible
+    for the consumer/service.
+- name: ARREAR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Arrear Amount. Outstanding amount from previous billing/payment periods.
+- name: DEMAND
+  type: NUMBER(10,2)
+  nullable: true
+  description: Current Demand Amount. Current bill/demand amount payable by the consumer.
+- name: ACD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Additional Current Deposit / ACD. Amount related to additional security/current
+    deposit payable by the consumer, where applicable.
+- name: RC
+  type: NUMBER(6,2)
+  nullable: true
+  description: Reconnection Charges. Charges collected when a disconnected service
+    is reconnected, if applicable.
+- name: TXNAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Transaction Amount. Gross/base amount associated with the payment transaction.
+- name: CHARGES
+  type: NUMBER(5,2)
+  nullable: true
+  description: Payment/Transaction Charges. Additional charges levied for processing
+    the transaction, such as gateway/service charges.
+- name: SERVICETAX
+  type: NUMBER(5,2)
+  nullable: true
+  description: Service Tax / Applicable Tax. Tax component associated with the transaction/charges.
+    The actual tax terminology depends on the historical system period.
+- name: SURCHARGE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Surcharge Amount. Additional amount charged, commonly for delayed payment
+    or other applicable billing conditions.
+- name: TDS
+  type: NUMBER(5,2)
+  nullable: true
+  description: Tax Deducted at Source. TDS amount deducted from the transaction where
+    applicable.
+- name: NETAMOUNT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Net Payment Amount. Final amount considered after applicable deductions/adjustments.
+- name: FILENAME
+  type: VARCHAR2(150)
+  nullable: true
+  description: Source File Name. Name of the file from which the transaction was uploaded/imported,
+    useful for audit and reconciliation.
+- name: TXNDATE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Transaction Date. Date on which the payment transaction occurred. Stored
+    as text rather than an Oracle DATE.
+- name: FILEDATE
+  type: VARCHAR2(10)
+  nullable: true
+  description: File Date. Date associated with the payment/remittance file received
+    from the external system/payment gateway.
+- name: PAYMODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Payment Mode. Indicates how the payment was made, e.g. online, card,
+    UPI, net banking, etc., depending on configured codes.
+- name: CANCELID
+  type: VARCHAR2(5)
+  nullable: true
+  description: Cancellation Identifier. Indicates whether/which cancellation transaction
+    is associated with the payment. Used for cancelled/reversed transactions.
+- name: TRANSTYPE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Transaction Type. Identifies the type of transaction, such as payment,
+    cancellation, reversal, adjustment, etc.
+- name: MACHED_PMTDB
+  type: VARCHAR2(3)
+  nullable: true
+  description: Matched Payment Database Indicator. Indicates whether the transaction
+    has been successfully matched with the payment database. Likely values may be
+    YES/NO, Y/N, etc., depending on implementation.
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Remarks/Comments. Stores additional information about the transaction,
+    reconciliation status, exceptions, or processing comments.
+- name: APDRP
+  type: VARCHAR2(5)
+  nullable: true
+  description: APDRP Indicator/Code. Identifies whether the transaction/service is
+    associated with the APDRP (Accelerated Power Development and Reforms Programme)
+    classification or related business processing. Exact meaning should be confirmed
+    from the application's business rules.
+- name: USER1
+  type: VARCHAR2(10)
+  nullable: true
+  description: User/Operator Information. Stores user ID, operator code, or other
+    user-related information associated with processing the transaction.
+- name: REMITTANCEAMT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Remittance Amount. Amount remitted/settled by the payment gateway/bank
+    to the DISCOM. Used heavily during payment reconciliation.
+- name: PAY_VERIFY
+  type: VARCHAR2(10)
+  nullable: true
+  description: Payment Verification Status. Indicates whether the payment has been
+    verified/validated against the payment or billing database.
+- name: REMITTANCEAMT_CHK
+  type: NUMBER(10,2)
+  nullable: true
+  description: Remittance Amount Check. Amount calculated/derived during reconciliation
+    and compared against REMITTANCEAMT to identify amount mismatches.

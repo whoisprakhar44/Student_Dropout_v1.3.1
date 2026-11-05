@@ -1,0 +1,21 @@
+database: isgs
+table: discomdst
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table discomdst under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.discomdst (\n    did smallint,\n    dunitid varchar,\n\
+  \    district varchar\n);"
+columns:
+- name: did
+  type: SMALLINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: dunitid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the DISCOM unit (dunitsmaster) this record relates to.
+- name: district
+  type: VARCHAR
+  nullable: true
+  description: District associated with the DISCOM distribution unit.

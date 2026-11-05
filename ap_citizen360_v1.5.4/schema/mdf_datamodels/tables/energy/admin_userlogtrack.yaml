@@ -1,0 +1,55 @@
+database: in22_apgencodb
+table: admin_userlogtrack
+department: energy
+sub_department: AP GENCO
+description: Schema layer table admin_userlogtrack under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.admin_userlogtrack (\n    id int,\n    userid\
+  \ varchar,\n    ipaddress varchar,\n    devicetype varchar,\n    deviceid varchar,\n\
+  \    deviceos varchar,\n    osversion varchar,\n    browser varchar,\n    logintime\
+  \ timestamp,\n    logouttime datetime,\n    status tinyint\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: userid
+  type: VARCHAR
+  nullable: true
+  description: Admin user account ID
+- name: ipaddress
+  type: VARCHAR
+  nullable: true
+  description: Login IP address (audit)
+- name: devicetype
+  type: VARCHAR
+  nullable: true
+  description: Device type — desktop/mobile/tablet
+- name: deviceid
+  type: VARCHAR
+  nullable: true
+  description: Unique device identifier
+- name: deviceos
+  type: VARCHAR
+  nullable: true
+  description: Device operating system
+- name: osversion
+  type: VARCHAR
+  nullable: true
+  description: OS version
+- name: browser
+  type: VARCHAR
+  nullable: true
+  description: Browser name/version
+- name: logintime
+  type: TIMESTAMP
+  nullable: true
+  description: Login timestamp
+- name: logouttime
+  type: DATETIME
+  nullable: true
+  description: Logout timestamp
+- name: status
+  type: TINYINT
+  nullable: true
+  description: Record status — active/inactive/published/draft

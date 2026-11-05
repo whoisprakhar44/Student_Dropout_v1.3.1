@@ -1,0 +1,60 @@
+database: HTPDB (HTCPDCL)
+table: RMD_EXCEED_NOTICE_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table RMD_EXCEED_NOTICE_DETAILS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).RMD_EXCEED_NOTICE_DETAILS (\n    RMD_NOTICE_ID\
+  \ VARCHAR2(20),\n    USCNO VARCHAR2(10),\n    RMD_MONTH_1 VARCHAR2(20),\n    RMD_VALUE_1\
+  \ NUMBER,\n    RMD_MONTH_2 VARCHAR2(20),\n    RMD_VALUE_2 NUMBER,\n    RMD_MONTH_3\
+  \ VARCHAR2(20),\n    RMD_VALUE_3 NUMBER,\n    EMAIL_FLAG NUMBER,\n    INSERTION_DATE\
+  \ DATE,\n    STATUS VARCHAR2(20),\n    OLD_USCNO VARCHAR2(8)\n);"
+columns:
+- name: RMD_NOTICE_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: RMD exceed notice identifier associated with the detail record.
+- name: USCNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Service connection number associated with the RMD notice detail.
+- name: RMD_MONTH_1
+  type: VARCHAR2(20)
+  nullable: true
+  description: First RMD month considered for the notice.
+- name: RMD_VALUE_1
+  type: NUMBER
+  nullable: true
+  description: RMD value for the first month.
+- name: RMD_MONTH_2
+  type: VARCHAR2(20)
+  nullable: true
+  description: Second RMD month considered for the notice.
+- name: RMD_VALUE_2
+  type: NUMBER
+  nullable: true
+  description: RMD value for the second month.
+- name: RMD_MONTH_3
+  type: VARCHAR2(20)
+  nullable: true
+  description: Third RMD month considered for the notice.
+- name: RMD_VALUE_3
+  type: NUMBER
+  nullable: true
+  description: RMD value for the third month.
+- name: EMAIL_FLAG
+  type: NUMBER
+  nullable: true
+  description: Flag indicating the email notification status.
+- name: INSERTION_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the RMD notice detail record was inserted.
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the RMD notice detail record.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.

@@ -1,0 +1,222 @@
+database: BILLPDB (CPDCL)
+table: CALC
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CALC under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CALC (\n    CLACC NUMBER,\n    CLACCT_ID VARCHAR2,\n\
+  \    CLACDSUR NUMBER,\n    CLADREDDT DATE,\n    CLADRSTDT DATE,\n    CLAEC NUMBER,\n\
+  \    CLAED NUMBER,\n    CLAFC NUMBER,\n    CLASU NUMBER,\n    CLAVU NUMBER,\n  \
+  \  CLBU NUMBER,\n    CLCDT DATE,\n    CLCTRLOAD NUMBER,\n    CLFSA NUMBER,\n   \
+  \ CLIED NUMBER,\n    CLKVAHU NUMBER,\n    CLPAACD VARCHAR2,\n    CLPARTCD NUMBER,\n\
+  \    CLSIEDDT DATE,\n    CLSISTDT DATE,\n    CLSUR NUMBER,\n    CLTEMPDT DATE,\n\
+  \    CLTEMPNUM NUMBER,\n    CLTEMPVAR VARCHAR2,\n    CLUSCNO VARCHAR2,\n    CLUSCNO\
+  \ VARCHAR2(13),\n    CLCDT DATE,\n    CLPARTCD NUMBER(6),\n    CLSISTDT DATE,\n\
+  \    CLSIEDDT DATE,\n    CLSUR NUMBER(10,2),\n    CLIED NUMBER(10,2),\n    CLFSA\
+  \ NUMBER(10,2),\n    CLAEC NUMBER(10,2),\n    CLACC NUMBER(10,2),\n    CLAED NUMBER(10,2),\n\
+  \    CLADRSTDT DATE,\n    CLADREDDT DATE,\n    CLAVU NUMBER(6),\n    CLASU NUMBER(6),\n\
+  \    CLTEMPVAR VARCHAR2(50),\n    CLTEMPNUM NUMBER(10,2),\n    CLTEMPDT DATE,\n\
+  \    CLPAACD VARCHAR2(12),\n    CLAFC NUMBER(10,2),\n    CLKVAHU NUMBER(10),\n \
+  \   CLBU NUMBER(10,3),\n    CLCTRLOAD NUMBER(10,3),\n    CLACDSUR NUMBER(10,2),\n\
+  \    CLACCT_ID VARCHAR2(12)\n);"
+columns:
+- name: CLACC
+  type: NUMBER
+  nullable: true
+  description: calculation average customer charges
+- name: CLACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer account Id
+- name: CLACDSUR
+  type: NUMBER
+  nullable: true
+  description: ACD Surcharge AMOUNT
+- name: CLADREDDT
+  type: DATE
+  nullable: true
+  description: calculation demand end date
+- name: CLADRSTDT
+  type: DATE
+  nullable: true
+  description: calculation demand start date
+- name: CLAEC
+  type: NUMBER
+  nullable: true
+  description: Adjustment energy charges
+- name: CLAED
+  type: NUMBER
+  nullable: true
+  description: Adujstment electricity duty
+- name: CLAFC
+  type: NUMBER
+  nullable: true
+  description: Adjustment fixed charges
+- name: CLASU
+  type: NUMBER
+  nullable: true
+  description: CLACULATION OF AVERAGE SOLAR UNITS PER MONTH
+- name: CLAVU
+  type: NUMBER
+  nullable: true
+  description: Average units
+- name: CLBU
+  type: NUMBER
+  nullable: true
+  description: Billed units
+- name: CLCDT
+  type: DATE
+  nullable: true
+  description: Calculated date
+- name: CLCTRLOAD
+  type: NUMBER
+  nullable: true
+  description: Contracted load
+- name: CLFSA
+  type: NUMBER
+  nullable: true
+  description: Fuel surcharge Adjustment
+- name: CLIED
+  type: NUMBER
+  nullable: true
+  description: Interest on electricity duty
+- name: CLKVAHU
+  type: NUMBER
+  nullable: true
+  description: KVAH units
+- name: CLPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private Accounting Agency code
+- name: CLPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code
+- name: CLSIEDDT
+  type: DATE
+  nullable: true
+  description: calculation ied start date
+- name: CLSISTDT
+  type: DATE
+  nullable: true
+  description: calculation ied end date
+- name: CLSUR
+  type: NUMBER
+  nullable: true
+  description: Surcharge calculated
+- name: CLTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary date
+- name: CLTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Temporary number
+- name: CLTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Temporary Varchar
+- name: CLUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number
+- name: CLUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: CLCDT
+  type: DATE
+  nullable: true
+  description: Collection/Closing Date
+- name: CLPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CLSISTDT
+  type: DATE
+  nullable: true
+  description: Surcharge/Interest Start Date
+- name: CLSIEDDT
+  type: DATE
+  nullable: true
+  description: Surcharge/Interest End Date
+- name: CLSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Surcharge Amount
+- name: CLIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Interest/Electricity Duty Amount
+- name: CLFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Fuel Surcharge Adjustment
+- name: CLAEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Adjustment Energy Charges
+- name: CLACC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Adjustment Customer Charges
+- name: CLAED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Adjustment Electricity Duty
+- name: CLADRSTDT
+  type: DATE
+  nullable: true
+  description: Adjustment Start Date
+- name: CLADREDDT
+  type: DATE
+  nullable: true
+  description: Adjustment End Date
+- name: CLAVU
+  type: NUMBER(6)
+  nullable: true
+  description: Adjustment/Additional Units
+- name: CLASU
+  type: NUMBER(6)
+  nullable: true
+  description: Adjustment/Additional Service Units
+- name: CLTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary Variable/Details
+- name: CLTEMPNUM
+  type: NUMBER(10,2)
+  nullable: true
+  description: Temporary Numeric Value
+- name: CLTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: CLPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PA Account/Code
+- name: CLAFC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Adjustment/Additional Fixed Charges
+- name: CLKVAHU
+  type: NUMBER(10)
+  nullable: true
+  description: KVAH Units
+- name: CLBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billable Units/Consumption
+- name: CLCTRLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Load
+- name: CLACDSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Additional Current Demand Surcharge
+- name: CLACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID

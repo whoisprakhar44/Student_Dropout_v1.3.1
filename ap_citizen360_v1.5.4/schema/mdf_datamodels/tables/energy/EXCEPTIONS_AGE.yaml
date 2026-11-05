@@ -1,0 +1,147 @@
+database: BILLPDB (CPDCL)
+table: EXCEPTIONS_AGE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table EXCEPTIONS_AGE under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).EXCEPTIONS_AGE (\n    BLPAACD VARCHAR2,\n \
+  \   BLPARTCD NUMBER,\n    DISTCD VARCHAR2,\n    USCNO VARCHAR2,\n    BLCLRDT DATE,\n\
+  \    STATUS VARCHAR2,\n    STARTDT DATE,\n    ENDDT DATE,\n    AGE NUMBER,\n   \
+  \ CIRCLE VARCHAR2,\n    DIVISION VARCHAR2,\n    SUBDIVISION VARCHAR2,\n    ERONAME\
+  \ VARCHAR2,\n    SECNAME VARCHAR2,\n    DISTNAME VARCHAR2,\n    CAT VARCHAR2,\n\
+  \    FDRCD VARCHAR2,\n    FDRNAME VARCHAR2,\n    BLAMT NUMBER,\n    TOTCB NUMBER,\n\
+  \    NAME VARCHAR2,\n    POLENO VARCHAR2,\n    PHASE NUMBER,\n    DTR VARCHAR2,\n\
+  \    SUBCAT VARCHAR2,\n    LOAD NUMBER,\n    BILLTYPE VARCHAR2,\n    BILLMOD NUMBER,\n\
+  \    CELL NUMBER,\n    ACCT_ID VARCHAR2,\n    LINEMANCD VARCHAR2,\n    METERCHANGED\
+  \ VARCHAR2\n);"
+columns:
+- name: BLPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private account agency name with slab type of the consumer.
+- name: BLPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code.
+- name: DISTCD
+  type: VARCHAR2
+  nullable: true
+  description: Distribution code.
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Closing reading date.
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the consumer.
+- name: STARTDT
+  type: DATE
+  nullable: true
+  description: From which the service is in the same status.
+- name: ENDDT
+  type: DATE
+  nullable: true
+  description: Upto / current date the consumer is in the same status.
+- name: AGE
+  type: NUMBER
+  nullable: true
+  description: Number of months the service in the same status.
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: SUBDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Sub division name.
+- name: ERONAME
+  type: VARCHAR2
+  nullable: true
+  description: Ero name.
+- name: SECNAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: DISTNAME
+  type: VARCHAR2
+  nullable: true
+  description: Distribution name.
+- name: CAT
+  type: VARCHAR2
+  nullable: true
+  description: Category.
+- name: FDRCD
+  type: VARCHAR2
+  nullable: true
+  description: Feeder code.
+- name: FDRNAME
+  type: VARCHAR2
+  nullable: true
+  description: Feeder name.
+- name: BLAMT
+  type: NUMBER
+  nullable: true
+  description: Bill amount.
+- name: TOTCB
+  type: NUMBER
+  nullable: true
+  description: Total closing balance.
+- name: NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the consumer.
+- name: POLENO
+  type: VARCHAR2
+  nullable: true
+  description: Pole number of the connection.
+- name: PHASE
+  type: NUMBER
+  nullable: true
+  description: Phase of the meter.
+- name: DTR
+  type: VARCHAR2
+  nullable: true
+  description: Distribution transformer code.
+- name: SUBCAT
+  type: VARCHAR2
+  nullable: true
+  description: Sub category of the connection.
+- name: LOAD
+  type: NUMBER
+  nullable: true
+  description: Contract load of the consumer.
+- name: BILLTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Based on the category and billed units , billtype will differ i.e billing
+    based on kwh or kvah,.
+- name: BILLMOD
+  type: NUMBER
+  nullable: true
+  description: Billing mode - online , sbm , manual.
+- name: CELL
+  type: NUMBER
+  nullable: true
+  description: Mobile number of the consumer.
+- name: ACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Account number of the service number.
+- name: LINEMANCD
+  type: VARCHAR2
+  nullable: true
+  description: Linemand code of the connection.
+- name: METERCHANGED
+  type: VARCHAR2
+  nullable: true
+  description: Indicates whether the meter is changed or still in the same exception(error)
+    state.

@@ -1,0 +1,32 @@
+database: BILLPDB (CPDCL)
+table: AADHAAR_LINK
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AADHAAR_LINK under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).AADHAAR_LINK (\n    ACCT_ID VARCHAR2(15),\n\
+  \    USCNO VARCHAR2(13),\n    AADHAAR_NO VARCHAR2(16),\n    TRANDT DATE,\n    SOURCE\
+  \ VARCHAR2(15)\n);"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(15)
+  nullable: true
+  description: Account ID uniquely identifying the consumer/account in the billing
+    or utility system.
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number identifying the consumer/service connection.
+- name: AADHAAR_NO
+  type: VARCHAR2(16)
+  nullable: true
+  description: Aadhaar number associated with the consumer record.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction or record was created/processed.
+- name: SOURCE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Source system, application, channel, or interface from which the record
+    originated.

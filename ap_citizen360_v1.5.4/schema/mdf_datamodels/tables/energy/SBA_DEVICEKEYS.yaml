@@ -1,0 +1,82 @@
+database: BILLPDB (CPDCL)
+table: SBA_DEVICEKEYS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SBA_DEVICEKEYS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SBA_DEVICEKEYS (\n    DEVICEKEY VARCHAR2(10),\n\
+  \    SUBDIVCODE VARCHAR2(4),\n    UUID VARCHAR2(20),\n    MOBILE VARCHAR2(10),\n\
+  \    NAME VARCHAR2(50),\n    ISACTIVE NUMBER(1),\n    ISALLOWEDTOBILL NUMBER(1),\n\
+  \    APKVERSION VARCHAR2(9),\n    SNO NUMBER,\n    USERIP VARCHAR2(15),\n    USERID\
+  \ VARCHAR2(20),\n    TRANDT DATE,\n    TOTALBILLED NUMBER(38),\n    BILLEDTODAY\
+  \ NUMBER(38),\n    LASTDATADOWNLOADED_DT DATE,\n    LASTBILLED_DT DATE,\n    ALLOW_PREPRINTPAPER\
+  \ VARCHAR2(1)\n);"
+columns:
+- name: DEVICEKEY
+  type: VARCHAR2(10)
+  nullable: true
+  description: Device Key
+- name: SUBDIVCODE
+  type: VARCHAR2(4)
+  nullable: true
+  description: Subdivision code
+- name: UUID
+  type: VARCHAR2(20)
+  nullable: true
+  description: UUID = Universally Unique Identifier (Mobile )
+- name: MOBILE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Mobile number
+- name: NAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: name
+- name: ISACTIVE
+  type: NUMBER(1)
+  nullable: true
+  description: Isactive
+- name: ISALLOWEDTOBILL
+  type: NUMBER(1)
+  nullable: true
+  description: IsAllowed to bill
+- name: APKVERSION
+  type: VARCHAR2(9)
+  nullable: true
+  description: APK version
+- name: SNO
+  type: NUMBER
+  nullable: true
+  description: Serial number
+- name: USERIP
+  type: VARCHAR2(15)
+  nullable: true
+  description: User IP
+- name: USERID
+  type: VARCHAR2(20)
+  nullable: true
+  description: User ID
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transcation Date
+- name: TOTALBILLED
+  type: NUMBER(38)
+  nullable: true
+  description: Total billed  per Month
+- name: BILLEDTODAY
+  type: NUMBER(38)
+  nullable: true
+  description: Today billed
+- name: LASTDATADOWNLOADED_DT
+  type: DATE
+  nullable: true
+  description: Last download date
+- name: LASTBILLED_DT
+  type: DATE
+  nullable: true
+  description: Last billed date
+- name: ALLOW_PREPRINTPAPER
+  type: VARCHAR2(1)
+  nullable: true
+  description: Allow pre print

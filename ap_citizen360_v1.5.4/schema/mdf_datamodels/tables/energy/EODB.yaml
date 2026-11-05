@@ -1,0 +1,49 @@
+database: OMSPDB (OMSDB)
+table: EODB
+department: energy
+sub_department: APCPDCL
+description: Schema layer table EODB under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).EODB (\n    CIRCLE_NAME VARCHAR2(90 BYTE),\n\
+  \    DIVISION_NAME VARCHAR2(90 BYTE),\n    AVG_HOURS_OF_SUPPLY VARCHAR2(13 BYTE),\n\
+  \    NO_OF_DISRUPTIONS NUMBER,\n    AVG_INT_DURATION VARCHAR2(13 BYTE),\n    REASON_FOR_POWER_DISRUPTIONS\
+  \ CHAR(100 BYTE),\n    START_DT DATE,\n    END_DT DATE\n);"
+columns:
+- name: CIRCLE_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Circle for which the weekly power supply and interruption
+    information is reported
+- name: DIVISION_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Division from the respective Circle's for which the weekly
+    power supply and interruption information is reported
+- name: AVG_HOURS_OF_SUPPLY
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Average number of hours of power supply provided during the reporting
+    period
+- name: NO_OF_DISRUPTIONS
+  type: NUMBER
+  nullable: true
+  description: Total number of power supply interruptions recorded during the reporting
+    period
+- name: AVG_INT_DURATION
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Average duration of power supply interruptions recorded during the
+    reporting period
+- name: REASON_FOR_POWER_DISRUPTIONS
+  type: CHAR(100 BYTE)
+  nullable: true
+  description: Reason or reasons recorded for the power supply interruptions during
+    the reporting period
+- name: START_DT
+  type: DATE
+  nullable: true
+  description: Starting date of the weekly reporting period
+- name: END_DT
+  type: DATE
+  nullable: true
+  description: Ending date of the weekly reporting period

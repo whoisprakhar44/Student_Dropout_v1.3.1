@@ -1,0 +1,109 @@
+database: aptransco
+table: application_parallel_approvals
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table application_parallel_approvals under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.application_parallel_approvals (\n    id uuid,\n\
+  \    application_id uuid,\n    workflow_state_id uuid,\n    approving_wing_id uuid,\n\
+  \    approving_discom_id uuid,\n    assigned_user_id uuid,\n    status approval_status,\n\
+  \    decision_at timestamptz,\n    decision_remark text,\n    sla_deadline timestamptz,\n\
+  \    is_active boolean,\n    created_at timestamptz,\n    updated_at timestamptz,\n\
+  \    created_by uuid,\n    updated_by uuid,\n    is_deleted boolean,\n    version\
+  \ int,\n    signature_name varchar(200),\n    signature_role varchar(200),\n   \
+  \ signature_timestamp timestamptz,\n    signature_consent_text text,\n    signature_skipped\
+  \ boolean\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: workflow_state_id
+  type: UUID
+  nullable: true
+  description: Workflow state associated with the record.
+- name: approving_wing_id
+  type: UUID
+  nullable: true
+  description: Reference to the related wings record.
+- name: approving_discom_id
+  type: UUID
+  nullable: true
+  description: Reference to the related discoms record.
+- name: assigned_user_id
+  type: UUID
+  nullable: true
+  description: Officer assigned to this parallel review branch.
+- name: status
+  type: APPROVAL_STATUS
+  nullable: true
+  description: Approval status of this parallel review branch.
+- name: decision_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when decision.
+- name: decision_remark
+  type: TEXT
+  nullable: true
+  description: Remark recorded by the officer along with the approval decision.
+- name: sla_deadline
+  type: TIMESTAMPTZ
+  nullable: true
+  description: SLA deadline for completing this parallel review branch.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the record is currently active and available for
+    use.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: signature_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of signature.
+- name: signature_role
+  type: VARCHAR(200)
+  nullable: true
+  description: Designation or capacity in which the officer e-signed.
+- name: signature_timestamp
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp for signature timestamp.
+- name: signature_consent_text
+  type: TEXT
+  nullable: true
+  description: Exact consent text agreed to by the officer at the time of e-signing.
+- name: signature_skipped
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating signature skipped.

@@ -1,0 +1,86 @@
+database: DTRAPP
+table: cm_complaint_type
+department: energy
+sub_department: APSPDCL
+description: Schema layer table cm_complaint_type under DTRAPP (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE DTRAPP.cm_complaint_type (\n    ID int,\n    COMPLAINT_TYPE_CD\
+  \ int,\n    COMPLAINT_TYPE_DESC varchar(254),\n    COMPLAINT_SUB_TYPE_CD int,\n\
+  \    COMPLAINT_SUB_TYPE_DESC varchar(254),\n    ETR bigint,\n    ESC1 bigint,\n\
+  \    ESC2 bigint,\n    SERVICE_LEVEL varchar(40),\n    ESC1_DESC varchar(30),\n\
+  \    ESC2_DESC varchar(30),\n    ESC_FLAG varchar(10),\n    SUB_COMPLAINT_DESC varchar(100),\n\
+  \    COMPLAINT_DESC varchar(100),\n    ETR_URBAN bigint,\n    ETR_RURAL bigint\n\
+  );"
+columns:
+- name: ID
+  type: INT
+  nullable: true
+  description: Auto-incrementing primary key / Unique identifier for complaint type
+    configuration record
+- name: COMPLAINT_TYPE_CD
+  type: INT
+  nullable: true
+  description: Unique code for the complaint type (e.g. DTR
+- name: COMPLAINT_TYPE_DESC
+  type: VARCHAR(254)
+  nullable: true
+  description: Description/name of the complaint type
+- name: COMPLAINT_SUB_TYPE_CD
+  type: INT
+  nullable: true
+  description: Unique code for the complaint sub-type
+- name: COMPLAINT_SUB_TYPE_DESC
+  type: VARCHAR(254)
+  nullable: true
+  description: Description/name of the complaint sub-type
+- name: ETR
+  type: BIGINT
+  nullable: true
+  description: Estimated Time to Resolution in seconds/milliseconds for standard/default
+    cases
+- name: ESC1
+  type: BIGINT
+  nullable: true
+  description: Escalation Level 1 time threshold in seconds/milliseconds - time to
+    escalate if not resolved
+- name: ESC2
+  type: BIGINT
+  nullable: true
+  description: Escalation Level 2 time threshold in seconds/milliseconds - second
+    escalation if still unresolved
+- name: SERVICE_LEVEL
+  type: VARCHAR(40)
+  nullable: true
+  description: Service Level classification (e.g.
+- name: ESC1_DESC
+  type: VARCHAR(30)
+  nullable: true
+  description: Description of the first escalation level (e.g.
+- name: ESC2_DESC
+  type: VARCHAR(30)
+  nullable: true
+  description: Description of the second escalation level (e.g.
+- name: ESC_FLAG
+  type: VARCHAR(10)
+  nullable: true
+  description: Flag indicating if escalation is enabled for this complaint type (Y/N
+    or Yes/No)
+- name: SUB_COMPLAINT_DESC
+  type: VARCHAR(100)
+  nullable: true
+  description: Alternative or additional description of the complaint sub-type
+- name: COMPLAINT_DESC
+  type: VARCHAR(100)
+  nullable: true
+  description: Alternative or additional description of the complaint type (may differ
+    from COMPLAINT_TYPE_DESC)
+- name: ETR_URBAN
+  type: BIGINT
+  nullable: true
+  description: Estimated Time to Resolution in seconds/milliseconds specifically for
+    urban areas
+- name: ETR_RURAL
+  type: BIGINT
+  nullable: true
+  description: Estimated Time to Resolution in seconds/milliseconds specifically for
+    rural areas

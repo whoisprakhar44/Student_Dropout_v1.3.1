@@ -1,0 +1,34 @@
+database: in22_apgencodb
+table: admin_menuaccess
+department: energy
+sub_department: AP GENCO
+description: Schema layer table admin_menuaccess under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.admin_menuaccess (\n    id int,\n    admin_id\
+  \ varchar,\n    menus varchar,\n    status enum,\n    created_at datetime,\n   \
+  \ updated_at timestamp\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: admin_id
+  type: VARCHAR
+  nullable: true
+  description: Admin user account ID
+- name: menus
+  type: VARCHAR
+  nullable: true
+  description: APGenco field — power generation/corporate operations
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp

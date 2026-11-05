@@ -1,0 +1,81 @@
+database: OMSPDB (OMSDB)
+table: EVENTS_33KV
+department: energy
+sub_department: APCPDCL
+description: Schema layer table EVENTS_33KV under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).EVENTS_33KV (\n    SS_ID VARCHAR2(40 BYTE),\n\
+  \    SS_NAME VARCHAR2(50 BYTE),\n    FEEDER_ID VARCHAR2(30 BYTE),\n    FEEDER_NAME\
+  \ VARCHAR2(50 BYTE),\n    MTR_NUM VARCHAR2(20 BYTE),\n    EVENT VARCHAR2(20 BYTE),\n\
+  \    EVENT_CODE NUMBER,\n    EVENT_OCCUR TIMESTAMP(6),\n    EVENT_RESTORE TIMESTAMP(6),\n\
+  \    DIFF_HOURS INTERVAL DAY(9) TO SECOND(6),\n    SECONDS_DIFFERENCE NUMBER,\n\
+  \    CREATED_DATE DATE,\n    UPDATE_DATE DATE,\n    FLAG VARCHAR2(1 BYTE),\n   \
+  \ FLAG1 VARCHAR2(3 BYTE),\n    EVENT_ID NUMBER\n);"
+columns:
+- name: SS_ID
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Unique identifier code of the 33 KV Sub Station associated with the
+    event
+- name: SS_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Name of the 33 KV Sub Station associated with the event
+- name: FEEDER_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Unique identifier code of the 33 KV feeder associated with the event
+- name: FEEDER_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Name of the 33 KV feeder associated with the event
+- name: MTR_NUM
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter number associated with the respective 33 KV feeder
+- name: EVENT
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Name or description of the event recorded for the 33 KV feeder
+- name: EVENT_CODE
+  type: NUMBER
+  nullable: true
+  description: Numeric code identifying the type of event
+- name: EVENT_OCCUR
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the event occurred
+- name: EVENT_RESTORE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the event was restored
+- name: DIFF_HOURS
+  type: INTERVAL DAY(9) TO SECOND(6)
+  nullable: true
+  description: Duration of the interruption between event occurrence and restoration
+    in hours
+- name: SECONDS_DIFFERENCE
+  type: NUMBER
+  nullable: true
+  description: Duration of the interruption in seconds calculated between event occurrence
+    and restoration
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the event record was created in the system
+- name: UPDATE_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the event record was last updated in the system
+- name: FLAG
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: COLUMN NOT IN USE
+- name: FLAG1
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: COLUMN NOT IN USE
+- name: EVENT_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier code assigned to the event record

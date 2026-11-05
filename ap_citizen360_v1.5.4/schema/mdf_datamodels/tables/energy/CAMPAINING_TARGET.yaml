@@ -1,0 +1,42 @@
+database: OMS
+table: CAMPAINING_TARGET
+department: energy
+sub_department: APSPDCL
+description: Schema layer table CAMPAINING_TARGET under OMS (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMS.CAMPAINING_TARGET (\n    CIRCLE VARCHAR2(50),\n    CIRCLE_ID\
+  \ NUMBER,\n    STATUS VARCHAR2(100),\n    UNIT VARCHAR2(100),\n    FN_YEAR VARCHAR2(100),\n\
+  \    CAMPAINING_ID NUMBER,\n    KPI_ID NUMBER,\n    KPI_NAME VARCHAR2(100)\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2(50)
+  nullable: true
+  description: NAME OF THE CIRCLE OR DISCOM
+- name: CIRCLE_ID
+  type: NUMBER
+  nullable: true
+  description: code OF THE CIRCLE OR DISCOM
+- name: STATUS
+  type: VARCHAR2(100)
+  nullable: true
+  description: UNIQUE CIRCLE ID
+- name: UNIT
+  type: VARCHAR2(100)
+  nullable: true
+  description: CURRENT STATUS OF THE KPI
+- name: FN_YEAR
+  type: VARCHAR2(100)
+  nullable: true
+  description: UNITS FOR THE KPI (MEASURMENTS)
+- name: CAMPAINING_ID
+  type: NUMBER
+  nullable: true
+  description: FINANACIAL YEAR
+- name: KPI_ID
+  type: NUMBER
+  nullable: true
+  description: CAMPAINING_ID      -  UNIQUE CAMPAING ID
+- name: KPI_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: UNIQUE KPI ID

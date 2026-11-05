@@ -1,0 +1,51 @@
+database: BILLPDB (CPDCL)
+table: fmtype_load
+department: energy
+sub_department: APCPDCL
+description: Schema layer table fmtype_load under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).fmtype_load (\n    FORMON DATE,\n    SECTION\
+  \ NUMBER(5),\n    CAT VARCHAR2(4),\n    SUBCAT VARCHAR2(4),\n    TYPE VARCHAR2(10),\n\
+  \    STATUS VARCHAR2(15),\n    SCS NUMBER(5),\n    LOAD NUMBER(15,2),\n    TRANDT\
+  \ DATE,\n    REMARKS VARCHAR2(50)\n);"
+columns:
+- name: FORMON
+  type: DATE
+  nullable: true
+  description: Month or period for which the load information is recorded
+- name: SECTION
+  type: NUMBER(5)
+  nullable: true
+  description: Electrical section code
+- name: CAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Consumer category code
+- name: SUBCAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Consumer sub-category code
+- name: TYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type classification of the service or consumer
+- name: STATUS
+  type: VARCHAR2(15)
+  nullable: true
+  description: Status of the service or consumer
+- name: SCS
+  type: NUMBER(5)
+  nullable: true
+  description: Number of service connections
+- name: LOAD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Connected or recorded electrical load
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks or comments about the record

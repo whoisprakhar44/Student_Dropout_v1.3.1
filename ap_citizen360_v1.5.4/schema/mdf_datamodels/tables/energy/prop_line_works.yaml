@@ -1,0 +1,131 @@
+database: gis_db
+table: prop_line_works
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table prop_line_works under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.prop_line_works (\n    objectid bigint,\n    nameoftheline\
+  \ text,\n    voltagelevel text,\n    length_km double precision,\n    numberofcircuits\
+  \ integer,\n    conductortype text,\n    bundlingtype text,\n    natureoftheline\
+  \ text,\n    owner text,\n    status text,\n    monthandyearofcommissioning timestamp\
+  \ with time zone,\n    modeofimplementation text,\n    nip_id text,\n    opgw text,\n\
+  \    monthandyearofcommisngofopgw timestamp with time zone,\n    opgw_circuit text,\n\
+  \    ownershipofopgw text,\n    totalfibres integer,\n    numberoffibersforpowerapps\
+  \ integer,\n    numberoffibersfortelecom integer,\n    numberoffibersleased text,\n\
+  \    numberoffaultyfibers text,\n    circuit_type text,\n    other_lines_sharing\
+  \ text,\n    doc_ckt_2 timestamp with time zone,\n    line_length_ckt_2 double precision,\n\
+  \    shape geometry,\n    shape__length double precision\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each prop line works record.
+- name: nameoftheline
+  type: TEXT
+  nullable: true
+  description: Nameoftheline attribute of the prop line works record.
+- name: voltagelevel
+  type: TEXT
+  nullable: true
+  description: Voltagelevel attribute of the prop line works record.
+- name: length_km
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Length km attribute of the prop line works record.
+- name: numberofcircuits
+  type: INTEGER
+  nullable: true
+  description: Numberofcircuits attribute of the prop line works record.
+- name: conductortype
+  type: TEXT
+  nullable: true
+  description: Conductortype attribute of the prop line works record.
+- name: bundlingtype
+  type: TEXT
+  nullable: true
+  description: Bundlingtype attribute of the prop line works record.
+- name: natureoftheline
+  type: TEXT
+  nullable: true
+  description: Natureoftheline attribute of the prop line works record.
+- name: owner
+  type: TEXT
+  nullable: true
+  description: Owner attribute of the prop line works record.
+- name: status
+  type: TEXT
+  nullable: true
+  description: Status attribute of the prop line works record.
+- name: monthandyearofcommissioning
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Monthandyearofcommissioning attribute of the prop line works record.
+- name: modeofimplementation
+  type: TEXT
+  nullable: true
+  description: Modeofimplementation attribute of the prop line works record.
+- name: nip_id
+  type: TEXT
+  nullable: true
+  description: Nip id attribute of the prop line works record.
+- name: opgw
+  type: TEXT
+  nullable: true
+  description: Opgw attribute of the prop line works record.
+- name: monthandyearofcommisngofopgw
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Monthandyearofcommisngofopgw attribute of the prop line works record.
+- name: opgw_circuit
+  type: TEXT
+  nullable: true
+  description: Opgw circuit attribute of the prop line works record.
+- name: ownershipofopgw
+  type: TEXT
+  nullable: true
+  description: Ownershipofopgw attribute of the prop line works record.
+- name: totalfibres
+  type: INTEGER
+  nullable: true
+  description: Totalfibres attribute of the prop line works record.
+- name: numberoffibersforpowerapps
+  type: INTEGER
+  nullable: true
+  description: Numberoffibersforpowerapps attribute of the prop line works record.
+- name: numberoffibersfortelecom
+  type: INTEGER
+  nullable: true
+  description: Numberoffibersfortelecom attribute of the prop line works record.
+- name: numberoffibersleased
+  type: TEXT
+  nullable: true
+  description: Numberoffibersleased attribute of the prop line works record.
+- name: numberoffaultyfibers
+  type: TEXT
+  nullable: true
+  description: Numberoffaultyfibers attribute of the prop line works record.
+- name: circuit_type
+  type: TEXT
+  nullable: true
+  description: Circuit type attribute of the prop line works record.
+- name: other_lines_sharing
+  type: TEXT
+  nullable: true
+  description: Other lines sharing attribute of the prop line works record.
+- name: doc_ckt_2
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Doc ckt 2 attribute of the prop line works record.
+- name: line_length_ckt_2
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Line length ckt 2 attribute of the prop line works record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+- name: shape__length
+  type: DOUBLE PRECISION
+  nullable: true
+  description: System-calculated length of the feature geometry.

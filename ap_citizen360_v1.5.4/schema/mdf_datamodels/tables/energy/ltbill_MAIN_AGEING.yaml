@@ -1,0 +1,138 @@
+database: LTBILL
+table: MAIN_AGEING
+department: energy
+sub_department: APSPDCL
+description: Schema layer table MAIN_AGEING under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.MAIN_AGEING (\n    DISCOM_CODE VARCHAR2(5),\n    CIRCLE_CODE\
+  \ VARCHAR2(5),\n    ERO_CODE VARCHAR2(5),\n    PAA_CODE VARCHAR2(5),\n    SECTION_CODE\
+  \ VARCHAR2(10),\n    DIV_CODE VARCHAR2(30),\n    SUBDIV_CODE VARCHAR2(30),\n   \
+  \ SECTION_NAME VARCHAR2(50),\n    FROM_MONTH VARCHAR2(15),\n    FROM_YEAR VARCHAR2(15),\n\
+  \    TO_MONTH VARCHAR2(15),\n    TO_YEAR VARCHAR2(15),\n    CATEGORY VARCHAR2(5),\n\
+  \    MONTH_1_2 NUMBER,\n    MONTH_3_4 NUMBER,\n    MONTH_5_6 NUMBER,\n    MONTH_7_12\
+  \ NUMBER,\n    MONTH_13_24 NUMBER,\n    ABOVE_24MONTH NUMBER,\n    TOT_CLS_BAL NUMBER,\n\
+  \    CLASS VARCHAR2(5),\n    CLASS_FOR_COL VARCHAR2(5),\n    GOV_CODE VARCHAR2(5),\n\
+  \    METER_STATUS VARCHAR2(5),\n    SCNO VARCHAR2(15),\n    CIRNAME VARCHAR2(15),\n\
+  \    DIVNAME VARCHAR2(20),\n    ERONAME VARCHAR2(35),\n    SUBNAME VARCHAR2(30),\n\
+  \    SECNAME VARCHAR2(25)\n);"
+columns:
+- name: DISCOM_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electricity distribution company code
+- name: CIRCLE_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Circle code
+- name: ERO_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electrical Revenue Office code
+- name: PAA_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: PAA code
+- name: SECTION_CODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Section code
+- name: DIV_CODE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Division code
+- name: SUBDIV_CODE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Sub-division code
+- name: SECTION_NAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Section name
+- name: FROM_MONTH
+  type: VARCHAR2(15)
+  nullable: true
+  description: Starting month of the period
+- name: FROM_YEAR
+  type: VARCHAR2(15)
+  nullable: true
+  description: Starting year of the period
+- name: TO_MONTH
+  type: VARCHAR2(15)
+  nullable: true
+  description: Ending month of the period
+- name: TO_YEAR
+  type: VARCHAR2(15)
+  nullable: true
+  description: Ending year of the period
+- name: CATEGORY
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer category
+- name: MONTH_1_2
+  type: NUMBER
+  nullable: true
+  description: Closing balance for arrears of 1 to 2 months
+- name: MONTH_3_4
+  type: NUMBER
+  nullable: true
+  description: Closing balance for arrears of 3 to 4 months
+- name: MONTH_5_6
+  type: NUMBER
+  nullable: true
+  description: Closing balance for arrears of 5 to 6 months
+- name: MONTH_7_12
+  type: NUMBER
+  nullable: true
+  description: Closing balance for arrears of 7 to 12 months
+- name: MONTH_13_24
+  type: NUMBER
+  nullable: true
+  description: Closing balance for arrears of 13 to 24 months
+- name: ABOVE_24MONTH
+  type: NUMBER
+  nullable: true
+  description: Closing balance for arrears above 24 months
+- name: TOT_CLS_BAL
+  type: NUMBER
+  nullable: true
+  description: Total closing balance
+- name: CLASS
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer classification
+- name: CLASS_FOR_COL
+  type: VARCHAR2(5)
+  nullable: true
+  description: Classification used for collection analysis
+- name: GOV_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Government consumer code
+- name: METER_STATUS
+  type: VARCHAR2(5)
+  nullable: true
+  description: Meter status
+- name: SCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Service connection number
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: Electrical Revenue Office name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Sub-division name
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Section name

@@ -1,0 +1,77 @@
+database: CPDPDB
+table: LOC
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LOC under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.LOC (\n    LOC_NUMBER NUMBER,\n    LOC_YEAR NUMBER,\n\
+  \    DOCUMENT_NUMBER NUMBER,\n    FISCAL_YEAR NUMBER,\n    EXPENDITURE_UNIT_BA NUMBER,\n\
+  \    NAME_OF_UNIT VARCHAR2,\n    VENDOR VARCHAR2,\n    VENDOR_NAME VARCHAR2,\n \
+  \   GL_ACCOUNT NUMBER,\n    POSTING_DATE DATE,\n    AMOUNT NUMBER,\n    PAYMENT_TERMS\
+  \ VARCHAR2,\n    PAYMENT_TERM_DESCRIPTION VARCHAR2,\n    PAYMENT_TERM_GROUP VARCHAR2,\n\
+  \    APPLIED_DATE DATE,\n    TRANDT DATE\n);"
+columns:
+- name: LOC_NUMBER
+  type: NUMBER
+  nullable: true
+  description: Location/document reference number.
+- name: LOC_YEAR
+  type: NUMBER
+  nullable: true
+  description: Year associated with the LOC record.
+- name: DOCUMENT_NUMBER
+  type: NUMBER
+  nullable: true
+  description: Accounting document number.
+- name: FISCAL_YEAR
+  type: NUMBER
+  nullable: true
+  description: Fiscal year of the transaction.
+- name: EXPENDITURE_UNIT_BA
+  type: NUMBER
+  nullable: true
+  description: Expenditure/business-area unit.
+- name: NAME_OF_UNIT
+  type: VARCHAR2
+  nullable: true
+  description: Name of the organizational unit.
+- name: VENDOR
+  type: VARCHAR2
+  nullable: true
+  description: Vendor code.
+- name: VENDOR_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Vendor name.
+- name: GL_ACCOUNT
+  type: NUMBER
+  nullable: true
+  description: General Ledger account code.
+- name: POSTING_DATE
+  type: DATE
+  nullable: true
+  description: Financial posting date.
+- name: AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Transaction amount.
+- name: PAYMENT_TERMS
+  type: VARCHAR2
+  nullable: true
+  description: Payment terms code.
+- name: PAYMENT_TERM_DESCRIPTION
+  type: VARCHAR2
+  nullable: true
+  description: Description of payment terms.
+- name: PAYMENT_TERM_GROUP
+  type: VARCHAR2
+  nullable: true
+  description: Payment term group/category.
+- name: APPLIED_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the transaction/payment was applied.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

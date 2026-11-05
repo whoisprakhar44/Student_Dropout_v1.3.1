@@ -1,0 +1,220 @@
+database: LTCOLL
+table: ESEVA
+department: energy
+sub_department: APSPDCL
+description: Schema layer table ESEVA under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.ESEVA (\n    ERO VARCHAR2(50),\n    SECCODE NUMBER(5),\n\
+  \    CSCNO VARCHAR2(15),\n    USCNO VARCHAR2(13),\n    CNAME VARCHAR2(100),\n  \
+  \  DOORNO VARCHAR2(100),\n    STREET VARCHAR2(100),\n    CITY VARCHAR2(100),\n \
+  \   OPENINGBAL NUMBER(15,2),\n    NETAMOUNT NUMBER(15,2),\n    BILLDATE DATE,\n\
+  \    FORMONTH VARCHAR2(12),\n    CNCAT VARCHAR2(3),\n    GRP VARCHAR2(1),\n    DUEDATE\
+  \ DATE,\n    DISCDATE DATE,\n    ACD NUMBER(15,2),\n    MTRSTAT VARCHAR2(2),\n \
+  \   PHVLT VARCHAR2(6),\n    CDCMD NUMBER(10,3),\n    CTRCMD NUMBER(10,3),\n    TRANSFORMERSTRCD\
+  \ VARCHAR2(12),\n    FEEDERCODE VARCHAR2(20),\n    SUBCYCLE VARCHAR2(2),\n    PREVRDG\
+  \ NUMBER(15,3),\n    PRESRDG NUMBER(15,3),\n    BILLEDUNITS NUMBER(10,3),\n    MF\
+  \ NUMBER(10,3),\n    SCTYPE VARCHAR2(4),\n    TOTPAID NUMBER(15,2),\n    POLNUM\
+  \ VARCHAR2(50),\n    LMCODE VARCHAR2(20),\n    LASTPAIDDT DATE,\n    LASTPAIDAMT\
+  \ NUMBER(15,2),\n    UDCMON VARCHAR2(10),\n    OB NUMBER(15,2),\n    RJ NUMBER(15,2),\n\
+  \    UPLOADDT DATE,\n    OLDUSCNO VARCHAR2(13),\n    SECNAME VARCHAR2(50),\n   \
+  \ DISTNAME VARCHAR2(50),\n    CMFNAME VARCHAR2(100),\n    CMAREA VARCHAR2(80),\n\
+  \    CMSUBCAT VARCHAR2(5),\n    CMSOCIALCAT VARCHAR2(7),\n    CMCELL VARCHAR2(15),\n\
+  \    ESACCT_ID VARCHAR2(12),\n    CMAADHAAR VARCHAR2(15),\n    PREPAID VARCHAR2(1)\n\
+  );"
+columns:
+- name: ERO
+  type: VARCHAR2(50)
+  nullable: true
+  description: ERO Name
+- name: SECCODE
+  type: NUMBER(5)
+  nullable: true
+  description: Section code  (Service number first five Digits)
+- name: CSCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: 6 digit service number
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: 13 Characters service Number
+- name: CNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Name
+- name: DOORNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Door Number
+- name: STREET
+  type: VARCHAR2(100)
+  nullable: true
+  description: Street/area  name
+- name: CITY
+  type: VARCHAR2(100)
+  nullable: true
+  description: City name
+- name: OPENINGBAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance refers the previous day balance Amount
+- name: NETAMOUNT
+  type: NUMBER(15,2)
+  nullable: true
+  description: It refers the current net demand amount
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: it refers teh Bill Date when the bill is generated
+- name: FORMONTH
+  type: VARCHAR2(12)
+  nullable: true
+  description: demand month
+- name: CNCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: It refers the Connection category
+- name: GRP
+  type: VARCHAR2(1)
+  nullable: true
+  description: billing group
+- name: DUEDATE
+  type: DATE
+  nullable: true
+  description: it refers teh Due date of the  bill
+- name: DISCDATE
+  type: DATE
+  nullable: true
+  description: it refers the Disconnection date of teh bill
+- name: ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: It refers to the  Security Deposit amount.
+- name: MTRSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: It refers the status of the meter.
+- name: PHVLT
+  type: VARCHAR2(6)
+  nullable: true
+  description: phase details
+- name: CDCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: connected load
+- name: CTRCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: contracted load
+- name: TRANSFORMERSTRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: transformers code
+- name: FEEDERCODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: It refers to teh feeder code
+- name: SUBCYCLE
+  type: VARCHAR2(2)
+  nullable: true
+  description: billing sub-group
+- name: PREVRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Previous Reading Data
+- name: PRESRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Current reading data
+- name: BILLEDUNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Total Units Consumed
+- name: MF
+  type: NUMBER(10,3)
+  nullable: true
+  description: meter multiplication factor
+- name: SCTYPE
+  type: VARCHAR2(4)
+  nullable: true
+  description: It refers the service type.
+- name: TOTPAID
+  type: NUMBER(15,2)
+  nullable: true
+  description: pole number details
+- name: POLNUM
+  type: VARCHAR2(50)
+  nullable: true
+  description: it refers teh Pole number
+- name: LMCODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: line man code
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: It refers the Last paid date.
+- name: LASTPAIDAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: it refers teh last paid amount
+- name: UDCMON
+  type: VARCHAR2(10)
+  nullable: true
+  description: disconnection month
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: opening balance
+- name: RJ
+  type: NUMBER(15,2)
+  nullable: true
+  description: revenue journal amount
+- name: UPLOADDT
+  type: DATE
+  nullable: true
+  description: It refers updated date Field.
+- name: OLDUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: service number before change
+- name: SECNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: it refers the section Name
+- name: DISTNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: It refers teh Distribution name
+- name: CMFNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: it refers teh Consumer first name
+- name: CMAREA
+  type: VARCHAR2(80)
+  nullable: true
+  description: area details
+- name: CMSUBCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: it refers the sub category
+- name: CMSOCIALCAT
+  type: VARCHAR2(7)
+  nullable: true
+  description: it refers to the Social Category
+- name: CMCELL
+  type: VARCHAR2(15)
+  nullable: true
+  description: It refers to the Consumer cell  number
+- name: ESACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: unique account id reference
+- name: CMAADHAAR
+  type: VARCHAR2(15)
+  nullable: true
+  description: It refers the Consumer Aadhar No
+- name: PREPAID
+  type: VARCHAR2(1)
+  nullable: true
+  description: It refers the PREEPAID Status.

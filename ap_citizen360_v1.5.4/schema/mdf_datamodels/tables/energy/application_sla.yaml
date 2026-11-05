@@ -1,0 +1,67 @@
+database: aptransco
+table: application_sla
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table application_sla under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.application_sla (\n    id bigint,\n    application_number\
+  \ character varying(100),\n    status character varying(50),\n    sla_days integer,\n\
+  \    sla_start_at timestamp with time zone,\n    sla_due_at timestamp with time\
+  \ zone,\n    sla_status character varying(20),\n    closed_at timestamp with time\
+  \ zone,\n    closed_duration_seconds bigint,\n    notified_near_breach boolean,\n\
+  \    notified_breached boolean,\n    updated_at timestamp with time zone,\n    application_id\
+  \ bigint\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: status
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Workflow, role, status or classification value for Status.
+- name: sla_days
+  type: INTEGER
+  nullable: true
+  description: Sla days captured for the SLA Management module.
+- name: sla_start_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Sla start at timestamp for record lifecycle tracking.
+- name: sla_due_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Sla due at timestamp for record lifecycle tracking.
+- name: sla_status
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Workflow, role, status or classification value for Sla status.
+- name: closed_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Closed at timestamp for record lifecycle tracking.
+- name: closed_duration_seconds
+  type: BIGINT
+  nullable: true
+  description: Closed duration seconds captured for the SLA Management module.
+- name: notified_near_breach
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Notified near breach.
+- name: notified_breached
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Notified breached.
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Updated at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.

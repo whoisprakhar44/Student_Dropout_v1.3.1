@@ -1,0 +1,38 @@
+database: SMTPDB (SMTDB)
+table: FEEDER_DLP_API
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FEEDER_DLP_API under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).FEEDER_DLP_API (\n    REQUEST_ID VARCHAR2,\n\
+  \    METER_ID VARCHAR2,\n    REAL_TIME_CLOCK DATE,\n    CUM_KWH_IMP FLOAT,\n   \
+  \ CUM_KVAH_IMP FLOAT,\n    SERVER_TIMESTAMP DATE,\n    TRANDT DATE\n);"
+columns:
+- name: REQUEST_ID
+  type: VARCHAR2
+  nullable: true
+  description: Request ID
+- name: METER_ID
+  type: VARCHAR2
+  nullable: true
+  description: Meter ID
+- name: REAL_TIME_CLOCK
+  type: DATE
+  nullable: true
+  description: Meter real-time clock
+- name: CUM_KWH_IMP
+  type: FLOAT
+  nullable: true
+  description: Cumulative imported KWH
+- name: CUM_KVAH_IMP
+  type: FLOAT
+  nullable: true
+  description: Cumulative imported KVAH
+- name: SERVER_TIMESTAMP
+  type: DATE
+  nullable: true
+  description: Server date and time
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

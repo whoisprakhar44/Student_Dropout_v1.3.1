@@ -1,0 +1,77 @@
+database: BILLPDB (CPDCL)
+table: SBMDATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SBMDATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SBMDATA (\n    SECCODE VARCHAR2(5),\n    DISTCODE\
+  \ VARCHAR2(7),\n    MCCODE VARCHAR2(6),\n    DTRCODE VARCHAR2(15),\n    STYPE VARCHAR2(2),\n\
+  \    DATASTR VARCHAR2(1500),\n    USCNO VARCHAR2(13),\n    TRANDT DATE,\n    SECCODE\
+  \ VARCHAR2,\n    DISTCODE VARCHAR2,\n    MCCODE VARCHAR2,\n    DTRCODE VARCHAR2,\n\
+  \    STYPE VARCHAR2,\n    DATASTR VARCHAR2,\n    USCNO VARCHAR2,\n    TRANDT DATE\n\
+  );"
+columns:
+- name: SECCODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Section Code
+- name: DISTCODE
+  type: VARCHAR2(7)
+  nullable: true
+  description: Distribution Code
+- name: MCCODE
+  type: VARCHAR2(6)
+  nullable: true
+  description: Meter/Collection Code
+- name: DTRCODE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Distribution Transformer Code
+- name: STYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service Type
+- name: DATASTR
+  type: VARCHAR2(1500)
+  nullable: true
+  description: Data String containing service/transaction details
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: SECCODE
+  type: VARCHAR2
+  nullable: true
+  description: Section code.
+- name: DISTCODE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution code.
+- name: MCCODE
+  type: VARCHAR2
+  nullable: true
+  description: Operator machine code.
+- name: DTRCODE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution transformer code.
+- name: STYPE
+  type: VARCHAR2
+  nullable: true
+  description: Service type.
+- name: DATASTR
+  type: VARCHAR2
+  nullable: true
+  description: Data string that is created for the billing application to consume.
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date of creation of the record.

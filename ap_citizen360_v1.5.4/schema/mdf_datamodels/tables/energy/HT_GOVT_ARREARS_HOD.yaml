@@ -1,0 +1,51 @@
+database: HTPDB (HTCPDCL)
+table: HT_GOVT_ARREARS_HOD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_GOVT_ARREARS_HOD under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_GOVT_ARREARS_HOD (\n    CIRNAME VARCHAR2(15),\n\
+  \    DIVNAME VARCHAR2(20),\n    ERONAME VARCHAR2(35),\n    SUBNAME VARCHAR2(30),\n\
+  \    SECNAME VARCHAR2(25),\n    TYPE VARCHAR2(14),\n    SCS VARCHAR2(15),\n    ARREARS\
+  \ NUMBER,\n    MON_YEAR VARCHAR2(7),\n    OLD_SCS VARCHAR2(8)\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Name of the electrical section
+- name: TYPE
+  type: VARCHAR2(14)
+  nullable: true
+  description: Type or classification of the government consumer/service
+- name: SCS
+  type: VARCHAR2(15)
+  nullable: true
+  description: Service connection number
+- name: ARREARS
+  type: NUMBER
+  nullable: true
+  description: Outstanding arrears amount
+- name: MON_YEAR
+  type: VARCHAR2(7)
+  nullable: true
+  description: Month and year of the reporting period
+- name: OLD_SCS
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number

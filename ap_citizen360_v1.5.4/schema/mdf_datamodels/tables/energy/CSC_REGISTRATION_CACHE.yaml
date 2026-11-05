@@ -1,0 +1,182 @@
+database: HTPDB (HTCPDCL)
+table: CSC_REGISTRATION_CACHE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSC_REGISTRATION_CACHE under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CSC_REGISTRATION_CACHE (\n    REG_NO VARCHAR2(50),\n\
+  \    STATUS NUMBER,\n    NAME VARCHAR2(500),\n    ADDRESS1 VARCHAR2(500),\n    ADDRESS2\
+  \ VARCHAR2(500),\n    ADDRESS3 VARCHAR2(500),\n    ADDRESS4 VARCHAR2(500),\n   \
+  \ PINCODE VARCHAR2(20),\n    EMAIL VARCHAR2(200),\n    CATEGORY VARCHAR2(100),\n\
+  \    CONTRACTED_LOAD NUMBER,\n    APPLICATION_FEE NUMBER,\n    SECURITY_DEPOSIT\
+  \ NUMBER,\n    DEVELOPMENT_CHARGES NUMBER,\n    SERVICE_LINE_CHARGES NUMBER,\n \
+  \   AADHAAR VARCHAR2(100),\n    PHONE_NO VARCHAR2(50),\n    REG_DATE VARCHAR2(30),\n\
+  \    REJECTED VARCHAR2(50),\n    CLOSING_COMMENTS VARCHAR2(2000),\n    SUPPLY_RELEASE_DATE\
+  \ DATE,\n    SERVICETYPE VARCHAR2(50),\n    SERVICE_TYPE VARCHAR2(50),\n    CATEGORY_TYPE\
+  \ VARCHAR2(50),\n    CONNECTION_TYPE VARCHAR2(50),\n    CATEGORY_SUPPLY VARCHAR2(100),\n\
+  \    USCNO VARCHAR2(100),\n    SLADESC VARCHAR2(200),\n    PR_DATE VARCHAR2(30),\n\
+  \    PR_NO VARCHAR2(100),\n    ADVANCE_CC_CHARGES NUMBER,\n    SUPERVISION_CHARGES\
+  \ NUMBER,\n    OTHER_CHARGES NUMBER,\n    TEMPORARY_CONNECTION_CHARGES NUMBER,\n\
+  \    REG_STATUS_ID NUMBER,\n    CIRCLE_ID VARCHAR2(20),\n    SOURCE_TYPE VARCHAR2(10),\n\
+  \    LAST_UPDATED DATE,\n    CREATED_DATE DATE,\n    REFRESHED_DATE DATE\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Registration number of the consumer service connection application.
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: Current status of the registration record.
+- name: NAME
+  type: VARCHAR2(500)
+  nullable: true
+  description: Name of the consumer/applicant.
+- name: ADDRESS1
+  type: VARCHAR2(500)
+  nullable: true
+  description: First line of the consumer address.
+- name: ADDRESS2
+  type: VARCHAR2(500)
+  nullable: true
+  description: Second line of the consumer address.
+- name: ADDRESS3
+  type: VARCHAR2(500)
+  nullable: true
+  description: Third line of the consumer address.
+- name: ADDRESS4
+  type: VARCHAR2(500)
+  nullable: true
+  description: Fourth line of the consumer address.
+- name: PINCODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: PIN code of the consumer address.
+- name: EMAIL
+  type: VARCHAR2(200)
+  nullable: true
+  description: Email address of the consumer.
+- name: CATEGORY
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer category.
+- name: CONTRACTED_LOAD
+  type: NUMBER
+  nullable: true
+  description: Contracted load of the consumer.
+- name: APPLICATION_FEE
+  type: NUMBER
+  nullable: true
+  description: Application fee amount.
+- name: SECURITY_DEPOSIT
+  type: NUMBER
+  nullable: true
+  description: Security deposit amount.
+- name: DEVELOPMENT_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Development charges amount.
+- name: SERVICE_LINE_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Service line charges amount.
+- name: AADHAAR
+  type: VARCHAR2(100)
+  nullable: true
+  description: Aadhaar number of the applicant.
+- name: PHONE_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Phone number of the applicant.
+- name: REG_DATE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Registration date of the application.
+- name: REJECTED
+  type: VARCHAR2(50)
+  nullable: true
+  description: Indicates whether the registration application was rejected.
+- name: CLOSING_COMMENTS
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Comments provided when closing the registration application.
+- name: SUPPLY_RELEASE_DATE
+  type: DATE
+  nullable: true
+  description: Date when the supply was released.
+- name: SERVICETYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Service type associated with the registration.
+- name: SERVICE_TYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Type of service requested.
+- name: CATEGORY_TYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Category type of the consumer/service connection.
+- name: CONNECTION_TYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Type of connection.
+- name: CATEGORY_SUPPLY
+  type: VARCHAR2(100)
+  nullable: true
+  description: Supply category associated with the connection.
+- name: USCNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Unique service connection number.
+- name: SLADESC
+  type: VARCHAR2(200)
+  nullable: true
+  description: Description of the service-level agreement/status.
+- name: PR_DATE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Payment receipt date.
+- name: PR_NO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Payment receipt number.
+- name: ADVANCE_CC_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Advance customer contribution charges.
+- name: SUPERVISION_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Supervision charges.
+- name: OTHER_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Other charges.
+- name: TEMPORARY_CONNECTION_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Temporary connection charges.
+- name: REG_STATUS_ID
+  type: NUMBER
+  nullable: true
+  description: Registration status identifier.
+- name: CIRCLE_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Circle identifier associated with the registration.
+- name: SOURCE_TYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Source type from which the registration data originated.
+- name: LAST_UPDATED
+  type: DATE
+  nullable: true
+  description: Date and time when the cache record was last updated.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the cache record was created.
+- name: REFRESHED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the cache data was refreshed.

@@ -1,0 +1,22 @@
+database: HTPDB (HTCPDCL)
+table: CSC_COM_STATUS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSC_COM_STATUS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CSC_COM_STATUS (\n    COM_STATUS_ID NUMBER,\n\
+  \    COM_STATUS_DESC VARCHAR2(64),\n    STATUS NUMBER\n);"
+columns:
+- name: COM_STATUS_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier for the complaint status.
+- name: COM_STATUS_DESC
+  type: VARCHAR2(64)
+  nullable: true
+  description: Description of the complaint status.
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: Indicates the current active/inactive status of the complaint status
+    record

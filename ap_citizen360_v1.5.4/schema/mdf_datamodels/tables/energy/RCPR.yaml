@@ -1,0 +1,77 @@
+database: BILLPDB (CPDCL)
+table: RCPR
+department: energy
+sub_department: APCPDCL
+description: Schema layer table RCPR under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).RCPR (\n    RCCD VARCHAR2(10),\n    RCNAME\
+  \ VARCHAR2(50),\n    RCPRST NUMBER(8),\n    RCPRED NUMBER(8),\n    RCPRCR NUMBER(8),\n\
+  \    RCPRSTAT VARCHAR2(5),\n    RCPRCHGDT DATE,\n    RCPRCHAUTH VARCHAR2(10),\n\
+  \    RCCDSTAT VARCHAR2(5),\n    RCSTCHDT VARCHAR2(5),\n    RCSTAUTH VARCHAR2(10),\n\
+  \    RCSTAUTHNAME VARCHAR2(50),\n    RCPRREMARKS VARCHAR2(50),\n    RCEMPID VARCHAR2(50),\n\
+  \    RCOFFICE VARCHAR2(20),\n    RCEPOSID VARCHAR2(30)\n);"
+columns:
+- name: RCCD
+  type: VARCHAR2(10)
+  nullable: true
+  description: Revenue/Receipt Code
+- name: RCNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Revenue/Receipt Name
+- name: RCPRST
+  type: NUMBER(8)
+  nullable: true
+  description: Previous/Existing Processing Start Value
+- name: RCPRED
+  type: NUMBER(8)
+  nullable: true
+  description: Previous/Existing Processing End Value
+- name: RCPRCR
+  type: NUMBER(8)
+  nullable: true
+  description: Current Processing Range/Count
+- name: RCPRSTAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Processing Range Status
+- name: RCPRCHGDT
+  type: DATE
+  nullable: true
+  description: Processing Range Change Date
+- name: RCPRCHAUTH
+  type: VARCHAR2(10)
+  nullable: true
+  description: Processing Range Change Authority
+- name: RCCDSTAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Code Status
+- name: RCSTCHDT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Status Change Date/Reference
+- name: RCSTAUTH
+  type: VARCHAR2(10)
+  nullable: true
+  description: Status Change Authority
+- name: RCSTAUTHNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Status Change Authority Name
+- name: RCPRREMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Processing Range Remarks
+- name: RCEMPID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Employee ID
+- name: RCOFFICE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Office Name/Code
+- name: RCEPOSID
+  type: VARCHAR2(30)
+  nullable: true
+  description: EPOS ID

@@ -1,0 +1,47 @@
+database: CPDPDB
+table: HT_MATS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_MATS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.HT_MATS (\n    CIRCLE VARCHAR2,\n    DIVISION VARCHAR2,\n\
+  \    SUBDIVISION VARCHAR2,\n    IRREGULARITY VARCHAR2,\n    BOOKED_CASES NUMBER,\n\
+  \    BOOKED_AMOUNT NUMBER,\n    REALIZD_AMOUNT NUMBER,\n    PENDING_AMOUNT NUMBER,\n\
+  \    TRANDT DATE\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution circle.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution division.
+- name: SUBDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: IRREGULARITY
+  type: VARCHAR2
+  nullable: true
+  description: Type of HT irregularity identified.
+- name: BOOKED_CASES
+  type: NUMBER
+  nullable: true
+  description: Number of HT irregularity cases booked.
+- name: BOOKED_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount booked/assessed.
+- name: REALIZD_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount realized against the booked amount.
+- name: PENDING_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount pending realization.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

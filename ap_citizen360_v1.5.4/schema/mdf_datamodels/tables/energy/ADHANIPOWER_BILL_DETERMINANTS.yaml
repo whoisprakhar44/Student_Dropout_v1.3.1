@@ -1,0 +1,372 @@
+database: SMTPDB (SMTDB)
+table: ADHANIPOWER_BILL_DETERMINANTS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ADHANIPOWER_BILL_DETERMINANTS under SMTPDB (SMTDB)
+  (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).ADHANIPOWER_BILL_DETERMINANTS (\n    TRANSACTION_ID\
+  \ VARCHAR2,\n    UKSCNO VARCHAR2,\n    SCNO VARCHAR2,\n    METER_NUMBER VARCHAR2,\n\
+  \    BILLING_DATE TIMESTAMP,\n    POWER_FACTOR NUMBER,\n    KWH NUMBER,\n    KWH_TZ1\
+  \ NUMBER,\n    KWH_TZ2 NUMBER,\n    KWH_TZ3 NUMBER,\n    KWH_TZ4 NUMBER,\n    KWH_TZ5\
+  \ NUMBER,\n    KWH_TZ6 NUMBER,\n    KWH_TZ7 NUMBER,\n    KWH_TZ8 NUMBER,\n    KVAH\
+  \ NUMBER,\n    KVAH_TZ1 NUMBER,\n    KVAH_TZ2 NUMBER,\n    KVAH_TZ3 NUMBER,\n  \
+  \  KVAH_TZ4 NUMBER,\n    KVAH_TZ5 NUMBER,\n    KVAH_TZ6 NUMBER,\n    KVAH_TZ7 NUMBER,\n\
+  \    KVAH_TZ8 NUMBER,\n    MD_KW NUMBER,\n    MD_TZ1 NUMBER,\n    MD_TZ2 NUMBER,\n\
+  \    MD_TZ3 NUMBER,\n    MD_TZ4 NUMBER,\n    MD_TZ5 NUMBER,\n    MD_TZ6 NUMBER,\n\
+  \    MD_TZ7 NUMBER,\n    MD_TZ8 NUMBER,\n    MD_KVA NUMBER,\n    MD_KVA_TZ1 NUMBER,\n\
+  \    MD_KVA_TZ2 NUMBER,\n    MD_KVA_TZ3 NUMBER,\n    MD_KVA_TZ4 NUMBER,\n    MD_KVA_TZ5\
+  \ NUMBER,\n    MD_KVA_TZ6 NUMBER,\n    MD_KVA_TZ7 NUMBER,\n    MD_KVA_TZ8 NUMBER,\n\
+  \    POWER_ON_DURATION NUMBER,\n    KWH_E NUMBER,\n    KVAH_E NUMBER,\n    KVARH_Q1\
+  \ NUMBER,\n    KVARH_Q2 NUMBER,\n    KVARH_Q3 NUMBER,\n    KVARH_Q4 NUMBER,\n  \
+  \  AMISP VARCHAR2,\n    DATA_MODE VARCHAR2,\n    MD_KVA_DATE TIMESTAMP,\n    METER_MF\
+  \ NUMBER,\n    BILLING_MF NUMBER,\n    I_R NUMBER,\n    I_Y NUMBER,\n    I_B NUMBER,\n\
+  \    I_N NUMBER,\n    V_R NUMBER,\n    V_Y NUMBER,\n    V_B NUMBER,\n    BILLING_STATUS\
+  \ VARCHAR2,\n    RMD_E NUMBER,\n    PRE_BILL_DT TIMESTAMP,\n    TRANDT DATE,\n \
+  \   METER_RTC TIMESTAMP,\n    MDM_RECEIVED_TS TIMESTAMP,\n    KWH_E_TZ1 NUMBER,\n\
+  \    KWH_E_TZ2 NUMBER,\n    KWH_E_TZ3 NUMBER,\n    KWH_E_TZ4 NUMBER,\n    KWH_E_TZ5\
+  \ NUMBER,\n    KWH_E_TZ6 NUMBER,\n    KWH_E_TZ7 NUMBER,\n    KWH_E_TZ8 NUMBER,\n\
+  \    KVAH_E_TZ1 NUMBER,\n    KVAH_E_TZ2 NUMBER,\n    KVAH_E_TZ3 NUMBER,\n    KVAH_E_TZ4\
+  \ NUMBER,\n    KVAH_E_TZ5 NUMBER,\n    KVAH_E_TZ6 NUMBER,\n    KVAH_E_TZ7 NUMBER,\n\
+  \    KVAH_E_TZ8 NUMBER,\n    REMARKS VARCHAR2,\n    CUM_MD_KVA NUMBER\n);"
+columns:
+- name: TRANSACTION_ID
+  type: VARCHAR2
+  nullable: true
+  description: Unique Id Of The Record
+- name: UKSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique Service Number
+- name: SCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique Service Number
+- name: METER_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Meter identification number
+- name: BILLING_DATE
+  type: TIMESTAMP
+  nullable: true
+  description: Billing Timestamp
+- name: POWER_FACTOR
+  type: NUMBER
+  nullable: true
+  description: Power factor recorded for the billing period
+- name: KWH
+  type: NUMBER
+  nullable: true
+  description: Total active energy consumption in kWh
+- name: KWH_TZ1
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 1
+- name: KWH_TZ2
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 2
+- name: KWH_TZ3
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 3
+- name: KWH_TZ4
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 4
+- name: KWH_TZ5
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 5
+- name: KWH_TZ6
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 6
+- name: KWH_TZ7
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 7
+- name: KWH_TZ8
+  type: NUMBER
+  nullable: true
+  description: Active energy consumption for time zones 8
+- name: KVAH
+  type: NUMBER
+  nullable: true
+  description: Total apparent energy consumption in kVAh
+- name: KVAH_TZ1
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 1
+- name: KVAH_TZ2
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 2
+- name: KVAH_TZ3
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 3
+- name: KVAH_TZ4
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 4
+- name: KVAH_TZ5
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 5
+- name: KVAH_TZ6
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 6
+- name: KVAH_TZ7
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 7
+- name: KVAH_TZ8
+  type: NUMBER
+  nullable: true
+  description: Apparent energy consumption for time zones 8
+- name: MD_KW
+  type: NUMBER
+  nullable: true
+  description: Maximum demand recorded in kW
+- name: MD_TZ1
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 1
+- name: MD_TZ2
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 2
+- name: MD_TZ3
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 3
+- name: MD_TZ4
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 4
+- name: MD_TZ5
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 5
+- name: MD_TZ6
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 6
+- name: MD_TZ7
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 7
+- name: MD_TZ8
+  type: NUMBER
+  nullable: true
+  description: Maximum kW demand recorded in time zones 8
+- name: MD_KVA
+  type: NUMBER
+  nullable: true
+  description: Maximum demand recorded in kVA
+- name: MD_KVA_TZ1
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 1
+- name: MD_KVA_TZ2
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 2
+- name: MD_KVA_TZ3
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 3
+- name: MD_KVA_TZ4
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 4
+- name: MD_KVA_TZ5
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 5
+- name: MD_KVA_TZ6
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 6
+- name: MD_KVA_TZ7
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 7
+- name: MD_KVA_TZ8
+  type: NUMBER
+  nullable: true
+  description: Maximum kVA demand recorded in time zones 8
+- name: POWER_ON_DURATION
+  type: NUMBER
+  nullable: true
+  description: Power On Duration
+- name: KWH_E
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh
+- name: KVAH_E
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh
+- name: KVARH_Q1
+  type: NUMBER
+  nullable: true
+  description: Reactive energy recorded in quadrants 1
+- name: KVARH_Q2
+  type: NUMBER
+  nullable: true
+  description: Reactive energy recorded in quadrants 2
+- name: KVARH_Q3
+  type: NUMBER
+  nullable: true
+  description: Reactive energy recorded in quadrants 3
+- name: KVARH_Q4
+  type: NUMBER
+  nullable: true
+  description: Reactive energy recorded in quadrants 4
+- name: AMISP
+  type: VARCHAR2
+  nullable: true
+  description: Advanced Metering Infrastructure Service Provider
+- name: DATA_MODE
+  type: VARCHAR2
+  nullable: true
+  description: Data Mode
+- name: MD_KVA_DATE
+  type: TIMESTAMP
+  nullable: true
+  description: Md Kva Timestamp
+- name: METER_MF
+  type: NUMBER
+  nullable: true
+  description: Meter Mf
+- name: BILLING_MF
+  type: NUMBER
+  nullable: true
+  description: Billing Mf
+- name: I_R
+  type: NUMBER
+  nullable: true
+  description: R-phase current
+- name: I_Y
+  type: NUMBER
+  nullable: true
+  description: Y-phase current
+- name: I_B
+  type: NUMBER
+  nullable: true
+  description: B-phase current
+- name: I_N
+  type: NUMBER
+  nullable: true
+  description: Neutral current
+- name: V_R
+  type: NUMBER
+  nullable: true
+  description: R-phase voltage
+- name: V_Y
+  type: NUMBER
+  nullable: true
+  description: Y-phase voltage
+- name: V_B
+  type: NUMBER
+  nullable: true
+  description: B-phase voltage
+- name: BILLING_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Billing Status
+- name: RMD_E
+  type: NUMBER
+  nullable: true
+  description: Recorded Maximum Demand Of Export
+- name: PRE_BILL_DT
+  type: TIMESTAMP
+  nullable: true
+  description: Previous Bill Date
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: METER_RTC
+  type: TIMESTAMP
+  nullable: true
+  description: Meter multiplying factor
+- name: MDM_RECEIVED_TS
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when the data was received by the Meter Data Management system
+- name: KWH_E_TZ1
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 1
+- name: KWH_E_TZ2
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 2
+- name: KWH_E_TZ3
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 3
+- name: KWH_E_TZ4
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 4
+- name: KWH_E_TZ5
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 5
+- name: KWH_E_TZ6
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 6
+- name: KWH_E_TZ7
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 7
+- name: KWH_E_TZ8
+  type: NUMBER
+  nullable: true
+  description: Export active energy in kWh for time zones 8
+- name: KVAH_E_TZ1
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 1
+- name: KVAH_E_TZ2
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 2
+- name: KVAH_E_TZ3
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 3
+- name: KVAH_E_TZ4
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 4
+- name: KVAH_E_TZ5
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 5
+- name: KVAH_E_TZ6
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 6
+- name: KVAH_E_TZ7
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 7
+- name: KVAH_E_TZ8
+  type: NUMBER
+  nullable: true
+  description: Export apparent energy in kVAh for time zones 8
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks
+- name: CUM_MD_KVA
+  type: NUMBER
+  nullable: true
+  description: Cumulative maximum demand in kVA

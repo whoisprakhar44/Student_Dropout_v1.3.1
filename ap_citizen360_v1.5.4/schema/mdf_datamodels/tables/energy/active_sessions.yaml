@@ -1,0 +1,25 @@
+database: aptransco_vbts
+table: active_sessions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table active_sessions under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.active_sessions (\n    user_id varchar,\n  \
+  \  sid varchar,\n    token_iat bigint,\n    updated_at timestamp\n);"
+columns:
+- name: user_id
+  type: VARCHAR
+  nullable: true
+  description: Employee id or vendor code of the signed-in user.
+- name: sid
+  type: VARCHAR
+  nullable: true
+  description: Session identifier.
+- name: token_iat
+  type: BIGINT
+  nullable: true
+  description: Issued-at time of the session token.
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was last updated.

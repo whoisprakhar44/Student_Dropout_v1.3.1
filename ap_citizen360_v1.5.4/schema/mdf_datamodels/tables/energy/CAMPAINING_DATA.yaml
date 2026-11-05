@@ -1,0 +1,65 @@
+database: OMS
+table: CAMPAINING_DATA
+department: energy
+sub_department: APSPDCL
+description: Schema layer table CAMPAINING_DATA under OMS (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMS.CAMPAINING_DATA (\n    CAMPAINING_ID NUMBER,\n    KPI_ID\
+  \ NUMBER,\n    KPI_NAME VARCHAR2(100),\n    MONTH_YEAR VARCHAR2(100),\n    KPI_TARGET\
+  \ VARCHAR2(100),\n    ACHIVED VARCHAR2(100),\n    PERCENTAGE VARCHAR2(100),\n  \
+  \  DATE_TIME TIMESTAMP(6),\n    WING VARCHAR2(100),\n    IP_ADDRESS VARCHAR2(100),\n\
+  \    CIRCLE_NAME VARCHAR2(100),\n    CIRCLE_ID NUMBER,\n    UNIT_TYPE VARCHAR2(100)\n\
+  );"
+columns:
+- name: CAMPAINING_ID
+  type: NUMBER
+  nullable: true
+  description: UNIQUE CAMPAING ID
+- name: KPI_ID
+  type: NUMBER
+  nullable: true
+  description: UNIQUE KPI ID
+- name: KPI_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: NAME OF THE KPI
+- name: MONTH_YEAR
+  type: VARCHAR2(100)
+  nullable: true
+  description: ENTRY MONTH AND YEAR
+- name: KPI_TARGET
+  type: VARCHAR2(100)
+  nullable: true
+  description: KPI  TARGET FOR THE MONTH
+- name: ACHIVED
+  type: VARCHAR2(100)
+  nullable: true
+  description: KPI ACHIVED FOR THE MONTH
+- name: PERCENTAGE
+  type: VARCHAR2(100)
+  nullable: true
+  description: PERCENTAGE OF KPI ACHIVED
+- name: DATE_TIME
+  type: TIMESTAMP(6)
+  nullable: true
+  description: RECORD ENTRY DATE AND TIME
+- name: WING
+  type: VARCHAR2(100)
+  nullable: true
+  description: RECORD ENTRY WING
+- name: IP_ADDRESS
+  type: VARCHAR2(100)
+  nullable: true
+  description: IP ADRESS OF THE SYSTEM WHICH  ENTRY RECORD
+- name: CIRCLE_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: NAME OF THE CIRCLE OR DISCOM
+- name: CIRCLE_ID
+  type: NUMBER
+  nullable: true
+  description: UNIQUE CIRCLE ID
+- name: UNIT_TYPE
+  type: VARCHAR2(100)
+  nullable: true
+  description: UNITS FOR THE KPI (MEASURMENTS)

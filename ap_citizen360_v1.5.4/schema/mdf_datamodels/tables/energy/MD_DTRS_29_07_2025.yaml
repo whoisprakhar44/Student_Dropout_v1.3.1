@@ -1,0 +1,111 @@
+database: CPDPDB
+table: MD_DTRS_29_07_2025
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MD_DTRS_29_07_2025 under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.MD_DTRS_29_07_2025 (\n    TRANDT DATE,\n    SMARTMETER_NUMBER\
+  \ VARCHAR2,\n    RMD NUMBER,\n    DTR_CODE VARCHAR2,\n    NO_OF_SCS NUMBER,\n  \
+  \  COMMUNICATION_STATUS VARCHAR2,\n    DTR_FL_DESC VARCHAR2,\n    CIRCLE NUMBER,\n\
+  \    CIRCLE_NAME VARCHAR2,\n    DIVISION NUMBER,\n    DIVISION_NAME VARCHAR2,\n\
+  \    SUB_DIVISION NUMBER,\n    SUB_DIVISION_NAME VARCHAR2,\n    SECTION NUMBER,\n\
+  \    SECTION_NAME VARCHAR2,\n    SSFL NUMBER,\n    SSDESC VARCHAR2,\n    FEEDER\
+  \ NUMBER,\n    FEEDERDESC VARCHAR2,\n    FEEDERTYPE VARCHAR2,\n    FEEDERTYPEDESC\
+  \ VARCHAR2,\n    PHASE NUMBER,\n    CAPACITY NUMBER,\n    TOTAL NUMBER\n);"
+columns:
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: SMARTMETER_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Smart meter number associated with the DTR.
+- name: RMD
+  type: NUMBER
+  nullable: true
+  description: Recorded Maximum Demand of the DTR.
+- name: DTR_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Unique code identifying the Distribution Transformer.
+- name: NO_OF_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections supplied by the DTR.
+- name: COMMUNICATION_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Communication status of the smart meter/device.
+- name: DTR_FL_DESC
+  type: VARCHAR2
+  nullable: true
+  description: Description of the DTR functional location.
+- name: CIRCLE
+  type: NUMBER
+  nullable: true
+  description: Electricity distribution circle.
+- name: CIRCLE_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: DIVISION
+  type: NUMBER
+  nullable: true
+  description: Electricity distribution division.
+- name: DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: SUB_DIVISION
+  type: NUMBER
+  nullable: true
+  description: Distribution subdivision.
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision name.
+- name: SECTION
+  type: NUMBER
+  nullable: true
+  description: Distribution section.
+- name: SECTION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: SSFL
+  type: NUMBER
+  nullable: true
+  description: substation Functional Location
+- name: SSDESC
+  type: VARCHAR2
+  nullable: true
+  description: SubStation description
+- name: FEEDER
+  type: NUMBER
+  nullable: true
+  description: Feeder identifier.
+- name: FEEDERDESC
+  type: VARCHAR2
+  nullable: true
+  description: Feeder Description
+- name: FEEDERTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Classification/type of feeder.
+- name: FEEDERTYPEDESC
+  type: VARCHAR2
+  nullable: true
+  description: Feeder Type Description
+- name: PHASE
+  type: NUMBER
+  nullable: true
+  description: Phase of the failed transformer.
+- name: CAPACITY
+  type: NUMBER
+  nullable: true
+  description: Transformer capacity.
+- name: TOTAL
+  type: NUMBER
+  nullable: true
+  description: Total number of failures.

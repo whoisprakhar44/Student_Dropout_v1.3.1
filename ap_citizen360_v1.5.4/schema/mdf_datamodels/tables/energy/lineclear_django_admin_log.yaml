@@ -1,0 +1,47 @@
+database: lineclear
+table: django_admin_log
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table django_admin_log under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.django_admin_log (\n    id serial4,\n    action_time\
+  \ timestamptz,\n    object_id text,\n    object_repr varchar(200),\n    action_flag\
+  \ int2,\n    change_message text,\n    content_type_id int4,\n    user_id int4\n\
+  );"
+columns:
+- name: id
+  type: SERIAL4
+  nullable: true
+  description: Primary key - system-generated identifier for the admin log entry.
+- name: action_time
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Date/time the admin action was performed.
+- name: object_id
+  type: TEXT
+  nullable: true
+  description: Primary key (stored as text) of the object that was added, changed
+    or deleted.
+- name: object_repr
+  type: VARCHAR(200)
+  nullable: true
+  description: Text representation of the affected object at the time of the action,
+    for display in the admin history.
+- name: action_flag
+  type: INT2
+  nullable: true
+  description: 'Type of admin action performed: 1 = Addition, 2 = Change, 3 = Deletion.'
+- name: change_message
+  type: TEXT
+  nullable: true
+  description: JSON-encoded description of the fields that were changed by the action.
+- name: content_type_id
+  type: INT4
+  nullable: true
+  description: Reference to the Django content type (model) of the object that was
+    acted on.
+- name: user_id
+  type: INT4
+  nullable: true
+  description: Reference to the auth_user record for the admin user who performed
+    the action.

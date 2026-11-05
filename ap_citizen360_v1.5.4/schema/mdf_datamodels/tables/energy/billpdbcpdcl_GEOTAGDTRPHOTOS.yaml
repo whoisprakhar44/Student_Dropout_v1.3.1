@@ -1,0 +1,68 @@
+database: BILLPDB (CPDCL)
+table: GEOTAGDTRPHOTOS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table GEOTAGDTRPHOTOS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).GEOTAGDTRPHOTOS (\n    CCCNO VARCHAR2(10),\n\
+  \    SECNAME VARCHAR2(200),\n    FDTR BLOB,\n    HDTR BLOB,\n    VEHICLE BLOB,\n\
+  \    FLONG VARCHAR2(50),\n    FLAT VARCHAR2(50),\n    HLONG VARCHAR2(50),\n    HLAT\
+  \ VARCHAR2(50),\n    VLONG VARCHAR2(50),\n    VLAT VARCHAR2(50),\n    TRANDT DATE,\n\
+  \    GEOPARTCD VARCHAR2(5),\n    HOST VARCHAR2(20)\n);"
+columns:
+- name: CCCNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Customer Care Centre (CCC) identification number/code
+- name: SECNAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Electrical section name associated with the CCC
+- name: FDTR
+  type: BLOB
+  nullable: true
+  description: Failed DTR (Distribution Transformer)
+- name: HDTR
+  type: BLOB
+  nullable: true
+  description: Healhy DTR information
+- name: VEHICLE
+  type: BLOB
+  nullable: true
+  description: Related to the field vehicle
+- name: FLONG
+  type: VARCHAR2(50)
+  nullable: true
+  description: Longitude of the FEEDER DTR/location
+- name: FLAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Latitude of the FEEDER DTR/location
+- name: HLONG
+  type: VARCHAR2(50)
+  nullable: true
+  description: Longitude of the Healhy DTR location
+- name: HLAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Latitude of the Healhy DTR location
+- name: VLONG
+  type: VARCHAR2(50)
+  nullable: true
+  description: Longitude of the vehicle location
+- name: VLAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Latitude of the vehicle location
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction/data capture date and time
+- name: GEOPARTCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: APCPDCL Section code.
+- name: HOST
+  type: VARCHAR2(20)
+  nullable: true
+  description: Host/system identifier from which the record was processed

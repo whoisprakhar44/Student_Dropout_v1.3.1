@@ -1,0 +1,91 @@
+database: HTPDB (HTCPDCL)
+table: CLMETDAT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CLMETDAT under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CLMETDAT (\n    COL_METER_ID NUMBER(10,0),\n\
+  \    COL_READ_ID NUMBER(12,0),\n    COLSCNO VARCHAR2(8),\n    COLMTRMAKE VARCHAR2(16),\n\
+  \    COLMTRNUM VARCHAR2(10),\n    COLMTRMF NUMBER(11,6),\n    COLOPNSTAT NUMBER(2,0),\n\
+  \    COLCLSTAT NUMBER(2,0),\n    COLOPNRDG NUMBER(17,5),\n    COLCLRDG NUMBER(17,5),\n\
+  \    COLMETKWH NUMBER(15,6),\n    COLMETKVAH NUMBER(15,6),\n    COLOPNRDGDT DATE,\n\
+  \    COLCLRDGDT DATE,\n    COLCONMTH DATE,\n    COL_SERIAL_NO VARCHAR2(20),\n  \
+  \  MIG_MNO VARCHAR2(15),\n    MIG_ENO VARCHAR2(20),\n    OLD_COLSCNO VARCHAR2(8)\n\
+  );"
+columns:
+- name: COL_METER_ID
+  type: NUMBER(10,0)
+  nullable: true
+  description: Collection Meter ID
+- name: COL_READ_ID
+  type: NUMBER(12,0)
+  nullable: true
+  description: Collection Reading ID
+- name: COLSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Collection Service Connection Number
+- name: COLMTRMAKE
+  type: VARCHAR2(16)
+  nullable: true
+  description: Meter Make
+- name: COLMTRNUM
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter Number
+- name: COLMTRMF
+  type: NUMBER(11,6)
+  nullable: true
+  description: Meter Multiplying Factor
+- name: COLOPNSTAT
+  type: NUMBER(2,0)
+  nullable: true
+  description: Opening Meter Status
+- name: COLCLSTAT
+  type: NUMBER(2,0)
+  nullable: true
+  description: Closing Meter Status
+- name: COLOPNRDG
+  type: NUMBER(17,5)
+  nullable: true
+  description: Opening Meter Reading
+- name: COLCLRDG
+  type: NUMBER(17,5)
+  nullable: true
+  description: Closing Meter Reading
+- name: COLMETKWH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Meter kWh Consumption
+- name: COLMETKVAH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Meter kVAh Consumption
+- name: COLOPNRDGDT
+  type: DATE
+  nullable: true
+  description: Opening Reading Date
+- name: COLCLRDGDT
+  type: DATE
+  nullable: true
+  description: Closing Reading Date
+- name: COLCONMTH
+  type: DATE
+  nullable: true
+  description: Consumption Month
+- name: COL_SERIAL_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Collection Serial Number
+- name: MIG_MNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Migrated Meter Number
+- name: MIG_ENO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Migration Entity/Reference Number
+- name: OLD_COLSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old Collection Service Connection Number

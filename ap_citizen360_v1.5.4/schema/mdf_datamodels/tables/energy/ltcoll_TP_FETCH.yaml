@@ -1,0 +1,77 @@
+database: LTCOLL
+table: TP_FETCH
+department: energy
+sub_department: APSPDCL
+description: Schema layer table TP_FETCH under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.TP_FETCH (\n    USCNO VARCHAR2(15),\n    BILLDATE VARCHAR2(25),\n\
+  \    ARREARS NUMBER(15,3),\n    DEMAND NUMBER(15,3),\n    ACD NUMBER(15,3),\n  \
+  \  RC NUMBER(15,3),\n    CHKSUM VARCHAR2(100),\n    COUNTER VARCHAR2(15),\n    ACCT_ID\
+  \ VARCHAR2(25),\n    REMARKS VARCHAR2(400),\n    TRANDT DATE,\n    TIMESTAMP VARCHAR2(25),\n\
+  \    PARTCD NUMBER(5),\n    SCTYPE VARCHAR2(2),\n    IMEI VARCHAR2(20),\n    DISC_DATE\
+  \ VARCHAR2(20)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: 13 Character service Number
+- name: BILLDATE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Bill generation Date
+- name: ARREARS
+  type: NUMBER(15,3)
+  nullable: true
+  description: it refers the Arrear Amount for the Servcie number
+- name: DEMAND
+  type: NUMBER(15,3)
+  nullable: true
+  description: current demand amount for the Servcie number
+- name: ACD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Security deposit for the Service number
+- name: RC
+  type: NUMBER(15,3)
+  nullable: true
+  description: Reconnection fee, if it is due for one month
+- name: CHKSUM
+  type: VARCHAR2(100)
+  nullable: true
+  description: it refers the internal  id calculation for validation during the posting
+- name: COUNTER
+  type: VARCHAR2(15)
+  nullable: true
+  description: it refers the counter name like Billdesk,ESEVA,SBI ect
+- name: ACCT_ID
+  type: VARCHAR2(25)
+  nullable: true
+  description: unique account id reference
+- name: REMARKS
+  type: VARCHAR2(400)
+  nullable: true
+  description: It refers any remarks
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Current date with time
+- name: TIMESTAMP
+  type: VARCHAR2(25)
+  nullable: true
+  description: Current timestamp
+- name: PARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: it the first five digit for the servcie number
+- name: SCTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: it refers the service type
+- name: IMEI
+  type: VARCHAR2(20)
+  nullable: true
+  description: imei number
+- name: DISC_DATE
+  type: VARCHAR2(20)
+  nullable: true
+  description: it refers  the Disconnection Date of teh bill.

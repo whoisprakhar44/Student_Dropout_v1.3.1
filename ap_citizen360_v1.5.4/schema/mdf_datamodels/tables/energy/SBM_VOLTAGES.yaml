@@ -1,0 +1,63 @@
+database: BILLPDB (CPDCL)
+table: SBM_VOLTAGES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SBM_VOLTAGES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SBM_VOLTAGES (\n    USCNO CHAR,\n    METERNO\
+  \ VARCHAR2,\n    MACHINE_VER VARCHAR2,\n    VR CHAR,\n    VY CHAR,\n    VB CHAR,\n\
+  \    IR CHAR,\n    IY CHAR,\n    IB CHAR,\n    MTR_PHASE CHAR,\n    MTR_MF CHAR,\n\
+  \    RDGDT DATE,\n    TRANDT DATE\n);"
+columns:
+- name: USCNO
+  type: CHAR
+  nullable: true
+  description: Service number.
+- name: METERNO
+  type: VARCHAR2
+  nullable: true
+  description: Meter number.
+- name: MACHINE_VER
+  type: VARCHAR2
+  nullable: true
+  description: Machine version.
+- name: VR
+  type: CHAR
+  nullable: true
+  description: Red phase - voltage value.
+- name: VY
+  type: CHAR
+  nullable: true
+  description: Yellow phase - voltage value.
+- name: VB
+  type: CHAR
+  nullable: true
+  description: Blue phase - voltage value.
+- name: IR
+  type: CHAR
+  nullable: true
+  description: Current in red phase.
+- name: IY
+  type: CHAR
+  nullable: true
+  description: Current in yellow phase.
+- name: IB
+  type: CHAR
+  nullable: true
+  description: Current in blue phase.
+- name: MTR_PHASE
+  type: CHAR
+  nullable: true
+  description: Meter phase.
+- name: MTR_MF
+  type: CHAR
+  nullable: true
+  description: Meter multiplication factor.
+- name: RDGDT
+  type: DATE
+  nullable: true
+  description: Reading date.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.

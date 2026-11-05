@@ -1,0 +1,42 @@
+database: CPDPDB
+table: DTR_EXPENDITURE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTR_EXPENDITURE under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.DTR_EXPENDITURE (\n    WERKS1 VARCHAR2,\n    WERKS VARCHAR2,\n\
+  \    SPM VARCHAR2,\n    MONTYE VARCHAR2,\n    STRUCT VARCHAR2,\n    NUMORD NUMBER,\n\
+  \    TACTCOST VARCHAR2,\n    TRANDT DATE\n);"
+columns:
+- name: WERKS1
+  type: VARCHAR2
+  nullable: true
+  description: Plant/organizational location code.
+- name: WERKS
+  type: VARCHAR2
+  nullable: true
+  description: SAP plant code.
+- name: SPM
+  type: VARCHAR2
+  nullable: true
+  description: Service/plant/material reference.
+- name: MONTYE
+  type: VARCHAR2
+  nullable: true
+  description: Month/year of expenditure.
+- name: STRUCT
+  type: VARCHAR2
+  nullable: true
+  description: Organizational or expenditure structure.
+- name: NUMORD
+  type: NUMBER
+  nullable: true
+  description: Order number associated with expenditure.
+- name: TACTCOST
+  type: VARCHAR2
+  nullable: true
+  description: Actual cost incurred.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

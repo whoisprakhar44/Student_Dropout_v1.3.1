@@ -1,0 +1,68 @@
+database: OTHPDB
+table: ONGADK_ACC_MAST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ONGADK_ACC_MAST under OTHPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB.ONGADK_ACC_MAST (\n    USCNO VARCHAR2,\n    DISTNAME\
+  \ VARCHAR2,\n    SECNAME VARCHAR2,\n    DOS DATE,\n    FERNUM VARCHAR2,\n    TRANSNUM\
+  \ VARCHAR2,\n    NAME VARCHAR2,\n    CONTLOAD NUMBER,\n    CONNLOAD NUMBER,\n  \
+  \  SPDST NUMBER,\n    SUBCYCLE VARCHAR2,\n    PHASE NUMBER,\n    CATEGORY VARCHAR2,\n\
+  \    POLNUM VARCHAR2\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service Number
+- name: DISTNAME
+  type: VARCHAR2
+  nullable: true
+  description: Distribution Name
+- name: SECNAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: DOS
+  type: DATE
+  nullable: true
+  description: Date of Supply
+- name: FERNUM
+  type: VARCHAR2
+  nullable: true
+  description: Feeder number
+- name: TRANSNUM
+  type: VARCHAR2
+  nullable: true
+  description: Transformer number
+- name: NAME
+  type: VARCHAR2
+  nullable: true
+  description: name of the consumer
+- name: CONTLOAD
+  type: NUMBER
+  nullable: true
+  description: Contracted load
+- name: CONNLOAD
+  type: NUMBER
+  nullable: true
+  description: Connected load of the  service.
+- name: SPDST
+  type: NUMBER
+  nullable: true
+  description: TRNumber
+- name: SUBCYCLE
+  type: VARCHAR2
+  nullable: true
+  description: Sub Cycle of the consumer
+- name: PHASE
+  type: NUMBER
+  nullable: true
+  description: phase of the connection
+- name: CATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: Consumer category.
+- name: POLNUM
+  type: VARCHAR2
+  nullable: true
+  description: Pole Number

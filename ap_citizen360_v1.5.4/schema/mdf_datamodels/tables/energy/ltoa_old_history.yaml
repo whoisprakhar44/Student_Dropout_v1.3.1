@@ -1,0 +1,129 @@
+database: aptransco
+table: ltoa_old_history
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ltoa_old_history under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.ltoa_old_history (\n    id int,\n    turbine_name\
+  \ text,\n    generator_name text,\n    entry_point_type text,\n    entry_point_htsc_no\
+  \ text,\n    entry_point_capacity_in_mw numeric,\n    entry_point_location text,\n\
+  \    entry_point_substation text,\n    entry_point_voltage_level text,\n    entry_point_doc\
+  \ text,\n    agreement_from_date text,\n    agreement_to_date text,\n    consumer_name\
+  \ text,\n    consumer_htsc_no text,\n    exit_point_allocation_capacity_in_mw numeric,\n\
+  \    exit_point_proportionate_allocation_in_mw numeric,\n    exit_point_substation\
+  \ text,\n    exit_point_voltage_level text,\n    exit_point_cmd_in_kva numeric,\n\
+  \    exit_point_status text,\n    transmission_charges_capacity numeric,\n    type_charges\
+  \ text,\n    charges_exempted text,\n    remarks text,\n    created_date timestamp,\n\
+  \    updated_date timestamp,\n    is_deleted boolean\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: turbine_name
+  type: TEXT
+  nullable: true
+  description: Name of turbine.
+- name: generator_name
+  type: TEXT
+  nullable: true
+  description: Name of generator.
+- name: entry_point_type
+  type: TEXT
+  nullable: true
+  description: Type or classification of entry point.
+- name: entry_point_htsc_no
+  type: TEXT
+  nullable: true
+  description: Number identifying entry point htsc.
+- name: entry_point_capacity_in_mw
+  type: NUMERIC
+  nullable: true
+  description: Capacity of entry point capacity in, in MW.
+- name: entry_point_location
+  type: TEXT
+  nullable: true
+  description: Legacy record - location of the entry point (generating station).
+- name: entry_point_substation
+  type: TEXT
+  nullable: true
+  description: Legacy record - substation at the entry point.
+- name: entry_point_voltage_level
+  type: TEXT
+  nullable: true
+  description: Legacy record - voltage level at the entry point, in kV.
+- name: entry_point_doc
+  type: TEXT
+  nullable: true
+  description: Legacy record - reference to the scanned entry-point document.
+- name: agreement_from_date
+  type: TEXT
+  nullable: true
+  description: Legacy record - start date of the open-access agreement validity.
+- name: agreement_to_date
+  type: TEXT
+  nullable: true
+  description: Legacy record - end date of the open-access agreement validity.
+- name: consumer_name
+  type: TEXT
+  nullable: true
+  description: Name of consumer.
+- name: consumer_htsc_no
+  type: TEXT
+  nullable: true
+  description: Number identifying consumer htsc.
+- name: exit_point_allocation_capacity_in_mw
+  type: NUMERIC
+  nullable: true
+  description: Capacity of exit point allocation capacity in, in MW.
+- name: exit_point_proportionate_allocation_in_mw
+  type: NUMERIC
+  nullable: true
+  description: Capacity of exit point proportionate allocation in, in MW.
+- name: exit_point_substation
+  type: TEXT
+  nullable: true
+  description: Legacy record - substation at the exit point.
+- name: exit_point_voltage_level
+  type: TEXT
+  nullable: true
+  description: Legacy record - voltage level at the exit point, in kV.
+- name: exit_point_cmd_in_kva
+  type: NUMERIC
+  nullable: true
+  description: Demand of exit point cmd in, in kVA.
+- name: exit_point_status
+  type: TEXT
+  nullable: true
+  description: Status of exit point.
+- name: transmission_charges_capacity
+  type: NUMERIC
+  nullable: true
+  description: Numeric value of transmission charges capacity.
+- name: type_charges
+  type: TEXT
+  nullable: true
+  description: Legacy record - type of transmission / wheeling charges applicable
+    to the sanction.
+- name: charges_exempted
+  type: TEXT
+  nullable: true
+  description: Legacy record - charges from which the sanction was exempted.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks recorded by the officer.
+- name: created_date
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp for created date.
+- name: updated_date
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp for updated date.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.

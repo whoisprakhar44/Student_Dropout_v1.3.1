@@ -1,0 +1,48 @@
+database: gis_db
+table: powergrid_ss
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table powergrid_ss under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.powergrid_ss (\n    objectid bigint,\n    sl_no_ integer,\n\
+  \    name text,\n    name_of_ss text,\n    lat double precision,\n    long_ double\
+  \ precision,\n    voltage integer,\n    globalid text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each powergrid ss record.
+- name: sl_no_
+  type: INTEGER
+  nullable: true
+  description: Sl no attribute of the powergrid ss record.
+- name: name
+  type: TEXT
+  nullable: true
+  description: Name of the powergrid ss.
+- name: name_of_ss
+  type: TEXT
+  nullable: true
+  description: Name of ss attribute of the powergrid ss record.
+- name: lat
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Lat attribute of the powergrid ss record.
+- name: long_
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Long attribute of the powergrid ss record.
+- name: voltage
+  type: INTEGER
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

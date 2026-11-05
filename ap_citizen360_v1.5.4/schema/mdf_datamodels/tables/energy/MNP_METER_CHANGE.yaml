@@ -1,0 +1,468 @@
+database: HTPDB (HTCPDCL)
+table: MNP_METER_CHANGE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MNP_METER_CHANGE under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).MNP_METER_CHANGE (\n    USCNO VARCHAR2(8),\n\
+  \    EQUIPMENT_ID_OLD VARCHAR2(20),\n    C_DETAILS VARCHAR2(8),\n    C_VOLTAGE_OLD\
+  \ NUMBER(5,0),\n    CT_RATIO_OLD VARCHAR2(156),\n    CT_CLASS_OLD VARCHAR2(17),\n\
+  \    PT_RATIO_OLD VARCHAR2(156),\n    PT_CLASS_OLD VARCHAR2(17),\n    C_TYPE_OLD\
+  \ VARCHAR2(24),\n    EQUIPMENT_ID_NEW VARCHAR2(24),\n    CUBICLE_DETAILS VARCHAR2(4),\n\
+  \    C_VOLTAGE_NEW NUMBER(6,0),\n    CT_RATIO_NEW VARCHAR2(156),\n    CT_CLASS_NEW\
+  \ VARCHAR2(18),\n    PT_RATIO_NEW VARCHAR2(156),\n    PT_CLASS_NEW VARCHAR2(17),\n\
+  \    C_TYPE_NEW VARCHAR2(24),\n    C_LOAD_IN_AMPS NUMBER(12,0),\n    METER_ID_OLD\
+  \ VARCHAR2(12),\n    METER_POSITION VARCHAR2(36),\n    METER_NO_OLD VARCHAR2(36),\n\
+  \    METER_MAKE_OLD VARCHAR2(36),\n    METER_TYPE_OLD VARCHAR2(36),\n    MANUFACTURE_DATE_OLD\
+  \ VARCHAR2(24),\n    METER_DISPLAY_TYPE_OLD VARCHAR2(36),\n    M_CT_RATIO_OLD VARCHAR2(38),\n\
+  \    M_CT_CLASS_OLD VARCHAR2(17),\n    M_PT_RATIO_OLD VARCHAR2(38),\n    M_PT_CLASS_OLD\
+  \ VARCHAR2(17),\n    METER_USE_OLD VARCHAR2(24),\n    CIRCUITS_OLD VARCHAR2(17),\n\
+  \    PERCE_FL_CURRENT_WRT_CMD_OLD NUMBER(5,0),\n    KWH_OLD NUMBER(19,3),\n    KVAH_OLD\
+  \ NUMBER(13,3),\n    RMD_OLD NUMBER(13,3),\n    KWH_EXPORT_OLD NUMBER(13,3),\n \
+  \   KVAH_EXPORT_OLD NUMBER(13,3),\n    RMD_EXPORT_OLD NUMBER(13,3),\n    MF_OLD\
+  \ NUMBER(13,4),\n    T1_OLD NUMBER(13,2),\n    T2_OLD NUMBER(13,2),\n    T3_OLD\
+  \ NUMBER(13,2),\n    T4_OLD NUMBER(13,2),\n    T5_OLD NUMBER(13,2),\n    T6_OLD\
+  \ NUMBER(13,2),\n    METER_ID_NEW VARCHAR2(24),\n    METER_NO_NEW VARCHAR2(13),\n\
+  \    METER_MAKE_NEW VARCHAR2(24),\n    METER_TYPE_NEW VARCHAR2(16),\n    MANUFACTURE_DATE_NEW\
+  \ VARCHAR2(24),\n    METER_DISPLAY_TYPE_NEW VARCHAR2(13),\n    M_CT_RATIO_NEW VARCHAR2(156),\n\
+  \    M_CT_CLASS_NEW VARCHAR2(17),\n    M_PT_RATIO_NEW VARCHAR2(156),\n    M_PT_CLASS_NEW\
+  \ VARCHAR2(17),\n    METER_USE_NEW VARCHAR2(24),\n    CIRCUIT_NEW VARCHAR2(10),\n\
+  \    PERCE_FL_CURRENT_WRT_CMD_NEW NUMBER(5,0),\n    KWH_NEW NUMBER(13,3),\n    KVAH_NEW\
+  \ NUMBER(13,3),\n    RMD_NEW NUMBER(13,3),\n    KWH_EXPORT_NEW NUMBER(13,3),\n \
+  \   KVAH_EXPORT_NEW NUMBER(13,3),\n    RMD_EXPORT_NEW NUMBER(13,3),\n    MF_NEW\
+  \ NUMBER(13,4),\n    T1_NEW NUMBER(13,2),\n    T2_NEW NUMBER(13,2),\n    T3_NEW\
+  \ NUMBER(13,2),\n    T4_NEW NUMBER(13,2),\n    T5_NEW NUMBER(13,2),\n    T6_NEW\
+  \ NUMBER(13,2),\n    NEW_METER_DIGITS NUMBER(5,0),\n    REC_CREATED_BY_NEW VARCHAR2(36),\n\
+  \    REC_CREAION_DATE_NEW DATE,\n    CHANGED_ON DATE,\n    CREATED_IP VARCHAR2(24),\n\
+  \    METER_STATUS VARCHAR2(10),\n    TYPE_CHANGE VARCHAR2(10),\n    CREATION_DT\
+  \ DATE,\n    CREATED_BY VARCHAR2(13),\n    TEST_REPORT BLOB,\n    CTMAKE VARCHAR2(50),\n\
+  \    PTMAKE VARCHAR2(50),\n    PT_SL_NO VARCHAR2(100),\n    CUBICLE_SNO VARCHAR2(100),\n\
+  \    CIRCUITS VARCHAR2(100),\n    CUBICAL_MAKE VARCHAR2(150),\n    OPN_KWH_OLD NUMBER(19,3),\n\
+  \    OPN_KVAH_OLD NUMBER(13,3),\n    OPN_RMD_OLD NUMBER(13,3),\n    OPN_KWH_EXPORT_OLD\
+  \ NUMBER(13,3),\n    OPN_KVAH_EXPORT_OLD NUMBER(13,3),\n    OPN_RMD_EXPORT_OLD NUMBER(13,3),\n\
+  \    OPN_T1_OLD NUMBER(13,2),\n    OPN_T2_OLD NUMBER(13,2),\n    OPN_T3_OLD NUMBER(13,2),\n\
+  \    OPN_T4_OLD NUMBER(13,2),\n    OPN_T5_OLD NUMBER(13,2),\n    OPN_T6_OLD NUMBER(13,2),\n\
+  \    REQ_ID VARCHAR2(20),\n    CT_SL_NO VARCHAR2(100),\n    MC_STATUS NUMBER,\n\
+  \    OPN_CUM_MD_OLD NUMBER(13,2),\n    CLS_CUM_MD_OLD NUMBER(13,2),\n    OLD_USCNO\
+  \ VARCHAR2(8)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Unique service connection number associated with the meter change.
+- name: EQUIPMENT_ID_OLD
+  type: VARCHAR2(20)
+  nullable: true
+  description: Equipment identifier of the old cubicle/equipment.
+- name: C_DETAILS
+  type: VARCHAR2(8)
+  nullable: true
+  description: Details of the old cubicle or equipment.
+- name: C_VOLTAGE_OLD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Voltage rating of the old cubicle/equipment.
+- name: CT_RATIO_OLD
+  type: VARCHAR2(156)
+  nullable: true
+  description: CT ratio of the old equipment.
+- name: CT_CLASS_OLD
+  type: VARCHAR2(17)
+  nullable: true
+  description: CT accuracy class of the old equipment.
+- name: PT_RATIO_OLD
+  type: VARCHAR2(156)
+  nullable: true
+  description: PT ratio of the old equipment.
+- name: PT_CLASS_OLD
+  type: VARCHAR2(17)
+  nullable: true
+  description: PT accuracy class of the old equipment.
+- name: C_TYPE_OLD
+  type: VARCHAR2(24)
+  nullable: true
+  description: Type of the old cubicle/equipment.
+- name: EQUIPMENT_ID_NEW
+  type: VARCHAR2(24)
+  nullable: true
+  description: Equipment identifier of the new cubicle/equipment.
+- name: CUBICLE_DETAILS
+  type: VARCHAR2(4)
+  nullable: true
+  description: Details of the new cubicle.
+- name: C_VOLTAGE_NEW
+  type: NUMBER(6,0)
+  nullable: true
+  description: Voltage rating of the new cubicle/equipment.
+- name: CT_RATIO_NEW
+  type: VARCHAR2(156)
+  nullable: true
+  description: CT ratio of the new equipment.
+- name: CT_CLASS_NEW
+  type: VARCHAR2(18)
+  nullable: true
+  description: CT accuracy class of the new equipment.
+- name: PT_RATIO_NEW
+  type: VARCHAR2(156)
+  nullable: true
+  description: PT ratio of the new equipment.
+- name: PT_CLASS_NEW
+  type: VARCHAR2(17)
+  nullable: true
+  description: PT accuracy class of the new equipment.
+- name: C_TYPE_NEW
+  type: VARCHAR2(24)
+  nullable: true
+  description: Type of the new cubicle/equipment.
+- name: C_LOAD_IN_AMPS
+  type: NUMBER(12,0)
+  nullable: true
+  description: Cubicle load in amperes.
+- name: METER_ID_OLD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Unique identifier of the old meter.
+- name: METER_POSITION
+  type: VARCHAR2(36)
+  nullable: true
+  description: Installation position of the meter.
+- name: METER_NO_OLD
+  type: VARCHAR2(36)
+  nullable: true
+  description: Meter number of the old meter.
+- name: METER_MAKE_OLD
+  type: VARCHAR2(36)
+  nullable: true
+  description: Manufacturer/make of the old meter.
+- name: METER_TYPE_OLD
+  type: VARCHAR2(36)
+  nullable: true
+  description: Type of the old meter.
+- name: MANUFACTURE_DATE_OLD
+  type: VARCHAR2(24)
+  nullable: true
+  description: Manufacture date of the old meter.
+- name: METER_DISPLAY_TYPE_OLD
+  type: VARCHAR2(36)
+  nullable: true
+  description: Display type of the old meter.
+- name: M_CT_RATIO_OLD
+  type: VARCHAR2(38)
+  nullable: true
+  description: Meter CT ratio of the old meter.
+- name: M_CT_CLASS_OLD
+  type: VARCHAR2(17)
+  nullable: true
+  description: Meter CT accuracy class of the old meter.
+- name: M_PT_RATIO_OLD
+  type: VARCHAR2(38)
+  nullable: true
+  description: Meter PT ratio of the old meter.
+- name: M_PT_CLASS_OLD
+  type: VARCHAR2(17)
+  nullable: true
+  description: Meter PT accuracy class of the old meter.
+- name: METER_USE_OLD
+  type: VARCHAR2(24)
+  nullable: true
+  description: Usage or purpose of the old meter.
+- name: CIRCUITS_OLD
+  type: VARCHAR2(17)
+  nullable: true
+  description: Circuit configuration of the old meter.
+- name: PERCE_FL_CURRENT_WRT_CMD_OLD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Percentage of full-load current with respect to CMD for the old meter.
+- name: KWH_OLD
+  type: NUMBER(19,3)
+  nullable: true
+  description: kWh reading of the old meter.
+- name: KVAH_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: kVAh reading of the old meter.
+- name: RMD_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Recorded maximum demand of the old meter.
+- name: KWH_EXPORT_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Export kWh reading of the old meter.
+- name: KVAH_EXPORT_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Export kVAh reading of the old meter.
+- name: RMD_EXPORT_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Export maximum demand reading of the old meter.
+- name: MF_OLD
+  type: NUMBER(13,4)
+  nullable: true
+  description: Multiplication factor of the old meter.
+- name: T1_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 1 reading of the old meter.
+- name: T2_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 2 reading of the old meter.
+- name: T3_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 3 reading of the old meter.
+- name: T4_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 4 reading of the old meter.
+- name: T5_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 5 reading of the old meter.
+- name: T6_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 6 reading of the old meter.
+- name: METER_ID_NEW
+  type: VARCHAR2(24)
+  nullable: true
+  description: Unique identifier of the new meter.
+- name: METER_NO_NEW
+  type: VARCHAR2(13)
+  nullable: true
+  description: Meter number of the new meter.
+- name: METER_MAKE_NEW
+  type: VARCHAR2(24)
+  nullable: true
+  description: Manufacturer/make of the new meter.
+- name: METER_TYPE_NEW
+  type: VARCHAR2(16)
+  nullable: true
+  description: Type of the new meter.
+- name: MANUFACTURE_DATE_NEW
+  type: VARCHAR2(24)
+  nullable: true
+  description: Manufacture date of the new meter.
+- name: METER_DISPLAY_TYPE_NEW
+  type: VARCHAR2(13)
+  nullable: true
+  description: Display type of the new meter.
+- name: M_CT_RATIO_NEW
+  type: VARCHAR2(156)
+  nullable: true
+  description: Meter CT ratio of the new meter.
+- name: M_CT_CLASS_NEW
+  type: VARCHAR2(17)
+  nullable: true
+  description: Meter CT accuracy class of the new meter.
+- name: M_PT_RATIO_NEW
+  type: VARCHAR2(156)
+  nullable: true
+  description: Meter PT ratio of the new meter.
+- name: M_PT_CLASS_NEW
+  type: VARCHAR2(17)
+  nullable: true
+  description: Meter PT accuracy class of the new meter.
+- name: METER_USE_NEW
+  type: VARCHAR2(24)
+  nullable: true
+  description: Usage or purpose of the new meter.
+- name: CIRCUIT_NEW
+  type: VARCHAR2(10)
+  nullable: true
+  description: Circuit configuration of the new meter.
+- name: PERCE_FL_CURRENT_WRT_CMD_NEW
+  type: NUMBER(5,0)
+  nullable: true
+  description: Percentage of full-load current with respect to CMD for the new meter.
+- name: KWH_NEW
+  type: NUMBER(13,3)
+  nullable: true
+  description: kWh reading of the new meter.
+- name: KVAH_NEW
+  type: NUMBER(13,3)
+  nullable: true
+  description: kVAh reading of the new meter.
+- name: RMD_NEW
+  type: NUMBER(13,3)
+  nullable: true
+  description: Recorded maximum demand of the new meter.
+- name: KWH_EXPORT_NEW
+  type: NUMBER(13,3)
+  nullable: true
+  description: Export kWh reading of the new meter.
+- name: KVAH_EXPORT_NEW
+  type: NUMBER(13,3)
+  nullable: true
+  description: Export kVAh reading of the new meter.
+- name: RMD_EXPORT_NEW
+  type: NUMBER(13,3)
+  nullable: true
+  description: Export maximum demand reading of the new meter.
+- name: MF_NEW
+  type: NUMBER(13,4)
+  nullable: true
+  description: Multiplication factor of the new meter.
+- name: T1_NEW
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 1 reading of the new meter.
+- name: T2_NEW
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 2 reading of the new meter.
+- name: T3_NEW
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 3 reading of the new meter.
+- name: T4_NEW
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 4 reading of the new meter.
+- name: T5_NEW
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 5 reading of the new meter.
+- name: T6_NEW
+  type: NUMBER(13,2)
+  nullable: true
+  description: Time-of-day 6 reading of the new meter.
+- name: NEW_METER_DIGITS
+  type: NUMBER(5,0)
+  nullable: true
+  description: Number of display digits of the new meter.
+- name: REC_CREATED_BY_NEW
+  type: VARCHAR2(36)
+  nullable: true
+  description: User who created the new meter record.
+- name: REC_CREAION_DATE_NEW
+  type: DATE
+  nullable: true
+  description: Date when the new meter record was created.
+- name: CHANGED_ON
+  type: DATE
+  nullable: true
+  description: Date when the meter change was recorded.
+- name: CREATED_IP
+  type: VARCHAR2(24)
+  nullable: true
+  description: IP address from which the record was created.
+- name: METER_STATUS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Current status of the meter change/meter record.
+- name: TYPE_CHANGE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type of meter or equipment change.
+- name: CREATION_DT
+  type: DATE
+  nullable: true
+  description: Date when the meter change record was created.
+- name: CREATED_BY
+  type: VARCHAR2(13)
+  nullable: true
+  description: User who created the meter change record.
+- name: TEST_REPORT
+  type: BLOB
+  nullable: true
+  description: Test report document associated with the meter change.
+- name: CTMAKE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Manufacturer/make of the CT.
+- name: PTMAKE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Manufacturer/make of the PT.
+- name: PT_SL_NO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Serial number of the PT.
+- name: CUBICLE_SNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Serial number of the cubicle.
+- name: CIRCUITS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Circuit configuration of the equipment.
+- name: CUBICAL_MAKE
+  type: VARCHAR2(150)
+  nullable: true
+  description: Manufacturer/make of the cubicle.
+- name: OPN_KWH_OLD
+  type: NUMBER(19,3)
+  nullable: true
+  description: Opening kWh reading of the old meter.
+- name: OPN_KVAH_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Opening kVAh reading of the old meter.
+- name: OPN_RMD_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Opening maximum demand reading of the old meter.
+- name: OPN_KWH_EXPORT_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Opening export kWh reading of the old meter.
+- name: OPN_KVAH_EXPORT_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Opening export kVAh reading of the old meter.
+- name: OPN_RMD_EXPORT_OLD
+  type: NUMBER(13,3)
+  nullable: true
+  description: Opening export maximum demand reading of the old meter.
+- name: OPN_T1_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Opening time-of-day 1 reading of the old meter.
+- name: OPN_T2_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Opening time-of-day 2 reading of the old meter.
+- name: OPN_T3_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Opening time-of-day 3 reading of the old meter.
+- name: OPN_T4_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Opening time-of-day 4 reading of the old meter.
+- name: OPN_T5_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Opening time-of-day 5 reading of the old meter.
+- name: OPN_T6_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Opening time-of-day 6 reading of the old meter.
+- name: REQ_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Request identifier associated with the meter change.
+- name: CT_SL_NO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Serial number of the CT.
+- name: MC_STATUS
+  type: NUMBER
+  nullable: true
+  description: Status identifier of the meter change request.
+- name: OPN_CUM_MD_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Opening cumulative maximum demand of the old meter.
+- name: CLS_CUM_MD_OLD
+  type: NUMBER(13,2)
+  nullable: true
+  description: Closing cumulative maximum demand of the old meter.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.

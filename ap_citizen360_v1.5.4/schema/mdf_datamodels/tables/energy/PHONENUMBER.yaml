@@ -1,0 +1,25 @@
+database: LTBILL
+table: PHONENUMBER
+department: energy
+sub_department: APSPDCL
+description: Schema layer table PHONENUMBER under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.PHONENUMBER (\n    PARTCD NUMBER(5,0),\n    CCDEDT DATE,\n\
+  \    SCS NUMBER(10,0),\n    TRANDT DATE\n);"
+columns:
+- name: PARTCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Part code of the consumer
+- name: CCDEDT
+  type: DATE
+  nullable: true
+  description: Consumer credit/debit entry date
+- name: SCS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Number of service connections
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date and time

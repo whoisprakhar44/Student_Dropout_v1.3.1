@@ -1,0 +1,91 @@
+database: SMTPDB (SMTDB)
+table: FDR_BILL_ENRY_REG_UTLY_STAGING
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FDR_BILL_ENRY_REG_UTLY_STAGING under SMTPDB (SMTDB)
+  (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).FDR_BILL_ENRY_REG_UTLY_STAGING (\n    REQUEST_ID\
+  \ VARCHAR2,\n    METER_ID VARCHAR2,\n    KW_MD FLOAT,\n    KW_MD_OCCTIME DATE,\n\
+  \    KVA_MD FLOAT,\n    KVA_MD_OCCTIME DATE,\n    KVAH_IMPORT FLOAT,\n    KVAH_EXPORT\
+  \ FLOAT,\n    KWH_IMPORT FLOAT,\n    KWH_EXPORT FLOAT,\n    KVARH_LAG_IMPORT FLOAT,\n\
+  \    KVARH_LAG_EXPORT FLOAT,\n    KVARH_LEAD_IMPORT FLOAT,\n    KVARH_LEAD_EXPORT\
+  \ FLOAT,\n    AVG_PF FLOAT,\n    BILLING_TIMESTAMP DATE,\n    RESET_COUNT NUMBER,\n\
+  \    MDM_TIMESTAMP DATE,\n    TRANDT DATE\n);"
+columns:
+- name: REQUEST_ID
+  type: VARCHAR2
+  nullable: true
+  description: Request ID
+- name: METER_ID
+  type: VARCHAR2
+  nullable: true
+  description: Meter ID
+- name: KW_MD
+  type: FLOAT
+  nullable: true
+  description: Maximum demand in KW
+- name: KW_MD_OCCTIME
+  type: DATE
+  nullable: true
+  description: KW maximum demand occurrence time
+- name: KVA_MD
+  type: FLOAT
+  nullable: true
+  description: Maximum demand in KVA
+- name: KVA_MD_OCCTIME
+  type: DATE
+  nullable: true
+  description: KVA maximum demand occurrence time
+- name: KVAH_IMPORT
+  type: FLOAT
+  nullable: true
+  description: Imported KVAH reading
+- name: KVAH_EXPORT
+  type: FLOAT
+  nullable: true
+  description: Exported KVAH reading
+- name: KWH_IMPORT
+  type: FLOAT
+  nullable: true
+  description: Imported KWH reading
+- name: KWH_EXPORT
+  type: FLOAT
+  nullable: true
+  description: Exported KWH reading
+- name: KVARH_LAG_IMPORT
+  type: FLOAT
+  nullable: true
+  description: Lagging KVARH import reading
+- name: KVARH_LAG_EXPORT
+  type: FLOAT
+  nullable: true
+  description: Lagging KVARH export reading
+- name: KVARH_LEAD_IMPORT
+  type: FLOAT
+  nullable: true
+  description: Leading KVARH import reading
+- name: KVARH_LEAD_EXPORT
+  type: FLOAT
+  nullable: true
+  description: Leading KVARH export reading
+- name: AVG_PF
+  type: FLOAT
+  nullable: true
+  description: Average power factor
+- name: BILLING_TIMESTAMP
+  type: DATE
+  nullable: true
+  description: Billing date and time
+- name: RESET_COUNT
+  type: NUMBER
+  nullable: true
+  description: Reset count
+- name: MDM_TIMESTAMP
+  type: DATE
+  nullable: true
+  description: MDM date and time
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date

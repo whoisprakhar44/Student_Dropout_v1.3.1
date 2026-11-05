@@ -1,0 +1,40 @@
+database: nredcap
+table: tbl_Adminlogin
+department: energy
+sub_department: NREDCAP
+description: Schema layer table tbl_Adminlogin under nredcap (NREDCAP).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE nredcap.tbl_Adminlogin (\n    SNO bigint,\n    Name nvarchar,\n\
+  \    user_id nvarchar,\n    pass_word nvarchar,\n    Active nvarchar\n);"
+columns:
+- name: SNO
+  type: BIGINT
+  nullable: true
+  description: Stores the system-generated identifier for the tbl_Adminlogin record.
+    It provides a stable row-level reference for uniquely identifying and tracing
+    the record. The value follows the rule that unique system-generated identifier
+    for each record. Stored as bigint data.
+- name: Name
+  type: NVARCHAR
+  nullable: true
+  description: Stores buyer/applicant name for the tbl_Adminlogin record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the buyer/applicant name. Stored as nvarchar data.
+- name: user_id
+  type: NVARCHAR
+  nullable: true
+  description: Stores admin username for the tbl_Adminlogin record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    admin username. Stored as nvarchar data.
+- name: pass_word
+  type: NVARCHAR
+  nullable: true
+  description: Stores admin password for the tbl_Adminlogin record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    admin password. Stored as nvarchar data.
+- name: Active
+  type: NVARCHAR
+  nullable: true
+  description: 'Stores active flag for the tbl_Adminlogin record and makes the value
+    available for business processing and reporting. Business rule: Indicates or records
+    the active flag. Stored as nvarchar data.'

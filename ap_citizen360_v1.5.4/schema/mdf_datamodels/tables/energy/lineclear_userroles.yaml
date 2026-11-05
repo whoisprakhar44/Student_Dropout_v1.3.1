@@ -1,0 +1,25 @@
+database: lineclear
+table: userroles
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table userroles under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.userroles (\n    username varchar,\n    unit varchar,\n\
+  \    urole varchar,\n    status varchar\n);"
+columns:
+- name: username
+  type: VARCHAR
+  nullable: true
+  description: Unique login name for the user.
+- name: unit
+  type: VARCHAR
+  nullable: true
+  description: Reference to the APTRANSCO circle (aptrunits) this record relates to.
+- name: urole
+  type: VARCHAR
+  nullable: true
+  description: Role assigned to the user.
+- name: status
+  type: VARCHAR
+  nullable: true
+  description: Current status of this record.

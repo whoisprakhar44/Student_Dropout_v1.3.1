@@ -1,0 +1,400 @@
+database: nredcap
+table: EVApplications
+department: energy
+sub_department: NREDCAP
+description: Schema layer table EVApplications under nredcap (NREDCAP).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE nredcap.EVApplications (\n    sno bigint,\n    Ref_ID varchar,\n\
+  \    Applydate datetime,\n    PurposeEV varchar,\n    OrganizationName varchar,\n\
+  \    CompanyReg varchar,\n    CompAddress nvarchar,\n    CompPhone nvarchar,\n \
+  \   CompEmail nvarchar,\n    AuthrisedPerson nvarchar,\n    AuthDesignation nvarchar,\n\
+  \    AuthPhone nvarchar,\n    AuthEmail nvarchar,\n    AltContactPerson nvarchar,\n\
+  \    AltDesignation nvarchar,\n    AltPhone nvarchar,\n    AltEmail nvarchar,\n\
+  \    PANNum nvarchar,\n    GSTNum nvarchar,\n    PresentActivity nvarchar,\n   \
+  \ Turnover nvarchar,\n    LocationDetails nvarchar,\n    LandVill nvarchar,\n  \
+  \  LandMondal nvarchar,\n    LandDist nvarchar,\n    LandPin nvarchar,\n    LandSurvey\
+  \ nvarchar,\n    LandExt nvarchar,\n    LandGeo nvarchar,\n    LandType nvarchar,\n\
+  \    DISCOM nvarchar,\n    SubstationAddress nvarchar,\n    Voltage nvarchar,\n\
+  \    Distance nvarchar,\n    ChargerType nvarchar,\n    ChargerNo nvarchar,\n  \
+  \  ChargingCapacity nvarchar,\n    ChargingGuns nvarchar,\n    TestingLabs nvarchar,\n\
+  \    NSP nvarchar,\n    EstCost nvarchar,\n    Duration nvarchar,\n    AmountPaid\
+  \ nvarchar,\n    PaymentMode nvarchar,\n    BankName nvarchar,\n    RefNo nvarchar,\n\
+  \    TransactionDate varchar,\n    chkVerify nvarchar,\n    chkRegistration nvarchar,\n\
+  \    chkPAN nvarchar,\n    chkGST nvarchar,\n    chkMOU nvarchar,\n    chkRegFee\
+  \ nvarchar,\n    chkCA nvarchar,\n    chkAnyother nvarchar,\n    chkLayout nvarchar,\n\
+  \    VerifiedBy nvarchar,\n    Verifieddate datetime,\n    ApprovedBy nvarchar,\n\
+  \    Approveddate datetime,\n    DateofCommission datetime\n);"
+columns:
+- name: sno
+  type: BIGINT
+  nullable: true
+  description: 'Stores the system-generated identifier for the EVApplications record.
+    It provides a stable row-level reference for uniquely identifying and tracing
+    the record. The value follows the rule that unique system-generated identifier
+    for each application/record. Database constraint/behavior: Primary Key, Identity.
+    Stored as bigint data.'
+- name: Ref_ID
+  type: VARCHAR
+  nullable: true
+  description: Stores application reference ID for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the application reference id. Stored as varchar data.
+- name: Applydate
+  type: DATETIME
+  nullable: true
+  description: Stores application date for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the application submission date and time. Stored as datetime data.
+- name: PurposeEV
+  type: VARCHAR
+  nullable: true
+  description: Stores purpose of EV charging station for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the purpose of ev charging station. Stored as varchar data.
+- name: OrganizationName
+  type: VARCHAR
+  nullable: true
+  description: Stores organization/company name (developer) for the EVApplications
+    record and makes the value available for business processing and reporting. This
+    supports the rule that the applicant/developer organization name. Stored as varchar
+    data.
+- name: CompanyReg
+  type: VARCHAR
+  nullable: true
+  description: Stores company registration number for the EVApplications record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the company registration number. Stored as varchar data.
+- name: CompAddress
+  type: NVARCHAR
+  nullable: true
+  description: Stores company address for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the company address. Stored as nvarchar data.
+- name: CompPhone
+  type: NVARCHAR
+  nullable: true
+  description: Stores organization phone/mobile for the EVApplications record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the organization phone/mobile. Stored as nvarchar data.
+- name: CompEmail
+  type: NVARCHAR
+  nullable: true
+  description: Stores organization email for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the organization email. Stored as nvarchar data.
+- name: AuthrisedPerson
+  type: NVARCHAR
+  nullable: true
+  description: Stores authorized person name for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the authorized person name. Stored as nvarchar data.
+- name: AuthDesignation
+  type: NVARCHAR
+  nullable: true
+  description: Stores authorized person designation for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the authorized person designation. Stored as nvarchar data.
+- name: AuthPhone
+  type: NVARCHAR
+  nullable: true
+  description: Stores authorized person phone for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the authorized person phone. Stored as nvarchar data.
+- name: AuthEmail
+  type: NVARCHAR
+  nullable: true
+  description: Stores authorized person email for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the authorized person email. Stored as nvarchar data.
+- name: AltContactPerson
+  type: NVARCHAR
+  nullable: true
+  description: Stores alternate contact person for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the alternate contact person. Stored as nvarchar data.
+- name: AltDesignation
+  type: NVARCHAR
+  nullable: true
+  description: Stores alternate person designation for the EVApplications record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the alternate person designation. Stored as nvarchar data.
+- name: AltPhone
+  type: NVARCHAR
+  nullable: true
+  description: Stores alternate person phone for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the alternate person phone. Stored as nvarchar data.
+- name: AltEmail
+  type: NVARCHAR
+  nullable: true
+  description: Stores alternate person email for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the alternate person email. Stored as nvarchar data.
+- name: PANNum
+  type: NVARCHAR
+  nullable: true
+  description: Stores PAN number for the EVApplications record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    pan number. Stored as nvarchar data.
+- name: GSTNum
+  type: NVARCHAR
+  nullable: true
+  description: Stores GST registration number for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the gst registration number. Stored as nvarchar data.
+- name: PresentActivity
+  type: NVARCHAR
+  nullable: true
+  description: Stores present business activity for the EVApplications record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the present business activity. Stored as nvarchar data.
+- name: Turnover
+  type: NVARCHAR
+  nullable: true
+  description: Stores annual turnover (Rs Cr) for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the annual turnover (rs cr). Stored as nvarchar data.
+- name: LocationDetails
+  type: NVARCHAR
+  nullable: true
+  description: Stores location details for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the location details. Stored as nvarchar data.
+- name: LandVill
+  type: NVARCHAR
+  nullable: true
+  description: Stores project village for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the project village. Stored as nvarchar data.
+- name: LandMondal
+  type: NVARCHAR
+  nullable: true
+  description: Stores project mandal for the EVApplications record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    project mandal. Stored as nvarchar data.
+- name: LandDist
+  type: NVARCHAR
+  nullable: true
+  description: Stores project district for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the project district. Stored as nvarchar data.
+- name: LandPin
+  type: NVARCHAR
+  nullable: true
+  description: Stores land PIN code for the EVApplications record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    land pin code. Stored as nvarchar data.
+- name: LandSurvey
+  type: NVARCHAR
+  nullable: true
+  description: Stores land survey number for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the land survey number. Stored as nvarchar data.
+- name: LandExt
+  type: NVARCHAR
+  nullable: true
+  description: Stores land extent (acres) for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the land extent (acres). Stored as nvarchar data.
+- name: LandGeo
+  type: NVARCHAR
+  nullable: true
+  description: Stores gPS coordinates for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the gps coordinates. Stored as nvarchar data.
+- name: LandType
+  type: NVARCHAR
+  nullable: true
+  description: Stores land type (private/govt/assigned) for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the land type (private/govt/assigned). Stored as nvarchar data.
+- name: DISCOM
+  type: NVARCHAR
+  nullable: true
+  description: Stores DISCOM (power distribution company) for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the discom (power distribution company). Stored as nvarchar data.
+- name: SubstationAddress
+  type: NVARCHAR
+  nullable: true
+  description: Stores nearest substation address for the EVApplications record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the nearest substation address. Stored as nvarchar data.
+- name: Voltage
+  type: NVARCHAR
+  nullable: true
+  description: Stores voltage level (kV) for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the voltage level (kv). Stored as nvarchar data.
+- name: Distance
+  type: NVARCHAR
+  nullable: true
+  description: Stores distance from substation (km) for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the distance from substation (km). Stored as nvarchar data.
+- name: ChargerType
+  type: NVARCHAR
+  nullable: true
+  description: Stores eV charger type (AC/DC/Fast) for the EVApplications record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the ev charger type (ac/dc/fast). Stored as nvarchar data.
+- name: ChargerNo
+  type: NVARCHAR
+  nullable: true
+  description: Stores number of chargers for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the number of chargers. Stored as nvarchar data.
+- name: ChargingCapacity
+  type: NVARCHAR
+  nullable: true
+  description: Stores charging capacity (kW) for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the charging capacity (kw). Stored as nvarchar data.
+- name: ChargingGuns
+  type: NVARCHAR
+  nullable: true
+  description: Stores number of charging guns for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the number of charging guns. Stored as nvarchar data.
+- name: TestingLabs
+  type: NVARCHAR
+  nullable: true
+  description: Stores testing lab certification for the EVApplications record and
+    makes the value available for business processing and reporting. This supports
+    the rule that the testing lab certification. Stored as nvarchar data.
+- name: NSP
+  type: NVARCHAR
+  nullable: true
+  description: Stores network Service Provider for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the network service provider. Stored as nvarchar data.
+- name: EstCost
+  type: NVARCHAR
+  nullable: true
+  description: Stores estimated project cost (Rs Cr) for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the estimated project cost (rs cr). Stored as nvarchar data.
+- name: Duration
+  type: NVARCHAR
+  nullable: true
+  description: Stores planned project duration (months) for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the planned project duration (months). Stored as nvarchar data.
+- name: AmountPaid
+  type: NVARCHAR
+  nullable: true
+  description: Stores amount paid for the EVApplications record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    amount paid. Stored as nvarchar data.
+- name: PaymentMode
+  type: NVARCHAR
+  nullable: true
+  description: Stores payment mode for the EVApplications record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    payment mode. Stored as nvarchar data.
+- name: BankName
+  type: NVARCHAR
+  nullable: true
+  description: Stores bank name for the EVApplications record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    bank name. Stored as nvarchar data.
+- name: RefNo
+  type: NVARCHAR
+  nullable: true
+  description: Stores payment reference number for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the payment reference number. Stored as nvarchar data.
+- name: TransactionDate
+  type: VARCHAR
+  nullable: true
+  description: Stores transaction date for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the transaction date. Stored as varchar data.
+- name: chkVerify
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — Verification for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the document checklist — verification. Stored as nvarchar data.
+- name: chkRegistration
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — Registration doc for the EVApplications
+    record and makes the value available for business processing and reporting. This
+    supports the rule that the document checklist — registration doc. Stored as nvarchar
+    data.
+- name: chkPAN
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — PAN card for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the document checklist — pan card. Stored as nvarchar data.
+- name: chkGST
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — GST certificate for the EVApplications
+    record and makes the value available for business processing and reporting. This
+    supports the rule that the document checklist — gst certificate. Stored as nvarchar
+    data.
+- name: chkMOU
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — MoU for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the document checklist — mou. Stored as nvarchar data.
+- name: chkRegFee
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — Registration fee for the EVApplications
+    record and makes the value available for business processing and reporting. This
+    supports the rule that the document checklist — registration fee. Stored as nvarchar
+    data.
+- name: chkCA
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — CA certificate for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the document checklist — ca certificate. Stored as nvarchar data.
+- name: chkAnyother
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — Any other documents for the EVApplications
+    record and makes the value available for business processing and reporting. This
+    supports the rule that the document checklist — any other documents. Stored as
+    nvarchar data.
+- name: chkLayout
+  type: NVARCHAR
+  nullable: true
+  description: Stores document checklist — Layout plan for the EVApplications record
+    and makes the value available for business processing and reporting. This supports
+    the rule that the document checklist — layout plan. Stored as nvarchar data.
+- name: VerifiedBy
+  type: NVARCHAR
+  nullable: true
+  description: Stores verified by (officer) for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the verified by (officer). Stored as nvarchar data.
+- name: Verifieddate
+  type: DATETIME
+  nullable: true
+  description: Stores verification date for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the verification date. Stored as datetime data.
+- name: ApprovedBy
+  type: NVARCHAR
+  nullable: true
+  description: Stores approved by (officer) for the EVApplications record and makes
+    the value available for business processing and reporting. This supports the rule
+    that the approved by (officer). Stored as nvarchar data.
+- name: Approveddate
+  type: DATETIME
+  nullable: true
+  description: Stores approval date for the EVApplications record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    approval date. Stored as datetime data.
+- name: DateofCommission
+  type: DATETIME
+  nullable: true
+  description: Stores commissioning date for the EVApplications record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the commissioning date. Stored as datetime data.

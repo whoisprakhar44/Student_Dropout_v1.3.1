@@ -1,0 +1,1103 @@
+database: BILLPDB (CPDCL)
+table: ESEVA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ESEVA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ESEVA (\n    ACD NUMBER,\n    BILLDATE DATE,\n\
+  \    BILLEDUNITS NUMBER,\n    BLKVAHU NUMBER,\n    CDCMD NUMBER,\n    CITY VARCHAR2,\n\
+  \    CMAADHAAR VARCHAR2,\n    CMAREA VARCHAR2,\n    CMCELL VARCHAR2,\n    CMFNAME\
+  \ VARCHAR2,\n    CMSOCIALCAT VARCHAR2,\n    CMSUBCAT VARCHAR2,\n    CNAME VARCHAR2,\n\
+  \    CNCAT VARCHAR2,\n    CSCNO VARCHAR2,\n    CTRCMD NUMBER,\n    DISCDATE DATE,\n\
+  \    DISTNAME VARCHAR2,\n    DOORNO VARCHAR2,\n    DUEDATE DATE,\n    ERO VARCHAR2,\n\
+  \    ESACCT_ID VARCHAR2,\n    FEEDERCODE VARCHAR2,\n    FORMONTH VARCHAR2,\n   \
+  \ GRP VARCHAR2,\n    LASTPAIDAMT NUMBER,\n    LASTPAIDDT DATE,\n    LMCODE VARCHAR2,\n\
+  \    MF NUMBER,\n    MTRSTAT VARCHAR2,\n    NETAMOUNT NUMBER,\n    OB NUMBER,\n\
+  \    OLDUSCNO VARCHAR2,\n    OPENINGBAL NUMBER,\n    PHVLT VARCHAR2,\n    POLNUM\
+  \ VARCHAR2,\n    PRCBAL NUMBER,\n    PRESRDG NUMBER,\n    PREVRDG NUMBER,\n    RJ\
+  \ NUMBER,\n    SCTYPE VARCHAR2,\n    SECCODE NUMBER,\n    SECNAME VARCHAR2,\n  \
+  \  STREET VARCHAR2,\n    SUBCYCLE VARCHAR2,\n    TOTPAID NUMBER,\n    TRANSFORMERSTRCD\
+  \ VARCHAR2,\n    UDCMON VARCHAR2,\n    UPLOADDT DATE,\n    USCNO VARCHAR2,\n   \
+  \ ERO VARCHAR2(50),\n    SECCODE NUMBER(5),\n    CSCNO VARCHAR2(15),\n    USCNO\
+  \ VARCHAR2(13),\n    CNAME VARCHAR2(100),\n    DOORNO VARCHAR2(100),\n    STREET\
+  \ VARCHAR2(100),\n    CITY VARCHAR2(100),\n    OPENINGBAL NUMBER(15,2),\n    NETAMOUNT\
+  \ NUMBER(15,2),\n    BILLDATE DATE,\n    FORMONTH VARCHAR2(12),\n    CNCAT VARCHAR2(3),\n\
+  \    GRP VARCHAR2(1),\n    DUEDATE DATE,\n    DISCDATE DATE,\n    ACD NUMBER(15,2),\n\
+  \    MTRSTAT VARCHAR2(2),\n    PHVLT VARCHAR2(6),\n    CDCMD NUMBER(10,3),\n   \
+  \ CTRCMD NUMBER(10,3),\n    TRANSFORMERSTRCD VARCHAR2(12),\n    FEEDERCODE VARCHAR2(12),\n\
+  \    SUBCYCLE VARCHAR2(2),\n    PREVRDG NUMBER(15,3),\n    PRESRDG NUMBER(15,3),\n\
+  \    BILLEDUNITS NUMBER(10,3),\n    MF NUMBER(10,3),\n    SCTYPE VARCHAR2(2),\n\
+  \    TOTPAID NUMBER(15,2),\n    POLNUM VARCHAR2(20),\n    LMCODE VARCHAR2(20),\n\
+  \    LASTPAIDDT DATE,\n    LASTPAIDAMT NUMBER(15,2),\n    UDCMON VARCHAR2(10),\n\
+  \    OB NUMBER(15,2),\n    RJ NUMBER(15,2),\n    UPLOADDT DATE,\n    OLDUSCNO VARCHAR2(13),\n\
+  \    SECNAME VARCHAR2(50),\n    DISTNAME VARCHAR2(50),\n    CMFNAME VARCHAR2(100),\n\
+  \    CMAREA VARCHAR2(80),\n    CMSUBCAT VARCHAR2(5),\n    CMSOCIALCAT VARCHAR2(7),\n\
+  \    CMCELL VARCHAR2(15),\n    ESACCT_ID VARCHAR2(12),\n    CMAADHAAR VARCHAR2(15),\n\
+  \    BLKVAHU NUMBER(10,3),\n    PRCBAL NUMBER(12,2),\n    ED_EXEMPT VARCHAR2(5),\n\
+  \    ERO VARCHAR2(50),\n    SECCODE NUMBER(5),\n    CSCNO VARCHAR2(15),\n    USCNO\
+  \ VARCHAR2(13),\n    CNAME VARCHAR2(100),\n    DOORNO VARCHAR2(100),\n    STREET\
+  \ VARCHAR2(100),\n    CITY VARCHAR2(100),\n    OPENINGBAL NUMBER(15,2),\n    NETAMOUNT\
+  \ NUMBER(15,2),\n    BILLDATE DATE,\n    FORMONTH VARCHAR2(12),\n    CNCAT VARCHAR2(3),\n\
+  \    GRP VARCHAR2(1),\n    DUEDATE DATE,\n    DISCDATE DATE,\n    ACD NUMBER(15,2),\n\
+  \    MTRSTAT VARCHAR2(2),\n    PHVLT VARCHAR2(6),\n    CDCMD NUMBER(10,3),\n   \
+  \ CTRCMD NUMBER(10,3),\n    TRANSFORMERSTRCD VARCHAR2(12),\n    FEEDERCODE VARCHAR2(12),\n\
+  \    SUBCYCLE VARCHAR2(2),\n    PREVRDG NUMBER(15,3),\n    PRESRDG NUMBER(15,3),\n\
+  \    BILLEDUNITS NUMBER(10,3),\n    MF NUMBER(10,3),\n    SCTYPE VARCHAR2(2),\n\
+  \    TOTPAID NUMBER(15,2),\n    POLNUM VARCHAR2(20),\n    LMCODE VARCHAR2(20),\n\
+  \    LASTPAIDDT DATE,\n    LASTPAIDAMT NUMBER(15,2),\n    UDCMON VARCHAR2(10),\n\
+  \    OB NUMBER(15,2),\n    RJ NUMBER(15,2),\n    UPLOADDT DATE,\n    OLDUSCNO VARCHAR2(13),\n\
+  \    SECNAME VARCHAR2(50),\n    DISTNAME VARCHAR2(50),\n    CMFNAME VARCHAR2(100),\n\
+  \    CMAREA VARCHAR2(80),\n    CMSUBCAT VARCHAR2(5),\n    CMSOCIALCAT VARCHAR2(7),\n\
+  \    CMCELL VARCHAR2(15),\n    ESACCT_ID VARCHAR2(12),\n    CMAADHAAR VARCHAR2(15),\n\
+  \    BLKVAHU NUMBER(10,3),\n    PRCBAL NUMBER(12,2),\n    ED_EXEMPT VARCHAR2(5),\n\
+  \    ERO VARCHAR2(50 BYTE),\n    SECCODE NUMBER(5,0),\n    CSCNO VARCHAR2(15 BYTE),\n\
+  \    USCNO VARCHAR2(13 BYTE),\n    CNAME VARCHAR2(100 BYTE),\n    DOORNO VARCHAR2(100\
+  \ BYTE),\n    STREET VARCHAR2(100 BYTE),\n    CITY VARCHAR2(100 BYTE),\n    OPENINGBAL\
+  \ NUMBER(15,2),\n    NETAMOUNT NUMBER(15,2),\n    BILLDATE DATE,\n    FORMONTH VARCHAR2(12\
+  \ BYTE),\n    CNCAT VARCHAR2(3 BYTE),\n    GRP VARCHAR2(1 BYTE),\n    DUEDATE DATE,\n\
+  \    DISCDATE DATE,\n    ACD NUMBER(15,2),\n    MTRSTAT VARCHAR2(2 BYTE),\n    PHVLT\
+  \ VARCHAR2(6 BYTE),\n    CDCMD NUMBER(10,3),\n    CTRCMD NUMBER(10,3),\n    TRANSFORMERSTRCD\
+  \ VARCHAR2(12 BYTE),\n    FEEDERCODE VARCHAR2(12 BYTE),\n    SUBCYCLE VARCHAR2(2\
+  \ BYTE),\n    PREVRDG NUMBER(15,3),\n    PRESRDG NUMBER(15,3),\n    BILLEDUNITS\
+  \ NUMBER(10,3),\n    MF NUMBER(10,3),\n    SCTYPE VARCHAR2(2 BYTE),\n    TOTPAID\
+  \ NUMBER(15,2),\n    POLNUM VARCHAR2(20 BYTE),\n    LMCODE VARCHAR2(20 BYTE),\n\
+  \    LASTPAIDDT DATE,\n    LASTPAIDAMT NUMBER(15,2),\n    UDCMON VARCHAR2(10 BYTE),\n\
+  \    OB NUMBER(15,2),\n    RJ NUMBER(15,2),\n    UPLOADDT DATE,\n    OLDUSCNO VARCHAR2(13\
+  \ BYTE),\n    SECNAME VARCHAR2(50 BYTE),\n    DISTNAME VARCHAR2(50 BYTE),\n    CMFNAME\
+  \ VARCHAR2(100 BYTE),\n    CMAREA VARCHAR2(80 BYTE),\n    CMSUBCAT VARCHAR2(5 BYTE),\n\
+  \    CMSOCIALCAT VARCHAR2(7 BYTE),\n    CMCELL VARCHAR2(15 BYTE),\n    ESACCT_ID\
+  \ VARCHAR2(12 BYTE),\n    CMAADHAAR VARCHAR2(15 BYTE),\n    BLKVAHU NUMBER(10,3),\n\
+  \    PRCBAL NUMBER(12,2),\n    ED_EXEMPT VARCHAR2(5 BYTE),\n    ERO VARCHAR2(50),\n\
+  \    SECCODE NUMBER(5),\n    CSCNO VARCHAR2(15),\n    USCNO VARCHAR2(13),\n    CNAME\
+  \ VARCHAR2(100),\n    DOORNO VARCHAR2(100),\n    STREET VARCHAR2(100),\n    CITY\
+  \ VARCHAR2(100),\n    OPENINGBAL NUMBER(15,2),\n    NETAMOUNT NUMBER(15,2),\n  \
+  \  BILLDATE DATE,\n    FORMONTH VARCHAR2(12),\n    CNCAT VARCHAR2(3),\n    GRP VARCHAR2(1),\n\
+  \    DUEDATE DATE,\n    DISCDATE DATE,\n    ACD NUMBER(15,2),\n    MTRSTAT VARCHAR2(2),\n\
+  \    PHVLT VARCHAR2(6),\n    CDCMD NUMBER(10,3),\n    CTRCMD NUMBER(10,3),\n   \
+  \ TRANSFORMERSTRCD VARCHAR2(12),\n    FEEDERCODE VARCHAR2(12),\n    SUBCYCLE VARCHAR2(2),\n\
+  \    PREVRDG NUMBER(15,3),\n    PRESRDG NUMBER(15,3),\n    BILLEDUNITS NUMBER(10,3),\n\
+  \    MF NUMBER(10,3),\n    SCTYPE VARCHAR2(2),\n    TOTPAID NUMBER(15,2),\n    POLNUM\
+  \ VARCHAR2(20),\n    LMCODE VARCHAR2(20),\n    LASTPAIDDT DATE,\n    LASTPAIDAMT\
+  \ NUMBER(15,2),\n    UDCMON VARCHAR2(10),\n    OB NUMBER(15,2),\n    RJ NUMBER(15,2),\n\
+  \    UPLOADDT DATE,\n    OLDUSCNO VARCHAR2(13),\n    SECNAME VARCHAR2(50),\n   \
+  \ DISTNAME VARCHAR2(50),\n    CMFNAME VARCHAR2(100),\n    CMAREA VARCHAR2(80),\n\
+  \    CMSUBCAT VARCHAR2(5),\n    CMSOCIALCAT VARCHAR2(7),\n    CMCELL VARCHAR2(15),\n\
+  \    ESACCT_ID VARCHAR2(12),\n    CMAADHAAR VARCHAR2(15),\n    BLKVAHU NUMBER(10,3),\n\
+  \    PRCBAL NUMBER(12,2),\n    ED_EXEMPT VARCHAR2(5)\n);"
+columns:
+- name: ACD
+  type: NUMBER
+  nullable: true
+  description: Additional consumption deposite
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: Bill date
+- name: BILLEDUNITS
+  type: NUMBER
+  nullable: true
+  description: Billed units
+- name: BLKVAHU
+  type: NUMBER
+  nullable: true
+  description: KVAH units
+- name: CDCMD
+  type: NUMBER
+  nullable: true
+  description: Contracted load
+- name: CITY
+  type: VARCHAR2
+  nullable: true
+  description: City name
+- name: CMAADHAAR
+  type: VARCHAR2
+  nullable: true
+  description: Aadhaar number
+- name: CMAREA
+  type: VARCHAR2
+  nullable: true
+  description: Area name
+- name: CMCELL
+  type: VARCHAR2
+  nullable: true
+  description: Cell number
+- name: CMFNAME
+  type: VARCHAR2
+  nullable: true
+  description: Father name
+- name: CMSOCIALCAT
+  type: VARCHAR2
+  nullable: true
+  description: Social cateogry
+- name: CMSUBCAT
+  type: VARCHAR2
+  nullable: true
+  description: Subcategory
+- name: CNAME
+  type: VARCHAR2
+  nullable: true
+  description: Consumer name
+- name: CNCAT
+  type: VARCHAR2
+  nullable: true
+  description: Consumer category
+- name: CSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number
+- name: CTRCMD
+  type: NUMBER
+  nullable: true
+  description: Contracted load
+- name: DISCDATE
+  type: DATE
+  nullable: true
+  description: Disconnection date
+- name: DISTNAME
+  type: VARCHAR2
+  nullable: true
+  description: distribution name
+- name: DOORNO
+  type: VARCHAR2
+  nullable: true
+  description: Door number of the consumer
+- name: DUEDATE
+  type: DATE
+  nullable: true
+  description: Due Date
+- name: ERO
+  type: VARCHAR2
+  nullable: true
+  description: ERO name
+- name: ESACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer account Id
+- name: FEEDERCODE
+  type: VARCHAR2
+  nullable: true
+  description: Feeder Code
+- name: FORMONTH
+  type: VARCHAR2
+  nullable: true
+  description: For the month
+- name: GRP
+  type: VARCHAR2
+  nullable: true
+  description: Billing Group
+- name: LASTPAIDAMT
+  type: NUMBER
+  nullable: true
+  description: Last Paid amount
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last paid date
+- name: LMCODE
+  type: VARCHAR2
+  nullable: true
+  description: Lineman code
+- name: MF
+  type: NUMBER
+  nullable: true
+  description: Multiplication factor
+- name: MTRSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Meter status
+- name: NETAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Net amount
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: arrears/Due amount
+- name: OLDUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: OPENINGBAL
+  type: NUMBER
+  nullable: true
+  description: Opening balance
+- name: PHVLT
+  type: VARCHAR2
+  nullable: true
+  description: Meter phase
+- name: POLNUM
+  type: VARCHAR2
+  nullable: true
+  description: Pole number
+- name: PRCBAL
+  type: NUMBER
+  nullable: true
+  description: Pole rental charges balance
+- name: PRESRDG
+  type: NUMBER
+  nullable: true
+  description: Present reading
+- name: PREVRDG
+  type: NUMBER
+  nullable: true
+  description: Previous reading
+- name: RJ
+  type: NUMBER
+  nullable: true
+  description: RJ amount
+- name: SCTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Service Type
+- name: SECCODE
+  type: NUMBER
+  nullable: true
+  description: Section code
+- name: SECNAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name
+- name: STREET
+  type: VARCHAR2
+  nullable: true
+  description: Street name
+- name: SUBCYCLE
+  type: VARCHAR2
+  nullable: true
+  description: bill cycle
+- name: TOTPAID
+  type: NUMBER
+  nullable: true
+  description: Total paid
+- name: TRANSFORMERSTRCD
+  type: VARCHAR2
+  nullable: true
+  description: Transformer structure code
+- name: UDCMON
+  type: VARCHAR2
+  nullable: true
+  description: UDC Month
+- name: UPLOADDT
+  type: DATE
+  nullable: true
+  description: Uploaded Date
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number
+- name: ERO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Electrical Revenue Office (ERO) Name
+- name: SECCODE
+  type: NUMBER(5)
+  nullable: true
+  description: Section Code
+- name: CSCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Service Connection Number
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Name
+- name: DOORNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Door/House Number
+- name: STREET
+  type: VARCHAR2(100)
+  nullable: true
+  description: Street Name
+- name: CITY
+  type: VARCHAR2(100)
+  nullable: true
+  description: City/Town
+- name: OPENINGBAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance
+- name: NETAMOUNT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Net Bill Amount
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: Bill Date
+- name: FORMONTH
+  type: VARCHAR2(12)
+  nullable: true
+  description: Billing Month
+- name: CNCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer Category
+- name: GRP
+  type: VARCHAR2(1)
+  nullable: true
+  description: Billing Group
+- name: DUEDATE
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: DISCDATE
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Additional Current Demand/Charges
+- name: MTRSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Meter Status
+- name: PHVLT
+  type: VARCHAR2(6)
+  nullable: true
+  description: Phase/Voltage Type
+- name: CDCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Connected Demand
+- name: CTRCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Demand/Load
+- name: TRANSFORMERSTRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Distribution Transformer Code
+- name: FEEDERCODE
+  type: VARCHAR2(12)
+  nullable: true
+  description: Feeder Code
+- name: SUBCYCLE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Sub-Cycle
+- name: PREVRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Previous Meter Reading
+- name: PRESRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Present Meter Reading
+- name: BILLEDUNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed Units/Consumption
+- name: MF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Meter Multiplication Factor
+- name: SCTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service Connection Type
+- name: TOTPAID
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Amount Paid
+- name: POLNUM
+  type: VARCHAR2(20)
+  nullable: true
+  description: Pole Number
+- name: LMCODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Lineman Code
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last Payment Date
+- name: LASTPAIDAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Last Paid Amount
+- name: UDCMON
+  type: VARCHAR2(10)
+  nullable: true
+  description: UDC Month (under disconnection)
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Outstanding/Open Balance
+- name: RJ
+  type: NUMBER(15,2)
+  nullable: true
+  description: Rejected/Adjustment Amount
+- name: UPLOADDT
+  type: DATE
+  nullable: true
+  description: Upload Date
+- name: OLDUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Old USCNO
+- name: SECNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Section Name
+- name: DISTNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Distribution Name
+- name: CMFNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Father/Husband Name
+- name: CMAREA
+  type: VARCHAR2(80)
+  nullable: true
+  description: Consumer Area/Locality
+- name: CMSUBCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer Sub-Category
+- name: CMSOCIALCAT
+  type: VARCHAR2(7)
+  nullable: true
+  description: Consumer Social Category
+- name: CMCELL
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Mobile Number
+- name: ESACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: ESA Account ID (eeseva account id)
+- name: CMAADHAAR
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Aadhaar Number
+- name: BLKVAHU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed KVAH Units
+- name: PRCBAL
+  type: NUMBER(12,2)
+  nullable: true
+  description: Previous/Payment Related Closing Balance
+- name: ED_EXEMPT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electricity Duty Exemption Status
+- name: ERO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Electrical Revenue Office (ERO) Name
+- name: SECCODE
+  type: NUMBER(5)
+  nullable: true
+  description: Section Code
+- name: CSCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Service Connection Number
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Name
+- name: DOORNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Door/House Number
+- name: STREET
+  type: VARCHAR2(100)
+  nullable: true
+  description: Street Name
+- name: CITY
+  type: VARCHAR2(100)
+  nullable: true
+  description: City/Town
+- name: OPENINGBAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance
+- name: NETAMOUNT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Net Bill Amount
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: Bill Date
+- name: FORMONTH
+  type: VARCHAR2(12)
+  nullable: true
+  description: Billing Month
+- name: CNCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer Category
+- name: GRP
+  type: VARCHAR2(1)
+  nullable: true
+  description: Billing Group
+- name: DUEDATE
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: DISCDATE
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Additional Current Demand/Charges
+- name: MTRSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Meter Status
+- name: PHVLT
+  type: VARCHAR2(6)
+  nullable: true
+  description: Phase/Voltage Type
+- name: CDCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Connected Demand
+- name: CTRCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Demand/Load
+- name: TRANSFORMERSTRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Distribution Transformer Code
+- name: FEEDERCODE
+  type: VARCHAR2(12)
+  nullable: true
+  description: Feeder Code
+- name: SUBCYCLE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Sub-Cycle
+- name: PREVRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Previous Meter Reading
+- name: PRESRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Present Meter Reading
+- name: BILLEDUNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed Units/Consumption
+- name: MF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Meter Multiplication Factor
+- name: SCTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service Connection Type
+- name: TOTPAID
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Amount Paid
+- name: POLNUM
+  type: VARCHAR2(20)
+  nullable: true
+  description: Pole Number
+- name: LMCODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: LM Code
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last Payment Date
+- name: LASTPAIDAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Last Paid Amount
+- name: UDCMON
+  type: VARCHAR2(10)
+  nullable: true
+  description: UDC Month
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Outstanding/Open Balance
+- name: RJ
+  type: NUMBER(15,2)
+  nullable: true
+  description: Rejected/Adjustment Amount
+- name: UPLOADDT
+  type: DATE
+  nullable: true
+  description: Upload Date
+- name: OLDUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Old USCNO
+- name: SECNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Section Name
+- name: DISTNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Distribution Name
+- name: CMFNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Father/Husband Name
+- name: CMAREA
+  type: VARCHAR2(80)
+  nullable: true
+  description: Consumer Area/Locality
+- name: CMSUBCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer Sub-Category
+- name: CMSOCIALCAT
+  type: VARCHAR2(7)
+  nullable: true
+  description: Consumer Social Category
+- name: CMCELL
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Mobile Number
+- name: ESACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: ESA Account ID
+- name: CMAADHAAR
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Aadhaar Number
+- name: BLKVAHU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed KVAH Units
+- name: PRCBAL
+  type: NUMBER(12,2)
+  nullable: true
+  description: Previous/Payment Related Closing Balance
+- name: ED_EXEMPT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electricity Duty Exemption Status
+- name: ERO
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Electricity Revenue Office
+- name: SECCODE
+  type: NUMBER(5,0)
+  nullable: true
+  description: Section Code
+- name: CSCNO
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Consumer Service Number
+- name: USCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Consumer Name
+- name: DOORNO
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Door Number
+- name: STREET
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Street Name
+- name: CITY
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: City Name
+- name: OPENINGBAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance
+- name: NETAMOUNT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Net Bill Amount
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: Bill Date
+- name: FORMONTH
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Billing Month
+- name: CNCAT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Consumer Category
+- name: GRP
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: Consumer Group
+- name: DUEDATE
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: DISCDATE
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Additional Current Demand
+- name: MTRSTAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Meter Status
+- name: PHVLT
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Phase Voltage
+- name: CDCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Connected Demand
+- name: CTRCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Demand
+- name: TRANSFORMERSTRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Transformer Structure Code
+- name: FEEDERCODE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Feeder Code
+- name: SUBCYCLE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Sub-Cycle
+- name: PREVRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Previous Meter Reading
+- name: PRESRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Present Meter Reading
+- name: BILLEDUNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed Units
+- name: MF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Metering Factor
+- name: SCTYPE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Service Connection Type
+- name: TOTPAID
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Amount Paid
+- name: POLNUM
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Policy Number
+- name: LMCODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Lineman Code
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last Payment Date
+- name: LASTPAIDAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Last Payment Amount
+- name: UDCMON
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: UDC Month
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Outstanding Balance
+- name: RJ
+  type: NUMBER(15,2)
+  nullable: true
+  description: Adjustment or Rejection Amount
+- name: UPLOADDT
+  type: DATE
+  nullable: true
+  description: Data Upload Date
+- name: OLDUSCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Previous Unique Service Connection Number
+- name: SECNAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Section Name
+- name: DISTNAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: District Name
+- name: CMFNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Consumer Father Name
+- name: CMAREA
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Consumer Area
+- name: CMSUBCAT
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Consumer Sub-Category
+- name: CMSOCIALCAT
+  type: VARCHAR2(7 BYTE)
+  nullable: true
+  description: Consumer Social Category
+- name: CMCELL
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Consumer Mobile Number
+- name: ESACCT_ID
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: ESEVA Account ID
+- name: CMAADHAAR
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Consumer Aadhaar Number
+- name: BLKVAHU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Block Load in kVA
+- name: PRCBAL
+  type: NUMBER(12,2)
+  nullable: true
+  description: Previous Balance
+- name: ED_EXEMPT
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Electricity Duty Exemption Indicator
+- name: ERO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Electricity Revenue Office (ERO)
+- name: SECCODE
+  type: NUMBER(5)
+  nullable: true
+  description: Electricity Section Code
+- name: CSCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Service Connection Number
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Name
+- name: DOORNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Door/House Number
+- name: STREET
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Street/Locality
+- name: CITY
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer City/Town
+- name: OPENINGBAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Outstanding Balance
+- name: NETAMOUNT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Net Bill Amount
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: Bill Generation/Issue Date
+- name: FORMONTH
+  type: VARCHAR2(12)
+  nullable: true
+  description: Billing Month
+- name: CNCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer Category Code
+- name: GRP
+  type: VARCHAR2(1)
+  nullable: true
+  description: Consumer Billing Group
+- name: DUEDATE
+  type: DATE
+  nullable: true
+  description: Bill Payment Due Date
+- name: DISCDATE
+  type: DATE
+  nullable: true
+  description: Disconnection Date / Date after which disconnection may be initiated
+- name: ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Additional Current Demand / Arrears-related Demand
+- name: MTRSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Meter Status Code
+- name: PHVLT
+  type: VARCHAR2(6)
+  nullable: true
+  description: Phase/Voltage Type
+- name: CDCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Demand
+- name: CTRCMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted/Recorded Demand
+- name: TRANSFORMERSTRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Distribution Transformer Structure Code
+- name: FEEDERCODE
+  type: VARCHAR2(12)
+  nullable: true
+  description: Feeder Code
+- name: SUBCYCLE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing Sub-Cycle Code
+- name: PREVRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Previous Meter Reading
+- name: PRESRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Present Meter Reading
+- name: BILLEDUNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Electricity Consumption Units Billed
+- name: MF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Meter Multiplication Factor
+- name: SCTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service/Connection Type
+- name: TOTPAID
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Amount Paid
+- name: POLNUM
+  type: VARCHAR2(20)
+  nullable: true
+  description: Pole Number
+- name: LMCODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Line Man Code
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Date of Last Payment
+- name: LASTPAIDAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Amount of Last Payment
+- name: UDCMON
+  type: VARCHAR2(10)
+  nullable: true
+  description: UDC Month / Update Month
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Outstanding Balance
+- name: RJ
+  type: NUMBER(15,2)
+  nullable: true
+  description: Rebate/Adjustment Amount
+- name: UPLOADDT
+  type: DATE
+  nullable: true
+  description: Data Upload Date
+- name: OLDUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Previous/Old Unique Service Connection Number
+- name: SECNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Electricity Section Name
+- name: DISTNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: District Name
+- name: CMFNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Father/Husband Name
+- name: CMAREA
+  type: VARCHAR2(80)
+  nullable: true
+  description: Consumer Area/Locality
+- name: CMSUBCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer Sub-Category Code
+- name: CMSOCIALCAT
+  type: VARCHAR2(7)
+  nullable: true
+  description: Consumer Social Category
+- name: CMCELL
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Mobile/Cell Phone Number
+- name: ESACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Energy/SAP Account Identifier
+- name: CMAADHAAR
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer Aadhaar Number/Identifier
+- name: BLKVAHU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Block Load / KVAH Usage
+- name: PRCBAL
+  type: NUMBER(12,2)
+  nullable: true
+  description: Previous/Current Balance Amount
+- name: ED_EXEMPT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Electricity Duty Exemption Indicator/Code

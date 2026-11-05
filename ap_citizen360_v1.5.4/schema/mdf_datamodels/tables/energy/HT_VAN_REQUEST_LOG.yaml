@@ -1,0 +1,47 @@
+database: HTPDB (HTCPDCL)
+table: HT_VAN_REQUEST_LOG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_VAN_REQUEST_LOG under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_VAN_REQUEST_LOG (\n    CREATED_AT TIMESTAMP(6),\n\
+  \    REQUEST_ID NUMBER(19,0),\n    STATUS VARCHAR2(20),\n    REQUEST_TYPE VARCHAR2(50),\n\
+  \    VAN VARCHAR2(50),\n    SESSION_KEY VARCHAR2(500),\n    SIGNATURE_HASH VARCHAR2(500),\n\
+  \    REQUEST_JSON CLOB,\n    RESPONSE_JSON CLOB\n);"
+columns:
+- name: CREATED_AT
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the VAN request log record was created.
+- name: REQUEST_ID
+  type: NUMBER(19,0)
+  nullable: true
+  description: Unique identifier for the VAN request.
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Status of the VAN request.
+- name: REQUEST_TYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Type of VAN request submitted.
+- name: VAN
+  type: VARCHAR2(50)
+  nullable: true
+  description: Virtual Account Number associated with the request.
+- name: SESSION_KEY
+  type: VARCHAR2(500)
+  nullable: true
+  description: Session key associated with the VAN request.
+- name: SIGNATURE_HASH
+  type: VARCHAR2(500)
+  nullable: true
+  description: Signature hash used to validate or authenticate the request.
+- name: REQUEST_JSON
+  type: CLOB
+  nullable: true
+  description: JSON payload containing the VAN request details.
+- name: RESPONSE_JSON
+  type: CLOB
+  nullable: true
+  description: JSON payload containing the response details.

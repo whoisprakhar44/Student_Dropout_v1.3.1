@@ -1,0 +1,87 @@
+database: BILLPDB (CPDCL)
+table: SOLAR_BANKDETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SOLAR_BANKDETAILS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SOLAR_BANKDETAILS (\n    SCNO VARCHAR2(20),\n\
+  \    BANK_NAME VARCHAR2(50),\n    ACCOUNTNUMBER VARCHAR2(50),\n    IFSC_CODE VARCHAR2(20),\n\
+  \    SYNCHRONIZEDDT DATE,\n    CREATED_BY VARCHAR2(20),\n    CREATED_DT DATE,\n\
+  \    IPADDRESS VARCHAR2(20),\n    TRDT DATE,\n    SCNO VARCHAR2,\n    BANK_NAME\
+  \ VARCHAR2,\n    ACCOUNTNUMBER VARCHAR2,\n    IFSC_CODE VARCHAR2,\n    SYNCHRONIZEDDT\
+  \ DATE,\n    CREATED_BY VARCHAR2,\n    CREATED_DT DATE,\n    IPADDRESS VARCHAR2,\n\
+  \    TRDT DATE\n);"
+columns:
+- name: SCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service Connection Number
+- name: BANK_NAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank Name
+- name: ACCOUNTNUMBER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank Account Number
+- name: IFSC_CODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Bank IFSC Code
+- name: SYNCHRONIZEDDT
+  type: DATE
+  nullable: true
+  description: Bank Account Synchronization Date
+- name: CREATED_BY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Record Created By
+- name: CREATED_DT
+  type: DATE
+  nullable: true
+  description: Record Creation Date
+- name: IPADDRESS
+  type: VARCHAR2(20)
+  nullable: true
+  description: IP Address of the User/System
+- name: TRDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: SCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: BANK_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Consumer linked account bank name.
+- name: ACCOUNTNUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Consumer's bank account number.
+- name: IFSC_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Ifsc code of the bank account linked to the consumer.
+- name: SYNCHRONIZEDDT
+  type: DATE
+  nullable: true
+  description: Data of synchronizaion to the discom from the consumer solar power
+    plant.
+- name: CREATED_BY
+  type: VARCHAR2
+  nullable: true
+  description: Details entered by.
+- name: CREATED_DT
+  type: DATE
+  nullable: true
+  description: Details entered on.
+- name: IPADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: Details entered from ip address.
+- name: TRDT
+  type: DATE
+  nullable: true
+  description: Transaction date of entry.

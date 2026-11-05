@@ -1,0 +1,153 @@
+database: gis_db
+table: ss_station_transformer
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ss_station_transformer under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.ss_station_transformer (\n    objectid bigint,\n   \
+  \ globalid text,\n    sapid text,\n    strnum text,\n    ratingkva integer,\n  \
+  \  voltageratio text,\n    make text,\n    serialnumber text,\n    yearofmfg integer,\n\
+  \    age double precision,\n    dateofcommg timestamp with time zone,\n    oilqty\
+  \ real,\n    currentratio text,\n    type text,\n    vectorgrp text,\n    incomingsource\
+  \ text,\n    externalsource text,\n    remarks text,\n    ponoordono text,\n   \
+  \ ssname text,\n    zone text,\n    circle text,\n    divison text,\n    subdivision\
+  \ text,\n    costofequipment double precision,\n    depreciation integer,\n    lifespan\
+  \ integer,\n    depreciationamount double precision,\n    created_user text,\n \
+  \   created_date timestamp with time zone,\n    last_edited_user text,\n    last_edited_date\
+  \ timestamp with time zone,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each ss station transformer
+    record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: sapid
+  type: TEXT
+  nullable: true
+  description: Sapid attribute of the ss station transformer record.
+- name: strnum
+  type: TEXT
+  nullable: true
+  description: Strnum attribute of the ss station transformer record.
+- name: ratingkva
+  type: INTEGER
+  nullable: true
+  description: Ratingkva attribute of the ss station transformer record.
+- name: voltageratio
+  type: TEXT
+  nullable: true
+  description: Voltageratio attribute of the ss station transformer record.
+- name: make
+  type: TEXT
+  nullable: true
+  description: Make attribute of the ss station transformer record.
+- name: serialnumber
+  type: TEXT
+  nullable: true
+  description: Serialnumber attribute of the ss station transformer record.
+- name: yearofmfg
+  type: INTEGER
+  nullable: true
+  description: Yearofmfg attribute of the ss station transformer record.
+- name: age
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Age attribute of the ss station transformer record.
+- name: dateofcommg
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Date value for dateofcommg.
+- name: oilqty
+  type: REAL
+  nullable: true
+  description: Oilqty attribute of the ss station transformer record.
+- name: currentratio
+  type: TEXT
+  nullable: true
+  description: Currentratio attribute of the ss station transformer record.
+- name: type
+  type: TEXT
+  nullable: true
+  description: Type attribute of the ss station transformer record.
+- name: vectorgrp
+  type: TEXT
+  nullable: true
+  description: Vectorgrp attribute of the ss station transformer record.
+- name: incomingsource
+  type: TEXT
+  nullable: true
+  description: Incomingsource attribute of the ss station transformer record.
+- name: externalsource
+  type: TEXT
+  nullable: true
+  description: Externalsource attribute of the ss station transformer record.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Free-text remarks/notes regarding the record.
+- name: ponoordono
+  type: TEXT
+  nullable: true
+  description: Ponoordono attribute of the ss station transformer record.
+- name: ssname
+  type: TEXT
+  nullable: true
+  description: Ssname attribute of the ss station transformer record.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: circle
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational circle under which this record falls.
+- name: divison
+  type: TEXT
+  nullable: true
+  description: Divison attribute of the ss station transformer record.
+- name: subdivision
+  type: TEXT
+  nullable: true
+  description: Subdivision attribute of the ss station transformer record.
+- name: costofequipment
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Costofequipment attribute of the ss station transformer record.
+- name: depreciation
+  type: INTEGER
+  nullable: true
+  description: Depreciation attribute of the ss station transformer record.
+- name: lifespan
+  type: INTEGER
+  nullable: true
+  description: Lifespan attribute of the ss station transformer record.
+- name: depreciationamount
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Depreciationamount attribute of the ss station transformer record.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

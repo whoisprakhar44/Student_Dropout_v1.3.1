@@ -1,0 +1,106 @@
+database: aptransco
+table: sldc_point_routing_history
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table sldc_point_routing_history under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.sldc_point_routing_history (\n    id uuid,\n    routing_id\
+  \ uuid,\n    application_id uuid,\n    point_id uuid,\n    from_level int,\n   \
+  \ to_level int,\n    acting_level int,\n    action varchar(30),\n    officer_id\
+  \ uuid,\n    officer_name varchar(200),\n    officer_designation varchar(200),\n\
+  \    comment text,\n    attachment_path varchar(1000),\n    attachment_filename\
+  \ varchar(500),\n    metadata jsonb,\n    acted_at timestamptz,\n    created_at\
+  \ timestamptz,\n    updated_at timestamptz,\n    created_by uuid,\n    updated_by\
+  \ uuid,\n    is_deleted boolean,\n    version int\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: routing_id
+  type: UUID
+  nullable: true
+  description: Reference to the related sldc point routings record.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: point_id
+  type: UUID
+  nullable: true
+  description: Reference to the related sldc checklist points record.
+- name: from_level
+  type: INT
+  nullable: true
+  description: Numeric value of from level.
+- name: to_level
+  type: INT
+  nullable: true
+  description: Numeric value of to level.
+- name: acting_level
+  type: INT
+  nullable: true
+  description: Numeric value of acting level.
+- name: action
+  type: VARCHAR(30)
+  nullable: true
+  description: Action performed, as recorded on the record.
+- name: officer_id
+  type: UUID
+  nullable: true
+  description: Reference to the related users record.
+- name: officer_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of officer.
+- name: officer_designation
+  type: VARCHAR(200)
+  nullable: true
+  description: Designation of the officer who performed the action.
+- name: comment
+  type: TEXT
+  nullable: true
+  description: Free-text comment recorded by the user.
+- name: attachment_path
+  type: VARCHAR(1000)
+  nullable: true
+  description: Stored file path of attachment.
+- name: attachment_filename
+  type: VARCHAR(500)
+  nullable: true
+  description: File name of the document attached to the remark.
+- name: metadata
+  type: JSONB
+  nullable: true
+  description: JSON structure holding metadata.
+- name: acted_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when acted.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.

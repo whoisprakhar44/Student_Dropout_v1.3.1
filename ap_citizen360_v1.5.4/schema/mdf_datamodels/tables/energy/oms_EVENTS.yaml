@@ -1,0 +1,73 @@
+database: OMS
+table: EVENTS
+department: energy
+sub_department: APSPDCL
+description: Schema layer table EVENTS under OMS (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMS.EVENTS (\n    METER_ID NUMBER,\n    REALTIMECLOCK TIMESTAMP(6),\n\
+  \    EVENT_CODE NUMBER,\n    EVENT_OCCUR TIMESTAMP(6),\n    EVENT_RESTORE TIMESTAMP(6),\n\
+  \    EVENT_DURATION NUMBER(30),\n    EVENT_COUNT NUMBER,\n    OCC_I_R NUMBER(25,3),\n\
+  \    OCC_I_Y NUMBER(25,3),\n    OCC_I_B NUMBER(25,3),\n    OCC_V_RN NUMBER(25,3),\n\
+  \    OCC_V_YN NUMBER(25,3),\n    OCC_V_BN NUMBER(25,3),\n    OCC_KWH NUMBER(25,3),\n\
+  \    SERVERTIME TIMESTAMP(6)\n);"
+columns:
+- name: METER_ID
+  type: NUMBER
+  nullable: true
+  description: unique meter_id of yhe feeder
+- name: REALTIMECLOCK
+  type: TIMESTAMP(6)
+  nullable: true
+  description: time of event occur and restore
+- name: EVENT_CODE
+  type: NUMBER
+  nullable: true
+  description: unique code of the event
+- name: EVENT_OCCUR
+  type: TIMESTAMP(6)
+  nullable: true
+  description: event_occurtime
+- name: EVENT_RESTORE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: event_restore time
+- name: EVENT_DURATION
+  type: NUMBER(30)
+  nullable: true
+  description: event duration in seconds
+- name: EVENT_COUNT
+  type: NUMBER
+  nullable: true
+  description: event counts
+- name: OCC_I_R
+  type: NUMBER(25,3)
+  nullable: true
+  description: ir amps
+- name: OCC_I_Y
+  type: NUMBER(25,3)
+  nullable: true
+  description: iy amps
+- name: OCC_I_B
+  type: NUMBER(25,3)
+  nullable: true
+  description: ib amps
+- name: OCC_V_RN
+  type: NUMBER(25,3)
+  nullable: true
+  description: vrn voltage
+- name: OCC_V_YN
+  type: NUMBER(25,3)
+  nullable: true
+  description: vyn voltage
+- name: OCC_V_BN
+  type: NUMBER(25,3)
+  nullable: true
+  description: vbn voltage
+- name: OCC_KWH
+  type: NUMBER(25,3)
+  nullable: true
+  description: kwh consuption
+- name: SERVERTIME
+  type: TIMESTAMP(6)
+  nullable: true
+  description: time of server when record insert

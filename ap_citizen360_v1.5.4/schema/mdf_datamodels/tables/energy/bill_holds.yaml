@@ -1,0 +1,79 @@
+database: aptransco_vbts
+table: bill_holds
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bill_holds under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.bill_holds (\n    id integer,\n    invoice_id\
+  \ varchar,\n    held_by varchar,\n    held_by_name varchar,\n    held_by_position\
+  \ varchar,\n    held_at_status varchar,\n    reason varchar,\n    remarks text,\n\
+  \    status varchar,\n    created_at timestamp,\n    updated_at timestamp,\n   \
+  \ released_at timestamp,\n    released_by varchar,\n    release_remarks text,\n\
+  \    held_by_designation varchar,\n    requirement_type varchar\n);"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: System-generated primary key.
+- name: invoice_id
+  type: VARCHAR
+  nullable: true
+  description: Bill this row belongs to, held as the bill number (see invoices.invoice_number).
+- name: held_by
+  type: VARCHAR
+  nullable: true
+  description: Employee id of the officer who placed the hold. Only they may amend
+    or release it.
+- name: held_by_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the officer who placed the hold.
+- name: held_by_position
+  type: VARCHAR
+  nullable: true
+  description: SAP position id of the officer who placed the hold.
+- name: held_at_status
+  type: VARCHAR
+  nullable: true
+  description: Status the bill had reached when the hold was placed.
+- name: reason
+  type: VARCHAR
+  nullable: true
+  description: 'Why the bill is waiting: BUDGET_ISSUE, BG_CONFIRMATION, VENDOR_CLARIFICATION
+    or OTHER.'
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: What is awaited, in the officer's own words. Visible to the vendor.
+- name: status
+  type: VARCHAR
+  nullable: true
+  description: ACTIVE while the hold stands, RELEASED once lifted.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was last updated.
+- name: released_at
+  type: TIMESTAMP
+  nullable: true
+  description: When the hold was lifted.
+- name: released_by
+  type: VARCHAR
+  nullable: true
+  description: Employee id of the officer who lifted the hold.
+- name: release_remarks
+  type: TEXT
+  nullable: true
+  description: Note recorded when the hold was lifted.
+- name: held_by_designation
+  type: VARCHAR
+  nullable: true
+  description: Designation of the officer who placed the hold.
+- name: requirement_type
+  type: VARCHAR
+  nullable: true
+  description: 'Whose requirement the bill waits on: VENDOR or DEPARTMENT.'

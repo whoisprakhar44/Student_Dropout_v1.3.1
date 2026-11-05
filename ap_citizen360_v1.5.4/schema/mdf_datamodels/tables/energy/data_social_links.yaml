@@ -1,0 +1,30 @@
+database: in22_apgencodb
+table: data_social_links
+department: energy
+sub_department: AP GENCO
+description: Schema layer table data_social_links under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.data_social_links (\n    id int,\n    social_name\
+  \ varchar,\n    social_icon varchar,\n    social_link varchar,\n    status int\n\
+  );"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: social_name
+  type: VARCHAR
+  nullable: true
+  description: Social media platform name
+- name: social_icon
+  type: VARCHAR
+  nullable: true
+  description: Social media icon
+- name: social_link
+  type: VARCHAR
+  nullable: true
+  description: Social media profile URL
+- name: status
+  type: INT
+  nullable: true
+  description: Record status — active/inactive/published/draft

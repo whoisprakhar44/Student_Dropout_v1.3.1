@@ -1,0 +1,30 @@
+database: aptransco
+table: app_appsetting
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table app_appsetting under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.app_appsetting (\n    id bigint,\n    key character\
+  \ varying(100),\n    value character varying(255),\n    description character varying(255),\n\
+  \    updated_at timestamp with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: key
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Key captured for the System Configuration module.
+- name: value
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Value captured for the System Configuration module.
+- name: description
+  type: CHARACTER VARYING(255)
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Updated at timestamp for record lifecycle tracking.

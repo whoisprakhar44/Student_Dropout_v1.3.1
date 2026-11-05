@@ -1,0 +1,61 @@
+database: BILLPDB (CPDCL)
+table: MASTER_LTCATEGORY_NEW
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MASTER_LTCATEGORY_NEW under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).MASTER_LTCATEGORY_NEW (\n    CATEGORY_CODE\
+  \ NUMBER(38),\n    CATEGORY_DESCRIPTION VARCHAR2(128),\n    CATEGORY VARCHAR2(26),\n\
+  \    CATEGORY_TYPE VARCHAR2(26),\n    SUBCATEGORY_CODE VARCHAR2(26),\n    DEV_CHGS\
+  \ NUMBER(38),\n    SEC_DEPOSIT NUMBER(38),\n    APP_FEE NUMBER(38),\n    UNIT VARCHAR2(26),\n\
+  \    MIN_LOAD NUMBER(38,2),\n    MAX_LOAD NUMBER(38),\n    BILLDB_SUBCAEGORY NUMBER(38)\n\
+  );"
+columns:
+- name: CATEGORY_CODE
+  type: NUMBER(38)
+  nullable: true
+  description: Category of Supply code
+- name: CATEGORY_DESCRIPTION
+  type: VARCHAR2(128)
+  nullable: true
+  description: Description of Category
+- name: CATEGORY
+  type: VARCHAR2(26)
+  nullable: true
+  description: LT category name/code
+- name: CATEGORY_TYPE
+  type: VARCHAR2(26)
+  nullable: true
+  description: Category type
+- name: SUBCATEGORY_CODE
+  type: VARCHAR2(26)
+  nullable: true
+  description: LT subcategory code
+- name: DEV_CHGS
+  type: NUMBER(38)
+  nullable: true
+  description: Development charges
+- name: SEC_DEPOSIT
+  type: NUMBER(38)
+  nullable: true
+  description: Security deposit
+- name: APP_FEE
+  type: NUMBER(38)
+  nullable: true
+  description: Application fee
+- name: UNIT
+  type: VARCHAR2(26)
+  nullable: true
+  description: Load unit such as KW/HP/KVA
+- name: MIN_LOAD
+  type: NUMBER(38,2)
+  nullable: true
+  description: Minimum permissible load
+- name: MAX_LOAD
+  type: NUMBER(38)
+  nullable: true
+  description: Maximum permissible load
+- name: BILLDB_SUBCAEGORY
+  type: NUMBER(38)
+  nullable: true
+  description: Billing DB subcategory

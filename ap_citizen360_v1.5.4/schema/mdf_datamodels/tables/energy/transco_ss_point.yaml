@@ -1,0 +1,90 @@
+database: gis_db
+table: transco_ss_point
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table transco_ss_point under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.transco_ss_point (\n    objectid bigint,\n    ss_name\
+  \ text,\n    sap_ss_id text,\n    assesmentnumber text,\n    compoundwall text,\n\
+  \    voltage text,\n    village text,\n    mandal text,\n    district text,\n  \
+  \  ss_automation text,\n    titledeedtransfer text,\n    generatorrating text,\n\
+  \    ss_short_name text,\n    zone text,\n    circle integer,\n    division text,\n\
+  \    subdivison text,\n    orig_fid integer,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each transco ss point record.
+- name: ss_name
+  type: TEXT
+  nullable: true
+  description: Name of the ss.
+- name: sap_ss_id
+  type: TEXT
+  nullable: true
+  description: Sap ss id attribute of the transco ss point record.
+- name: assesmentnumber
+  type: TEXT
+  nullable: true
+  description: Assesmentnumber attribute of the transco ss point record.
+- name: compoundwall
+  type: TEXT
+  nullable: true
+  description: Compoundwall attribute of the transco ss point record.
+- name: voltage
+  type: TEXT
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: village
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational village under which this record falls.
+- name: mandal
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational mandal under which this record falls.
+- name: district
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational district under which this record falls.
+- name: ss_automation
+  type: TEXT
+  nullable: true
+  description: Ss automation attribute of the transco ss point record.
+- name: titledeedtransfer
+  type: TEXT
+  nullable: true
+  description: Titledeedtransfer attribute of the transco ss point record.
+- name: generatorrating
+  type: TEXT
+  nullable: true
+  description: Generatorrating attribute of the transco ss point record.
+- name: ss_short_name
+  type: TEXT
+  nullable: true
+  description: Name of the ss short.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: circle
+  type: INTEGER
+  nullable: true
+  description: Administrative/organisational circle under which this record falls.
+- name: division
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational division under which this record falls.
+- name: subdivison
+  type: TEXT
+  nullable: true
+  description: Subdivison attribute of the transco ss point record.
+- name: orig_fid
+  type: INTEGER
+  nullable: true
+  description: Orig fid attribute of the transco ss point record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

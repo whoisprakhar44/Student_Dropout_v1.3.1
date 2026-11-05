@@ -1,0 +1,159 @@
+database: aptransco
+table: application_workflow
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table application_workflow under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.application_workflow (\n    id uuid,\n    application_id\
+  \ uuid,\n    workflow_state_id uuid,\n    status approval_status,\n    assigned_to_user_id\
+  \ uuid,\n    started_at timestamptz,\n    completed_at timestamptz,\n    completed_by\
+  \ uuid,\n    sla_deadline timestamptz,\n    is_active boolean,\n    created_at timestamptz,\n\
+  \    updated_at timestamptz,\n    created_by uuid,\n    updated_by uuid,\n    is_deleted\
+  \ boolean,\n    version int,\n    id bigint,\n    application_number character varying(100),\n\
+  \    status character varying(50),\n    is_draft boolean,\n    application_id bigint,\n\
+  \    discom_payment_done boolean,\n    discom_payment_verified boolean,\n    project_payment_done\
+  \ boolean,\n    project_payment_verified boolean,\n    service_type character varying(20),\n\
+  \    current_level smallint,\n    current_hierarchy_role character varying(50),\n\
+  \    zone_wing_assignment jsonb,\n    hierarchy_log jsonb,\n    projects_wing_assignment\
+  \ jsonb,\n    officers_assignment jsonb,\n    supply_final_verified boolean\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: workflow_state_id
+  type: UUID
+  nullable: true
+  description: Workflow state associated with the record.
+- name: status
+  type: APPROVAL_STATUS
+  nullable: true
+  description: Current status of the record.
+- name: assigned_to_user_id
+  type: UUID
+  nullable: true
+  description: Reference to the related users record.
+- name: started_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when started.
+- name: completed_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when completed.
+- name: completed_by
+  type: UUID
+  nullable: true
+  description: Officer who completed the step.
+- name: sla_deadline
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Date and time by which action must be taken to meet the SLA.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the record is currently active and available for
+    use.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: status
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Workflow, role, status or classification value for Status.
+- name: is_draft
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is draft.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.
+- name: discom_payment_done
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Discom payment done.
+- name: discom_payment_verified
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Discom payment verified.
+- name: project_payment_done
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Project payment done.
+- name: project_payment_verified
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Project payment verified.
+- name: service_type
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Service type captured for the Application Workflow & Status module.
+- name: current_level
+  type: SMALLINT
+  nullable: true
+  description: Numeric value representing Current level.
+- name: current_hierarchy_role
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Workflow, role, status or classification value for Current hierarchy
+    role.
+- name: zone_wing_assignment
+  type: JSONB
+  nullable: true
+  description: Zone wing assignment captured for the Application Workflow & Status
+    module.
+- name: hierarchy_log
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: projects_wing_assignment
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: officers_assignment
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: supply_final_verified
+  type: BOOLEAN
+  nullable: true
+  description: Supply final verified captured for the Application Workflow & Status
+    module.

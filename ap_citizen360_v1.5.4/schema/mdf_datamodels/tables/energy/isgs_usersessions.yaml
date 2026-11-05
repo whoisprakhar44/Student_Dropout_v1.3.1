@@ -1,0 +1,17 @@
+database: isgs
+table: usersessions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table usersessions under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.usersessions (\n    username varchar,\n    sessionid varchar\n\
+  );"
+columns:
+- name: username
+  type: VARCHAR
+  nullable: true
+  description: Unique login name for the user.
+- name: sessionid
+  type: VARCHAR
+  nullable: true
+  description: Unique identifier of the user session.

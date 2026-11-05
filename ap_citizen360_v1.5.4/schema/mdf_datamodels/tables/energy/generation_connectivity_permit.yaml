@@ -1,0 +1,54 @@
+database: aptransco
+table: generation_connectivity_permit
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_permit under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_permit (\n    id bigint,\n\
+  \    application_id uuid,\n    permit_no varchar,\n    issue_date date,\n    issued_by_id\
+  \ bigint,\n    conditions jsonb,\n    payload jsonb,\n    pdf varchar,\n    created_at\
+  \ timestamp with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of GenerationConnectivityPermit model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of GenerationConnectivityPermit model (connectivity
+    app)
+- name: permit_no
+  type: VARCHAR
+  nullable: true
+  description: permit_no field of GenerationConnectivityPermit model (connectivity
+    app)
+- name: issue_date
+  type: DATE
+  nullable: true
+  description: issue_date field of GenerationConnectivityPermit model (connectivity
+    app)
+- name: issued_by_id
+  type: BIGINT
+  nullable: true
+  description: issued_by field of GenerationConnectivityPermit model (connectivity
+    app)
+- name: conditions
+  type: JSONB
+  nullable: true
+  description: conditions field of GenerationConnectivityPermit model (connectivity
+    app)
+- name: payload
+  type: JSONB
+  nullable: true
+  description: payload field of GenerationConnectivityPermit model (connectivity app)
+- name: pdf
+  type: VARCHAR
+  nullable: true
+  description: pdf field of GenerationConnectivityPermit model (connectivity app)
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: created_at field of GenerationConnectivityPermit model (connectivity
+    app)

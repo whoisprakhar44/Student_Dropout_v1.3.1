@@ -1,0 +1,42 @@
+database: apspcldatabase
+table: users
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table users under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.users (\n    __v Integer,\n    _id ObjectId,\n\
+  \    email String,\n    name String,\n    password String,\n    role String\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: email
+  type: STRING
+  nullable: true
+  description: Email address associated with the CMS/application user or site-user
+    account.
+- name: name
+  type: STRING
+  nullable: true
+  description: Name of the person, document/report or content item represented by
+    the record; the exact business meaning depends on the parent collection.
+- name: password
+  type: STRING
+  nullable: true
+  description: Authentication credential field associated with the user account. This
+    field is security-sensitive and must be stored and handled using secure password
+    hashing and restricted access; it should not be exposed in reports or normal application
+    responses.
+- name: role
+  type: STRING
+  nullable: true
+  description: Application authorization role assigned to the user, determining the
+    permissions/features available to that account.

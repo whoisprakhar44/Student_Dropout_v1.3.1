@@ -1,0 +1,56 @@
+database: BILLPDB (CPDCL)
+table: GEOTAGCOORDINATES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table GEOTAGCOORDINATES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).GEOTAGCOORDINATES (\n    REG_NO VARCHAR2(50),\n\
+  \    ADDRESS VARCHAR2(200),\n    TRANDT DATE,\n    HOST VARCHAR2(50),\n    GEOPARTCD\
+  \ VARCHAR2(5),\n    LONGITUDE VARCHAR2(20),\n    LATITUDE VARCHAR2(20),\n    IMAGE\
+  \ BLOB,\n    SIGNATURE BLOB,\n    LMCODE VARCHAR2(12),\n    RELEASED VARCHAR2(1)\n\
+  );"
+columns:
+- name: REG_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Unique registration/application number associated with the record
+- name: ADDRESS
+  type: VARCHAR2(200)
+  nullable: true
+  description: Address/location associated with the registration
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction/record creation date and time
+- name: HOST
+  type: VARCHAR2(50)
+  nullable: true
+  description: Host/system identifier from which the transaction was processed
+- name: GEOPARTCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Section code.
+- name: LONGITUDE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Geographic longitude of the recorded location
+- name: LATITUDE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Geographic latitude of the recorded location
+- name: IMAGE
+  type: BLOB
+  nullable: true
+  description: Binary image/photo captured or uploaded for the application/verification
+- name: SIGNATURE
+  type: BLOB
+  nullable: true
+  description: Binary signature image/data captured or uploaded for authentication/verification
+- name: LMCODE
+  type: VARCHAR2(12)
+  nullable: true
+  description: Local/landmark/location code associated with the record
+- name: RELEASED
+  type: VARCHAR2(1)
+  nullable: true
+  description: Indicates whether the record/request has been released or processed

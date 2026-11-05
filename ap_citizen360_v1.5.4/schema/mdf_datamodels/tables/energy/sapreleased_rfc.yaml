@@ -1,0 +1,64 @@
+database: BILLPDB (CPDCL)
+table: sapreleased_rfc
+department: energy
+sub_department: APCPDCL
+description: Schema layer table sapreleased_rfc under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).sapreleased_rfc (\n    REG_NO VARCHAR2(30),\n\
+  \    USCNO VARCHAR2(15),\n    SUPPLY_RELEASE_DATE DATE,\n    TRANDT DATE,\n    SAPSTATUS\
+  \ VARCHAR2(1),\n    WERKS VARCHAR2(4),\n    PRCTR VARCHAR2(10),\n    KOSTL VARCHAR2(10),\n\
+  \    ZREGDT DATE,\n    ZCAT VARCHAR2(10),\n    ZSOCIAL_GROUP VARCHAR2(5),\n    HVDS\
+  \ VARCHAR2(1),\n    CONTRACTED_LOAD NUMBER(8)\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Service registration/application number
+- name: USCNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Unique Service Connection Number
+- name: SUPPLY_RELEASE_DATE
+  type: DATE
+  nullable: true
+  description: Date on which electricity supply was released/energized
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: SAPSTATUS
+  type: VARCHAR2(1)
+  nullable: true
+  description: SAP processing/integration status
+- name: WERKS
+  type: VARCHAR2(4)
+  nullable: true
+  description: SAP Plant code
+- name: PRCTR
+  type: VARCHAR2(10)
+  nullable: true
+  description: SAP Profit Center
+- name: KOSTL
+  type: VARCHAR2(10)
+  nullable: true
+  description: SAP Cost Center
+- name: ZREGDT
+  type: DATE
+  nullable: true
+  description: Registration date in the SAP/utility system
+- name: ZCAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer category
+- name: ZSOCIAL_GROUP
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer social group/category
+- name: HVDS
+  type: VARCHAR2(1)
+  nullable: true
+  description: High Voltage Distribution System indicator
+- name: CONTRACTED_LOAD
+  type: NUMBER(8)
+  nullable: true
+  description: Contracted/sanctioned load

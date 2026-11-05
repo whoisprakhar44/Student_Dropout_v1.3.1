@@ -1,0 +1,38 @@
+database: BILLPDB (CPDCL)
+table: LINEMAN_MAP
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LINEMAN_MAP under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LINEMAN_MAP (\n    LMCD VARCHAR2,\n    LMPARTCD\
+  \ NUMBER,\n    LMDTRCD VARCHAR2,\n    LMDISTCD VARCHAR2,\n    LMTRANDT DATE,\n \
+  \   LMREMARKS VARCHAR2,\n    SUBSTATIONCD VARCHAR2\n);"
+columns:
+- name: LMCD
+  type: VARCHAR2
+  nullable: true
+  description: Lineman code related.
+- name: LMPARTCD
+  type: NUMBER
+  nullable: true
+  description: Lineman section code.
+- name: LMDTRCD
+  type: VARCHAR2
+  nullable: true
+  description: Distribution transformercodes related to this lineman.
+- name: LMDISTCD
+  type: VARCHAR2
+  nullable: true
+  description: Distribution codes related to this lineman.
+- name: LMTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.
+- name: LMREMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks.
+- name: SUBSTATIONCD
+  type: VARCHAR2
+  nullable: true
+  description: Substation code related to this lineman.

@@ -1,0 +1,25 @@
+database: gis_db
+table: domain_value
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table domain_value under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.domain_value (\n    layer_key text,\n    field_name\
+  \ text,\n    code text,\n    description text\n);"
+columns:
+- name: layer_key
+  type: TEXT
+  nullable: true
+  description: Layer key attribute of the domain value record.
+- name: field_name
+  type: TEXT
+  nullable: true
+  description: Name of the field.
+- name: code
+  type: TEXT
+  nullable: true
+  description: Code attribute of the domain value record.
+- name: description
+  type: TEXT
+  nullable: true
+  description: Description attribute of the domain value record.

@@ -1,0 +1,47 @@
+database: SMTPDB (SMTDB)
+table: SLA_WISE_OPEX_ABSTRACT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SLA_WISE_OPEX_ABSTRACT under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).SLA_WISE_OPEX_ABSTRACT (\n    INVOICE_BILL_MONTH\
+  \ VARCHAR2(30),\n    SLA CHAR(2),\n    INVOICE_AMT VARCHAR2(15),\n    PENALTY_AMT\
+  \ NUMBER,\n    MAX_PENALTY_AMT NUMBER,\n    INVOCIE_DATE CHAR(10),\n    FINAL_PENALTY_AMOUNT\
+  \ NUMBER,\n    TRANDT DATE,\n    INVOICE_NO CHAR(20)\n);"
+columns:
+- name: INVOICE_BILL_MONTH
+  type: VARCHAR2(30)
+  nullable: true
+  description: Month of the invoice bill.
+- name: SLA
+  type: CHAR(2)
+  nullable: true
+  description: SLA identifier.
+- name: INVOICE_AMT
+  type: VARCHAR2(15)
+  nullable: true
+  description: Invoice amount.
+- name: PENALTY_AMT
+  type: NUMBER
+  nullable: true
+  description: Penalty amount calculated for the SLA.
+- name: MAX_PENALTY_AMT
+  type: NUMBER
+  nullable: true
+  description: Maximum allowable penalty amount.
+- name: INVOCIE_DATE
+  type: CHAR(10)
+  nullable: true
+  description: Date of the invoice.
+- name: FINAL_PENALTY_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Final penalty amount applicable to the invoice.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date of the transaction.
+- name: INVOICE_NO
+  type: CHAR(20)
+  nullable: true
+  description: Invoice number.

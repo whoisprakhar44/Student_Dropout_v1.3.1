@@ -1,0 +1,47 @@
+database: BILLPDB (CPDCL)
+table: METERCHANGE_IMAGES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table METERCHANGE_IMAGES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).METERCHANGE_IMAGES (\n    USCNO VARCHAR2,\n\
+  \    OLDMTRRDGDT DATE,\n    NEWMTRNO VARCHAR2,\n    TESTREPORTS BLOB,\n    CHANGESLIP\
+  \ BLOB,\n    CREATED_BY VARCHAR2,\n    CREATED_DATE DATE,\n    IPADDRESS VARCHAR2,\n\
+  \    MTRCHDT DATE\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: OLDMTRRDGDT
+  type: DATE
+  nullable: true
+  description: Old meter reading date.
+- name: NEWMTRNO
+  type: VARCHAR2
+  nullable: true
+  description: New meter serial number.
+- name: TESTREPORTS
+  type: BLOB
+  nullable: true
+  description: Is test reports present.
+- name: CHANGESLIP
+  type: BLOB
+  nullable: true
+  description: Change slip number.
+- name: CREATED_BY
+  type: VARCHAR2
+  nullable: true
+  description: Order created by.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Order created on.
+- name: IPADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: Ip address order raised.
+- name: MTRCHDT
+  type: DATE
+  nullable: true
+  description: Meter change date.

@@ -1,0 +1,99 @@
+database: aptransco
+table: app_fieldliloproposalsummary
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table app_fieldliloproposalsummary under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.app_fieldliloproposalsummary (\n    id bigint,\n\
+  \    switching_station_voltage character varying(200),\n    switching_station_location\
+  \ character varying(200),\n    switching_to_industry_voltage character varying(200),\n\
+  \    switching_to_industry_type_of_current character varying(200),\n    switching_to_industry_length_km\
+  \ character varying(50),\n    switching_to_industry_from character varying(200),\n\
+  \    switching_to_industry_to character varying(200),\n    switching_to_industry_address\
+  \ text,\n    lilo_to_switching_voltage character varying(200),\n    lilo_to_switching_type_of_current\
+  \ character varying(200),\n    lilo_to_switching_length_km character varying(50),\n\
+  \    lilo_to_switching_from character varying(200),\n    lilo_to_switching_to character\
+  \ varying(200),\n    metering_bay_no character varying(100),\n    metering_bay_voltage\
+  \ character varying(100),\n    metering_industry character varying(200),\n    metering_address\
+  \ text,\n    report_id bigint\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: switching_station_voltage
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Switching station voltage captured for the Field Feasibility module.
+- name: switching_station_location
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Switching station location captured for the Field Feasibility module.
+- name: switching_to_industry_voltage
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Switching to industry voltage captured for the Field Feasibility module.
+- name: switching_to_industry_type_of_current
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Switching to industry type of current captured for the Field Feasibility
+    module.
+- name: switching_to_industry_length_km
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Switching to industry length km captured for the Field Feasibility
+    module.
+- name: switching_to_industry_from
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Switching to industry from captured for the Field Feasibility module.
+- name: switching_to_industry_to
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Switching to industry to captured for the Field Feasibility module.
+- name: switching_to_industry_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Switching to industry
+    address.'
+- name: lilo_to_switching_voltage
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Lilo to switching voltage captured for the Field Feasibility module.
+- name: lilo_to_switching_type_of_current
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Lilo to switching type of current captured for the Field Feasibility
+    module.
+- name: lilo_to_switching_length_km
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Lilo to switching length km captured for the Field Feasibility module.
+- name: lilo_to_switching_from
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Lilo to switching from captured for the Field Feasibility module.
+- name: lilo_to_switching_to
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Lilo to switching to captured for the Field Feasibility module.
+- name: metering_bay_no
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Metering bay no captured for the Field Feasibility module.
+- name: metering_bay_voltage
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Metering bay voltage captured for the Field Feasibility module.
+- name: metering_industry
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Metering industry captured for the Field Feasibility module.
+- name: metering_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Metering address.'
+- name: report_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the parent report/transaction record.

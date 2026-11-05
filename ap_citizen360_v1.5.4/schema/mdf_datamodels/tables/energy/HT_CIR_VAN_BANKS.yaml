@@ -1,0 +1,25 @@
+database: HTPDB (HTCPDCL)
+table: HT_CIR_VAN_BANKS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_CIR_VAN_BANKS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_CIR_VAN_BANKS (\n    CIR_ID NUMBER,\n  \
+  \  CIR_CODE VARCHAR2(10),\n    BANK_ID NUMBER,\n    VAN_CODE VARCHAR2(5)\n);"
+columns:
+- name: CIR_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier for the circle-bank-van mapping record.
+- name: CIR_CODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Circle code associated with the bank and VAN.
+- name: BANK_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier of the bank.
+- name: VAN_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: VAN code associated with the circle and bank.

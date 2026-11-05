@@ -1,0 +1,42 @@
+database: APTOOORDERS
+table: UserLogs
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table UserLogs under APTOOORDERS (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE APTOOORDERS.UserLogs (\n    Id int,\n    UserName nvarchar,\n\
+  \    Agent nvarchar,\n    CreateDate datetime,\n    Lastlogindate datetime,\n  \
+  \  Isactive nvarchar,\n    AFlag nvarchar,\n    sessionId nvarchar\n);"
+columns:
+- name: Id
+  type: INT
+  nullable: true
+  description: Surrogate primary key.
+- name: UserName
+  type: NVARCHAR
+  nullable: true
+  description: Username of the session owner.
+- name: Agent
+  type: NVARCHAR
+  nullable: true
+  description: Raw User-Agent string of the browser/device used to log in.
+- name: CreateDate
+  type: DATETIME
+  nullable: true
+  description: When this session/login record was created.
+- name: Lastlogindate
+  type: DATETIME
+  nullable: true
+  description: Timestamp of the most recent login for this record.
+- name: Isactive
+  type: NVARCHAR
+  nullable: true
+  description: Whether this session is currently the active one.
+- name: AFlag
+  type: NVARCHAR
+  nullable: true
+  description: Legacy flag column carried over from the original schema.
+- name: sessionId
+  type: NVARCHAR
+  nullable: true
+  description: Session identifier issued at login.

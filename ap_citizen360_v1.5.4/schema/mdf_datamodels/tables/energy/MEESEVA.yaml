@@ -1,0 +1,86 @@
+database: LTCOLL
+table: MEESEVA
+department: energy
+sub_department: APSPDCL
+description: Schema layer table MEESEVA under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.MEESEVA (\n    PRNO VARCHAR2(50 CHAR),\n    ADSECDEP\
+  \ NUMBER(10),\n    TOTAMNT NUMBER(10),\n    APPFEE NUMBER(10),\n    CIRCLE VARCHAR2(15\
+  \ CHAR),\n    CONSUMER VARCHAR2(250),\n    PRDATE VARCHAR2(10 CHAR),\n    DEVCHG\
+  \ NUMBER(10),\n    DIVISION VARCHAR2(25 CHAR),\n    MATCH VARCHAR2(3 CHAR),\n  \
+  \  SLCHG NUMBER(10),\n    SECTION VARCHAR2(30 CHAR),\n    SECDEP NUMBER(10),\n \
+  \   SCTYPE VARCHAR2(100),\n    SPVCHG NUMBER(10),\n    USERCHG NUMBER(10),\n   \
+  \ CGST NUMBER(15,2),\n    SGST NUMBER(15,2)\n);"
+columns:
+- name: PRNO
+  type: VARCHAR2(50 CHAR)
+  nullable: true
+  description: Payment/PR reference number associated with the transaction
+- name: ADSECDEP
+  type: NUMBER(10)
+  nullable: true
+  description: Additional security deposit amount
+- name: TOTAMNT
+  type: NUMBER(10)
+  nullable: true
+  description: Total amount payable/collected
+- name: APPFEE
+  type: NUMBER(10)
+  nullable: true
+  description: Application fee
+- name: CIRCLE
+  type: VARCHAR2(15 CHAR)
+  nullable: true
+  description: Distribution circle associated with the consumer
+- name: CONSUMER
+  type: VARCHAR2(250)
+  nullable: true
+  description: Consumer/customer name
+- name: PRDATE
+  type: VARCHAR2(10 CHAR)
+  nullable: true
+  description: Payment/PR date
+- name: DEVCHG
+  type: NUMBER(10)
+  nullable: true
+  description: Development charges
+- name: DIVISION
+  type: VARCHAR2(25 CHAR)
+  nullable: true
+  description: Distribution division associated with the consumer
+- name: MATCH
+  type: VARCHAR2(3 CHAR)
+  nullable: true
+  description: Indicates whether the payment/PR record has been matched
+- name: SLCHG
+  type: NUMBER(10)
+  nullable: true
+  description: Service line charges
+- name: SECTION
+  type: VARCHAR2(30 CHAR)
+  nullable: true
+  description: Distribution section associated with the consumer
+- name: SECDEP
+  type: NUMBER(10)
+  nullable: true
+  description: Security deposit amount
+- name: SCTYPE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Service/connection type
+- name: SPVCHG
+  type: NUMBER(10)
+  nullable: true
+  description: Supervision charges
+- name: USERCHG
+  type: NUMBER(10)
+  nullable: true
+  description: User charges
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central GST amount
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State GST amount

@@ -1,0 +1,46 @@
+database: apspcldatabase
+table: ananthapuramulanddetails
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table ananthapuramulanddetails under apspcldatabase (AP
+  Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.ananthapuramulanddetails (\n    __v Integer,\n\
+  \    _id ObjectId,\n    assignedland Double,\n    govtland Double,\n    pattaland\
+  \ Double,\n    total Double,\n    villagename String\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: assignedland
+  type: DOUBLE
+  nullable: true
+  description: Quantity/extent of assigned land recorded for the relevant village/project
+    land-details entry.
+- name: govtland
+  type: DOUBLE
+  nullable: true
+  description: Quantity/extent of government land recorded for the relevant village/project
+    land-details entry.
+- name: pattaland
+  type: DOUBLE
+  nullable: true
+  description: Quantity/extent of patta/private land recorded for the relevant village/project
+    land-details entry.
+- name: total
+  type: DOUBLE
+  nullable: true
+  description: Total land quantity/extent calculated or recorded for the relevant
+    village/project land-details entry.
+- name: villagename
+  type: STRING
+  nullable: true
+  description: Name of the village to which the land-detail record relates.

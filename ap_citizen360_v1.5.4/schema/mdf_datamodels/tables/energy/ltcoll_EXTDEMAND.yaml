@@ -1,0 +1,175 @@
+database: LTCOLL
+table: EXTDEMAND
+department: energy
+sub_department: APSPDCL
+description: Schema layer table EXTDEMAND under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.EXTDEMAND (\n    REG_NO VARCHAR2(30 BYTE),\n    CONSUMER_NAME\
+  \ VARCHAR2(100 BYTE),\n    CONSUMER_STATUS NUMBER(2,0),\n    SOCIAL_GROUP NUMBER(1,0),\n\
+  \    LOCATION_PREMISES NUMBER(1,0),\n    PURPOSE_OF_SUPPLY NUMBER(3,0),\n    DURATION\
+  \ NUMBER(1,0),\n    LOAD_TYPE NUMBER(1,0),\n    CONNECTED_LOAD NUMBER(10,2),\n \
+  \   CONTRACTED_LOAD NUMBER(8,0),\n    APPLICATION_FEE NUMBER(8,0),\n    DEVELOPMENT_CHARGES\
+  \ NUMBER(15,0),\n    SECURITY_DEPOSIT NUMBER(15,0),\n    ADDL_SECURITY_DEPOSIT NUMBER(8,0),\n\
+  \    LTPRNO VARCHAR2(40 BYTE),\n    LT_APR_DATE DATE,\n    ENTRYDATE DATE,\n   \
+  \ ENTRYSTATUS VARCHAR2(4 BYTE),\n    EXPARTCD NUMBER(5,0),\n    EXSLCHG NUMBER(8,0),\n\
+  \    SERVICE_LINE_CHARGES NUMBER(15,0),\n    HOST VARCHAR2(50 BYTE),\n    USERID\
+  \ VARCHAR2(30 BYTE),\n    SERVICE_TYPE VARCHAR2(20 BYTE),\n    SUB_CATEGORY VARCHAR2(3\
+  \ BYTE),\n    CATEGORY_SUPPLY VARCHAR2(40 BYTE),\n    OTHER_CHARGES NUMBER(8,0),\n\
+  \    SUPERVISION_CHGS NUMBER(15,0),\n    DCWORKSESTCHG NUMBER(15,2),\n    ADVCCCHARGES\
+  \ NUMBER(15,2),\n    TEMPSUPPLYHOURS VARCHAR2(25 BYTE),\n    TEMPSUPPLYDAYS VARCHAR2(25\
+  \ BYTE),\n    ENGCHGS VARCHAR2(125 BYTE),\n    FIXEDCHGS VARCHAR2(25 BYTE),\n  \
+  \  EDCHGS VARCHAR2(25 BYTE),\n    CCHGS VARCHAR2(25 BYTE),\n    SGST NUMBER(15,2),\n\
+  \    CGST NUMBER(15,2)\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Registartion number
+- name: CONSUMER_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Consumer Name
+- name: CONSUMER_STATUS
+  type: NUMBER(2,0)
+  nullable: true
+  description: application status
+- name: SOCIAL_GROUP
+  type: NUMBER(1,0)
+  nullable: true
+  description: social group of the consumer
+- name: LOCATION_PREMISES
+  type: NUMBER(1,0)
+  nullable: true
+  description: Location information
+- name: PURPOSE_OF_SUPPLY
+  type: NUMBER(3,0)
+  nullable: true
+  description: purpose of the supply
+- name: DURATION
+  type: NUMBER(1,0)
+  nullable: true
+  description: duration information
+- name: LOAD_TYPE
+  type: NUMBER(1,0)
+  nullable: true
+  description: Load type (KW/HP)
+- name: CONNECTED_LOAD
+  type: NUMBER(10,2)
+  nullable: true
+  description: consumer applied connection required connected load
+- name: CONTRACTED_LOAD
+  type: NUMBER(8,0)
+  nullable: true
+  description: contracted load
+- name: APPLICATION_FEE
+  type: NUMBER(8,0)
+  nullable: true
+  description: application fee based on category
+- name: DEVELOPMENT_CHARGES
+  type: NUMBER(15,0)
+  nullable: true
+  description: development charges based on applied category and applied load
+- name: SECURITY_DEPOSIT
+  type: NUMBER(15,0)
+  nullable: true
+  description: security deposit based on applied category and applied load
+- name: ADDL_SECURITY_DEPOSIT
+  type: NUMBER(8,0)
+  nullable: true
+  description: additional security deposit
+- name: LTPRNO
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: ''
+- name: LT_APR_DATE
+  type: DATE
+  nullable: true
+  description: ''
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: application applied date/ modified date
+- name: ENTRYSTATUS
+  type: VARCHAR2(4 BYTE)
+  nullable: true
+  description: simplified or extension
+- name: EXPARTCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: section code
+- name: EXSLCHG
+  type: NUMBER(8,0)
+  nullable: true
+  description: ''
+- name: SERVICE_LINE_CHARGES
+  type: NUMBER(15,0)
+  nullable: true
+  description: service line charges
+- name: HOST
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: host details
+- name: USERID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: user id if available
+- name: SERVICE_TYPE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: service type information
+- name: SUB_CATEGORY
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: sub category
+- name: CATEGORY_SUPPLY
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: category of supply
+- name: OTHER_CHARGES
+  type: NUMBER(8,0)
+  nullable: true
+  description: other charges based on applied category and applied load
+- name: SUPERVISION_CHGS
+  type: NUMBER(15,0)
+  nullable: true
+  description: supervision charges based on applied category and applied load
+- name: DCWORKSESTCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: ''
+- name: ADVCCCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: ADVCCCHARGES information
+- name: TEMPSUPPLYHOURS
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: temporary supply required hours
+- name: TEMPSUPPLYDAYS
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: temporary supply required days
+- name: ENGCHGS
+  type: VARCHAR2(125 BYTE)
+  nullable: true
+  description: ''
+- name: FIXEDCHGS
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: ''
+- name: EDCHGS
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: ''
+- name: CCHGS
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: ''
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: sgst if applicable
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: cgst if applicable

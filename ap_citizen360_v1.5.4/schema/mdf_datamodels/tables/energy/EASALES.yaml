@@ -1,0 +1,61 @@
+database: BILLPDB (CPDCL)
+table: EASALES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table EASALES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).EASALES (\n    BLFDRCD VARCHAR2(45 BYTE),\n\
+  \    BLCLRDT DATE,\n    BLCAT VARCHAR2(9 BYTE),\n    BLSUBCAT VARCHAR2(9 BYTE),\n\
+  \    BLCLSTAT VARCHAR2(6 BYTE),\n    BLPHVLT NUMBER(1,0),\n    SCS NUMBER(9,0),\n\
+  \    CSCS NUMBER(9,0),\n    BLBU NUMBER(12,0),\n    EROUSER VARCHAR2(45 BYTE),\n\
+  \    ENTRYDATE DATE,\n    CMCTRLOAD NUMBER(15,3)\n);"
+columns:
+- name: BLFDRCD
+  type: VARCHAR2(45 BYTE)
+  nullable: true
+  description: Unique identifier code of feeder associated with the billing record
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Date associated with the feeder billing record
+- name: BLCAT
+  type: VARCHAR2(9 BYTE)
+  nullable: true
+  description: Billing category associated with the feeder record
+- name: BLSUBCAT
+  type: VARCHAR2(9 BYTE)
+  nullable: true
+  description: Billing sub category associated with the feeder record
+- name: BLCLSTAT
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Billing collection status associated with the feeder record
+- name: BLPHVLT
+  type: NUMBER(1,0)
+  nullable: true
+  description: Phase voltage classification associated with the feeder record
+- name: SCS
+  type: NUMBER(9,0)
+  nullable: true
+  description: Number of consumer services associated with the feeder
+- name: CSCS
+  type: NUMBER(9,0)
+  nullable: true
+  description: Number of consumer services considered for the billing record
+- name: BLBU
+  type: NUMBER(12,0)
+  nullable: true
+  description: Billing units associated with the feeder record
+- name: EROUSER
+  type: VARCHAR2(45 BYTE)
+  nullable: true
+  description: User ID of the Electricity Revenue Office ERO user associated with
+    the record
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time on which the billing record was entered
+- name: CMCTRLOAD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Connected transformer load associated with the feeder

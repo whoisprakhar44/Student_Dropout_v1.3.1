@@ -1,0 +1,66 @@
+database: gis_db
+table: ss_booms
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ss_booms under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.ss_booms (\n    objectid bigint,\n    sapid text,\n\
+  \    boomtype text,\n    cchannels integer,\n    structuremanufacture text,\n  \
+  \  boommaterial text,\n    othermaterial text,\n    globalid text,\n    created_user\
+  \ text,\n    created_date timestamp with time zone,\n    last_edited_user text,\n\
+  \    last_edited_date timestamp with time zone,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each ss booms record.
+- name: sapid
+  type: TEXT
+  nullable: true
+  description: Sapid attribute of the ss booms record.
+- name: boomtype
+  type: TEXT
+  nullable: true
+  description: Boomtype attribute of the ss booms record.
+- name: cchannels
+  type: INTEGER
+  nullable: true
+  description: Cchannels attribute of the ss booms record.
+- name: structuremanufacture
+  type: TEXT
+  nullable: true
+  description: Structuremanufacture attribute of the ss booms record.
+- name: boommaterial
+  type: TEXT
+  nullable: true
+  description: Boommaterial attribute of the ss booms record.
+- name: othermaterial
+  type: TEXT
+  nullable: true
+  description: Othermaterial attribute of the ss booms record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.

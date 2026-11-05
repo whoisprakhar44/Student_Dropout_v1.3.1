@@ -1,0 +1,56 @@
+database: HTPDB (HTCPDCL)
+table: ACD_SURCHG_CALC
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ACD_SURCHG_CALC under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).ACD_SURCHG_CALC (\n    USCNO VARCHAR2(7),\n\
+  \    ACCT_ID VARCHAR2(10),\n    FROM_DT DATE,\n    TO_DT DATE,\n    DAYS NUMBER(5,0),\n\
+  \    ACD NUMBER(15,2),\n    CUMM_ACD NUMBER(15,2),\n    ACD_SUR NUMBER(15,2),\n\
+  \    LEVI_MTH VARCHAR2(8),\n    OB_ACD NUMBER(15,2),\n    OLD_USCNO VARCHAR2(8)\n\
+  );"
+columns:
+- name: USCNO
+  type: VARCHAR2(7)
+  nullable: true
+  description: Unique Service Connection Number
+- name: ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer Account ID
+- name: FROM_DT
+  type: DATE
+  nullable: true
+  description: Calculation From Date
+- name: TO_DT
+  type: DATE
+  nullable: true
+  description: Calculation To Date
+- name: DAYS
+  type: NUMBER(5,0)
+  nullable: true
+  description: Number of Days
+- name: ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: ACD Amount
+- name: CUMM_ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Cumulative ACD
+- name: ACD_SUR
+  type: NUMBER(15,2)
+  nullable: true
+  description: ACD Surcharge
+- name: LEVI_MTH
+  type: VARCHAR2(8)
+  nullable: true
+  description: Levy Month
+- name: OB_ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening ACD
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old Service Connection Number

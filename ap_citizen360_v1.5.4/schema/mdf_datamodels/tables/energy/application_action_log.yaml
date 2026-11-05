@@ -1,0 +1,62 @@
+database: aptransco
+table: application_action_log
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table application_action_log under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.application_action_log (\n    id bigint,\n    application_number\
+  \ character varying(100),\n    role character varying(100),\n    action character\
+  \ varying(50),\n    status_before character varying(100),\n    status_after character\
+  \ varying(100),\n    review_message text,\n    ip_address inet,\n    created_at\
+  \ timestamp with time zone,\n    application_id bigint,\n    user_id integer,\n\
+  \    metadata jsonb\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Role.
+- name: action
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Workflow, role, status or classification value for Action.
+- name: status_before
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Status before.
+- name: status_after
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Status after.
+- name: review_message
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: ip_address
+  type: INET
+  nullable: true
+  description: 'Organizational, location or address information: Ip address.'
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.
+- name: user_id
+  type: INTEGER
+  nullable: true
+  description: Reference identifier for the related User.
+- name: metadata
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.

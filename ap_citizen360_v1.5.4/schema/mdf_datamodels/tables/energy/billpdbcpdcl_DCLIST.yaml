@@ -1,0 +1,945 @@
+database: BILLPDB (CPDCL)
+table: DCLIST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DCLIST under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).DCLIST (\n    CMUSCNO VARCHAR2(13),\n    CMPARTCD\
+  \ NUMBER(5),\n    CMCNAME VARCHAR2(100),\n    CMDRNUM VARCHAR2(50),\n    CMSTREET\
+  \ VARCHAR2(75),\n    CMAREA VARCHAR2(75),\n    CMCITY VARCHAR2(50),\n    CMCELL\
+  \ NUMBER(15),\n    CMFDRCD VARCHAR2(12),\n    CMDTRCD VARCHAR2(12),\n    CMPOLENUM\
+  \ VARCHAR2(30),\n    CMCAT VARCHAR2(3),\n    CMSUBCAT VARCHAR2(2),\n    CMPAACD\
+  \ VARCHAR2(9),\n    CMSTATUS VARCHAR2(2),\n    CMSOCIALCAT VARCHAR2(5),\n    CMGOVT\
+  \ VARCHAR2(4),\n    CMGTDEPT VARCHAR2(6),\n    CMGTSUBDEPT VARCHAR2(20),\n    LMCODE\
+  \ VARCHAR2(50),\n    CMACCT_ID VARCHAR2(12),\n    BLGRP VARCHAR2(2),\n    BLCLRDT\
+  \ DATE,\n    BLDUEDT DATE,\n    BLDISCDT DATE,\n    OB NUMBER(15,2),\n    CMD NUMBER(15,2),\n\
+  \    TOT NUMBER(15,2),\n    LASTPAIDDT DATE,\n    LASTPAIDAMT NUMBER(10,2),\n  \
+  \  STATUS VARCHAR2(6),\n    MTRNO VARCHAR2(20),\n    DIS_KWH NUMBER(15,3),\n   \
+  \ DIS_KVAH NUMBER(15,3),\n    PRNO VARCHAR2(50),\n    PRDATE DATE,\n    PRAMT NUMBER(10,2),\n\
+  \    SYSSTATUS VARCHAR2(6),\n    CB NUMBER(15,2),\n    DISTNAME VARCHAR2(75),\n\
+  \    TRANDT DATE,\n    REMARKS VARCHAR2(100),\n    DASHSTAT VARCHAR2(6),\n    DASHSTATDT\
+  \ DATE,\n    DISTYPE VARCHAR2(15),\n    LOCATION VARCHAR2(30),\n    IMEI VARCHAR2(20),\n\
+  \    AESTATUS VARCHAR2(20),\n    ADESTATUS VARCHAR2(20),\n    AAOSTATUS VARCHAR2(20),\n\
+  \    AAOREMARKS VARCHAR2(100),\n    REMARK_TYPE VARCHAR2(2),\n    MTRTYPE VARCHAR2(5),\n\
+  \    RECON_DATE DATE,\n    RECON_KWH NUMBER(15,3),\n    RECON_KVAH NUMBER(15,3),\n\
+  \    AGE NUMBER,\n    CMUSCNO VARCHAR2(13 BYTE),\n    CMPARTCD NUMBER(5,0),\n  \
+  \  CMCNAME VARCHAR2(100 BYTE),\n    CMDRNUM VARCHAR2(50 BYTE),\n    CMSTREET VARCHAR2(75\
+  \ BYTE),\n    CMAREA VARCHAR2(75 BYTE),\n    CMCITY VARCHAR2(50 BYTE),\n    CMCELL\
+  \ NUMBER(15,0),\n    CMFDRCD VARCHAR2(12 BYTE),\n    CMDTRCD VARCHAR2(12 BYTE),\n\
+  \    CMPOLENUM VARCHAR2(30 BYTE),\n    CMCAT VARCHAR2(3 BYTE),\n    CMSUBCAT VARCHAR2(2\
+  \ BYTE),\n    CMPAACD VARCHAR2(9 BYTE),\n    CMSTATUS VARCHAR2(2 BYTE),\n    CMSOCIALCAT\
+  \ VARCHAR2(5 BYTE),\n    CMGOVT VARCHAR2(4 BYTE),\n    CMGTDEPT VARCHAR2(6 BYTE),\n\
+  \    CMGTSUBDEPT VARCHAR2(20 BYTE),\n    LMCODE VARCHAR2(50 BYTE),\n    CMACCT_ID\
+  \ VARCHAR2(12 BYTE),\n    BLGRP VARCHAR2(2 BYTE),\n    BLCLRDT DATE,\n    BLDUEDT\
+  \ DATE,\n    BLDISCDT DATE,\n    OB NUMBER(15,2),\n    CMD NUMBER(15,2),\n    TOT\
+  \ NUMBER(15,2),\n    LASTPAIDDT DATE,\n    LASTPAIDAMT NUMBER(10,2),\n    STATUS\
+  \ VARCHAR2(6 BYTE),\n    MTRNO VARCHAR2(20 BYTE),\n    DIS_KWH NUMBER(15,3),\n \
+  \   DIS_KVAH NUMBER(15,3),\n    PRNO VARCHAR2(50 BYTE),\n    PRDATE DATE,\n    PRAMT\
+  \ NUMBER(10,2),\n    SYSSTATUS VARCHAR2(6 BYTE),\n    CB NUMBER(15,2),\n    DISTNAME\
+  \ VARCHAR2(75 BYTE),\n    TRANDT DATE,\n    REMARKS VARCHAR2(100 BYTE),\n    DASHSTAT\
+  \ VARCHAR2(6 BYTE),\n    DASHSTATDT DATE,\n    DISTYPE VARCHAR2(15 BYTE),\n    LOCATION\
+  \ VARCHAR2(30 BYTE),\n    IMEI VARCHAR2(20 BYTE),\n    AESTATUS VARCHAR2(20 BYTE),\n\
+  \    ADESTATUS VARCHAR2(20 BYTE),\n    AAOSTATUS VARCHAR2(20 BYTE),\n    AAOREMARKS\
+  \ VARCHAR2(100 BYTE),\n    REMARK_TYPE VARCHAR2(2 BYTE),\n    MTRTYPE VARCHAR2(5\
+  \ BYTE),\n    RECON_DATE DATE,\n    RECON_KWH NUMBER(15,3),\n    RECON_KVAH NUMBER(15,3),\n\
+  \    AGE NUMBER,\n    CMUSCNO VARCHAR2,\n    CMPARTCD NUMBER,\n    CMCNAME VARCHAR2,\n\
+  \    CMDRNUM VARCHAR2,\n    CMSTREET VARCHAR2,\n    CMAREA VARCHAR2,\n    CMCITY\
+  \ VARCHAR2,\n    CMCELL NUMBER,\n    CMFDRCD VARCHAR2,\n    CMDTRCD VARCHAR2,\n\
+  \    CMPOLENUM VARCHAR2,\n    CMCAT VARCHAR2,\n    CMSUBCAT VARCHAR2,\n    CMPAACD\
+  \ VARCHAR2,\n    CMSTATUS VARCHAR2,\n    CMSOCIALCAT VARCHAR2,\n    CMGOVT VARCHAR2,\n\
+  \    CMGTDEPT VARCHAR2,\n    CMGTSUBDEPT VARCHAR2,\n    LMCODE VARCHAR2,\n    CMACCT_ID\
+  \ VARCHAR2,\n    BLGRP VARCHAR2,\n    BLCLRDT DATE,\n    BLDUEDT DATE,\n    BLDISCDT\
+  \ DATE,\n    OB NUMBER,\n    CMD NUMBER,\n    TOT NUMBER,\n    LASTPAIDDT DATE,\n\
+  \    LASTPAIDAMT NUMBER,\n    STATUS VARCHAR2,\n    MTRNO VARCHAR2,\n    DIS_KWH\
+  \ NUMBER,\n    DIS_KVAH NUMBER,\n    PRNO VARCHAR2,\n    PRDATE DATE,\n    PRAMT\
+  \ NUMBER,\n    SYSSTATUS VARCHAR2,\n    CB NUMBER,\n    DISTNAME VARCHAR2,\n   \
+  \ TRANDT DATE,\n    REMARKS VARCHAR2,\n    DASHSTAT VARCHAR2,\n    DASHSTATDT DATE,\n\
+  \    DISTYPE VARCHAR2,\n    LOCATION VARCHAR2,\n    IMEI VARCHAR2,\n    AESTATUS\
+  \ VARCHAR2,\n    ADESTATUS VARCHAR2,\n    AAOSTATUS VARCHAR2,\n    AAOREMARKS VARCHAR2,\n\
+  \    REMARK_TYPE VARCHAR2,\n    MTRTYPE VARCHAR2,\n    RECON_DATE DATE,\n    RECON_KWH\
+  \ NUMBER,\n    RECON_KVAH NUMBER,\n    AGE NUMBER,\n    CIRNAME VARCHAR2(15),\n\
+  \    DIVNAME VARCHAR2(20),\n    SUBNAME VARCHAR2(30),\n    ERONAME VARCHAR2(35),\n\
+  \    SECNAME VARCHAR2(50),\n    DISTNAME VARCHAR2(75),\n    LMCODE VARCHAR2(50),\n\
+  \    BLGRP VARCHAR2(2),\n    CMPAACD VARCHAR2(9),\n    CMCAT VARCHAR2(3),\n    SYSSTATUS\
+  \ VARCHAR2(6),\n    STATUS VARCHAR2(6),\n    CMSTATUS VARCHAR2(2),\n    CMGOVT VARCHAR2(4),\n\
+  \    CMSOCIALCAT VARCHAR2(5),\n    SCS NUMBER,\n    OB NUMBER,\n    DEMAND NUMBER,\n\
+  \    CB NUMBER,\n    ARREARS NUMBER,\n    REPMON DATE,\n    FMTYPE VARCHAR2(10),\n\
+  \    ARREAR_DEM VARCHAR2(10),\n    CIRNAME VARCHAR2(15),\n    DIVNAME VARCHAR2(20),\n\
+  \    SUBNAME VARCHAR2(30),\n    ERONAME VARCHAR2(35),\n    SECNAME VARCHAR2(50),\n\
+  \    DISTNAME VARCHAR2(75),\n    LMCODE VARCHAR2(50),\n    BLGRP VARCHAR2(2),\n\
+  \    CMPAACD VARCHAR2(9),\n    CMCAT VARCHAR2(3),\n    SYSSTATUS VARCHAR2(6),\n\
+  \    STATUS VARCHAR2(6),\n    CMSTATUS VARCHAR2(2),\n    CMGOVT VARCHAR2(4),\n \
+  \   CMSOCIALCAT VARCHAR2(5),\n    SCS NUMBER,\n    OB NUMBER,\n    DEMAND NUMBER,\n\
+  \    CB NUMBER,\n    ARREARS NUMBER,\n    REPMON DATE,\n    FMTYPE VARCHAR2(10),\n\
+  \    ARREAR_DEM VARCHAR2(10)\n);"
+columns:
+- name: CMUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: CMPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: CMCNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer Name
+- name: CMDRNUM
+  type: VARCHAR2(50)
+  nullable: true
+  description: Door/House Number
+- name: CMSTREET
+  type: VARCHAR2(75)
+  nullable: true
+  description: Street Name
+- name: CMAREA
+  type: VARCHAR2(75)
+  nullable: true
+  description: Area/Locality
+- name: CMCITY
+  type: VARCHAR2(50)
+  nullable: true
+  description: City/Town
+- name: CMCELL
+  type: NUMBER(15)
+  nullable: true
+  description: Consumer Mobile/Cell Number
+- name: CMFDRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Feeder Code
+- name: CMDTRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Distribution Transformer Code
+- name: CMPOLENUM
+  type: VARCHAR2(30)
+  nullable: true
+  description: Pole Number
+- name: CMCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer Category
+- name: CMSUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer Sub-Category
+- name: CMPAACD
+  type: VARCHAR2(9)
+  nullable: true
+  description: PA Account/Code
+- name: CMSTATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer Status
+- name: CMSOCIALCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Social Category
+- name: CMGOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government Category/Code
+- name: CMGTDEPT
+  type: VARCHAR2(6)
+  nullable: true
+  description: Government Department
+- name: CMGTSUBDEPT
+  type: VARCHAR2(20)
+  nullable: true
+  description: Government Sub-Department
+- name: LMCODE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Local/Master Code
+- name: CMACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: BLGRP
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing Group
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Bill Closing Date
+- name: BLDUEDT
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: BLDISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance
+- name: CMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Month Demand
+- name: TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Amount/Demand
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last Payment Date
+- name: LASTPAIDAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Last Paid Amount
+- name: STATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: Current Status
+- name: MTRNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter Number
+- name: DIS_KWH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Disconnection KWH Reading
+- name: DIS_KVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Disconnection KVAH Reading
+- name: PRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/Receipt Number
+- name: PRDATE
+  type: DATE
+  nullable: true
+  description: Payment/Receipt Date
+- name: PRAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Payment/Receipt Amount
+- name: SYSSTATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: System Status
+- name: CB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance
+- name: DISTNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Distribution Name
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: REMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or Additional Information
+- name: DASHSTAT
+  type: VARCHAR2(6)
+  nullable: true
+  description: Dashboard Status
+- name: DASHSTATDT
+  type: DATE
+  nullable: true
+  description: Dashboard Status Date
+- name: DISTYPE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Disconnection Type
+- name: LOCATION
+  type: VARCHAR2(30)
+  nullable: true
+  description: LOCATION OF THE CONSUMER
+- name: IMEI
+  type: VARCHAR2(20)
+  nullable: true
+  description: IMEI Number of Device/Meter
+- name: AESTATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: AE Status
+- name: ADESTATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: ADE Status
+- name: AAOSTATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: AAO Status
+- name: AAOREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: AAO Remarks
+- name: REMARK_TYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Remarks Type
+- name: MTRTYPE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Meter Type
+- name: RECON_DATE
+  type: DATE
+  nullable: true
+  description: Reconciliation Date
+- name: RECON_KWH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Reconciled KWH Reading
+- name: RECON_KVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Reconciled KVAH Reading
+- name: AGE
+  type: NUMBER
+  nullable: true
+  description: Age/Elapsed Period
+- name: CMUSCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CMPARTCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Section code.
+- name: CMCNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Consumer Name
+- name: CMDRNUM
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Door Number
+- name: CMSTREET
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: Street Name
+- name: CMAREA
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: Area Name
+- name: CMCITY
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: City Name
+- name: CMCELL
+  type: NUMBER(15,0)
+  nullable: true
+  description: Consumer Mobile Number
+- name: CMFDRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Feeder Code
+- name: CMDTRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Distribution Transformer Code
+- name: CMPOLENUM
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Distribution Pole Number
+- name: CMCAT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Consumer Category
+- name: CMSUBCAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Consumer Sub-Category
+- name: CMPAACD
+  type: VARCHAR2(9 BYTE)
+  nullable: true
+  description: PAA Code
+- name: CMSTATUS
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Consumer Status
+- name: CMSOCIALCAT
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Social Category
+- name: CMGOVT
+  type: VARCHAR2(4 BYTE)
+  nullable: true
+  description: Government Consumer Indicator
+- name: CMGTDEPT
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Government Department Code
+- name: CMGTSUBDEPT
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Government Sub-Department Code
+- name: LMCODE
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Lineman Code
+- name: CMACCT_ID
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Account ID
+- name: BLGRP
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Bill Group
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Bill Closing Reading Date
+- name: BLDUEDT
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: BLDISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance
+- name: CMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Month Demand
+- name: TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Amount
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last Payment Date
+- name: LASTPAIDAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Last Payment Amount
+- name: STATUS
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Disconnection or Service Status
+- name: MTRNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter Number
+- name: DIS_KWH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Disconnection kWh Reading
+- name: DIS_KVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Disconnection kVAh Reading
+- name: PRNO
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Payment Receipt Number
+- name: PRDATE
+  type: DATE
+  nullable: true
+  description: Payment Receipt Date
+- name: PRAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Payment Receipt Amount
+- name: SYSSTATUS
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: System Status
+- name: CB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance
+- name: DISTNAME
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: District Name
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date and Time
+- name: REMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Remarks or Comments
+- name: DASHSTAT
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Dashboard Status
+- name: DASHSTATDT
+  type: DATE
+  nullable: true
+  description: Dashboard Status Date
+- name: DISTYPE
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Disconnection Type
+- name: LOCATION
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Service or Meter Location
+- name: IMEI
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Mobile Device IMEI Number
+- name: AESTATUS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Assistant Engineer Status
+- name: ADESTATUS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Assistant Divisional Engineer Status
+- name: AAOSTATUS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Assistant Accounts Officer Status
+- name: AAOREMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Assistant Accounts Officer Remarks
+- name: REMARK_TYPE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Remark Type
+- name: MTRTYPE
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Meter Type
+- name: RECON_DATE
+  type: DATE
+  nullable: true
+  description: Reconnection Date
+- name: RECON_KWH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Reconnection kWh Reading
+- name: RECON_KVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Reconnection kVAh Reading
+- name: AGE
+  type: NUMBER
+  nullable: true
+  description: Age or Aging Value
+- name: CMUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: CMPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code.
+- name: CMCNAME
+  type: VARCHAR2
+  nullable: true
+  description: Consumer name.
+- name: CMDRNUM
+  type: VARCHAR2
+  nullable: true
+  description: Door number.
+- name: CMSTREET
+  type: VARCHAR2
+  nullable: true
+  description: Street name(address)
+- name: CMAREA
+  type: VARCHAR2
+  nullable: true
+  description: area of the consumer (address)
+- name: CMCITY
+  type: VARCHAR2
+  nullable: true
+  description: city of the consumer (address)
+- name: CMCELL
+  type: NUMBER
+  nullable: true
+  description: mobile number of the consumer.
+- name: CMFDRCD
+  type: VARCHAR2
+  nullable: true
+  description: Feeder code of the consumer connection.
+- name: CMDTRCD
+  type: VARCHAR2
+  nullable: true
+  description: Distribution transformer code related to the connection.
+- name: CMPOLENUM
+  type: VARCHAR2
+  nullable: true
+  description: Ole number of this connection.
+- name: CMCAT
+  type: VARCHAR2
+  nullable: true
+  description: Category of the connection.
+- name: CMSUBCAT
+  type: VARCHAR2
+  nullable: true
+  description: Sub category of the consumer.
+- name: CMPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private account agency name and its billing slab type.
+- name: CMSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Consumer status(01 - live, 03 - under disconnection, 99 - bill stopped
+    service, 14 - dismantled service)
+- name: CMSOCIALCAT
+  type: VARCHAR2
+  nullable: true
+  description: social category of the consumer (sc,st,bc,oc…..)
+- name: CMGOVT
+  type: VARCHAR2
+  nullable: true
+  description: Indicates whether the connection related to government? (Sg - state
+    govt, cg - central govt, bs - board service, pvt - private).
+- name: CMGTDEPT
+  type: VARCHAR2
+  nullable: true
+  description: Department code of the service.
+- name: CMGTSUBDEPT
+  type: VARCHAR2
+  nullable: true
+  description: Sub department code of the service.
+- name: LMCODE
+  type: VARCHAR2
+  nullable: true
+  description: Lineman code related to this connection.
+- name: CMACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Account id of the consumer.
+- name: BLGRP
+  type: VARCHAR2
+  nullable: true
+  description: Billing group of the consumer.
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Bill closing reading date.
+- name: BLDUEDT
+  type: DATE
+  nullable: true
+  description: Bill payment due date.
+- name: BLDISCDT
+  type: DATE
+  nullable: true
+  description: Dis connection date of the consumer if failed to pay the amount.
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance for the disconnected service.
+- name: CMD
+  type: NUMBER
+  nullable: true
+  description: Current month demand of the consumer.
+- name: TOT
+  type: NUMBER
+  nullable: true
+  description: Total amount balance that needs to be clared.
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last paid date.
+- name: LASTPAIDAMT
+  type: NUMBER
+  nullable: true
+  description: Last paid amount.
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the connection(disconnected / failed to disconnect)
+- name: MTRNO
+  type: VARCHAR2
+  nullable: true
+  description: meter number.
+- name: DIS_KWH
+  type: NUMBER
+  nullable: true
+  description: Kwh value at the time of disconnection.
+- name: DIS_KVAH
+  type: NUMBER
+  nullable: true
+  description: Kvah reading at the time of disconnection.
+- name: PRNO
+  type: VARCHAR2
+  nullable: true
+  description: Payment receipt number (through which the consumer paid)
+- name: PRDATE
+  type: DATE
+  nullable: true
+  description: payment date.
+- name: PRAMT
+  type: NUMBER
+  nullable: true
+  description: Paid amount.
+- name: SYSSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Current status of the consumer after payment(udc to live)…
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: closing balance of the consumer.
+- name: DISTNAME
+  type: VARCHAR2
+  nullable: true
+  description: Distribution name.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks.
+- name: DASHSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Dashboard status.
+- name: DASHSTATDT
+  type: DATE
+  nullable: true
+  description: Dashboard status date(when it sis refreshed)
+- name: DISTYPE
+  type: VARCHAR2
+  nullable: true
+  description: disconnection type (rweal / fuse)
+- name: LOCATION
+  type: VARCHAR2
+  nullable: true
+  description: where the disconnection happened.
+- name: IMEI
+  type: VARCHAR2
+  nullable: true
+  description: Imei number of the mobile through which disconnection happened.
+- name: AESTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Ae status is the connection disconnected or omitted for disconnection.
+- name: ADESTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Ade status is the connection disconnected or omitted for disconnection.
+- name: AAOSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Aao status is the connection disconnected or omitted for disconnection.
+- name: AAOREMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Aao remarks.
+- name: REMARK_TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Remarks if any why it is not disconnected.
+- name: MTRTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Meter type - mechanical, irda, smart….
+- name: RECON_DATE
+  type: DATE
+  nullable: true
+  description: Reconnection date.
+- name: RECON_KWH
+  type: NUMBER
+  nullable: true
+  description: Kwh reading at the time of reconnection.
+- name: RECON_KVAH
+  type: NUMBER
+  nullable: true
+  description: Kvah reading at the time of re connection.
+- name: AGE
+  type: NUMBER
+  nullable: true
+  description: From how many months this service is present for disconnection.
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Subdivision name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: ERO name
+- name: SECNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Section name
+- name: DISTNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: District name
+- name: LMCODE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Local/LM-related code or identifier
+- name: BLGRP
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing group
+- name: CMPAACD
+  type: VARCHAR2(9)
+  nullable: true
+  description: Consumer PAA code
+- name: CMCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer category
+- name: SYSSTATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: System-level status
+- name: STATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: Record/account status
+- name: CMSTATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer/service status
+- name: CMGOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government consumer classification
+- name: CMSOCIALCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer social category
+- name: SCS
+  type: NUMBER
+  nullable: true
+  description: Service/consumer connection number or identifier
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance/outstanding amount
+- name: DEMAND
+  type: NUMBER
+  nullable: true
+  description: Current billing demand/amount demanded
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: Closing balance
+- name: ARREARS
+  type: NUMBER
+  nullable: true
+  description: Outstanding arrears amount
+- name: REPMON
+  type: DATE
+  nullable: true
+  description: Reporting month
+- name: FMTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter/form/type classification
+- name: ARREAR_DEM
+  type: VARCHAR2(10)
+  nullable: true
+  description: Arrear demand classification/value
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Subdivision name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: ERO name
+- name: SECNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Section name
+- name: DISTNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: District name
+- name: LMCODE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Line Man/LM code
+- name: BLGRP
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing group
+- name: CMPAACD
+  type: VARCHAR2(9)
+  nullable: true
+  description: PAA code associated with the consumer
+- name: CMCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer category
+- name: SYSSTATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: System-level status
+- name: STATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: General/service status
+- name: CMSTATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer status
+- name: CMGOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government consumer classification
+- name: CMSOCIALCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Social category
+- name: SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance
+- name: DEMAND
+  type: NUMBER
+  nullable: true
+  description: Current demand/billed demand
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: Closing balance
+- name: ARREARS
+  type: NUMBER
+  nullable: true
+  description: Outstanding arrears
+- name: REPMON
+  type: DATE
+  nullable: true
+  description: Reporting month/date
+- name: FMTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Format/report type
+- name: ARREAR_DEM
+  type: VARCHAR2(10)
+  nullable: true
+  description: Arrears/demand classification or indicator

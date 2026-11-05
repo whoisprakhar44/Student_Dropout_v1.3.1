@@ -1,0 +1,34 @@
+database: APTOOORDERS
+table: LOGIN_DETAILS
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table LOGIN_DETAILS under APTOOORDERS (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE APTOOORDERS.LOGIN_DETAILS (\n    UserId int,\n    UserName\
+  \ nvarchar,\n    UserType nvarchar,\n    Department nvarchar,\n    Office nvarchar,\n\
+  \    Password nvarchar\n);"
+columns:
+- name: UserId
+  type: INT
+  nullable: true
+  description: Surrogate primary key for the login account.
+- name: UserName
+  type: NVARCHAR
+  nullable: true
+  description: Login username.
+- name: UserType
+  type: NVARCHAR
+  nullable: true
+  description: Type/role classification of the account (legacy).
+- name: Department
+  type: NVARCHAR
+  nullable: true
+  description: Department the account belongs to.
+- name: Office
+  type: NVARCHAR
+  nullable: true
+  description: Office the account belongs to.
+- name: Password
+  type: NVARCHAR
+  nullable: true
+  description: Password hash.

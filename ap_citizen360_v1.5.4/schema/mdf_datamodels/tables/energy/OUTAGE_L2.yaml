@@ -1,0 +1,24 @@
+database: OMSPDB (OMSDB)
+table: OUTAGE_L2
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OUTAGE_L2 under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).OUTAGE_L2 (\n    L2_ID NUMBER,\n    INTERRUPTION_TYPE\
+  \ VARCHAR2,\n    TYPE VARCHAR2\n);"
+columns:
+- name: L2_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier assigned to each interruption type maintained in
+    the master table.
+- name: INTERRUPTION_TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Stores the description/name of the interruption type available for
+    selection while recording a live interruption.
+- name: TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Stores the classification/category of the interruption type, used to
+    distinguish the applicable type of interruption. (PLANNED / UNPLANNED)
