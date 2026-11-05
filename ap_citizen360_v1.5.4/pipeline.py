@@ -1190,14 +1190,25 @@ def load_mdf_yaml_schemas(
             if not match:
                 continue
 
+        sub_dept = d.get("sub_department", "")
+        biz_terms = d.get("business_terms", [])
+        common_ops = d.get("common_operations", [])
         cols_summary = ", ".join(f"{c.get('name', '')} ({c.get('type', '')})" for c in cols)
         parts = [
             f"Table {tbl} in MDF schema {target_schema}.",
             f"Department: {dept_slug}.",
             f"Schema Layer: MDF (Raw Relational Schema).",
         ]
+        if sub_dept:
+            parts.append(f"Sub-Department: {sub_dept}.")
         if desc:
             parts.append(f"Description: {desc}")
+        if biz_terms:
+            terms_str = ", ".join(biz_terms) if isinstance(biz_terms, list) else str(biz_terms)
+            parts.append(f"Business Terms: {terms_str}")
+        if common_ops:
+            ops_str = ", ".join(common_ops) if isinstance(common_ops, list) else str(common_ops)
+            parts.append(f"Common Operations: {ops_str}")
         parts.append(f"Columns ({len(cols)}): {cols_summary}")
         if raw_ddl:
             parts.append(f"DDL:\n{raw_ddl}")
