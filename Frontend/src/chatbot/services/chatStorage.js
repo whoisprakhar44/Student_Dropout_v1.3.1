@@ -67,7 +67,7 @@ export const chatStorage = {
   },
 
   /**
-   * Get active schema department ('ap_citizen360' | 'pension' | 'school' | 'transport')
+   * Get active schema department ('ap_citizen360' | 'pension' | 'school' | 'transport' | 'energy')
    */
   getActiveDepartment: () => {
     try {

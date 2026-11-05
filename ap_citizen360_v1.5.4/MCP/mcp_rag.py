@@ -224,8 +224,10 @@ class VectorDB:
 
     def search_mdf(self, embedding, top_k: int = 10, department: str | None = None, query: str = "", cross_query: bool = False):
         """
-        Search schema-layer MDF metadata collection (e.g. School Education, GSWS, Public Health, Civil Supplies, WDCW).
+        Search schema-layer MDF metadata collection (School Education, GSWS, Public Health,
+        Civil Supplies, WDCW, Transport, Energy).
         Supports cross-querying across any/all MDF departments when cross_query=True or department is None.
+        Each department is strictly isolated — a Milvus filter restricts results to the requested dept only.
         """
         mdf_hits = []
         if self.provider == "milvus" and self.client:
@@ -238,9 +240,17 @@ class VectorDB:
                         from schema.mdf_registry import resolve_mdf_department
                         mdf_info = resolve_mdf_department(d)
                         if mdf_info:
-                            db_name = mdf_info["database"]
                             slug = mdf_info["slug"]
-                            filter_expr = f'database_name == "{db_name}" or target_schema_db == "{db_name}" or dept_name == "{slug}"'
+                            db_name = mdf_info["database"]
+                            # Energy has many sub-org source DBs; isolate by dept_name slug only
+                            if slug == "energy":
+                                filter_expr = f'dept_name == "energy"'
+                            else:
+                                filter_expr = (
+                                    f'dept_name == "{slug}" or '
+                                    f'database_name == "{db_name}" or '
+                                    f'target_schema_db == "{db_name}"'
+                                )
                         elif d not in ("all", "*", "cross"):
                             filter_expr = f'target_schema_db == "{department}" or database_name == "{department}"'
 
@@ -323,27 +333,23 @@ class VectorDB:
             if is_pension:
                 dept_norm = "pension"
             elif department:
-                d = department.lower().strip()
-                if d in ("ap_community360", "community360", "community"):
-                    dept_norm = "ap_community360"
-                elif d in ("ap_citizen360", "citizen360", "citizen"):
-                    dept_norm = "ap_citizen360"
-                elif d in ("pension", "pensionap_mdf_schema"):
-                    dept_norm = "pension"
-                elif d in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
-                    dept_norm = "school_education"
-                elif d in ("health", "public_health", "apsrdh_mdf_schema"):
-                    dept_norm = "health"
-                elif d in ("civil_supplies", "cs_public_mdf_schema"):
-                    dept_norm = "civil_supplies"
-                elif d in ("gsws", "gswsonline_mdf_schema"):
-                    dept_norm = "gsws"
-                elif d in ("wdcw", "women_and_child", "wdcw_mdf_schema"):
-                    dept_norm = "wdcw"
-                elif d in ("curated", "combined"):
-                    dept_norm = "curated"
-                elif d not in ("all", "*"):
-                    dept_norm = department
+                # Use mdf_registry to resolve any MDF dept alias/slug — covers all 7 departments dynamically
+                from schema.mdf_registry import resolve_mdf_department as _resolve_dept
+                _mdf = _resolve_dept(department)
+                if _mdf:
+                    dept_norm = _mdf["slug"]
+                else:
+                    d = department.lower().strip()
+                    if d in ("ap_community360", "community360", "community"):
+                        dept_norm = "ap_community360"
+                    elif d in ("ap_citizen360", "citizen360", "citizen"):
+                        dept_norm = "ap_citizen360"
+                    elif d in ("pension", "pensionap_mdf_schema"):
+                        dept_norm = "pension"
+                    elif d in ("curated", "combined"):
+                        dept_norm = "curated"
+                    elif d not in ("all", "*"):
+                        dept_norm = department
             else:
                 if any(k in q_lower for k in ("infrastructure", "water", "drainage", "facility", "community360")):
                     dept_norm = "ap_community360"
@@ -351,6 +357,16 @@ class VectorDB:
                     dept_norm = "school_education"
                 elif any(k in q_lower for k in ("vehicle", "vahan", "transport", "permit", "chassis", "vt_owner")):
                     dept_norm = "transport"
+                elif any(k in q_lower for k in ("electricity", "power", "energy", "billing", "consumer", "apcpdcl", "apspdcl", "ltbill", "ebill", "tariff", "distribution", "service_no", "kwh", "units_consumed")):
+                    dept_norm = "energy"
+                elif any(k in q_lower for k in ("anganwadi", "wdcw", "icds", "women", "child", "nutrition", "snp", "thr", "beneficiary")):
+                    dept_norm = "women_development_and_child_welfare"
+                elif any(k in q_lower for k in ("sachivalayam", "gsws", "volunteer", "secretariat")):
+                    dept_norm = "gsws"
+                elif any(k in q_lower for k in ("ration", "pds", "fps", "rice_card", "civil_supplies")):
+                    dept_norm = "civil_supplies_pdsrcms"
+                elif any(k in q_lower for k in ("birth", "death", "crs", "registration", "public_health", "health")):
+                    dept_norm = "public_health"
 
             # Check if targeted query is for a schema-layer MDF department
             from schema.mdf_registry import resolve_mdf_department, get_all_mdf_aliases

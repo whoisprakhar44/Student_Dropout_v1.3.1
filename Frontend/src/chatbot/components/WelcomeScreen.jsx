@@ -1,6 +1,6 @@
 import React from 'react';
-import { Sparkles, ArrowUpRight, Compass, Database, ShieldCheck, TableProperties, Network, Binary, GraduationCap, Car } from 'lucide-react';
-import { WELCOME_FAQ_QUESTIONS, WELCOME_SCHEMA_FAQ_QUESTIONS, WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS, WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS, WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS, CHAT_LAYERS } from '../constants/chatbotConstants';
+import { Sparkles, ArrowUpRight, Compass, Database, ShieldCheck, TableProperties, Network, Binary, GraduationCap, Car, Zap } from 'lucide-react';
+import { WELCOME_FAQ_QUESTIONS, WELCOME_SCHEMA_FAQ_QUESTIONS, WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS, WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS, WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS, WELCOME_ENERGY_SCHEMA_FAQ_QUESTIONS, CHAT_LAYERS } from '../constants/chatbotConstants';
 import { useChatbot } from '../hooks/useChatbot';
 
 /**
@@ -25,13 +25,16 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
   const isPensionMode = isSchemaMode && activeDepartment === 'pension';
   const isSchoolMode = isSchemaMode && activeDepartment === 'school';
   const isTransportMode = isSchemaMode && activeDepartment === 'transport';
+  const isEnergyMode = isSchemaMode && activeDepartment === 'energy';
   const currentQuestions = isSchoolMode
     ? WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS
     : (isTransportMode
       ? WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS
-      : (isPensionMode
-        ? WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS
-        : (isSchemaMode ? WELCOME_SCHEMA_FAQ_QUESTIONS : WELCOME_FAQ_QUESTIONS)));
+      : (isEnergyMode
+        ? WELCOME_ENERGY_SCHEMA_FAQ_QUESTIONS
+        : (isPensionMode
+          ? WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS
+          : (isSchemaMode ? WELCOME_SCHEMA_FAQ_QUESTIONS : WELCOME_FAQ_QUESTIONS))));
   // Duplicate list to create a seamless infinite marquee loop
   const marqueeItems = [...currentQuestions, ...currentQuestions];
 
@@ -119,6 +122,11 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
                 <Car size={14} className="cb-welcome-sparkle-icon" color="#fb923c" />
                 <span>Transport & Vahan Schema Layer</span>
               </>
+            ) : isEnergyMode ? (
+              <>
+                <Zap size={14} className="cb-welcome-sparkle-icon" color="#fbbf24" />
+                <span>Energy & Electricity Schema Layer</span>
+              </>
             ) : isPensionMode ? (
               <>
                 <Database size={14} className="cb-welcome-sparkle-icon" color="#38bdf8" />
@@ -141,24 +149,28 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
               ? 'Query School Education MDF Data'
               : isTransportMode
                 ? 'Query Transport & Vehicle MDF Data'
-                : isPensionMode
-                  ? 'Query NTR Pension Data & Beneficiaries'
-                  : isSchemaMode
-                    ? 'Explore Database Schemas & Relations'
-                    : (userDisplayName && userDisplayName !== 'User'
-                      ? `Hello ${userDisplayName}, how can I assist you today?`
-                      : 'How can I assist you today?')}
+                : isEnergyMode
+                  ? 'Query Energy & Electricity MDF Data'
+                  : isPensionMode
+                    ? 'Query NTR Pension Data & Beneficiaries'
+                    : isSchemaMode
+                      ? 'Explore Database Schemas & Relations'
+                      : (userDisplayName && userDisplayName !== 'User'
+                        ? `Hello ${userDisplayName}, how can I assist you today?`
+                        : 'How can I assist you today?')}
           </h2>
           <p className="cb-welcome-desc">
             {isSchoolMode
               ? 'Ask natural-language questions across student_registry_ap, ap_uid_present_otherstates, enrollment, attendance, and interstate student tracking.'
               : isTransportMode
                 ? 'Ask natural-language questions across vt_owner, vh_permit, vt_fitness, vt_tax_defaulter_n, vehicle registrations, and road tax.'
-                : isPensionMode
-                  ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
-                  : isSchemaMode
-                    ? 'Query database entities, table definitions, foreign keys, and underlying schema models in natural language.'
-                    : 'Ask queries regarding citizen demographics, welfare scheme disbursements, and policy intelligence in Andhra Pradesh.'}
+                : isEnergyMode
+                  ? 'Ask natural-language questions across APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP, electricity billing, consumer connections, and meter readings.'
+                  : isPensionMode
+                    ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
+                    : isSchemaMode
+                      ? 'Query database entities, table definitions, foreign keys, and underlying schema models in natural language.'
+                      : 'Ask queries regarding citizen demographics, welfare scheme disbursements, and policy intelligence in Andhra Pradesh.'}
           </p>
         </div>
 

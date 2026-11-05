@@ -7,6 +7,7 @@ import {
   INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE,
   INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE,
   INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE,
+  INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE,
   SUGGESTION_LAYOUTS,
   WS_CONNECTION_STATUS,
   CHAT_LAYERS,
@@ -186,6 +187,8 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         defaultWelcome = INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE;
       } else if (effectiveDept === 'transport') {
         defaultWelcome = INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE;
+      } else if (effectiveDept === 'energy') {
+        defaultWelcome = INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE;
       } else {
         defaultWelcome = INITIAL_SCHEMA_WELCOME_MESSAGE;
       }
@@ -198,7 +201,9 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
             ? 'New School Schema Query'
             : (effectiveDept === 'pension'
                 ? 'New Pension Schema Query'
-                : (effectiveDept === 'transport' ? 'New Transport Schema Query' : 'New Schema Query')))
+                : (effectiveDept === 'transport'
+                    ? 'New Transport Schema Query'
+                    : (effectiveDept === 'energy' ? 'New Energy Schema Query' : 'New Schema Query'))))
         : 'New Conversation',
       layer: layer || CHAT_LAYERS.CURATED,
       department: effectiveDept,

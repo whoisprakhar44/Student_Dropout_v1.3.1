@@ -701,6 +701,8 @@ def llm_node(state: AgentState) -> dict:
             target_dept = "pension"
         elif "transport" in dept_scope or _is_transport_query(state.get("user_query", "")):
             target_dept = "transport"
+        elif "energy" in dept_scope or _is_energy_query(state.get("user_query", "")):
+            target_dept = "energy"
         elif "ap_community360" in dept_scope and "ap_citizen360" not in dept_scope:
             target_dept = "ap_community360"
         elif "ap_citizen360" in dept_scope and "ap_community360" not in dept_scope:
@@ -1153,6 +1155,8 @@ def verify_node(state: AgentState) -> dict:
             target_dept = "pension"
         elif "transport" in dept_scope or _is_transport_query(state.get("user_query", "")):
             target_dept = "transport"
+        elif "energy" in dept_scope or _is_energy_query(state.get("user_query", "")):
+            target_dept = "energy"
         else:
             target_dept = "curated"
 
@@ -1231,7 +1235,9 @@ _DOMAIN_KEYWORDS = {
     "hospital", "income", "caste", "gender", "person", "household", "property",
     "epfo", "tax", "crop", "disbursement", "entitlement", "agriculture", "compliance",
     "avg", "sum", "total", "details", "info", "table", "sql", "data",
-    "pension", "pensioner", "pensioners", "ssp", "transport", "vahan", "permit", "rc"
+    "pension", "pensioner", "pensioners", "ssp", "transport", "vahan", "permit", "rc",
+    "electricity", "power", "energy", "billing", "consumer", "apcpdcl", "apspdcl",
+    "aptransco", "apgenco", "transco", "genco", "nredcap", "tariff", "meter"
 }
 
 
@@ -1255,6 +1261,25 @@ def _is_transport_query(query: str) -> bool:
     if words.intersection(transport_exact):
         return True
     return any(t in q for t in ("vahan4", "vt_owner", "vt_tax", "vt_permit", "tax defaulter", "fitness cert"))
+
+
+def _is_energy_query(query: str) -> bool:
+    if not query:
+        return False
+    q = query.lower()
+    energy_exact = {
+        "electricity", "power", "energy", "apcpdcl", "apspdcl", "aptransco",
+        "apgenco", "transco", "genco", "nredcap", "ltbill", "ebill", "kwh",
+        "tariff", "meter", "substation", "feeder", "transformer", "discom"
+    }
+    words = set(re.findall(r"\b\w+\b", q))
+    if words.intersection(energy_exact):
+        return True
+    return any(t in q for t in (
+        "power distribution", "power generation", "power transmission",
+        "service connection", "meter reading", "units consumed", "consumer connection",
+        "bill amount", "electricity bill", "energy department"
+    ))
 
 
 def _is_greeting_query(user_query: str) -> bool:
@@ -1290,6 +1315,7 @@ INTENT_DEPARTMENT_MAP: dict[str, list[str]] = {
     "community_infrastructure":      ["ap_community360", "ap_citizen360"],
     "pension_analysis":              ["pension"],
     "transport_analysis":            ["transport"],
+    "energy_analysis":               ["energy"],
     "greeting":                      [],
     "general_query":                 ["ap_citizen360", "ap_community360"],
 }
@@ -1307,6 +1333,7 @@ INTENT_DESCRIPTIONS = """
 - community_infrastructure: electricity infrastructure, feeders, substations, transformers, SCADA, smart meters, household electrification access & coverage
 - pension_analysis: social security pensions (SSP), NTR Bharosa, YSR Pension Kanuka, pensioner payments, monthly additions, monthly deletions, realtime transactions, DBT disbursements, pensioner counts, pension schemes, pension amounts
 - transport_analysis: vehicle registrations, transport permits, RC status, fitness certificates, tax defaulters, vehicle categories, dealer details, transport enforcement
+- energy_analysis: electricity billing, power distribution, power transmission, power generation, consumer connections, tariff, meter readings, substations, DISCOMs (APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP)
 - teacher_attendance: teacher attendance records & teacher master profiling
 - academic_performance: exam marks, scores, pass/fail, assessment analysis
 - greeting: conversational greeting, salutation, or non-data introductory message (e.g. "hi", "hello", "good morning")
@@ -1470,6 +1497,10 @@ def intent_node(state: AgentState) -> dict:
         department_scope = ["transport"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
             intent = "transport_analysis"
+    elif _is_energy_query(user_query):
+        department_scope = ["energy"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "energy_analysis"
     else:
         # Curated layer: ap_citizen360 and ap_community360 can be cross-referenced
         department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
@@ -1514,6 +1545,8 @@ def initialize_node(state: AgentState) -> dict:
         target_dept = "pension"
     elif "transport" in dept_scope or _is_transport_query(raw_query):
         target_dept = "transport"
+    elif "energy" in dept_scope or _is_energy_query(raw_query):
+        target_dept = "energy"
     else:
         # Curated layer: searches both ap_citizen360 and ap_community360
         target_dept = "curated"
@@ -1599,6 +1632,8 @@ def deterministic_search_node(state: AgentState) -> dict:
         target_dept = "pension"
     elif "transport" in dept_scope or _is_transport_query(state["user_query"]):
         target_dept = "transport"
+    elif "energy" in dept_scope or _is_energy_query(state["user_query"]):
+        target_dept = "energy"
     else:
         # Curated layer
         target_dept = "curated"

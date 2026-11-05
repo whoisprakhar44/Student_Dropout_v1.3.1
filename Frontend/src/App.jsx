@@ -9,6 +9,7 @@ import {
   Database,
   GraduationCap,
   Car,
+  Zap,
   Layers,
   Sliders,
   Shield,
@@ -393,6 +394,43 @@ function PortalDashboard({ activeTab, setActiveTab }) {
           >
             <Car size={15} />
             Schema (Transport)
+          </button>
+
+          <button
+            onClick={() => {
+              if (canAccessChatbot === false) {
+                showSecurityToast('🔒 Chatbot access privilege is revoked.');
+                return;
+              }
+              if (isChatDisabledBySecurity) {
+                showSecurityToast('🔒 Chat option is disabled due to DevTools security violation.');
+                return;
+              }
+              if (!isSchemaEnabled) setIsSchemaEnabled(true);
+              setActiveLayer(CHAT_LAYERS.SCHEMA);
+              if (setActiveDepartment) setActiveDepartment('energy');
+              openChat(VIEW_MODES.FULLSCREEN);
+            }}
+            disabled={canAccessChatbot === false || isChatDisabledBySecurity}
+            style={{
+              padding: '10px 18px',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'energy') ? 'linear-gradient(135deg, #d97706, #92400e)' : '#fffbeb',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'energy') ? '#ffffff' : '#92400e',
+              border: '1px solid #fbbf24',
+              borderRadius: '10px',
+              cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
+              fontWeight: 600,
+              fontSize: '13px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'energy') ? '0 2px 8px rgba(217, 119, 6, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <Zap size={15} />
+            Schema (Energy)
           </button>
         </div>
       </div>

@@ -29,6 +29,12 @@ KNOWN_ALIAS_EXTENSIONS = {
     "gsws": ["gram_sachivalayam", "ward_sachivalayam", "volunteer", "gswsonline_mdf_schema"],
     "women_development_and_child_welfare": ["wdcw", "women_and_child", "anganwadi", "wdcw_mdf_schema"],
     "transport": ["vahan", "vahan_ap", "vahan4", "permit", "vehicle", "vehicles", "vahan_ap_mdf_schema"],
+    "energy": [
+        "electricity", "power", "energy_mdf_schema",
+        "apcpdcl", "apspdcl", "aptransco", "ap_transco", "apgenco", "ap_genco",
+        "nredcap", "solar", "distribution", "billing", "cpdcl", "spdcl",
+        "ltbill", "ltcoll", "billpdb", "apspcldatabase",
+    ],
 }
 
 
@@ -85,6 +91,11 @@ def scan_mdf_tables_directory() -> Dict[str, Dict[str, Any]]:
 
         if not db_name:
             db_name = f"{dept_slug}_mdf_schema"
+
+        # Energy department spans multiple sub-org databases (CPDCL, SPDCL, TRANSCO, GENCO, etc.)
+        # Use a single canonical identifier for registry/routing purposes.
+        if dept_slug == "energy":
+            db_name = "energy_mdf_schema"
 
         registry[dept_slug] = {
             "slug": dept_slug,

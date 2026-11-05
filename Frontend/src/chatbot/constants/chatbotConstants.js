@@ -5,6 +5,7 @@ export const CHAT_LAYERS = {
   SCHEMA_PENSION: 'schema_pension',
   SCHEMA_SCHOOL: 'schema_school',
   SCHEMA_TRANSPORT: 'schema_transport',
+  SCHEMA_ENERGY: 'schema_energy',
 };
 
 export const SCHEMA_DEPARTMENTS = [
@@ -39,6 +40,17 @@ export const SCHEMA_DEPARTMENTS = [
     description: 'Vehicle registrations, transport permits, RC status, fitness certificates & tax defaulters',
     badge: 'Transport Data',
     color: '#ea580c',
+    available: true,
+  },
+  {
+    id: 'energy',
+    key: 'schema_energy',
+    layer: 'schema',
+    name: 'Energy',
+    shortName: 'Energy',
+    description: 'Electricity billing, power distribution, consumer connections, tariff & meter data (APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP)',
+    badge: 'Energy Data',
+    color: '#d97706',
     available: true,
   }
 ];
@@ -278,6 +290,21 @@ export const WELCOME_SCHEMA_FAQ_QUESTIONS = [
   'Describe the columns and data types in the scheme_master table.',
   'Show table dependencies and join keys for welfare schemes.',
   'What is the indexing and partitioning structure for citizen event logs?'
+];
+
+export const INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_energy_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! ⚡ Welcome to Energy Schema Mode.\nAsk questions directly against the Energy MDF tables (APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP) covering electricity billing, consumer connections, power distribution, tariff, and meter data.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_ENERGY_SCHEMA_FAQ_QUESTIONS = [
+  'Show total active consumer connections in APCPDCL.',
+  'Find consumers with unpaid electricity bills over 3 months.',
+  'Count LT billing records by tariff category.',
+  'Show meter reading records for high-consumption consumers.',
+  'List substations grouped by district in AP TRANSCO.',
 ];
 
 

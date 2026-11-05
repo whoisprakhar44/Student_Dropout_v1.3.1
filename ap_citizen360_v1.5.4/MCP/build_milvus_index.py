@@ -60,14 +60,22 @@ def load_table_chunks(yaml_files: list) -> list[dict]:
                 col_str += f" (e.g. {', '.join(str(s) for s in sample[:3])})"
             col_lines.append(col_str)
 
+        biz_terms = doc.get("business_terms") or []
+        biz_text = ("\n\nBusiness Concepts:\n" + ", ".join(str(b) for b in biz_terms)) if biz_terms else ""
+
+        common_ops = doc.get("common_operations") or []
+        ops_text = ("\n\nCommon Operations:\n" + "\n".join(f"- {o}" for o in common_ops)) if common_ops else ""
+
         relationships = doc.get("relationships") or []
         rel_text = "\n".join(f"- {r}" for r in relationships) if relationships else ""
 
         embedding_text = (
             f"DDL:\n{raw_ddl}\n\n"
             f"Table Description:\n{description}\n\n"
-            f"Column Descriptions:\n" + "\n".join(col_lines) + "\n\n"
-            f"Relationships:\n{rel_text}"
+            f"Column Descriptions:\n" + "\n".join(col_lines) +
+            biz_text +
+            ops_text +
+            (f"\n\nRelationships:\n{rel_text}" if rel_text else "")
         ).strip()
 
         chunks.append({
