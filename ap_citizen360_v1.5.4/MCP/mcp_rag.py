@@ -257,11 +257,11 @@ class VectorDB:
                             else:
                                 filter_expr = (
                                     f'dept_name == "{slug}" or '
-                                    f'database_name == "{db_name}" or '
+                                    f'target_db_name == "{db_name}" or '
                                     f'target_schema_db == "{db_name}"'
                                 )
                         elif d not in ("all", "*", "cross"):
-                            filter_expr = f'target_schema_db == "{department}" or database_name == "{department}"'
+                            filter_expr = f'target_schema_db == "{department}" or target_db_name == "{department}"'
 
                     mdf_kwargs = {
                         "collection_name": self.mdf_collection,
