@@ -2,6 +2,49 @@
 
 ---
 
+## v1.5.6 — MDF Schema Chunking, Sub-Department Routing & Multi-Department Isolation
+
+**Release Date:** November 2026  
+**Codename:** Scalable MDF Ingestion & Strict Isolation  
+**Status:** Production-Ready · Stable Release  
+**Base:** v1.5.5
+
+---
+
+### What's New in v1.5.6
+
+This release introduces column-aware schema chunking and embedding context window guardrails to resolve context-length overflow errors when ingesting wide MDF tables, adds native support for sub-department routing (e.g., Energy DISCOMs) in Milvus Standalone, implements strict multi-department retrieval isolation across RAG tools and the agent, and refines the React frontend to cleanly isolate the Curated layer from the 8 MDF Schema departments.
+
+#### 1. Column-Aware Schema Chunking & Embedding Context Window Guardrails
+- **Root Cause Resolved**: Enterprise MDF source tables with 80–120+ columns (e.g. Energy billing determinants or WDCW beneficiary registers) generated schema embedding texts exceeding 15,000–30,000 characters, crossing the embedding model token context window (e.g. 2,048 tokens in vLLM / Ollama) even with a batch size of 1.
+- **Column Slicing**: Tables with more columns than `MDF_CHUNK_COL_LIMIT` (default: 35) are partitioned into deterministic slices of `MDF_CHUNK_SIZE` (default: 30 columns). Each slice receives an informative context header (e.g. `Table X (Part 1/4, columns 1–30 of 105)`).
+- **Deterministic Chunk UUIDs**: Chunk IDs are computed with `uuid5(NAMESPACE_DNS, f"{target_schema}_{tbl}_chunk_{c_idx}")`, ensuring idempotent re-runs without orphan vector duplicates.
+- **Strict Context Guardrail (`MAX_EMBEDDING_CHARS`)**: Enforced a hard character clamp (default: 4,000 chars) on every embedding string before dispatching to the embedding API, mathematically eliminating token context window overflow.
+- **Progressive Batch Ingestion**: Added `--batch-size` CLI flag to `register_mdf.py` (default: 64, configurable down to 1) with real-time throughput metrics and chunk-by-chunk logging.
+
+#### 2. Native Sub-Department Support in Milvus (`sub_department`)
+- **Multi-Entity Segregation**: Handled complex departments such as **Energy**, whose schemas are split across multiple DISCOMs and operating entities: `APCPDCL`, `APEPDCL`, `APSPDCL`, `APTRANSCO`, and `APGENCO`.
+- **Milvus Schema Migration**: Added `sub_department` (`VARCHAR(256)`) scalar field to the `mdf_schema_chunks` collection (`mdf_store` partition).
+- **Automated Collection Introspection**: `pipeline.py` automatically detects whether the existing Milvus collection contains `sub_department`. If missing, it auto-migrates or recreates the schema seamlessly during `register_mdf.py --recreate`.
+
+#### 3. Multi-Department Selection & Strict RAG Isolation
+- **Elimination of Cross-Query Leakage**: Removed legacy unrestricted keyword fallbacks and cross-query parameters in `MCP/mcp_rag.py`.
+- **Strict Milvus Scalar Filtering**: Enforced `dept_name in [...] or target_schema_db in [...]` scalar filtering in Milvus. Retrieval is strictly quarantined to user-selected departments; queries cannot pollute or cross into unselected department tables.
+- **Composite Multi-Schema Prompts**: In `my_agent/utils/nodes.py`, the agent injects isolated DDL blocks prefixed with explicit schema qualifications (`schema_name.table_name`), instructing the LLM to write multi-department JOINs across only the authorized schemas.
+- **Dynamic Multi-Department Resolution**: Updated `schema/mdf_registry.py` to support comma-separated multi-department resolution (e.g. `transport,school_education`).
+
+#### 4. Clean Frontend Separation & Redundancy Removal
+- **Curated vs Schema Layer Cleanliness**: Removed redundant `ap_citizen360` ("Citizen 360") from the Schema-mode department list (`SCHEMA_DEPARTMENTS`) and top dashboard banner schema buttons.
+  - **Curated Layer**: Strictly maps to `ap_citizen360` / `ap_community360` analytical Iceberg models accessed via the mode switch slider or "Open Curated Chat".
+  - **Schema Layer**: Exclusively covers the 8 raw relational MDF schemas: School Education, Transport, Energy, Civil Supplies, GSWS, Public Health, WDCW, and Pension.
+- **Multi-Department Selector UI**: Added multi-department selection checkboxes, badge counter triggers, and selection clear/apply controls.
+
+#### 5. CLI & Engine Stability
+- **Missing Module / Method Safeguards**: Added `import time` import guard in `pipeline.py`, single-string `embed()` helper in `EmbeddingGenerator`, and `search_mdf()` search method in `VectorDBClient`.
+- **End-to-End Documentation**: Added comprehensive server migration and ingestion instructions to `README.md`.
+
+---
+
 ## v1.5.5 — Chat History Optimization, Memory Trimming & Frontend Stability
 
 **Release Date:** November 2026  

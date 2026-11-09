@@ -247,6 +247,14 @@ def main():
         help="Force recreate the Milvus mdf_schema_chunks collection.",
     )
     parser.add_argument(
+        "--batch-size",
+        "--batch_size",
+        dest="batch_size",
+        type=int,
+        default=64,
+        help="Batch size for embedding generation and Milvus insertion (default: 64).",
+    )
+    parser.add_argument(
         "--config",
         default="config.yaml",
         help="Path to pipeline configuration YAML (default: config.yaml).",
@@ -325,7 +333,7 @@ def main():
     embedder = EmbeddingGenerator(cfg["embedding"])
     log_step("3/4", f"Generating embeddings via {cfg['embedding']['provider']} ({cfg['embedding']['model']})...")
 
-    batch_size = 64
+    batch_size = max(1, args.batch_size)
     total_batches = (total_chunks + batch_size - 1) // batch_size
     inserted_count = 0
 

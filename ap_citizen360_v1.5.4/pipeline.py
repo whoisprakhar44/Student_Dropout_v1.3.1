@@ -26,6 +26,7 @@ Usage:
 """
 
 import os
+import time
 import uuid
 import logging
 import argparse
@@ -238,7 +239,7 @@ class EmbeddingGenerator:
     def generate(self, texts: list[str]) -> list[list[float]]:
         """Generate embeddings in batches. Returns list of float vectors."""
         all_embeddings: list[list[float]] = []
-        max_embed_chars = int(os.getenv("MAX_EMBEDDING_CHARS", "6000"))
+        max_embed_chars = int(os.getenv("MAX_EMBEDDING_CHARS", "4000"))
 
         for i in range(0, len(texts), self.batch_size):
             raw_batch = texts[i: i + self.batch_size]
@@ -295,6 +296,11 @@ class EmbeddingGenerator:
 
         return all_embeddings
 
+    def embed(self, text: str) -> list[float]:
+        """Embed a single string. Returns a float vector."""
+        res = self.generate([text])
+        return res[0] if res else []
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  STEP 3 — Vector DB Client (ChromaDB / Milvus)
@@ -318,6 +324,7 @@ class VectorDBClient:
 
     def __init__(self, cfg: dict):
         self.provider        = cfg["provider"]
+        self.logger          = get_logger(cfg.get("logging", {}).get("level", "INFO"))
         self._collection     = None   # ChromaDB collection handle
         self._client         = None   # MilvusClient handle
         self._collection_name: str | None = None
@@ -643,6 +650,47 @@ class VectorDBClient:
             }
             for hit in results[0]
         ]
+
+    def search_mdf(
+        self,
+        embedding: list[float],
+        top_k: int = 5,
+        department: str | None = None,
+        query: str | None = None,
+    ) -> list[dict]:
+        """Performs vector search in the MDF collection (mdf_schema_chunks)."""
+        if self.provider == "milvus" and self._client:
+            filter_expr = f'dept_name == "{department}"' if department else ""
+            search_kwargs = {
+                "collection_name": COLLECTION_MDF,
+                "data": [embedding],
+                "limit": top_k,
+                "output_fields": [
+                    "table_name",
+                    "target_schema_db",
+                    "dept_name",
+                    "sub_department",
+                    "raw_ddl",
+                    "embedding_text",
+                ],
+                "search_params": {"metric_type": "COSINE"},
+            }
+            if filter_expr:
+                search_kwargs["filter"] = filter_expr
+            results = self._client.search(**search_kwargs)
+            hits = []
+            if results and len(results) > 0:
+                for hit in results[0]:
+                    hits.append({
+                        "table_name": hit["entity"].get("table_name", ""),
+                        "database_name": hit["entity"].get("target_schema_db", "") or hit["entity"].get("dept_name", ""),
+                        "sub_department": hit["entity"].get("sub_department", ""),
+                        "raw_ddl": hit["entity"].get("raw_ddl", ""),
+                        "embedding_text": hit["entity"].get("embedding_text", ""),
+                        "score": hit.get("distance", 0.0),
+                    })
+            return hits
+        return []
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1041,9 +1089,9 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
         ddl_col_lines = [f"    {c} {t}" for c, t in cols]
         raw_ddl = f"CREATE TABLE {target_schema}.{tbl} (\n" + ",\n".join(ddl_col_lines) + "\n);"
 
-        # Column-aware chunking for wide tables (> 60 columns)
-        CHUNK_COL_LIMIT = 60
-        CHUNK_SIZE = 50
+        # Column-aware chunking for wide tables (> 35 columns by default)
+        CHUNK_COL_LIMIT = int(os.getenv("MDF_CHUNK_COL_LIMIT", "35"))
+        CHUNK_SIZE = int(os.getenv("MDF_CHUNK_SIZE", "30"))
         if len(cols) <= CHUNK_COL_LIMIT:
             col_chunks = [cols]
         else:
@@ -1222,9 +1270,9 @@ def load_mdf_yaml_schemas(
         biz_terms = d.get("business_terms", [])
         common_ops = d.get("common_operations", [])
 
-        # Column-aware chunking for wide tables (> 60 columns)
-        CHUNK_COL_LIMIT = 60
-        CHUNK_SIZE = 50
+        # Column-aware chunking for wide tables (> 35 columns by default)
+        CHUNK_COL_LIMIT = int(os.getenv("MDF_CHUNK_COL_LIMIT", "35"))
+        CHUNK_SIZE = int(os.getenv("MDF_CHUNK_SIZE", "30"))
         if len(cols) <= CHUNK_COL_LIMIT:
             col_chunks = [cols]
         else:

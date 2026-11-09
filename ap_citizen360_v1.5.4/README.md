@@ -118,17 +118,20 @@ Curated table schemas are indexed into the Milvus Standalone `schema_chunks` col
 
 Ingested from **`Filtered_Metadata_DOU`** (2,123 tables total), capturing source relational schemas and fine-grained column attributes:
 
-| Department / Entity | Directory | Tables | Key Source Tables |
+| Department / Entity | Directory | Tables | Key Source Tables / Schemas |
 |---|---|---|---|
-| **School Education** | `school_education/` | 45 tables | `student_registry_ap`, `ap_school_mst`, `ap_uid_present_otherstates`, `app_txn_student_attendance_details`, `cse_staff_details` |
-| **GSWS** | `gsws/` | 36 tables | `gsws_hh_volunteer_mapping`, `gsws_sec_secretariat_master`, `gsws_demographic_details`, `gsws_hh_sixstep_cal` |
-| **Civil Supplies** | `civil_supplies_pdsrcms/` | 35 tables | `ration_card_member_detail_master`, `gender_type`, `relationship`, `allocation`, `commodity_code` |
-| **Public Health** | `public_health/` | 13 tables | `birth_data_final_upd`, `death_data_final_upd`, `birth_registrations_data_upd`, `death_registrations_data_upd` |
-| **WDCW** | `women_development_and_child_welfare/` | 1,994 tables | Anganwadi centers, nutrition programs, maternal tracking, beneficiary master logs |
+| **School Education** | `school_education/` | 45 tables | `student_registry_ap`, `ap_school_mst`, `ap_uid_present_otherstates`, `app_txn_student_attendance_details`, `cse_staff_details` (`sims_schattd_mdf_schema`) |
+| **Transport** | `transport/` | 2,168 tables | Vehicle registrations, driving licenses, permits, tax ledgers, enforcement logs (`vahan_ap_mdf_schema`) |
+| **Energy** | `energy/` | 1,065 tables | Sub-departments: `APCPDCL`, `APEPDCL`, `APSPDCL`, `APTRANSCO`, `APGENCO` — billing determinants, meters, HT/LT consumers (`energy_mdf_schema`) |
+| **Civil Supplies** | `civil_supplies_pdsrcms/` | 35 tables | `ration_card_member_detail_master`, `gender_type`, `relationship`, `allocation`, `commodity_code` (`cs_public_mdf_schema`) |
+| **GSWS** | `gsws/` | 36 tables | `gsws_hh_volunteer_mapping`, `gsws_sec_secretariat_master`, `gsws_demographic_details`, `gsws_hh_sixstep_cal` (`gswsonline_mdf_schema`) |
+| **Public Health** | `public_health/` | 13 tables | `birth_data_final_upd`, `death_data_final_upd`, `birth_registrations_data_upd`, `death_registrations_data_upd` (`apsrdh_mdf_schema`) |
+| **WDCW** | `women_development_and_child_welfare/` | 1,994 tables | Anganwadi centers, nutrition programs, maternal tracking, beneficiary master logs (`wdcw_mdf_schema`) |
+| **Pension** | `pension/` | Dedicated schema | YSR Pension Kanuka beneficiary registries, disbursement status, grievance ledgers (`pensionap_mdf_schema`) |
 
-* **Collection**: Indexed into dedicated Milvus collection `mdf_schema_chunks` (partition `mdf_store`) with 17 metadata fields preserving source database/schema, target DB, data types, and column counts.
-* **MDF Cross-Querying**: RAG tool `retrive_mdf_schema_rag` supports seamless cross-querying across any/all MDF departments (joining School Education, Health, Civil Supplies, etc.) without mixing or polluting curated domain models.
-* **Single-Command Onboarding**: New departments can be added with a single command (`register_mdf.py`), which validates YAMLs, auto-generates missing DDLs, syncs `schema/mdf_registry.json`, indexes vectors into Milvus, and activates zero-code dynamic RAG routing.
+* **Collection**: Indexed into dedicated Milvus collection `mdf_schema_chunks` (partition `mdf_store`) with 18 metadata fields including `sub_department`, `target_schema_db`, data types, column summaries, and column counts.
+* **Strict Department Isolation**: When one or more departments are selected in the Frontend or requested in the query, RAG applies strict Milvus scalar filtering (`dept_name in [...] or target_schema_db in [...]`). Retrieval is strictly isolated to the chosen departments, preventing cross-domain schema confusion.
+* **Single-Command Onboarding**: New or updated departments can be added with a single command (`register_mdf.py`), which validates YAMLs, auto-generates missing DDLs, syncs `schema/mdf_registry.json`, indexes column chunks into Milvus, and activates zero-code dynamic RAG routing.
 
 ---
 
@@ -439,12 +442,181 @@ python register_mdf.py --all
 | Flag | Description |
 |---|---|
 | `[path]` or `--dir <DIR>` | Path to a single YAML file or directory of YAMLs to ingest (omit when using `--all`) |
-| `--dept, --department <NAME>` | Department slug/name (e.g. `energy`, `agriculture`, `revenue`) |
+| `--dept, --department <NAME>` | Department slug/name (e.g. `energy`, `transport`, `school_education`, `revenue`) |
 | `--database, --db <DB>` | Default target Impala/Hive database name if omitted in individual YAML files |
 | `--all` | Scan and sync all departments already present in `schema/mdf_datamodels/tables/` |
 | `--dry-run` | Validate YAML files and show what would be done without writing to Milvus |
-| `--recreate` | Force recreate the Milvus `mdf_schema_chunks` collection |
+| `--recreate` | Force recreate the Milvus `mdf_schema_chunks` collection (applies latest fields like `sub_department`) |
+| `--batch-size, --batch_size <N>` | Progressive batch size for embedding and vector insertion (default: `64`) |
 | `--config <FILE>` | Path to configuration file (default: `config.yaml`) |
+
+---
+
+### Column-Aware Schema Chunking & Embedding Context Window Guardrails
+
+#### Why Chunking Was Introduced
+In large enterprise databases, relational tables frequently possess dozens or hundreds of columns (e.g., Energy billing determinants with 120+ columns, or WDCW beneficiary registries with 80+ columns). 
+
+When serializing an entire table's DDL and column descriptions into a single embedding string, the payload often reaches **15,000–30,000+ characters**. Even when executing with a pipeline batch size of 1 (`batch_size=1`), this single prompt exceeds the token context window of embedding models (e.g., 512 tokens for MiniLM/BGE, or 2,048 tokens for standard vLLM configurations), triggering:
+```
+BadRequestError: 400 - This model's maximum context length is 2048 tokens. However, you requested 4210 tokens.
+```
+
+#### How Column-Aware Chunking Operates
+1. **Column Slicing**: When loading MDF schemas (from CSVs or YAML files), tables with column counts exceeding `MDF_CHUNK_COL_LIMIT` (default: **35**) are automatically sliced into distinct chunks of `MDF_CHUNK_SIZE` (default: **30** columns). Tables under 35 columns remain in a single chunk.
+2. **Contextual Sub-Headers**: Each chunk receives an informative header detailing the table, schema, and column range:
+   ```
+   Table application_energy_meters (Part 1/4, columns 1–30 of 105) in MDF schema energy_mdf_schema (database: energy_mdf_schema).
+   Department: energy. Entity / Sub-Department: APCPDCL.
+   Columns: ACCT_ID (VARCHAR2(15)), USCNO (VARCHAR2(13)), MTR_NO (VARCHAR2(20)), ...
+   ```
+3. **Deterministic Chunk Identifiers**: Chunks receive deterministic UUIDs derived via `uuid5(NAMESPACE_DNS, f"{target_schema}_{tbl}_chunk_{c_idx}")`. Re-indexing is idempotent and never creates orphaned duplicate vectors.
+4. **Hard Character Limit Guardrail**: The environment variable `MAX_EMBEDDING_CHARS` (default: **4,000** characters) strictly clamps any individual embedding string before sending it to the embedding provider, guaranteeing that context windows are never crossed.
+5. **Configurable Environment Variables**:
+   ```bash
+   MAX_EMBEDDING_CHARS=4000    # Maximum characters per embedding text (default: 4000)
+   MDF_CHUNK_COL_LIMIT=35      # Max columns before splitting into chunks (default: 35)
+   MDF_CHUNK_SIZE=30           # Number of columns per chunk (default: 30)
+   ```
+
+---
+
+### How to Update Milvus Schema to Add `sub_department` Field (e.g., Energy Department)
+
+#### Why `sub_department` Is Needed
+Certain departments—notably **Energy**—segregate their data across multiple autonomous operating entities and distribution companies (DISCOMs):
+- `APCPDCL` (Central Power Distribution Company of AP)
+- `APEPDCL` (Eastern Power Distribution Company of AP)
+- `APSPDCL` (Southern Power Distribution Company of AP)
+- `APTRANSCO` (Transmission Corporation of AP)
+- `APGENCO` (Power Generation Corporation of AP)
+
+Without a dedicated `sub_department` scalar field in Milvus, vector search cannot distinguish or filter queries targeting a specific DISCOM.
+
+#### Schema Field Definition
+The Milvus collection `mdf_schema_chunks` includes the following schema definition for sub-department routing:
+```python
+schema.add_field(field_name="sub_department", datatype=DataType.VARCHAR, max_length=256)
+```
+
+#### How to Update / Migrate the Milvus Schema
+
+##### Option 1: Automatic Re-creation via CLI (Recommended)
+`pipeline.py` and `register_mdf.py` include built-in schema introspection. When connecting to Milvus, `ensure_mdf_collection()` inspects the fields of `mdf_schema_chunks`. If `sub_department` is missing from the existing collection, it automatically drops the legacy collection and recreates the updated schema.
+
+To explicitly recreate the collection and index your department:
+```bash
+# Recreate mdf_schema_chunks with sub_department and index Energy:
+python register_mdf.py --recreate --dept energy --batch-size 64
+
+# Or recreate and index ALL MDF departments at once:
+python register_mdf.py --recreate --all --batch-size 64
+```
+
+##### Option 2: Direct Python Command (Milvus Administrator)
+If you prefer to inspect and migrate the collection directly via Python on your server:
+```python
+from pymilvus import MilvusClient
+import os
+
+client = MilvusClient(uri=os.getenv("MILVUS_URI", "http://10.96.172.30:8000/milvus"))
+
+# 1. Inspect existing fields
+desc = client.describe_collection("mdf_schema_chunks")
+existing_fields = {f["name"] for f in desc.get("fields", [])}
+print("Current fields in mdf_schema_chunks:", existing_fields)
+
+# 2. If 'sub_department' is missing, drop legacy collection
+if "sub_department" not in existing_fields:
+    print("Dropping legacy mdf_schema_chunks collection...")
+    client.drop_collection("mdf_schema_chunks")
+    print("Dropped. Now run 'python register_mdf.py --all' to rebuild with sub_department.")
+else:
+    print("Collection already contains 'sub_department' field.")
+```
+
+---
+
+### End-to-End Server Ingestion Guide ("How to Do Everything")
+
+Follow these steps when moving the codebase to your production or GPU server:
+
+#### Step 1: Pull the Latest Code on Your Server
+```bash
+cd /path/to/ap_citizen360_v1.5.4
+git pull origin main
+```
+
+#### Step 2: Configure Environment Variables
+Ensure `/path/to/ap_citizen360_v1.5.4/.env` contains the correct endpoints for Milvus and your embedding model:
+```bash
+# Milvus Standalone Endpoint
+MILVUS_URI=http://10.96.172.30:8000/milvus
+
+# Embedding Provider (vLLM or Ollama)
+EMBEDDING_PROVIDER=vllm
+VLLM_EMBEDDING_BASE_URL=http://10.96.172.30:8000/v1
+VLLM_EMBEDDING_MODEL=nomic-embed-text-v1.5
+
+# Guardrails to prevent context window overflow
+MAX_EMBEDDING_CHARS=4000
+MDF_CHUNK_COL_LIMIT=35
+MDF_CHUNK_SIZE=30
+```
+
+#### Step 3: Run the Ingestion Command
+To re-index with chunking and ensure the `sub_department` field is applied in Milvus:
+
+```bash
+# Ingest and index the Energy department:
+python register_mdf.py --recreate --dept energy --batch-size 64
+
+# OR synchronize and re-index ALL MDF departments (School Education, Transport, Energy, Health, Civil Supplies, GSWS, WDCW, Pension):
+python register_mdf.py --recreate --all --batch-size 64
+```
+
+> **Progressive Batching**: If your GPU server has limited embedding memory, you can lower `--batch-size` to `16` or `32`. The chunking ensures that no single record ever crosses the model's token limit.
+
+#### Step 4: Verify with Built-in Smoke Test
+`register_mdf.py` runs a 4th verification step automatically upon completion, executing a semantic search against Milvus and printing the top retrieved tables and cosine similarity scores:
+```
+[4/4] Running verification smoke-test query...
+✅ Smoke test PASSED! Retrieved 3 matching MDF table(s):
+       • energy_mdf_schema.application_energy_meters (score: 0.8842)
+       • energy_mdf_schema.aadhaar_link (score: 0.8419)
+       • energy_mdf_schema.bill_determts (score: 0.8115)
+```
+
+#### Step 5: Start or Restart the Backend
+```bash
+# Restart backend service
+uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+```
+
+---
+
+### Multi-Department Selection & Strict Retrieval Isolation
+
+#### Department Separation
+- **Curated Layer**: Strictly maps to `ap_citizen360` / `ap_community360` analytical Iceberg datamodels. Accessed via the **Curated** slider mode in the chat interface.
+- **Schema Layer**: Maps to the 8 raw relational MDF source schemas:
+  - `school_education` (`sims_schattd_mdf_schema`)
+  - `transport` (`vahan_ap_mdf_schema`)
+  - `energy` (`energy_mdf_schema`)
+  - `civil_supplies_pdsrcms` (`cs_public_mdf_schema`)
+  - `gsws` (`gswsonline_mdf_schema`)
+  - `public_health` (`apsrdh_mdf_schema`)
+  - `women_development_and_child_welfare` (`wdcw_mdf_schema`)
+  - `pension` (`pensionap_mdf_schema`)
+
+#### Multi-Department Isolation Mechanism
+In the Frontend, users can select one or more specific departments from the dropdown (e.g. *Transport* + *School Education*). 
+- When sent to the backend, `MCP/mcp_rag.py` translates this into an exact scalar filter:
+  ```python
+  filter_expr = f'dept_name in ["transport", "school_education"] or target_schema_db in ["vahan_ap_mdf_schema", "sims_schattd_mdf_schema"]'
+  ```
+- **Zero Cross-Query Leakage**: Retrieval is strictly isolated to only the selected departments. Tables from unselected departments (such as Energy or Health) are never returned in RAG results.
+- **Composite Prompts**: In `my_agent/utils/nodes.py`, the agent injects isolated DDL blocks prefixed with explicit schema qualifications (`schema_name.table_name`), instructing the LLM to write multi-department JOINs across only the authorized schemas.
 
 Supported embedding providers and their dimensions:
 
