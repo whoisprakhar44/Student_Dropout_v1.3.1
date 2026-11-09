@@ -15,7 +15,10 @@ into the central PostgreSQL 16 database (citizen360) on Server 30.
 
 import os
 import sys
-import sqlite3
+try:
+    import sqlite3
+except (ImportError, Exception):
+    sqlite3 = None
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -66,6 +69,10 @@ def migrate():
     except Exception as e:
         print(f"[ERROR] Failed to connect to PostgreSQL at {POSTGRES_URL}: {e}")
         print("Note: Ensure you are on the internal network or VPN that has access to 10.96.172.30:8000.")
+        sys.exit(1)
+
+    if sqlite3 is None:
+        print("[ERROR] SQLite is not available in this environment. Cannot read SQLite source.")
         sys.exit(1)
 
     s_conn = sqlite3.connect(str(RBAC_DB_PATH))

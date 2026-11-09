@@ -1,8 +1,9 @@
 """
-PostgreSQL 16 & SQLite Chat History & Query Execution Trace Manager
-===================================================================
+PostgreSQL 16 Chat History & Query Execution Trace Manager
+===========================================================
 Manages chat session history, user queries, and detailed multi-node
 backend execution step traces for the admin dashboard stepper UI.
+Operates exclusively on PostgreSQL 16 (Server 30 citizen360 database).
 
 Tables:
 - sessions: Stores conversation threads, title, username, layer, and department.
@@ -14,9 +15,8 @@ import os
 import json
 import logging
 import uuid
-import sqlite3
 from datetime import datetime, timezone
-from typing import Any, List, Dict, Optional, Tuple
+from typing import Any, List, Dict, Optional
 from urllib.parse import quote_plus
 
 try:
@@ -38,7 +38,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 logger = logging.getLogger("app")
 
 # ── Row Capping & Performance Configuration ──────────────────────────────────
-# Maximum query result rows stored into chat history database (PostgreSQL / SQLite)
+# Maximum query result rows stored into chat history database (PostgreSQL)
 # Note: Live API & WebSocket responses still return 100% of rows from MCP to the user
 MAX_STORED_HISTORY_ROWS = int(os.getenv("CHAT_HISTORY_MAX_STORED_ROWS", "20"))
 
@@ -50,23 +50,17 @@ POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "Welcome@123")
 POSTGRES_DB = os.getenv("POSTGRES_DB", "citizen360")
 POSTGRES_ADMIN_DB = os.getenv("POSTGRES_ADMIN_DB", "postgres")
 
-# SQLite local fallback path
-SQLITE_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chat_history.db")
-
 _DEFAULT_URL = (
     f"postgresql://{POSTGRES_USER}:{quote_plus(POSTGRES_PASSWORD)}"
     f"@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
 )
 POSTGRES_URL = os.getenv("POSTGRES_URL", _DEFAULT_URL)
 
-_last_pg_fail_time = 0.0
-_PG_RETRY_INTERVAL = 30.0  # seconds
-
 
 def get_pg_connection(dbname: Optional[str] = None):
-    """Obtain a direct psycopg (v3) connection to PostgreSQL with 2s timeout."""
+    """Obtain a direct connection to PostgreSQL with 3s timeout."""
     if not PSYCOPG_AVAILABLE or psycopg is None:
-        raise RuntimeError("psycopg is not installed in the current environment.")
+        raise RuntimeError("PostgreSQL driver (psycopg or psycopg2) is not installed in the current environment.")
     if dbname:
         return psycopg.connect(
             host=POSTGRES_HOST,
@@ -74,106 +68,22 @@ def get_pg_connection(dbname: Optional[str] = None):
             user=POSTGRES_USER,
             password=POSTGRES_PASSWORD,
             dbname=dbname,
-            connect_timeout=2,
+            connect_timeout=3,
         )
-    return psycopg.connect(POSTGRES_URL, connect_timeout=2)
-
-
-def get_sqlite_connection():
-    """Obtain a direct sqlite3 connection with dict-like row access."""
-    conn = sqlite3.connect(SQLITE_DB_PATH, timeout=10)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-def _get_active_db() -> Tuple[Any, str]:
-    """
-    Attempts PostgreSQL connection first.
-    If PostgreSQL was recently unreachable or psycopg is missing, serves immediately via SQLite fallback.
-    Returns (connection, 'pg' | 'sqlite').
-    """
-    if not PSYCOPG_AVAILABLE:
-        return get_sqlite_connection(), "sqlite"
-
-    import time
-    global _last_pg_fail_time
-    now = time.time()
-    if now - _last_pg_fail_time < _PG_RETRY_INTERVAL:
-        return get_sqlite_connection(), "sqlite"
-
-    try:
-        conn = get_pg_connection()
-        return conn, "pg"
-    except Exception:
-        _last_pg_fail_time = now
-        return get_sqlite_connection(), "sqlite"
+    return psycopg.connect(POSTGRES_URL, connect_timeout=3)
 
 
 def init_history_database() -> bool:
     """
-    Idempotently initialize both PostgreSQL and local SQLite databases.
-    Ensures columns for stepper execution traces (trace_steps, timings, status) exist.
+    Idempotently initialize PostgreSQL schema on Server 30.
+    Ensures tables, indexes, and execution stepper columns exist.
+    Also executes automatic legacy result row trimming on startup.
     """
-    # 1. Initialize SQLite fallback schema
-    try:
-        s_conn = get_sqlite_connection()
-        with s_conn:
-            s_conn.execute("""
-                CREATE TABLE IF NOT EXISTS sessions (
-                    id TEXT PRIMARY KEY,
-                    title TEXT NOT NULL,
-                    username TEXT,
-                    layer TEXT DEFAULT 'curated',
-                    department TEXT DEFAULT 'ap_citizen360',
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                );
-            """)
-            s_conn.execute("""
-                CREATE TABLE IF NOT EXISTS messages (
-                    id TEXT PRIMARY KEY,
-                    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
-                    role TEXT NOT NULL,
-                    content TEXT NOT NULL,
-                    sql TEXT,
-                    result TEXT,
-                    layer TEXT,
-                    department TEXT,
-                    trace_steps TEXT,
-                    timings TEXT,
-                    status TEXT DEFAULT 'completed',
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                );
-            """)
+    if not PSYCOPG_AVAILABLE:
+        logger.error("[PostgreSQL] psycopg driver not found. Chat history disabled.")
+        return False
 
-            # Add columns to sessions if missing
-            s_cols = [c[1] for c in s_conn.execute("PRAGMA table_info(sessions)").fetchall()]
-            if "username" not in s_cols:
-                s_conn.execute("ALTER TABLE sessions ADD COLUMN username TEXT;")
-            if "layer" not in s_cols:
-                s_conn.execute("ALTER TABLE sessions ADD COLUMN layer TEXT DEFAULT 'curated';")
-            if "department" not in s_cols:
-                s_conn.execute("ALTER TABLE sessions ADD COLUMN department TEXT DEFAULT 'ap_citizen360';")
-
-            # Add columns to messages if missing
-            m_cols = [c[1] for c in s_conn.execute("PRAGMA table_info(messages)").fetchall()]
-            if "trace_steps" not in m_cols:
-                s_conn.execute("ALTER TABLE messages ADD COLUMN trace_steps TEXT;")
-            if "timings" not in m_cols:
-                s_conn.execute("ALTER TABLE messages ADD COLUMN timings TEXT;")
-            if "status" not in m_cols:
-                s_conn.execute("ALTER TABLE messages ADD COLUMN status TEXT DEFAULT 'completed';")
-            if "layer" not in m_cols:
-                s_conn.execute("ALTER TABLE messages ADD COLUMN layer TEXT;")
-            if "department" not in m_cols:
-                s_conn.execute("ALTER TABLE messages ADD COLUMN department TEXT;")
-
-        s_conn.close()
-        logger.info("SQLite chat history & query traces schema verified.")
-    except Exception as e:
-        logger.warning(f"SQLite history schema verification warning: {e}")
-
-    # 2. Initialize PostgreSQL schema if available
+    # 1. Create database if not exists
     try:
         admin_conn = get_pg_connection(dbname=POSTGRES_ADMIN_DB)
         admin_conn.autocommit = True
@@ -183,9 +93,10 @@ def init_history_database() -> bool:
                 cur.execute(f'CREATE DATABASE "{POSTGRES_DB}";')
                 logger.info(f"Created PostgreSQL database '{POSTGRES_DB}' on {POSTGRES_HOST}:{POSTGRES_PORT}")
         admin_conn.close()
-    except Exception:
-        pass
+    except Exception as e:
+        logger.debug(f"[PostgreSQL] Admin DB check: {e}")
 
+    # 2. Initialize schema and tables
     try:
         conn = get_pg_connection()
         with conn.cursor() as cur:
@@ -220,16 +131,16 @@ def init_history_database() -> bool:
                 CREATE INDEX IF NOT EXISTS idx_sessions_updated_at ON sessions(updated_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_messages_role_created ON messages(role, created_at DESC);
 
-                -- Migrations for trace columns
+                -- Migrations for trace and status columns
                 ALTER TABLE messages ADD COLUMN IF NOT EXISTS trace_steps TEXT;
                 ALTER TABLE messages ADD COLUMN IF NOT EXISTS timings TEXT;
                 ALTER TABLE messages ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'completed';
             """)
         conn.commit()
         conn.close()
-        logger.info(f"PostgreSQL chat history schema verified on {POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}")
+        logger.info(f"[PostgreSQL] Chat history schema verified on {POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}")
 
-        # Auto-trim legacy oversized result rows in history
+        # Auto-trim any legacy oversized result rows in history
         try:
             trim_stored_messages_history(max_rows=MAX_STORED_HISTORY_ROWS)
         except Exception as trim_err:
@@ -237,14 +148,7 @@ def init_history_database() -> bool:
 
         return True
     except Exception as e:
-        logger.warning(f"PostgreSQL unreachable ({e}); chat history active in local SQLite fallback mode.")
-
-        # Also auto-trim SQLite fallback if active
-        try:
-            trim_stored_messages_history(max_rows=MAX_STORED_HISTORY_ROWS)
-        except Exception:
-            pass
-
+        logger.error(f"[PostgreSQL] Failed to initialize chat history schema: {e}")
         return False
 
 
@@ -253,7 +157,7 @@ def trim_stored_messages_history(
     dry_run: bool = False,
 ) -> Dict[str, Any]:
     """
-    Scans existing chat history messages in PostgreSQL and SQLite,
+    Scans existing chat history messages in PostgreSQL,
     and trims oversized 'result' JSON arrays down to max_rows.
     
     Returns a summary dict with counts of scanned, trimmed, and bytes saved.
@@ -263,65 +167,24 @@ def trim_stored_messages_history(
         "max_rows": limit,
         "dry_run": dry_run,
         "pg": {"scanned": 0, "trimmed": 0, "bytes_saved": 0, "status": "skipped"},
-        "sqlite": {"scanned": 0, "trimmed": 0, "bytes_saved": 0, "status": "skipped"},
     }
 
-    # 1. Trim PostgreSQL if available
-    if PSYCOPG_AVAILABLE:
-        try:
-            conn = get_pg_connection()
-            with conn.cursor() as cur:
-                cur.execute("SELECT id, result FROM messages WHERE result IS NOT NULL AND length(result) > 2;")
-                pg_rows = cur.fetchall()
-                stats["pg"]["scanned"] = len(pg_rows)
+    if not PSYCOPG_AVAILABLE:
+        stats["pg"]["status"] = "error: psycopg driver missing"
+        return stats
 
-                updates = []
-                bytes_saved = 0
-                for row in pg_rows:
-                    msg_id = row[0] if isinstance(row, (tuple, list)) else row.get("id")
-                    raw_res = row[1] if isinstance(row, (tuple, list)) else row.get("result")
-                    if not raw_res:
-                        continue
-                    try:
-                        parsed = json.loads(raw_res)
-                        if isinstance(parsed, list) and len(parsed) > limit:
-                            trimmed = parsed[:limit]
-                            trimmed_json = json.dumps(trimmed, default=str)
-                            bytes_saved += max(0, len(raw_res) - len(trimmed_json))
-                            updates.append((trimmed_json, msg_id))
-                    except Exception:
-                        continue
-
-                stats["pg"]["trimmed"] = len(updates)
-                stats["pg"]["bytes_saved"] = bytes_saved
-
-                if not dry_run and updates:
-                    cur.executemany("UPDATE messages SET result = %s WHERE id = %s;", updates)
-                    conn.commit()
-                stats["pg"]["status"] = "success"
-            conn.close()
-            if stats["pg"]["trimmed"] > 0:
-                logger.info(
-                    f"[History Trim] PostgreSQL: Scanned {stats['pg']['scanned']} messages, "
-                    f"trimmed {stats['pg']['trimmed']} records (> {limit} rows), "
-                    f"saved ~{stats['pg']['bytes_saved'] / 1024:.1f} KB."
-                )
-        except Exception as e:
-            stats["pg"]["status"] = f"error: {e}"
-            logger.warning(f"[History Trim] PostgreSQL trimming skipped/error: {e}")
-
-    # 2. Trim SQLite fallback
     try:
-        if os.path.exists(SQLITE_DB_PATH):
-            s_conn = sqlite3.connect(SQLITE_DB_PATH)
-            cur = s_conn.cursor()
+        conn = get_pg_connection()
+        with conn.cursor() as cur:
             cur.execute("SELECT id, result FROM messages WHERE result IS NOT NULL AND length(result) > 2;")
-            s_rows = cur.fetchall()
-            stats["sqlite"]["scanned"] = len(s_rows)
+            pg_rows = cur.fetchall()
+            stats["pg"]["scanned"] = len(pg_rows)
 
-            s_updates = []
-            s_bytes_saved = 0
-            for msg_id, raw_res in s_rows:
+            updates = []
+            bytes_saved = 0
+            for row in pg_rows:
+                msg_id = row[0] if isinstance(row, (tuple, list)) else row.get("id")
+                raw_res = row[1] if isinstance(row, (tuple, list)) else row.get("result")
                 if not raw_res:
                     continue
                 try:
@@ -329,68 +192,51 @@ def trim_stored_messages_history(
                     if isinstance(parsed, list) and len(parsed) > limit:
                         trimmed = parsed[:limit]
                         trimmed_json = json.dumps(trimmed, default=str)
-                        s_bytes_saved += max(0, len(raw_res) - len(trimmed_json))
-                        s_updates.append((trimmed_json, msg_id))
+                        bytes_saved += max(0, len(raw_res) - len(trimmed_json))
+                        updates.append((trimmed_json, msg_id))
                 except Exception:
                     continue
 
-            stats["sqlite"]["trimmed"] = len(s_updates)
-            stats["sqlite"]["bytes_saved"] = s_bytes_saved
+            stats["pg"]["trimmed"] = len(updates)
+            stats["pg"]["bytes_saved"] = bytes_saved
 
-            if not dry_run and s_updates:
-                cur.executemany("UPDATE messages SET result = ? WHERE id = ?;", s_updates)
-                s_conn.commit()
-            stats["sqlite"]["status"] = "success"
-            s_conn.close()
-            if stats["sqlite"]["trimmed"] > 0:
-                logger.info(
-                    f"[History Trim] SQLite: Scanned {stats['sqlite']['scanned']} messages, "
-                    f"trimmed {stats['sqlite']['trimmed']} records (> {limit} rows), "
-                    f"saved ~{stats['sqlite']['bytes_saved'] / 1024:.1f} KB."
-                )
+            if not dry_run and updates:
+                cur.executemany("UPDATE messages SET result = %s WHERE id = %s;", updates)
+                conn.commit()
+            stats["pg"]["status"] = "success"
+        conn.close()
+        if stats["pg"]["trimmed"] > 0:
+            logger.info(
+                f"[History Trim] PostgreSQL: Scanned {stats['pg']['scanned']} messages, "
+                f"trimmed {stats['pg']['trimmed']} records (> {limit} rows), "
+                f"saved ~{stats['pg']['bytes_saved'] / 1024:.1f} KB."
+            )
     except Exception as e:
-        stats["sqlite"]["status"] = f"error: {e}"
-        logger.warning(f"[History Trim] SQLite trimming skipped/error: {e}")
+        stats["pg"]["status"] = f"error: {e}"
+        logger.warning(f"[History Trim] PostgreSQL trimming error: {e}")
 
     return stats
 
 
 def get_session_messages(session_id: str) -> List[Any]:
     """
-    Load recent messages and convert them to LangGraph message list.
-    Supports both PostgreSQL and SQLite.
+    Load recent messages from PostgreSQL and convert them to LangGraph message list.
     """
     try:
-        conn, db_type = _get_active_db()
-        rows = []
-        if db_type == "pg":
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute(
-                    """
-                    SELECT role, content, sql 
-                    FROM messages 
-                    WHERE session_id = %s 
-                    ORDER BY created_at DESC 
-                    LIMIT 10
-                    """,
-                    (session_id,),
-                )
-                rows = cur.fetchall()
-            conn.close()
-        else:
-            cur = conn.cursor()
+        conn = get_pg_connection()
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 """
                 SELECT role, content, sql 
                 FROM messages 
-                WHERE session_id = ? 
+                WHERE session_id = %s 
                 ORDER BY created_at DESC 
                 LIMIT 10
                 """,
                 (session_id,),
             )
-            rows = [dict(r) for r in cur.fetchall()]
-            conn.close()
+            rows = cur.fetchall()
+        conn.close()
 
         rows.reverse()
         messages = []
@@ -404,7 +250,7 @@ def get_session_messages(session_id: str) -> List[Any]:
                 messages.append(AIMessage(content=content))
         return messages
     except Exception as e:
-        logger.warning(f"Error reading session messages: {e}")
+        logger.warning(f"Error reading session messages from PostgreSQL: {e}")
         return []
 
 
@@ -423,15 +269,14 @@ def save_chat_turn(
     max_stored_rows: Optional[int] = None,
 ) -> str:
     """
-    Save a full question/answer turn to persistent storage.
+    Save a full question/answer turn to PostgreSQL.
     Note: Stored query result rows are capped to max_stored_rows (default MAX_STORED_HISTORY_ROWS)
     to keep chat history lightweight, while the live response sent to the client retains 100% of rows.
     """
     try:
-        conn, db_type = _get_active_db()
+        conn = get_pg_connection()
         title = question[:60] + ("..." if len(question) > 60 else "")
         now_dt = datetime.now(timezone.utc)
-        now_str = now_dt.isoformat()
 
         row_limit = max_stored_rows if (max_stored_rows is not None and max_stored_rows > 0) else MAX_STORED_HISTORY_ROWS
 
@@ -464,75 +309,44 @@ def save_chat_turn(
         user_msg_id = str(uuid.uuid4())
         assistant_msg_id = str(uuid.uuid4())
 
-        if db_type == "pg":
-            with conn.cursor() as cur:
-                # Upsert session
-                cur.execute(
-                    """
-                    INSERT INTO sessions (id, title, username, layer, department, created_at, updated_at)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (id) DO UPDATE SET
-                        updated_at = EXCLUDED.updated_at,
-                        username = COALESCE(EXCLUDED.username, sessions.username),
-                        layer = COALESCE(EXCLUDED.layer, sessions.layer),
-                        department = COALESCE(EXCLUDED.department, sessions.department)
-                    """,
-                    (session_id, title, username, layer, department, now_dt, now_dt),
-                )
+        with conn.cursor() as cur:
+            # Upsert session
+            cur.execute(
+                """
+                INSERT INTO sessions (id, title, username, layer, department, created_at, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    updated_at = EXCLUDED.updated_at,
+                    username = COALESCE(EXCLUDED.username, sessions.username),
+                    layer = COALESCE(EXCLUDED.layer, sessions.layer),
+                    department = COALESCE(EXCLUDED.department, sessions.department)
+                """,
+                (session_id, title, username, layer, department, now_dt, now_dt),
+            )
 
-                # Insert user message
-                cur.execute(
-                    """
-                    INSERT INTO messages (id, session_id, role, content, layer, department, created_at)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (user_msg_id, session_id, "user", question, layer, department, now_dt),
-                )
+            # Insert user message
+            cur.execute(
+                """
+                INSERT INTO messages (id, session_id, role, content, layer, department, created_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                (user_msg_id, session_id, "user", question, layer, department, now_dt),
+            )
 
-                # Insert assistant message with execution trace and timings
-                cur.execute(
-                    """
-                    INSERT INTO messages (id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, layer, department, trace_json, timings_json, status, now_dt),
-                )
-            conn.commit()
-            conn.close()
-        else:
-            # SQLite insertion
-            with conn:
-                conn.execute(
-                    """
-                    INSERT INTO sessions (id, title, username, layer, department, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(id) DO UPDATE SET
-                        updated_at = excluded.updated_at,
-                        username = COALESCE(excluded.username, sessions.username),
-                        layer = COALESCE(excluded.layer, sessions.layer),
-                        department = COALESCE(excluded.department, sessions.department)
-                    """,
-                    (session_id, title, username, layer, department, now_str, now_str),
-                )
-                conn.execute(
-                    """
-                    INSERT INTO messages (id, session_id, role, content, layer, department, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (user_msg_id, session_id, "user", question, layer, department, now_str),
-                )
-                conn.execute(
-                    """
-                    INSERT INTO messages (id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, layer, department, trace_json, timings_json, status, now_str),
-                )
-            conn.close()
+            # Insert assistant message with execution trace and timings
+            cur.execute(
+                """
+                INSERT INTO messages (id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, layer, department, trace_json, timings_json, status, now_dt),
+            )
+        conn.commit()
+        conn.close()
 
         return session_id
     except Exception as e:
-        logger.warning(f"Error saving chat turn: {e}")
+        logger.warning(f"Error saving chat turn to PostgreSQL: {e}")
         return session_id
 
 
@@ -541,38 +355,22 @@ def list_user_sessions(
     layer: Optional[str] = None,
     department: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-    """List all chat sessions for a specific username."""
+    """List all chat sessions for a specific username from PostgreSQL."""
     try:
-        conn, db_type = _get_active_db()
-        rows = []
-        if db_type == "pg":
-            with conn.cursor(row_factory=dict_row) as cur:
-                query = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = %s::text"
-                params: list = [username]
-                if layer:
-                    query += " AND layer = %s::text"
-                    params.append(layer)
-                if department:
-                    query += " AND department = %s::text"
-                    params.append(department)
-                query += " ORDER BY updated_at DESC"
-                cur.execute(query, tuple(params))
-                rows = cur.fetchall()
-            conn.close()
-        else:
-            cur = conn.cursor()
-            query = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = ?"
-            params_sq: list = [username]
+        conn = get_pg_connection()
+        with conn.cursor(row_factory=dict_row) as cur:
+            query = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = %s::text"
+            params: list = [username]
             if layer:
-                query += " AND layer = ?"
-                params_sq.append(layer)
+                query += " AND layer = %s::text"
+                params.append(layer)
             if department:
-                query += " AND department = ?"
-                params_sq.append(department)
+                query += " AND department = %s::text"
+                params.append(department)
             query += " ORDER BY updated_at DESC"
-            cur.execute(query, tuple(params_sq))
-            rows = [dict(r) for r in cur.fetchall()]
-            conn.close()
+            cur.execute(query, tuple(params))
+            rows = cur.fetchall()
+        conn.close()
 
         return [
             {
@@ -586,7 +384,7 @@ def list_user_sessions(
             for r in rows
         ]
     except Exception as e:
-        logger.error(f"Error listing user sessions: {e}")
+        logger.error(f"Error listing user sessions from PostgreSQL: {e}")
         return []
 
 
@@ -597,50 +395,28 @@ def get_session_detail(
     max_rows: Optional[int] = None,
 ) -> Optional[Dict[str, Any]]:
     """
-    Fetch full session details and its message context.
+    Fetch full session details and its message context from PostgreSQL.
     Strictly caps result rows to max_rows (default MAX_STORED_HISTORY_ROWS) so that
     retrieving chat history for frontend loading is fast, lightweight, and never freezes the UI.
     """
     try:
-        conn, db_type = _get_active_db()
-        s_row = None
-        msg_rows = []
-
-        if db_type == "pg":
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute(
-                    "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = %s::text AND username = %s::text",
-                    (session_id, username),
-                )
-                s_row = cur.fetchone()
-                if not s_row:
-                    conn.close()
-                    return None
-
-                cur.execute(
-                    "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
-                    (session_id,),
-                )
-                msg_rows = cur.fetchall()
-            conn.close()
-        else:
-            cur = conn.cursor()
+        conn = get_pg_connection()
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
-                "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = ? AND username = ?",
+                "SELECT id, title, username, layer, department, created_at, updated_at FROM sessions WHERE id = %s::text AND username = %s::text",
                 (session_id, username),
             )
-            raw_s = cur.fetchone()
-            if not raw_s:
+            s_row = cur.fetchone()
+            if not s_row:
                 conn.close()
                 return None
-            s_row = dict(raw_s)
 
             cur.execute(
-                "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = ? ORDER BY created_at ASC",
+                "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
                 (session_id,),
             )
-            msg_rows = [dict(r) for r in cur.fetchall()]
-            conn.close()
+            msg_rows = cur.fetchall()
+        conn.close()
 
         row_limit = max_rows if (max_rows is not None and max_rows > 0) else MAX_STORED_HISTORY_ROWS
         messages = []
@@ -693,51 +469,39 @@ def get_session_detail(
             "messages": messages,
         }
     except Exception as e:
-        logger.error(f"Error fetching session detail: {e}")
+        logger.error(f"Error fetching session detail from PostgreSQL: {e}")
         return None
 
 
 def delete_user_session(session_id: str, username: str) -> bool:
-    """Delete a user chat session (cascades to messages)."""
+    """Delete a user chat session (cascades to messages in PostgreSQL)."""
     try:
-        conn, db_type = _get_active_db()
+        conn = get_pg_connection()
         deleted = False
-        if db_type == "pg":
-            with conn.cursor() as cur:
-                cur.execute("DELETE FROM sessions WHERE id = %s::text AND username = %s::text", (session_id, username))
-                deleted = cur.rowcount > 0
-            conn.commit()
-            conn.close()
-        else:
-            with conn:
-                cur = conn.execute("DELETE FROM sessions WHERE id = ? AND username = ?", (session_id, username))
-                deleted = cur.rowcount > 0
-            conn.close()
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM sessions WHERE id = %s::text AND username = %s::text", (session_id, username))
+            deleted = cur.rowcount > 0
+        conn.commit()
+        conn.close()
         return deleted
     except Exception as e:
-        logger.error(f"Error deleting user session: {e}")
+        logger.error(f"Error deleting user session from PostgreSQL: {e}")
         return False
 
 
 def clear_user_history(username: str) -> int:
-    """Clear all chat sessions and messages for a user."""
+    """Clear all chat sessions and messages for a user in PostgreSQL."""
     try:
-        conn, db_type = _get_active_db()
+        conn = get_pg_connection()
         deleted = 0
-        if db_type == "pg":
-            with conn.cursor() as cur:
-                cur.execute("DELETE FROM sessions WHERE username = %s::text", (username,))
-                deleted = cur.rowcount
-            conn.commit()
-            conn.close()
-        else:
-            with conn:
-                cur = conn.execute("DELETE FROM sessions WHERE username = ?", (username,))
-                deleted = cur.rowcount
-            conn.close()
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM sessions WHERE username = %s::text", (username,))
+            deleted = cur.rowcount
+        conn.commit()
+        conn.close()
         return deleted
     except Exception as e:
-        logger.error(f"Error clearing user history: {e}")
+        logger.error(f"Error clearing user history in PostgreSQL: {e}")
         return 0
 
 
@@ -746,30 +510,11 @@ def clear_user_history(username: str) -> int:
 def list_all_users_with_query_stats() -> List[Dict[str, Any]]:
     """
     Retrieve all users who have issued queries, along with their query counts,
-    success/fail breakdown, and last active timestamp.
+    success/fail breakdown, and last active timestamp from PostgreSQL.
     """
     try:
-        conn, db_type = _get_active_db()
-        rows = []
-        if db_type == "pg":
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute("""
-                    SELECT 
-                        COALESCE(s.username, 'anonymous') as username,
-                        COUNT(m.id) as query_count,
-                        MAX(m.created_at) as last_active,
-                        SUM(CASE WHEN m.status = 'completed' OR m.status = 'success' OR m.status IS NULL THEN 1 ELSE 0 END) as success_count,
-                        SUM(CASE WHEN m.status = 'failed' OR m.status = 'blocked' OR m.status = 'cancelled' THEN 1 ELSE 0 END) as fail_count
-                    FROM messages m
-                    JOIN sessions s ON s.id = m.session_id
-                    WHERE m.role = 'assistant'
-                    GROUP BY s.username
-                    ORDER BY last_active DESC
-                """)
-                rows = cur.fetchall()
-            conn.close()
-        else:
-            cur = conn.cursor()
+        conn = get_pg_connection()
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute("""
                 SELECT 
                     COALESCE(s.username, 'anonymous') as username,
@@ -783,8 +528,8 @@ def list_all_users_with_query_stats() -> List[Dict[str, Any]]:
                 GROUP BY s.username
                 ORDER BY last_active DESC
             """)
-            rows = [dict(r) for r in cur.fetchall()]
-            conn.close()
+            rows = cur.fetchall()
+        conn.close()
 
         result = []
         for r in rows:
@@ -798,37 +543,18 @@ def list_all_users_with_query_stats() -> List[Dict[str, Any]]:
             })
         return result
     except Exception as e:
-        logger.error(f"Error fetching users with query stats: {e}")
+        logger.error(f"Error fetching users with query stats from PostgreSQL: {e}")
         return []
 
 
 def get_user_queries_history(username: str, limit: int = 150) -> List[Dict[str, Any]]:
     """
     Retrieve all conversation turns (user prompt + assistant response + internal stepper trace)
-    for a given user.
+    for a given user from PostgreSQL.
     """
     try:
-        conn, db_type = _get_active_db()
-        raw_msgs = []
-        if db_type == "pg":
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute(
-                    """
-                    SELECT 
-                        m.id, m.session_id, m.role, m.content, m.sql, m.result, 
-                        m.layer, m.department, m.trace_steps, m.timings, m.status, 
-                        m.created_at, s.title as session_title
-                    FROM messages m
-                    JOIN sessions s ON s.id = m.session_id
-                    WHERE s.username = %s::text
-                    ORDER BY m.session_id, m.created_at ASC
-                    """,
-                    (username,),
-                )
-                raw_msgs = cur.fetchall()
-            conn.close()
-        else:
-            cur = conn.cursor()
+        conn = get_pg_connection()
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 """
                 SELECT 
@@ -837,13 +563,13 @@ def get_user_queries_history(username: str, limit: int = 150) -> List[Dict[str, 
                     m.created_at, s.title as session_title
                 FROM messages m
                 JOIN sessions s ON s.id = m.session_id
-                WHERE s.username = ?
+                WHERE s.username = %s::text
                 ORDER BY m.session_id, m.created_at ASC
                 """,
                 (username,),
             )
-            raw_msgs = [dict(r) for r in cur.fetchall()]
-            conn.close()
+            raw_msgs = cur.fetchall()
+        conn.close()
 
         # Pair into conversational turns: (prompt -> response)
         turns: List[Dict[str, Any]] = []
@@ -855,18 +581,14 @@ def get_user_queries_history(username: str, limit: int = 150) -> List[Dict[str, 
             elif m["role"] == "assistant":
                 # Parse result rows count
                 row_count = 0
-                res_obj = None
                 if m.get("result"):
                     try:
-                        res_obj = json.loads(m["result"])
-                        if isinstance(res_obj, list):
-                            row_count = len(res_obj)
-                        elif isinstance(res_obj, dict):
-                            row_count = len(res_obj.get("rows", []))
+                        parsed_res = json.loads(m["result"])
+                        if isinstance(parsed_res, list):
+                            row_count = len(parsed_res)
                     except Exception:
-                        pass
+                        row_count = 0
 
-                # Parse timings
                 timings_obj = {}
                 if m.get("timings"):
                     try:
@@ -874,7 +596,6 @@ def get_user_queries_history(username: str, limit: int = 150) -> List[Dict[str, 
                     except Exception:
                         timings_obj = {}
 
-                # Parse stepper trace
                 trace_obj = None
                 is_historical = True
                 if m.get("trace_steps"):
@@ -912,41 +633,26 @@ def get_user_queries_history(username: str, limit: int = 150) -> List[Dict[str, 
         turns.sort(key=lambda t: t["created_at"], reverse=True)
         return turns[:limit]
     except Exception as e:
-        logger.error(f"Error fetching user queries history: {e}")
+        logger.error(f"Error fetching user queries history from PostgreSQL: {e}")
         return []
 
 
 def get_query_trace_detail(session_id: str, query_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """
-    Retrieve full details for a single query turn, including raw inputs,
+    Retrieve full details for a single query turn from PostgreSQL, including raw inputs,
     decision logs, generated SQL, timings, and stepper nodes.
     """
     try:
-        conn, db_type = _get_active_db()
-        msgs = []
-        s_row = None
-        if db_type == "pg":
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute("SELECT id, title, username, layer, department, created_at FROM sessions WHERE id = %s::text", (session_id,))
-                s_row = cur.fetchone()
-                cur.execute(
-                    "SELECT id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
-                    (session_id,),
-                )
-                msgs = cur.fetchall()
-            conn.close()
-        else:
-            cur = conn.cursor()
-            cur.execute("SELECT id, title, username, layer, department, created_at FROM sessions WHERE id = ?", (session_id,))
-            raw_s = cur.fetchone()
-            if raw_s:
-                s_row = dict(raw_s)
+        conn = get_pg_connection()
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("SELECT id, title, username, layer, department, created_at FROM sessions WHERE id = %s::text", (session_id,))
+            s_row = cur.fetchone()
             cur.execute(
-                "SELECT id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = ? ORDER BY created_at ASC",
+                "SELECT id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
                 (session_id,),
             )
-            msgs = [dict(r) for r in cur.fetchall()]
-            conn.close()
+            msgs = cur.fetchall()
+        conn.close()
 
         if not msgs:
             return None
@@ -1010,14 +716,14 @@ def get_query_trace_detail(session_id: str, query_id: Optional[str] = None) -> O
             "created_at": target_assistant["created_at"].isoformat() if hasattr(target_assistant["created_at"], "isoformat") else str(target_assistant["created_at"]),
         }
     except Exception as e:
-        logger.error(f"Error fetching query trace detail: {e}")
+        logger.error(f"Error fetching query trace detail from PostgreSQL: {e}")
         return None
 
 
 def get_queries_overview_stats() -> Dict[str, Any]:
-    """Retrieve macro execution statistics for the dashboard overview cards."""
+    """Retrieve macro execution statistics for the dashboard overview cards from PostgreSQL."""
     try:
-        conn, db_type = _get_active_db()
+        conn = get_pg_connection()
         stats = {
             "total_queries": 0,
             "total_users": 0,
@@ -1025,30 +731,7 @@ def get_queries_overview_stats() -> Dict[str, Any]:
             "recorded_traces_count": 0,
             "avg_latency": 0.0,
         }
-        if db_type == "pg":
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute("""
-                    SELECT 
-                        COUNT(m.id) as total_queries,
-                        COUNT(DISTINCT s.username) as total_users,
-                        SUM(CASE WHEN m.trace_steps IS NOT NULL THEN 1 ELSE 0 END) as recorded_traces,
-                        SUM(CASE WHEN m.status = 'completed' OR m.status = 'success' OR m.status IS NULL THEN 1 ELSE 0 END) as success_cnt
-                    FROM messages m
-                    JOIN sessions s ON s.id = m.session_id
-                    WHERE m.role = 'assistant'
-                """)
-                row = cur.fetchone()
-                if row:
-                    t_q = int(row["total_queries"] or 0)
-                    succ = int(row["success_count"] or row.get("success_cnt") or 0)
-                    stats["total_queries"] = t_q
-                    stats["total_users"] = int(row["total_users"] or 0)
-                    stats["recorded_traces_count"] = int(row["recorded_traces"] or 0)
-                    if t_q > 0:
-                        stats["success_rate"] = round((succ / t_q) * 100, 1)
-            conn.close()
-        else:
-            cur = conn.cursor()
+        with conn.cursor(row_factory=dict_row) as cur:
             cur.execute("""
                 SELECT 
                     COUNT(m.id) as total_queries,
@@ -1059,19 +742,20 @@ def get_queries_overview_stats() -> Dict[str, Any]:
                 JOIN sessions s ON s.id = m.session_id
                 WHERE m.role = 'assistant'
             """)
-            r = dict(cur.fetchone())
-            t_q = int(r["total_queries"] or 0)
-            succ = int(r.get("success_cnt") or 0)
-            stats["total_queries"] = t_q
-            stats["total_users"] = int(r["total_users"] or 0)
-            stats["recorded_traces_count"] = int(r["recorded_traces"] or 0)
-            if t_q > 0:
-                stats["success_rate"] = round((succ / t_q) * 100, 1)
-            conn.close()
+            row = cur.fetchone()
+            if row:
+                t_q = int(row["total_queries"] or 0)
+                succ = int(row["success_count"] or row.get("success_cnt") or 0)
+                stats["total_queries"] = t_q
+                stats["total_users"] = int(row["total_users"] or 0)
+                stats["recorded_traces_count"] = int(row["recorded_traces"] or 0)
+                if t_q > 0:
+                    stats["success_rate"] = round((succ / t_q) * 100, 1)
+        conn.close()
 
         return stats
     except Exception as e:
-        logger.error(f"Error fetching queries overview stats: {e}")
+        logger.error(f"Error fetching queries overview stats from PostgreSQL: {e}")
         return {
             "total_queries": 0,
             "total_users": 0,

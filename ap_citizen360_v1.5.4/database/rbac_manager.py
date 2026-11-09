@@ -9,7 +9,10 @@ from __future__ import annotations
 import os
 import re
 import json
-import sqlite3
+try:
+    import sqlite3
+except (ImportError, Exception):
+    sqlite3 = None
 import threading
 import logging
 from datetime import datetime, timedelta, timezone
@@ -387,6 +390,8 @@ class DBConnectionContext:
             self.conn = psycopg.connect(self.pg_url, connect_timeout=5)
             return PGConnectionWrapper(self.conn)
         else:
+            if sqlite3 is None:
+                raise RuntimeError("SQLite is not available in this environment. Please configure and rely on PostgreSQL.")
             self.conn = sqlite3.connect(str(self.sqlite_path), timeout=20.0)
             self.conn.row_factory = sqlite3.Row
             self.conn.execute("PRAGMA journal_mode=WAL;")
@@ -734,7 +739,9 @@ class RBACManager:
                 conn.commit()
 
     def _migrate_sqlite_to_postgres(self, pg_cursor) -> None:
-        """Migrate all data from SQLite rbac.db into PostgreSQL."""
+        """Migrate all data from SQLite rbac.db into PostgreSQL if SQLite is available."""
+        if sqlite3 is None or not RBAC_DB_PATH.exists():
+            return
         try:
             logger.info(f"[RBAC] Migrating data from SQLite ({RBAC_DB_PATH}) to PostgreSQL...")
             s_conn = sqlite3.connect(str(RBAC_DB_PATH))
@@ -1962,17 +1969,21 @@ class RBACManager:
     def sync_users_from_chat_history(
         self, chat_history_db_path: Path, default_role_name: str = "Department Officer"
     ) -> int:
-        """Scan sessions table in legacy chat_history.db and register new users into RBAC."""
-        if not chat_history_db_path.exists():
-            return 0
-
+        """Scan sessions table in PostgreSQL or legacy chat history and register new users into RBAC."""
         synced_count = 0
+        session_users = []
         try:
-            h_conn = sqlite3.connect(str(chat_history_db_path))
-            h_cursor = h_conn.cursor()
-            h_cursor.execute("SELECT DISTINCT username FROM sessions WHERE username IS NOT NULL AND TRIM(username) != ''")
-            session_users = [r[0].strip() for r in h_cursor.fetchall() if r[0]]
-            h_conn.close()
+            if self._backend == "postgres":
+                with self._get_connection() as conn:
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT DISTINCT username FROM sessions WHERE username IS NOT NULL AND TRIM(username) != ''")
+                    session_users = [r["username"].strip() for r in cursor.fetchall() if r.get("username")]
+            elif sqlite3 is not None and chat_history_db_path.exists():
+                h_conn = sqlite3.connect(str(chat_history_db_path))
+                h_cursor = h_conn.cursor()
+                h_cursor.execute("SELECT DISTINCT username FROM sessions WHERE username IS NOT NULL AND TRIM(username) != ''")
+                session_users = [r[0].strip() for r in h_cursor.fetchall() if r[0]]
+                h_conn.close()
 
             if not session_users:
                 return 0

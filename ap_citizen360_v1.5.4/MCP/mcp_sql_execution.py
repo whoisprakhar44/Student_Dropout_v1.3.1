@@ -21,7 +21,7 @@ try:
     import sys
     import pysqlite3
     sys.modules["sqlite3"] = pysqlite3
-except ImportError:
+except (ImportError, Exception):
     pass
 
 import json

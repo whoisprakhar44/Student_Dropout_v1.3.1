@@ -2,7 +2,7 @@ try:
     import sys
     import pysqlite3
     sys.modules["sqlite3"] = pysqlite3
-except ImportError:
+except (ImportError, Exception):
     pass
 
 # Patch watchfiles DefaultFilter so database writes, Excel logs, and sqlite files do not trigger uvicorn auto-reload
@@ -34,7 +34,10 @@ from typing import Any, Optional, Dict, List, Union, Tuple
 import asyncio
 import json
 import os
-import sqlite3
+try:
+    import sqlite3
+except (ImportError, Exception):
+    sqlite3 = None
 import threading
 import traceback
 import uuid
@@ -340,6 +343,9 @@ class SessionDetail(BaseModel):
 
 def init_database() -> None:
     """Initialize curated sample database if missing or still on the old schema."""
+    if sqlite3 is None:
+        logger.info("SQLite not available or disabled; application relies on PostgreSQL exclusively.")
+        return
     should_create = not os.path.exists(DB_PATH)
     if not should_create:
         try:
@@ -350,12 +356,15 @@ def init_database() -> None:
             }
             conn.close()
             should_create = "citizen_student" not in tables or "students" in tables
-        except sqlite3.Error:
+        except Exception:
             should_create = True
 
     if should_create:
-        create_database(DB_PATH, replace=True)
-        logger.info("Curated database initialized at %s", DB_PATH)
+        try:
+            create_database(DB_PATH, replace=True)
+            logger.info("Curated database initialized at %s", DB_PATH)
+        except Exception as e:
+            logger.warning("Could not initialize local SQLite curated database: %s", e)
 
 
 

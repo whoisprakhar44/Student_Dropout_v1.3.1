@@ -2,7 +2,7 @@ try:
     import sys
     import pysqlite3
     sys.modules["sqlite3"] = pysqlite3
-except ImportError:
+except (ImportError, Exception):
     pass
 
 import re
@@ -775,8 +775,11 @@ def _get_hive_executor():
 
 
 def _query_sqlite_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
-    """Execute a distinct query against the local SQLite database."""
-    import sqlite3
+    """Execute a distinct query against the local SQLite database if available."""
+    try:
+        import sqlite3
+    except (ImportError, Exception):
+        return []
     clean_table = table.split(".")[-1]
     db_path = os.getenv("SQLITE_DATABASE_PATH") or os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "database", "schema.db"

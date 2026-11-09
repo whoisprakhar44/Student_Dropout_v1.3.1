@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 import os
-import sqlite3
+try:
+    import sqlite3
+except (ImportError, Exception):
+    sqlite3 = None
 import yaml
 from pathlib import Path
 
@@ -27,6 +30,8 @@ def find_columns(node):
             yield from find_columns(item)
 
 def create_database(db_path=None, replace=True) -> None:
+    if sqlite3 is None:
+        return
     path = db_path or DB_PATH
     if replace and os.path.exists(path):
         os.remove(path)
