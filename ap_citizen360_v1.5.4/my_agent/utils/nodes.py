@@ -190,7 +190,55 @@ if not _REASONING:
 
 
 def _get_system_prompt(department: str | None = None) -> str:
-    dept = (department or "").lower()
+    dept = (department or "").lower().strip()
+
+    # Multi-department handling
+    if "," in dept:
+        from schema.mdf_registry import resolve_mdf_department
+        dept_tokens = [d.strip() for d in dept.split(",") if d.strip()]
+        dept_descriptions = []
+        dialect_hints = []
+        for dt in dept_tokens:
+            if dt in ("pension", "pensionap_mdf_schema"):
+                dept_descriptions.append("NTR Pension (pensionap_mdf_schema)")
+                dialect_hints.append("Prefix pension tables with `pensionap_mdf_schema.` (e.g. `pensionap_mdf_schema.MONTHLY_ADDITIONS`)")
+            else:
+                m_info = resolve_mdf_department(dt)
+                if m_info:
+                    d_name = m_info.get("name", dt)
+                    db_name = m_info["database"]
+                    dept_descriptions.append(f"{d_name} ({db_name})")
+                    dialect_hints.append(f"Prefix {d_name} tables with `{db_name}.`")
+                else:
+                    dept_descriptions.append(dt)
+                    dialect_hints.append(f"Prefix {dt} tables with `{dt}.`")
+
+        depts_str = ", ".join(dept_descriptions)
+        hints_str = "\n".join(f"- {h}" for h in dialect_hints)
+        prompt = f"""You are a data assistant for the following isolated Andhra Pradesh department schemas: {depts_str}.
+
+Available tools:
+- retrive_schema_rag: retrieve table DDL, schema, columns, and rules for the selected departments.
+- execute_sql: execute read-only SELECT queries against the database.
+- get_column_values: look up valid distinct values and data format for a specific table column.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about counts, totals, registry details, indicators, attendance, transactions, or cross-table joins — the final data answer MUST be produced by executing SQL using execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names.
+3. STRICT ISOLATION: Query ONLY tables belonging to the selected departments ({depts_str}). Do NOT query unselected departments.
+4. TABLE PREFIXES:
+{hints_str}
+5. BEFORE using any filter value in a WHERE clause, if unsure of format/casing, call get_column_values(table, column, pattern) FIRST.
+6. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+7. NEVER answer without calling execute_sql for data questions.
+8. After execute_sql returns rows, summarize the result in plain language.
+9. NEVER rename or alias sensitive personal data columns using AS in your SQL.
+10. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions and executed queries. Refine or adapt them when user asks follow-up questions.
+"""
+        if not _REASONING:
+            prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+        return prompt
+
     if dept == "pension":
         dialect_hint = (
             "The database is Impala, and the database name is `pensionap_mdf_schema`. "
@@ -685,28 +733,12 @@ def llm_node(state: AgentState) -> dict:
     clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
     target_dept = state.get("department")
     layer = state.get("layer") or "curated"
-    from schema.mdf_registry import resolve_mdf_department
-    mdf_info = resolve_mdf_department(target_dept or layer)
-    if mdf_info:
-        target_dept = mdf_info["slug"]
-    elif target_dept in ("school_education", "school", "education", "sims_schattd_mdf_schema") or layer in ("schema_school", "schema_school_education", "school_education") or "school" in str(target_dept).lower():
-        target_dept = "school_education"
-    elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
-        target_dept = "pension"
-    elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
-        target_dept = target_dept
-    elif not target_dept or target_dept in ("curated", "combined", "all"):
+    if not target_dept:
         dept_scope = state.get("department_scope") or []
-        if "pension" in dept_scope or _is_pension_query(state.get("user_query", "")):
-            target_dept = "pension"
-        elif "transport" in dept_scope or _is_transport_query(state.get("user_query", "")):
-            target_dept = "transport"
-        elif "energy" in dept_scope or _is_energy_query(state.get("user_query", "")):
-            target_dept = "energy"
-        elif "ap_community360" in dept_scope and "ap_citizen360" not in dept_scope:
-            target_dept = "ap_community360"
-        elif "ap_citizen360" in dept_scope and "ap_community360" not in dept_scope:
-            target_dept = "ap_citizen360"
+        if dept_scope:
+            target_dept = ",".join(dept_scope)
+        elif layer == "schema":
+            target_dept = "school_education"
         else:
             target_dept = "curated"
     system_message = SystemMessage(content=_get_system_prompt(target_dept))
@@ -1140,25 +1172,15 @@ def verify_node(state: AgentState) -> dict:
             )
 
         target_dept = state.get("department")
-        dept_scope = state.get("department_scope") or []
         layer = state.get("layer") or "curated"
-
-        from schema.mdf_registry import resolve_mdf_department
-        mdf_info = resolve_mdf_department(target_dept or layer)
-        if mdf_info:
-            target_dept = mdf_info["slug"]
-        elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
-            target_dept = "pension"
-        elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
-            target_dept = target_dept
-        elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or (sql and "pension" in sql.lower()) or _is_pension_query(state.get("user_query", "")):
-            target_dept = "pension"
-        elif "transport" in dept_scope or _is_transport_query(state.get("user_query", "")):
-            target_dept = "transport"
-        elif "energy" in dept_scope or _is_energy_query(state.get("user_query", "")):
-            target_dept = "energy"
-        else:
-            target_dept = "curated"
+        if not target_dept:
+            dept_scope = state.get("department_scope") or []
+            if dept_scope:
+                target_dept = ",".join(dept_scope)
+            elif layer == "schema":
+                target_dept = "school_education"
+            else:
+                target_dept = "curated"
 
         rag_args = {
             "query": rag_query,
@@ -1478,17 +1500,34 @@ def intent_node(state: AgentState) -> dict:
     explicit_dept = state.get("department")
     layer = state.get("layer") or "curated"
     from schema.mdf_registry import resolve_mdf_department
-    mdf_info = resolve_mdf_department(explicit_dept or layer)
-    if mdf_info:
-        department_scope = [mdf_info["slug"]]
+    if explicit_dept:
+        tokens = [t.strip() for t in str(explicit_dept).split(",") if t.strip()]
+        resolved_slugs = []
+        for t in tokens:
+            m = resolve_mdf_department(t)
+            if m:
+                resolved_slugs.append(m["slug"])
+            elif t in ("school", "school_education", "education"):
+                resolved_slugs.append("school_education")
+            elif t in ("pension", "pensionap_mdf_schema"):
+                resolved_slugs.append("pension")
+            elif t in ("ap_citizen360", "citizen360"):
+                resolved_slugs.append("ap_citizen360")
+            elif t in ("ap_community360", "community360"):
+                resolved_slugs.append("ap_community360")
+            else:
+                resolved_slugs.append(t)
+        seen = set()
+        department_scope = [x for x in resolved_slugs if not (x in seen or seen.add(x))]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
-            intent = f"{mdf_info['slug']}_analysis"
-    elif explicit_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and explicit_dept in ("pension", None)):
-        department_scope = ["pension"]
+            if len(department_scope) == 1:
+                intent = f"{department_scope[0]}_analysis"
+            else:
+                intent = "multi_department_analysis"
+    elif layer == "schema":
+        department_scope = ["school_education"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
-            intent = "pension_analysis"
-    elif layer == "schema" and explicit_dept and explicit_dept not in ("curated", "combined", "all"):
-        department_scope = [explicit_dept]
+            intent = "school_education_analysis"
     elif _is_pension_query(user_query):
         department_scope = ["pension"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
@@ -1533,23 +1572,13 @@ def initialize_node(state: AgentState) -> dict:
     target_dept  = state.get("department")
     layer        = state.get("layer") or "curated"
 
-    from schema.mdf_registry import resolve_mdf_department
-    mdf_info = resolve_mdf_department(target_dept or layer)
-    if mdf_info:
-        target_dept = mdf_info["slug"]
-    elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
-        target_dept = "pension"
-    elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
-        target_dept = target_dept
-    elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(raw_query):
-        target_dept = "pension"
-    elif "transport" in dept_scope or _is_transport_query(raw_query):
-        target_dept = "transport"
-    elif "energy" in dept_scope or _is_energy_query(raw_query):
-        target_dept = "energy"
-    else:
-        # Curated layer: searches both ap_citizen360 and ap_community360
-        target_dept = "curated"
+    if not target_dept:
+        if dept_scope:
+            target_dept = ",".join(dept_scope)
+        elif layer == "schema":
+            target_dept = "school_education"
+        else:
+            target_dept = "curated"
 
     # Use the RAW user query for vector search — not enriched.
     rag_query = raw_query
@@ -1617,26 +1646,15 @@ def deterministic_search_node(state: AgentState) -> dict:
     tool_call_id = f"call_{uuid.uuid4().hex}"
     
     target_dept = state.get("department")
-    dept_scope = state.get("department_scope") or []
     layer = state.get("layer") or "curated"
-
-    from schema.mdf_registry import resolve_mdf_department
-    mdf_info = resolve_mdf_department(target_dept or layer)
-    if mdf_info:
-        target_dept = mdf_info["slug"]
-    elif target_dept == "pension" or layer in ("schema_pension", "pension") or (layer == "schema" and target_dept in ("pension", None)):
-        target_dept = "pension"
-    elif layer == "schema" and target_dept and target_dept not in ("curated", "combined", "all"):
-        target_dept = target_dept
-    elif ("pension" in dept_scope or "pensionap_mdf_schema" in dept_scope) or _is_pension_query(state["user_query"]):
-        target_dept = "pension"
-    elif "transport" in dept_scope or _is_transport_query(state["user_query"]):
-        target_dept = "transport"
-    elif "energy" in dept_scope or _is_energy_query(state["user_query"]):
-        target_dept = "energy"
-    else:
-        # Curated layer
-        target_dept = "curated"
+    if not target_dept:
+        dept_scope = state.get("department_scope") or []
+        if dept_scope:
+            target_dept = ",".join(dept_scope)
+        elif layer == "schema":
+            target_dept = "school_education"
+        else:
+            target_dept = "curated"
     
     logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept or "ALL")
     args: dict[str, Any] = {

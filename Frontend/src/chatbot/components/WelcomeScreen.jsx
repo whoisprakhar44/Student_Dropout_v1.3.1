@@ -22,10 +22,10 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
     }
   };
 
-  const isPensionMode = isSchemaMode && activeDepartment === 'pension';
-  const isSchoolMode = isSchemaMode && activeDepartment === 'school';
-  const isTransportMode = isSchemaMode && activeDepartment === 'transport';
-  const isEnergyMode = isSchemaMode && activeDepartment === 'energy';
+  const isPensionMode = isSchemaMode && (activeDepartment?.includes('pension'));
+  const isSchoolMode = isSchemaMode && (activeDepartment?.includes('school_education') || activeDepartment?.includes('school'));
+  const isTransportMode = isSchemaMode && (activeDepartment?.includes('transport'));
+  const isEnergyMode = isSchemaMode && (activeDepartment?.includes('energy'));
   const currentQuestions = isSchoolMode
     ? WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS
     : (isTransportMode

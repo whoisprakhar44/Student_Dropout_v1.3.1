@@ -216,10 +216,12 @@ def resolve_layer_and_department(layer: Optional[str] = None, department: Option
     """
     Unified resolution of frontend, WebSocket, and API layer/department parameters.
     Returns (effective_layer, effective_dept).
+    Supports single departments or comma-separated multi-department selections
+    (e.g. 'school_education,transport').
 
     If the requested department or layer corresponds to an MDF department (e.g. transport,
-    school_education, pension, public_health, civil_supplies_pdsrcms, gsws, wdcw),
-    effective_layer is ALWAYS set to 'schema', and effective_dept is set to the canonical slug.
+    school_education, energy, public_health, civil_supplies_pdsrcms, gsws, wdcw),
+    effective_layer is ALWAYS set to 'schema', and effective_dept is set to the canonical slug(s).
 
     If the layer explicitly starts with 'schema' or equals 'schema', effective_layer is 'schema'.
     Otherwise, defaults to 'curated'.
@@ -227,29 +229,51 @@ def resolve_layer_and_department(layer: Optional[str] = None, department: Option
     req_l = (layer or "").lower().strip()
     req_d = (department or "").lower().strip()
 
-    # 1. Check if department is a registered MDF department (e.g. dept='transport', dept='vahan')
-    if req_d:
-        mdf_info = resolve_mdf_department(req_d)
-        if mdf_info:
-            return "schema", mdf_info["slug"]
+    def _normalize_single_dept(d: str) -> str:
+        d = d.strip()
+        m = resolve_mdf_department(d)
+        if m:
+            return m["slug"]
+        if d in ("school", "school_education", "education"):
+            return "school_education"
+        if d in ("pension", "pensionap_mdf_schema"):
+            return "pension"
+        if d in ("ap_citizen360", "citizen360", "citizen"):
+            return "ap_citizen360"
+        if d in ("ap_community360", "community360", "community"):
+            return "ap_community360"
+        return d
 
-    # 2. Check if layer specifies an MDF department (e.g. layer='transport', layer='schema_school')
+    # 1. Multi-department comma-separated list
+    if "," in req_d:
+        tokens = [t.strip() for t in req_d.split(",") if t.strip()]
+        resolved = [_normalize_single_dept(t) for t in tokens if t]
+        seen = set()
+        deduped = [x for x in resolved if not (x in seen or seen.add(x))]
+        if deduped:
+            return "schema", ",".join(deduped)
+
+    # 2. Check if single department is a registered MDF department
+    if req_d:
+        norm = _normalize_single_dept(req_d)
+        if norm in ("pension", "ap_citizen360", "ap_community360") or resolve_mdf_department(norm):
+            return "schema", norm
+
+    # 3. Check if layer specifies an MDF department (e.g. layer='transport', layer='schema_school')
     if req_l:
         mdf_info = resolve_mdf_department(req_l)
         if mdf_info:
             return "schema", mdf_info["slug"]
-
-    # 3. Explicit pension checks
-    if req_d in ("pension", "pensionap_mdf_schema") or "pension" in req_l:
-        return "schema", "pension"
+        if "school" in req_l:
+            return "schema", "school_education"
+        if "pension" in req_l:
+            return "schema", "pension"
 
     # 4. Generic schema mode (e.g. layer='schema')
     if req_l in ("schema", "schema_layer") or req_l.startswith("schema"):
-        if req_d in ("school", "school_education", "education") or "school" in req_l:
-            return "schema", "school_education"
         if req_d:
-            return "schema", req_d
-        return "schema", "pension"
+            return "schema", _normalize_single_dept(req_d)
+        return "schema", "school_education"
 
     # 5. Curated analytical layer
     return "curated", req_d or "curated"

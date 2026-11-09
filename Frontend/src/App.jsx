@@ -41,7 +41,9 @@ function PortalDashboard({ activeTab, setActiveTab }) {
     activeLayer,
     setActiveLayer,
     activeDepartment,
+    activeDepartments,
     setActiveDepartment,
+    toggleDepartment,
     isSchemaEnabled,
     setIsSchemaEnabled,
     sduiPrivileges,
@@ -266,8 +268,8 @@ function PortalDashboard({ activeTab, setActiveTab }) {
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'ap_citizen360') ? 'linear-gradient(135deg, #7c3aed, #9333ea)' : '#f5f3ff',
-              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'ap_citizen360') ? '#ffffff' : '#6d28d9',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('ap_citizen360') || activeDepartment === 'ap_citizen360')) ? 'linear-gradient(135deg, #7c3aed, #9333ea)' : '#f5f3ff',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('ap_citizen360') || activeDepartment === 'ap_citizen360')) ? '#ffffff' : '#6d28d9',
               border: '1px solid #8b5cf6',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
@@ -276,7 +278,7 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'ap_citizen360') ? '0 2px 8px rgba(124, 58, 237, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('ap_citizen360') || activeDepartment === 'ap_citizen360')) ? '0 2px 8px rgba(124, 58, 237, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}
@@ -303,8 +305,8 @@ function PortalDashboard({ activeTab, setActiveTab }) {
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'pension') ? 'linear-gradient(135deg, #0284c7, #0369a1)' : '#f0f9ff',
-              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'pension') ? '#ffffff' : '#0369a1',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('pension') || activeDepartment === 'pension')) ? 'linear-gradient(135deg, #0284c7, #0369a1)' : '#f0f9ff',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('pension') || activeDepartment === 'pension')) ? '#ffffff' : '#0369a1',
               border: '1px solid #38bdf8',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
@@ -313,7 +315,7 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'pension') ? '0 2px 8px rgba(2, 132, 199, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('pension') || activeDepartment === 'pension')) ? '0 2px 8px rgba(2, 132, 199, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}
@@ -334,14 +336,14 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               }
               if (!isSchemaEnabled) setIsSchemaEnabled(true);
               setActiveLayer(CHAT_LAYERS.SCHEMA);
-              if (setActiveDepartment) setActiveDepartment('school');
+              if (setActiveDepartment) setActiveDepartment('school_education');
               openChat(VIEW_MODES.FULLSCREEN);
             }}
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'school') ? 'linear-gradient(135deg, #059669, #047857)' : '#ecfdf5',
-              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'school') ? '#ffffff' : '#047857',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('school_education') || activeDepartments?.includes('school') || activeDepartment === 'school_education' || activeDepartment === 'school')) ? 'linear-gradient(135deg, #059669, #047857)' : '#ecfdf5',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('school_education') || activeDepartments?.includes('school') || activeDepartment === 'school_education' || activeDepartment === 'school')) ? '#ffffff' : '#047857',
               border: '1px solid #34d399',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
@@ -350,7 +352,7 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'school') ? '0 2px 8px rgba(5, 150, 105, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('school_education') || activeDepartments?.includes('school') || activeDepartment === 'school_education' || activeDepartment === 'school')) ? '0 2px 8px rgba(5, 150, 105, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}
@@ -377,8 +379,8 @@ function PortalDashboard({ activeTab, setActiveTab }) {
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'transport') ? 'linear-gradient(135deg, #ea580c, #c2410c)' : '#fff7ed',
-              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'transport') ? '#ffffff' : '#c2410c',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('transport') || activeDepartment === 'transport')) ? 'linear-gradient(135deg, #ea580c, #c2410c)' : '#fff7ed',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('transport') || activeDepartment === 'transport')) ? '#ffffff' : '#c2410c',
               border: '1px solid #fb923c',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
@@ -387,7 +389,7 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'transport') ? '0 2px 8px rgba(234, 88, 12, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('transport') || activeDepartment === 'transport')) ? '0 2px 8px rgba(234, 88, 12, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}
@@ -414,8 +416,8 @@ function PortalDashboard({ activeTab, setActiveTab }) {
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'energy') ? 'linear-gradient(135deg, #d97706, #92400e)' : '#fffbeb',
-              color: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'energy') ? '#ffffff' : '#92400e',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('energy') || activeDepartment === 'energy')) ? 'linear-gradient(135deg, #d97706, #92400e)' : '#fffbeb',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('energy') || activeDepartment === 'energy')) ? '#ffffff' : '#92400e',
               border: '1px solid #fbbf24',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
@@ -424,7 +426,7 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && activeDepartment === 'energy') ? '0 2px 8px rgba(217, 119, 6, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('energy') || activeDepartment === 'energy')) ? '0 2px 8px rgba(217, 119, 6, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}

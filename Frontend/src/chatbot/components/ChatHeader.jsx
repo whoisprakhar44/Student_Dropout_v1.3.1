@@ -4,7 +4,20 @@ import { useChatbot } from '../hooks/useChatbot';
 import { DEFAULT_BOT_INFO, WS_CONNECTION_STATUS } from '../constants/chatbotConstants';
 
 export const ChatHeader = ({ isFullscreen = false, onToggleSidebar = null }) => {
-  const { closeChat, toggleFullscreen, clearChat, connectionStatus, isConnected, activeLayer, activeDepartment, isUserActive, userDisplayName, username } = useChatbot();
+  const {
+    closeChat,
+    toggleFullscreen,
+    clearChat,
+    connectionStatus,
+    isConnected,
+    activeLayer,
+    activeDepartment,
+    activeDepartments,
+    SCHEMA_DEPARTMENTS,
+    isUserActive,
+    userDisplayName,
+    username
+  } = useChatbot();
 
   const getStatusLabel = () => {
     switch (connectionStatus) {
@@ -28,6 +41,21 @@ export const ChatHeader = ({ isFullscreen = false, onToggleSidebar = null }) => 
 
   const isSchema = activeLayer === 'schema';
 
+  const getSchemaBadgeText = () => {
+    const list = activeDepartments || (activeDepartment ? activeDepartment.split(',') : []);
+    if (!list || list.length === 0) return 'Schema';
+    if (list.length === 1) {
+      const d = (SCHEMA_DEPARTMENTS || []).find(x => x.id === list[0]);
+      return `Schema (${d?.shortName || list[0]})`;
+    }
+    if (list.length === 2) {
+      const d1 = (SCHEMA_DEPARTMENTS || []).find(x => x.id === list[0])?.shortName || list[0];
+      const d2 = (SCHEMA_DEPARTMENTS || []).find(x => x.id === list[1])?.shortName || list[1];
+      return `Schema (${d1}, ${d2})`;
+    }
+    return `Schema (${list.length} Depts)`;
+  };
+
   return (
     <div className="cb-header">
       <div className="cb-header-info">
@@ -41,8 +69,8 @@ export const ChatHeader = ({ isFullscreen = false, onToggleSidebar = null }) => 
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span className="cb-bot-name">{DEFAULT_BOT_INFO.name}</span>
             {isSchema && (
-              <span className="cb-header-layer-badge schema" title="Active Layer: Relational Schema Exploration">
-                {activeDepartment === 'pension' ? 'Schema (Pension)' : activeDepartment === 'school' ? 'Schema (School)' : activeDepartment === 'transport' ? 'Schema (Transport)' : activeDepartment === 'energy' ? 'Schema (Energy)' : 'Schema'}
+              <span className="cb-header-layer-badge schema" title={`Active Schema Departments: ${activeDepartment}`}>
+                {getSchemaBadgeText()}
               </span>
             )}
             {userDisplayName && (

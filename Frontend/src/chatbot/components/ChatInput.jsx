@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Send, Mic, MicOff, Square, Plus, Database, Check } from 'lucide-react';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { useSuggestions } from '../hooks/useSuggestions';
@@ -19,10 +19,27 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
 
   const activeLayer = chatbotCtx?.activeLayer || CHAT_LAYERS.CURATED;
   const isSchemaMode = activeLayer === CHAT_LAYERS.SCHEMA;
-  const activeDepartment = chatbotCtx?.activeDepartment || 'pension';
-  const setActiveDepartment = chatbotCtx?.setActiveDepartment;
+  const activeDepartments = chatbotCtx?.activeDepartments || (chatbotCtx?.activeDepartment ? [chatbotCtx.activeDepartment] : ['school_education']);
+  const toggleDepartment = chatbotCtx?.toggleDepartment;
+  const selectAllDepartments = chatbotCtx?.selectAllDepartments;
+  const selectSingleDepartment = chatbotCtx?.selectSingleDepartment;
   const availableSchemaDepts = chatbotCtx?.SCHEMA_DEPARTMENTS || SCHEMA_DEPARTMENTS;
-  const activeDeptObj = availableSchemaDepts.find((d) => d.id === activeDepartment) || availableSchemaDepts[0];
+
+  const triggerLabel = useMemo(() => {
+    if (activeDepartments.length === 1) {
+      const d = availableSchemaDepts.find((x) => x.id === activeDepartments[0]);
+      return d?.name || 'School Education';
+    }
+    if (activeDepartments.length === 2) {
+      const d1 = availableSchemaDepts.find((x) => x.id === activeDepartments[0])?.shortName || activeDepartments[0];
+      const d2 = availableSchemaDepts.find((x) => x.id === activeDepartments[1])?.shortName || activeDepartments[1];
+      return `${d1}, ${d2}`;
+    }
+    if (activeDepartments.length === availableSchemaDepts.length) {
+      return 'All Departments';
+    }
+    return `${activeDepartments.length} Departments`;
+  }, [activeDepartments, availableSchemaDepts]);
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
@@ -209,35 +226,62 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
               type="button"
               className={`cb-schema-picker-trigger ${isSchemaMenuOpen ? 'active' : ''}`}
               onClick={() => setIsSchemaMenuOpen(prev => !prev)}
-              title={`Schema Dataset: ${activeDeptObj?.name || 'Pension'}`}
-              aria-label="Select schema dataset"
+              title={`Schema Datasets: ${triggerLabel}`}
+              aria-label="Select schema datasets"
             >
               <Plus size={16} className={`cb-schema-plus-icon ${isSchemaMenuOpen ? 'rotated' : ''}`} />
-              <span className="cb-schema-picker-label">{activeDeptObj?.name || 'Pension'}</span>
+              <span className="cb-schema-picker-label">{triggerLabel}</span>
             </button>
 
             {isSchemaMenuOpen && (
               <div className="cb-schema-popover" role="dialog" aria-label="Available Schema Datasets">
                 <div className="cb-schema-popover-header">
-                  <div className="cb-schema-popover-title">Schema Datasets</div>
-                  <div className="cb-schema-popover-sub">Select dataset for natural-language SQL queries</div>
+                  <div className="cb-schema-popover-top-row">
+                    <div className="cb-schema-popover-title">
+                      Schema Datasets ({activeDepartments.length} / {availableSchemaDepts.length})
+                    </div>
+                    <div className="cb-schema-popover-actions">
+                      <button
+                        type="button"
+                        className="cb-schema-action-btn"
+                        onClick={() => selectAllDepartments?.()}
+                        title="Select all departments"
+                      >
+                        All
+                      </button>
+                      <button
+                        type="button"
+                        className="cb-schema-action-btn"
+                        onClick={() => selectSingleDepartment?.('school_education')}
+                        title="Reset to School Education"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+                  <div className="cb-schema-popover-sub">Strict isolation: only checked departments are queried</div>
                 </div>
                 <div className="cb-schema-popover-list">
                   {availableSchemaDepts.map((dept) => {
-                    const isSelected = activeDepartment === dept.id;
+                    const isSelected = activeDepartments.includes(dept.id);
                     return (
                       <button
                         key={dept.id}
                         type="button"
                         className={`cb-schema-popover-item ${isSelected ? 'selected' : ''}`}
                         onClick={() => {
-                          if (setActiveDepartment) {
-                            setActiveDepartment(dept.id);
+                          if (toggleDepartment) {
+                            toggleDepartment(dept.id);
                           }
-                          setIsSchemaMenuOpen(false);
                         }}
                       >
-                        <div className="cb-schema-popover-item-icon">
+                        <div
+                          className="cb-schema-popover-item-icon"
+                          style={{
+                            backgroundColor: dept.color ? `${dept.color}1a` : undefined,
+                            color: dept.color || undefined,
+                          }}
+                        >
                           <Database size={15} />
                         </div>
                         <div className="cb-schema-popover-item-info">
@@ -253,14 +297,22 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
                             <span className="cb-schema-popover-item-desc">{dept.description}</span>
                           )}
                         </div>
-                        {isSelected && (
-                          <div className="cb-schema-popover-check">
-                            <Check size={14} strokeWidth={2.5} />
-                          </div>
-                        )}
+                        <div className={`cb-schema-popover-check ${isSelected ? 'checked' : 'unchecked'}`}>
+                          {isSelected && <Check size={14} strokeWidth={2.5} />}
+                        </div>
                       </button>
                     );
                   })}
+                </div>
+                <div className="cb-schema-popover-footer">
+                  <span className="cb-schema-footer-note">Unselected departments are strictly excluded</span>
+                  <button
+                    type="button"
+                    className="cb-schema-done-btn"
+                    onClick={() => setIsSchemaMenuOpen(false)}
+                  >
+                    Done
+                  </button>
                 </div>
               </div>
             )}
