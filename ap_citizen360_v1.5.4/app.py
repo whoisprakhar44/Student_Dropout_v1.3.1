@@ -39,12 +39,12 @@ import threading
 import traceback
 import uuid
 import logging
-from datetime import datetime
 import time
 import re
 import httpx
 from fastapi import Request, WebSocket, WebSocketDisconnect, HTTPException, Response, UploadFile, File
 from auth_check import validate_issuer, safe_decode_jwt, verify_token_string
+from datetime import datetime, timezone, timedelta
 
 
 def extract_cfms_id_from_payload(payload: Optional[dict]) -> Optional[str]:
@@ -405,7 +405,7 @@ def _extract_sql_and_result(
     result_columns: list[str] = []   # captured for PII masking
 
     for message in messages:
-        # ── extract SQL from any AIMessage tool call ──────────────────────────
+        # â”€â”€ extract SQL from any AIMessage tool call â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         for tool_call in getattr(message, "tool_calls", None) or []:
             args = tool_call.get("args") or {}
             if isinstance(args, str):
@@ -416,7 +416,7 @@ def _extract_sql_and_result(
             if tool_call.get("name") == "execute_sql" and args.get("query"):
                 sql = args["query"]
 
-        # ── extract rows from any execute_sql ToolMessage ─────────────────────
+        # â”€â”€ extract rows from any execute_sql ToolMessage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         is_tool_msg = isinstance(message, LCToolMessage) or (
             message.__class__.__name__ == "ToolMessage"
         )
@@ -487,7 +487,7 @@ def _extract_sql_and_result(
 
         result = [{"error": user_error_msg, "status": "failed"}]
 
-    # ── PII masking gate (API response boundary) ─────────────────────────────
+    # â”€â”€ PII masking gate (API response boundary) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # Defence-in-depth: mask structured rows before they leave the server,
     # even if nodes.py masking was already applied for the LLM.
     # Only applies when there are real data rows (not an error dict).
@@ -505,7 +505,7 @@ def _extract_sql_and_result(
                 username, pii_cols,
             )
         result = masked_rows
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     return AskResponse(sql=sql, result=result, username=username, raw_error=raw_error)
 
@@ -534,7 +534,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_ingestion",
         "name": "Request Ingestion & Context Resolution",
-        "icon": "📥",
+        "icon": "ðŸ“¥",
         "status": "completed",
         "duration_ms": 1.2,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -554,7 +554,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_rbac",
         "name": "RBAC Governance & Policy Authorization",
-        "icon": "🛡️",
+        "icon": "ðŸ›¡ï¸",
         "status": "completed" if (user_active and role_active) else "blocked",
         "duration_ms": 2.4,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -575,7 +575,7 @@ async def _execute_graph_query(job: dict) -> dict:
         is_valid, violation_msg, violation_details = gm.validate(question)
         if not is_valid:
             logger.warning(
-                "🛡️ [GUARDRAIL BLOCKED in worker] User: %s | Reason: %s | Query: %s",
+                "ðŸ›¡ï¸ [GUARDRAIL BLOCKED in worker] User: %s | Reason: %s | Query: %s",
                 username, violation_msg, question
             )
             await queue_manager.emit_progress(
@@ -591,7 +591,7 @@ async def _execute_graph_query(job: dict) -> dict:
                 {
                     "node_id": "node_guardrails",
                     "name": "Content Policy & Guardrails Check",
-                    "icon": "🔒",
+                    "icon": "ðŸ”’",
                     "status": "blocked",
                     "duration_ms": 3.1,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -602,7 +602,7 @@ async def _execute_graph_query(job: dict) -> dict:
                 {
                     "node_id": "node_dispatch",
                     "name": "Execution Terminated (Policy Block)",
-                    "icon": "🚫",
+                    "icon": "ðŸš«",
                     "status": "blocked",
                     "duration_ms": 0.5,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -646,7 +646,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_guardrails",
         "name": "Content Policy & Guardrails Check",
-        "icon": "🔒",
+        "icon": "ðŸ”’",
         "status": "completed",
         "duration_ms": 3.2,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -673,7 +673,7 @@ async def _execute_graph_query(job: dict) -> dict:
             {
                 "node_id": "node_model_check",
                 "name": "Model Availability & Endpoint Health",
-                "icon": "🤖",
+                "icon": "ðŸ¤–",
                 "status": "failed",
                 "duration_ms": 1.5,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -715,7 +715,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_model_check",
         "name": "Model Availability & Endpoint Health",
-        "icon": "🤖",
+        "icon": "ðŸ¤–",
         "status": "completed",
         "duration_ms": 2.1,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -803,7 +803,7 @@ async def _execute_graph_query(job: dict) -> dict:
     post_graph_step = {
         "node_id": "node_dispatch",
         "name": "Response Synthesis & Session Context",
-        "icon": "🚀",
+        "icon": "ðŸš€",
         "status": "failed" if is_error else "completed",
         "duration_ms": round((time.perf_counter() - graph_t_start) * 1000, 2),
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -893,6 +893,7 @@ async def lifespan(app: FastAPI):
             logger.info("LangGraph agent built successfully during startup.")
         except Exception as e:
             app.state.graph = None
+            logger.error("Failed to build LangGraph agent during startup (will retry on first query): %s", e, exc_info=True)
     # Start Valkey parallel consumer workers
     queue_manager.start_workers()
 
@@ -1993,7 +1994,7 @@ async def ask(payload: AskRequest, request: Request):
             "message": f"Request {req_id} is not active or has already completed.",
         }
 
-    # 2. Action: History (list all sessions — returns titles and dates only)
+    # 2. Action: History (list all sessions â€” returns titles and dates only)
     elif action == "history":
         sessions_data = list_user_sessions(username, layer=payload.layer, department=payload.department)
         return [
@@ -2077,7 +2078,7 @@ async def ask(payload: AskRequest, request: Request):
         session_id = payload.session_id or payload.thread_id or str(uuid.uuid4())
 
         logger.info("=" * 60)
-        logger.info("📥 [NEW QUERY RECEIVED]")
+        logger.info("ðŸ“¥ [NEW QUERY RECEIVED]")
         logger.info("   User:       %s", username)
         logger.info("   Session:    %s", session_id)
         logger.info("   Request ID: %s", req_id)
@@ -2090,7 +2091,7 @@ async def ask(payload: AskRequest, request: Request):
             is_valid, violation_msg, violation_details = gm.validate(payload.question)
             if not is_valid:
                 logger.warning(
-                    "🛡️ [GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
+                    "ðŸ›¡ï¸ [GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
                     username, violation_msg, payload.question
                 )
                 async def _blocked_stream():
@@ -2146,7 +2147,7 @@ async def ask(payload: AskRequest, request: Request):
                     await asyncio.sleep(POLL_INTERVAL)
                     elapsed += POLL_INTERVAL
                     if elapsed >= KEEPALIVE_INTERVAL:
-                        yield b" "  # keepalive — resets IIS / proxy 120s timeout
+                        yield b" "  # keepalive â€” resets IIS / proxy 120s timeout
                         elapsed = 0.0
 
                 job = queue_manager.get_job(job_id) or {}
@@ -2586,7 +2587,7 @@ class WebSocketSessionHandler:
                 session_id = payload.get("session_id") or payload.get("thread_id") or str(uuid.uuid4())
 
                 logger.info("=" * 60)
-                logger.info("⚡ [WS QUERY RECEIVED]")
+                logger.info("âš¡ [WS QUERY RECEIVED]")
                 logger.info("   User:       %s", username)
                 logger.info("   Session:    %s", session_id)
                 logger.info("   Request ID: %s", request_id)
@@ -2636,7 +2637,7 @@ class WebSocketSessionHandler:
                     is_valid, violation_msg, violation_details = gm.validate(question)
                     if not is_valid:
                         logger.warning(
-                            "🛡️ [WS GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
+                            "ðŸ›¡ï¸ [WS GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
                             username, violation_msg, question
                         )
                         await self.send_json({
@@ -2819,18 +2820,18 @@ async def chat_websocket_endpoint(websocket: WebSocket) -> None:
     )
 
     if not raw_token:
-        logger.warning("🔌 [WS REJECTED] Connection attempt without authentication token.")
+        logger.warning("ðŸ”Œ [WS REJECTED] Connection attempt without authentication token.")
         await websocket.close(code=1008, reason="Unauthorized: Missing authentication token")
         return
 
     try:
         token_payload = verify_token_string(raw_token)
     except HTTPException as exc:
-        logger.warning(f"🔌 [WS REJECTED] Token verification failed: {exc.detail}")
+        logger.warning(f"ðŸ”Œ [WS REJECTED] Token verification failed: {exc.detail}")
         await websocket.close(code=1008, reason=f"Unauthorized: {exc.detail}")
         return
     except Exception as exc:
-        logger.error(f"🔌 [WS REJECTED] Unexpected token verification error: {exc}")
+        logger.error(f"ðŸ”Œ [WS REJECTED] Unexpected token verification error: {exc}")
         await websocket.close(code=1008, reason="Unauthorized: Token verification failed")
         return
 
@@ -2846,7 +2847,7 @@ async def chat_websocket_endpoint(websocket: WebSocket) -> None:
 
     await websocket.accept()
     session_handler = WebSocketSessionHandler(websocket, token_payload=token_payload, default_username=authenticated_user)
-    logger.info("🔌 [WS CONNECTED] User '%s' verified and connected to chat WebSocket.", authenticated_user)
+    logger.info("ðŸ”Œ [WS CONNECTED] User '%s' verified and connected to chat WebSocket.", authenticated_user)
 
     try:
         while True:
@@ -2855,7 +2856,7 @@ async def chat_websocket_endpoint(websocket: WebSocket) -> None:
                 continue
             await session_handler.handle_message(text)
     except WebSocketDisconnect:
-        logger.info("🔌 [WS DISCONNECTED] User '%s' disconnected from chat WebSocket.", authenticated_user)
+        logger.info("ðŸ”Œ [WS DISCONNECTED] User '%s' disconnected from chat WebSocket.", authenticated_user)
     except Exception as exc:
         logger.error("[WS UNHANDLED EXCEPTION] %s", exc)
     finally:
@@ -2868,5 +2869,3 @@ async def get_ui(request: Request):
     if not INDEX_HTML_PATH.exists():
         raise HTTPException(status_code=404, detail="index.html template not found")
     return HTMLResponse(content=render_template_with_base_path(INDEX_HTML_PATH.read_text(encoding="utf-8"), base_path))
-
-

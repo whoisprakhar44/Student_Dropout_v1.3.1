@@ -12,7 +12,7 @@ import logging
 import json
 
 # =========================
-# LOGGING — must be FIRST before any other imports
+# LOGGING â€” must be FIRST before any other imports
 # =========================
 logging.basicConfig(
     level=logging.INFO,
@@ -27,7 +27,7 @@ logging.getLogger("faiss.loader").setLevel(logging.ERROR)
 logger = logging.getLogger("schema-retrieval")
 
 # =========================
-# OTHER IMPORTS — after logging is set up
+# OTHER IMPORTS â€” after logging is set up
 # =========================
 import os
 import yaml
@@ -40,6 +40,15 @@ load_dotenv()
 _root_env = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
 if os.path.exists(_root_env):
     load_dotenv(_root_env)
+
+# Ensure the project root is importable. When this file is launched as a
+# standalone stdio subprocess (python MCP/mcp_rag.py), sys.path[0] is MCP/,
+# NOT the project root â€” so `from schema.mdf_registry import ...` would fail
+# with ModuleNotFoundError: No module named 'schema'. Same bootstrap as
+# build_milvus_index.py / ingest_documents.py.
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
 
 # =========================
@@ -227,7 +236,7 @@ class VectorDB:
         Search schema-layer MDF metadata collection (School Education, GSWS, Public Health,
         Civil Supplies, WDCW, Transport, Energy).
         Supports cross-querying across any/all MDF departments when cross_query=True or department is None.
-        Each department is strictly isolated — a Milvus filter restricts results to the requested dept only.
+        Each department is strictly isolated â€” a Milvus filter restricts results to the requested dept only.
         """
         mdf_hits = []
         if self.provider == "milvus" and self.client:
@@ -318,7 +327,7 @@ class VectorDB:
             ]
         elif self.provider=="milvus":
             # Split top_k as a COMBINED budget so total chunks never exceed top_k.
-            # Fix 3: increased fewshot budget from 1/3 to 1/2 — fewshot SQL
+            # Fix 3: increased fewshot budget from 1/3 to 1/2 â€” fewshot SQL
             # patterns are the strongest signal for correct query generation.
             n_fewshot = max(2, top_k // 2)
             n_schema  = max(1, top_k - n_fewshot)
@@ -333,7 +342,7 @@ class VectorDB:
             if is_pension:
                 dept_norm = "pension"
             elif department:
-                # Use mdf_registry to resolve any MDF dept alias/slug — covers all 7 departments dynamically
+                # Use mdf_registry to resolve any MDF dept alias/slug â€” covers all 7 departments dynamically
                 from schema.mdf_registry import resolve_mdf_department as _resolve_dept
                 _mdf = _resolve_dept(department)
                 if _mdf:
@@ -415,7 +424,7 @@ class VectorDB:
                 logger.error(f"Error searching schema_store (dept={department}): {e}")
                 schema_hits = []
 
-            # ── Search few_shot_store (SQL examples) ─────────────────────────
+            # â”€â”€ Search few_shot_store (SQL examples) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             try:
                 fewshot_kwargs = {
                     "collection_name": self.collection,
@@ -445,8 +454,8 @@ class VectorDB:
                 logger.error(traceback.format_exc())
                 fewshot_hits = []
 
-            # ── Fix 5: Keyword fallback — ensure schema chunks exist for
-            #    tables mentioned in fewshot SQL results ───────────────────
+            # â”€â”€ Fix 5: Keyword fallback â€” ensure schema chunks exist for
+            #    tables mentioned in fewshot SQL results â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             schema_hits = _ensure_fewshot_tables_in_schema(
                 self, fewshot_hits, schema_hits
             )
@@ -470,7 +479,7 @@ _SCHEMA_MIN_SCORE = float(os.getenv("SCHEMA_MIN_SCORE", "0.20"))
 # Fact tables excluded from RAG results.
 # These are Data Transfer API infrastructure tables and P4/population aggregates
 # that have no analytical value for the Student Dropout NL2SQL use-case.
-# The Milvus index and metadata structure are unchanged — exclusion happens
+# The Milvus index and metadata structure are unchanged â€” exclusion happens
 # purely at query-time, after vector search returns results.
 # Fact tables excluded from RAG results (empty by default for AP Citizen 360)
 EXCLUDED_FACT_TABLES: set[str] = set(
@@ -499,7 +508,7 @@ def threshold(rows: List[Dict], min_score: float = _SCHEMA_MIN_SCORE):
 
 def exclude_facts(rows: List[Dict]) -> List[Dict]:
     """Drop schema_ddl chunks whose table_name is in EXCLUDED_FACT_TABLES.
-    Few-shot examples are never filtered — they don't expose harmful DDL
+    Few-shot examples are never filtered â€” they don't expose harmful DDL
     and removing them would degrade query-pattern matching."""
     out = []
     for r in rows:
@@ -517,7 +526,7 @@ def _ensure_fewshot_tables_in_schema(
     fewshot_hits: List[Dict],
     schema_hits: List[Dict],
 ) -> List[Dict]:
-    """Fix 5: Keyword fallback — if fewshot SQL mentions tables that are not
+    """Fix 5: Keyword fallback â€” if fewshot SQL mentions tables that are not
     in the schema results, pull them from Milvus by scalar filter so the LLM
     has both the SQL pattern AND the DDL for those tables."""
     if not fewshot_hits or vdb.provider != "milvus":
@@ -581,8 +590,8 @@ try:
     vector_db = VectorDB(cfg)
     logger.info("Startup successful")
 except Exception:
-    logger.exception("Startup failed")  # ← logs to stderr, never stdout
-    sys.exit(1)                          # ← clean exit, no stdout pollution
+    logger.exception("Startup failed")  # â† logs to stderr, never stdout
+    sys.exit(1)                          # â† clean exit, no stdout pollution
 
 mcp = FastMCP("schema-retrieval")
 
@@ -668,8 +677,8 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
 
     # Format output as a structured string so the LLM clearly distinguishes
     # few-shot SQL examples from schema DDL definitions.
-    # - few-shots  → raw_ddl   (contains the actual SQL example to follow)
-    # - schema DDL → embedding_text (compact curated summary; raw_ddl is ~3x
+    # - few-shots  â†’ raw_ddl   (contains the actual SQL example to follow)
+    # - schema DDL â†’ embedding_text (compact curated summary; raw_ddl is ~3x
     #   larger due to STORED AS / LOCATION / TBLPROPERTIES Hive boilerplate
     #   that wastes context tokens without helping the LLM write SQL)
     sections = []
@@ -683,7 +692,7 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
             sections.append(f"[Example | score={r['score']:.3f}]\n{payload}")
 
     if schema_items:
-        sections.append("=== SCHEMA DDLs (authoritative table and column names — use ONLY these names in your SQL) ===")
+        sections.append("=== SCHEMA DDLs (authoritative table and column names â€” use ONLY these names in your SQL) ===")
         for r in schema_items:
             # embedding_text is a compact summary (~100-150 tokens vs ~400 for raw_ddl)
             content = r.get("embedding_text") or r.get("raw_ddl", "")
@@ -986,10 +995,10 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
 
     Searches the curated few-shot store for an exact semantic match to the user's question.
     Returns a JSON object with:
-      - "matched": true  → an exact match was found at or above the similarity threshold
-      - "sql": "<query>" → the pre-verified SQL to execute directly
+      - "matched": true  â†’ an exact match was found at or above the similarity threshold
+      - "sql": "<query>" â†’ the pre-verified SQL to execute directly
 
-    CRITICAL RULES — you MUST follow these without exception:
+    CRITICAL RULES â€” you MUST follow these without exception:
     1. If "matched" is true:
        - USE the returned "sql" value DIRECTLY as your final SQL.
        - Do NOT call retrive_schema_rag, get_column_values, or any other tool.
@@ -1076,7 +1085,7 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
                 raw_ddl = hit["entity"].get("raw_ddl", "")
 
                 # raw_ddl is the full LLM payload: "Question: ...\nSQL:\n<query>\nTables: ..."
-                # Extract ONLY the SQL block — everything between "SQL:\n" and the next
+                # Extract ONLY the SQL block â€” everything between "SQL:\n" and the next
                 # section header (or end of string). Pass that clean SQL to execute_sql.
                 sql = ""
                 sql_match = re.search(
@@ -1119,7 +1128,7 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
 def get_current_date() -> str:
     """
     Returns today's date, the current calendar year, the current financial year
-    (April–March), and the current academic year (June–May, Andhra Pradesh school
+    (Aprilâ€“March), and the current academic year (Juneâ€“May, Andhra Pradesh school
     calendar).
 
     Call this tool whenever the user's question contains any relative time
@@ -1131,7 +1140,7 @@ def get_current_date() -> str:
 
     The `current_academic_year` value (e.g. "2026-27") is the exact string stored
     in the `academic_year` column of the `dim_student` table. Always use this
-    value literally in SQL filters — do NOT compute it yourself.
+    value literally in SQL filters â€” do NOT compute it yourself.
 
     Example SQL usage:
         WHERE academic_year = '2026-27'
@@ -1143,9 +1152,9 @@ def get_current_date() -> str:
     year  = today.year
     month = today.month
 
-    # ── Academic year: June–May (AP school calendar) ─────────────────────────
-    # If current month >= June → AY is YYYY/(YY+1)  e.g. Aug 2026 → "2026-27"
-    # If current month < June  → AY is (YYYY-1)/YY  e.g. Feb 2026 → "2025-26"
+    # â”€â”€ Academic year: Juneâ€“May (AP school calendar) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # If current month >= June â†’ AY is YYYY/(YY+1)  e.g. Aug 2026 â†’ "2026-27"
+    # If current month < June  â†’ AY is (YYYY-1)/YY  e.g. Feb 2026 â†’ "2025-26"
     if month >= 6:
         ay_start = year
         ay_end   = year + 1
@@ -1155,7 +1164,7 @@ def get_current_date() -> str:
     current_academic_year = f"{ay_start}-{str(ay_end)[2:]}"       # e.g. "2026-27"
     prev_academic_year    = f"{ay_start - 1}-{str(ay_start)[2:]}" # e.g. "2025-26"
 
-    # ── Financial year: April–March ───────────────────────────────────────────
+    # â”€â”€ Financial year: Aprilâ€“March â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if month >= 4:
         fy_start = year
         fy_end   = year + 1
@@ -1167,16 +1176,16 @@ def get_current_date() -> str:
     result = {
         "today":                   today.isoformat(),            # "2026-08-14"
         "calendar_year":           year,                          # 2026
-        "current_academic_year":   current_academic_year,         # "2026-27"  ← use in dim_student SQL
+        "current_academic_year":   current_academic_year,         # "2026-27"  â† use in dim_student SQL
         "previous_academic_year":  prev_academic_year,            # "2025-26"
         "current_financial_year":  current_financial_year,        # "FY 2026-27"
         "note": (
             "For student queries, use `current_academic_year` as the exact value "
             "for the `academic_year` column in dim_student. "
-            "The AP academic year runs June–May."
+            "The AP academic year runs Juneâ€“May."
         ),
     }
-    logger.info(f"get_current_date called → {result}")
+    logger.info(f"get_current_date called â†’ {result}")
     return json.dumps(result)
 
 
