@@ -309,6 +309,10 @@ def main():
         log_err("No MDF table records could be loaded for indexing.")
         sys.exit(1)
 
+    unique_tables = len({r["table_name"] for r in mdf_records})
+    total_chunks = len(mdf_records)
+    log_success(f"Loaded {unique_tables} table(s) partitioned into {total_chunks} safe vector chunk(s)")
+
     dim = cfg.get("vector_db", {}).get("milvus", {}).get("dim", 768)
     vdb = VectorDBClient(cfg["vector_db"])
 
@@ -322,14 +326,13 @@ def main():
     log_step("3/4", f"Generating embeddings via {cfg['embedding']['provider']} ({cfg['embedding']['model']})...")
 
     batch_size = 64
-    total_tables = len(mdf_records)
-    total_batches = (total_tables + batch_size - 1) // batch_size
+    total_batches = (total_chunks + batch_size - 1) // batch_size
     inserted_count = 0
 
     t0 = time.perf_counter()
     for b_idx in range(total_batches):
         start_i = b_idx * batch_size
-        end_i = min(start_i + batch_size, total_tables)
+        end_i = min(start_i + batch_size, total_chunks)
         chunk_mdf = mdf_records[start_i:end_i]
         chunk_texts = [r["embedding_text"] for r in chunk_mdf]
 
@@ -337,7 +340,7 @@ def main():
         chunk_records = build_mdf_records(chunk_mdf, chunk_embeddings)
         vdb.insert(chunk_records, partition=PARTITION_MDF, collection_name=COLLECTION_MDF)
         inserted_count += len(chunk_records)
-        print(f"     [{b_idx+1}/{total_batches}] Ingested tables {start_i+1}–{end_i} / {total_tables}...")
+        print(f"     [{b_idx+1}/{total_batches}] Ingested chunks {start_i+1}–{end_i} / {total_chunks}...")
 
     total_time = time.perf_counter() - t0
 
@@ -348,7 +351,7 @@ def main():
         except Exception as e:
             log_warn(f"Collection reload notice: {e}")
 
-    log_success(f"Indexed {inserted_count} table schema(s) into Milvus partition '{PARTITION_MDF}' in {total_time:.2f}s")
+    log_success(f"Indexed {unique_tables} table schema(s) ({inserted_count} vector chunks) into Milvus partition '{PARTITION_MDF}' in {total_time:.2f}s")
 
     # Step 4: Smoke Test & Verification
     log_step("4/4", "Running verification smoke-test query...")

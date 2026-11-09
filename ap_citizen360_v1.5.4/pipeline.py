@@ -238,9 +238,12 @@ class EmbeddingGenerator:
     def generate(self, texts: list[str]) -> list[list[float]]:
         """Generate embeddings in batches. Returns list of float vectors."""
         all_embeddings: list[list[float]] = []
+        max_embed_chars = int(os.getenv("MAX_EMBEDDING_CHARS", "6000"))
 
         for i in range(0, len(texts), self.batch_size):
-            batch             = texts[i: i + self.batch_size]
+            raw_batch = texts[i: i + self.batch_size]
+            # Safety clamp: prevent any single text from exceeding embedding model context window
+            batch = [t[:max_embed_chars] if len(t) > max_embed_chars else t for t in raw_batch]
             batch_embeddings: list[list[float]] = []
 
             if self.provider in ("openai", "vllm"):
@@ -1037,35 +1040,57 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
         ddl_col_lines = [f"    {c} {t}" for c, t in cols]
         raw_ddl = f"CREATE TABLE {target_schema}.{tbl} (\n" + ",\n".join(ddl_col_lines) + "\n);"
 
-        cols_summary = ", ".join(f"{c} ({t})" for c, t in cols)
-        embedding_text = (
-            f"Table {tbl} in MDF schema {target_schema} (database: {target_db}).\n"
-            f"Department: {dept_name}. Entity / Sub-Department: {entity_name}.\n"
-            f"Source System: {meta.get('db_type', '')} ({meta.get('source_db_name', '')}.{meta.get('source_schema_name', '')}).\n"
-            f"Schema Layer: MDF (Raw Relational Schema).\n"
-            f"Columns ({len(cols)}): {cols_summary}\n"
-            f"DDL:\n{raw_ddl}"
-        )
+        # Column-aware chunking for wide tables (> 60 columns)
+        CHUNK_COL_LIMIT = 60
+        CHUNK_SIZE = 50
+        if len(cols) <= CHUNK_COL_LIMIT:
+            col_chunks = [cols]
+        else:
+            col_chunks = [cols[i : i + CHUNK_SIZE] for i in range(0, len(cols), CHUNK_SIZE)]
 
-        record = {
-            "connection_id": meta.get("connection_id", ""),
-            "db_type": meta.get("db_type", ""),
-            "dept_name": dept_name,
-            "entity_name": entity_name,
-            "source_db_name": meta.get("source_db_name", ""),
-            "source_schema_name": meta.get("source_schema_name", ""),
-            "target_db_name": target_db,
-            "target_schema_db": target_schema,
-            "table_name": tbl,
-            "source_file": meta["source_file"],
-            "raw_ddl": raw_ddl,
-            "embedding_text": embedding_text,
-            "column_count": len(cols),
-            "columns_summary": cols_summary,
-            "columns": [{"name": c, "type": t} for c, t in cols],
-            "schema_layer": "mdf",
-        }
-        results.append(record)
+        total_chunks = len(col_chunks)
+
+        for c_idx, col_slice in enumerate(col_chunks):
+            chunk_cols_summary = ", ".join(f"{c} ({t})" for c, t in col_slice)
+            if total_chunks > 1:
+                col_start = c_idx * CHUNK_SIZE + 1
+                col_end = c_idx * CHUNK_SIZE + len(col_slice)
+                header = (
+                    f"Table {tbl} (Part {c_idx + 1}/{total_chunks}, columns {col_start}–{col_end} of {len(cols)}) "
+                    f"in MDF schema {target_schema} (database: {target_db})."
+                )
+            else:
+                header = f"Table {tbl} in MDF schema {target_schema} (database: {target_db})."
+
+            embedding_text = (
+                f"{header}\n"
+                f"Department: {dept_name}. Entity / Sub-Department: {entity_name}.\n"
+                f"Source System: {meta.get('db_type', '')} ({meta.get('source_db_name', '')}.{meta.get('source_schema_name', '')}).\n"
+                f"Schema Layer: MDF (Raw Relational Schema).\n"
+                f"Columns: {chunk_cols_summary}"
+            )
+            chunk_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{target_schema}_{tbl}_chunk_{c_idx}"))
+
+            record = {
+                "id": chunk_id,
+                "connection_id": meta.get("connection_id", ""),
+                "db_type": meta.get("db_type", ""),
+                "dept_name": dept_name,
+                "entity_name": entity_name,
+                "source_db_name": meta.get("source_db_name", ""),
+                "source_schema_name": meta.get("source_schema_name", ""),
+                "target_db_name": target_db,
+                "target_schema_db": target_schema,
+                "table_name": tbl,
+                "source_file": meta["source_file"],
+                "raw_ddl": raw_ddl,
+                "embedding_text": embedding_text,
+                "column_count": len(cols),
+                "columns_summary": chunk_cols_summary,
+                "columns": [{"name": c, "type": t} for c, t in cols],
+                "schema_layer": "mdf",
+            }
+            results.append(record)
 
         if write_yamls:
             dept_slug = entity_name.lower().replace(" ", "_").replace("(", "").replace(")", "").replace("-", "_").strip("_")
@@ -1128,7 +1153,7 @@ def build_mdf_records(
         if norm > 0:
             emb = [x / norm for x in emb]
         rec = {
-            "id":                 str(uuid.uuid4()),
+            "id":                 str(mr.get("id")) if mr.get("id") else str(uuid.uuid4()),
             "connection_id":      str(mr.get("connection_id", "")),
             "db_type":            str(mr.get("db_type", "")),
             "source_db_name":     str(mr.get("source_db_name", "")),
@@ -1193,46 +1218,70 @@ def load_mdf_yaml_schemas(
         sub_dept = d.get("sub_department", "")
         biz_terms = d.get("business_terms", [])
         common_ops = d.get("common_operations", [])
-        cols_summary = ", ".join(f"{c.get('name', '')} ({c.get('type', '')})" for c in cols)
-        parts = [
-            f"Table {tbl} in MDF schema {target_schema}.",
-            f"Department: {dept_slug}.",
-            f"Schema Layer: MDF (Raw Relational Schema).",
-        ]
-        if sub_dept:
-            parts.append(f"Sub-Department: {sub_dept}.")
-        if desc:
-            parts.append(f"Description: {desc}")
-        if biz_terms:
-            terms_str = ", ".join(biz_terms) if isinstance(biz_terms, list) else str(biz_terms)
-            parts.append(f"Business Terms: {terms_str}")
-        if common_ops:
-            ops_str = ", ".join(common_ops) if isinstance(common_ops, list) else str(common_ops)
-            parts.append(f"Common Operations: {ops_str}")
-        parts.append(f"Columns ({len(cols)}): {cols_summary}")
-        if raw_ddl:
-            parts.append(f"DDL:\n{raw_ddl}")
 
-        embedding_text = "\n".join(parts)
+        # Column-aware chunking for wide tables (> 60 columns)
+        CHUNK_COL_LIMIT = 60
+        CHUNK_SIZE = 50
+        if len(cols) <= CHUNK_COL_LIMIT:
+            col_chunks = [cols]
+        else:
+            col_chunks = [cols[i : i + CHUNK_SIZE] for i in range(0, len(cols), CHUNK_SIZE)]
 
-        record = {
-            "connection_id": "",
-            "db_type": "",
-            "source_db_name": "",
-            "source_schema_name": "",
-            "target_db_name": target_schema,
-            "target_schema_db": target_schema,
-            "dept_name": dept_slug,
-            "entity_name": dept_slug,
-            "table_name": tbl,
-            "column_count": len(cols),
-            "columns_summary": cols_summary,
-            "raw_ddl": raw_ddl,
-            "embedding_text": embedding_text,
-            "source_file": source_file,
-            "schema_layer": "mdf",
-        }
-        results.append(record)
+        total_chunks = len(col_chunks)
+
+        for c_idx, col_slice in enumerate(col_chunks):
+            chunk_cols_summary = ", ".join(f"{c.get('name', '')} ({c.get('type', '')})" for c in col_slice)
+
+            if total_chunks > 1:
+                col_start = c_idx * CHUNK_SIZE + 1
+                col_end = c_idx * CHUNK_SIZE + len(col_slice)
+                header = (
+                    f"Table {tbl} (Part {c_idx + 1}/{total_chunks}, columns {col_start}–{col_end} of {len(cols)}) "
+                    f"in MDF schema {target_schema}."
+                )
+            else:
+                header = f"Table {tbl} in MDF schema {target_schema}."
+
+            parts = [
+                header,
+                f"Department: {dept_slug}.",
+                f"Schema Layer: MDF (Raw Relational Schema).",
+            ]
+            if sub_dept:
+                parts.append(f"Sub-Department: {sub_dept}.")
+            if desc:
+                parts.append(f"Description: {desc}")
+            if biz_terms:
+                terms_str = ", ".join(biz_terms) if isinstance(biz_terms, list) else str(biz_terms)
+                parts.append(f"Business Terms: {terms_str}")
+            if common_ops:
+                ops_str = ", ".join(common_ops) if isinstance(common_ops, list) else str(common_ops)
+                parts.append(f"Common Operations: {ops_str}")
+
+            parts.append(f"Columns: {chunk_cols_summary}")
+
+            embedding_text = "\n".join(parts)
+            chunk_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{target_schema}_{tbl}_chunk_{c_idx}"))
+
+            record = {
+                "id": chunk_id,
+                "connection_id": "",
+                "db_type": "",
+                "source_db_name": "",
+                "source_schema_name": "",
+                "target_db_name": target_schema,
+                "target_schema_db": target_schema,
+                "dept_name": dept_slug,
+                "entity_name": dept_slug,
+                "table_name": tbl,
+                "column_count": len(cols),
+                "columns_summary": chunk_cols_summary[:10000],
+                "raw_ddl": raw_ddl[:65535],
+                "embedding_text": embedding_text[:65535],
+                "source_file": source_file,
+                "schema_layer": "mdf",
+            }
+            results.append(record)
 
     return results
 
@@ -1269,21 +1318,22 @@ def run_mdf_pipeline(
     )
     embedder = EmbeddingGenerator(cfg["embedding"])
 
-    total_tables = len(mdf_records)
+    unique_tables = len({r["table_name"] for r in mdf_records})
+    total_chunks = len(mdf_records)
     actual_batch_size = max(1, batch_size)
-    total_batches = (total_tables + actual_batch_size - 1) // actual_batch_size
+    total_batches = (total_chunks + actual_batch_size - 1) // actual_batch_size
     total_inserted = 0
     t_start_all = time.perf_counter()
 
     logger.info(
-        f"Starting progressive batch ingestion: {total_tables} table(s) in {total_batches} batch(es) "
-        f"(batch_size={actual_batch_size})"
+        f"Starting progressive batch ingestion: {unique_tables} table(s) partitioned into {total_chunks} safe vector chunk(s) "
+        f"across {total_batches} batch(es) (batch_size={actual_batch_size})"
     )
 
     all_records = []
     for b_idx in range(total_batches):
         start_i = b_idx * actual_batch_size
-        end_i = min(start_i + actual_batch_size, total_tables)
+        end_i = min(start_i + actual_batch_size, total_chunks)
         chunk_mdf = mdf_records[start_i:end_i]
         chunk_texts = [r["embedding_text"] for r in chunk_mdf]
 
@@ -1298,10 +1348,10 @@ def run_mdf_pipeline(
 
         total_inserted += len(chunk_records)
         all_records.extend(chunk_records)
-        pct = (end_i / total_tables) * 100.0
+        pct = (end_i / total_chunks) * 100.0
         logger.info(
             f"📦 [Batch {b_idx + 1:02d}/{total_batches:02d}] "
-            f"Ingested tables {start_i + 1}–{end_i} / {total_tables} ({pct:5.1f}%) "
+            f"Ingested chunks {start_i + 1}–{end_i} / {total_chunks} ({pct:5.1f}%) "
             f"| Embed: {t_embed:.2f}s | Insert: {t_insert:.2f}s"
         )
 
