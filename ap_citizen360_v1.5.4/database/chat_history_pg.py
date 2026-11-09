@@ -19,11 +19,28 @@ from datetime import datetime, timezone
 from typing import Any, List, Dict, Optional, Tuple
 from urllib.parse import quote_plus
 
-import psycopg
-from psycopg.rows import dict_row
+try:
+    import psycopg
+    from psycopg.rows import dict_row
+    PSYCOPG_AVAILABLE = True
+except ImportError:
+    try:
+        import psycopg2 as psycopg
+        from psycopg2.extras import RealDictCursor as dict_row
+        PSYCOPG_AVAILABLE = True
+    except ImportError:
+        psycopg = None
+        dict_row = None
+        PSYCOPG_AVAILABLE = False
+
 from langchain_core.messages import AIMessage, HumanMessage
 
 logger = logging.getLogger("app")
+
+# ── Row Capping & Performance Configuration ──────────────────────────────────
+# Maximum query result rows stored into chat history database (PostgreSQL / SQLite)
+# Note: Live API & WebSocket responses still return 100% of rows from MCP to the user
+MAX_STORED_HISTORY_ROWS = int(os.getenv("CHAT_HISTORY_MAX_STORED_ROWS", "20"))
 
 # ── Environment & Connection Configuration ────────────────────────────────────
 POSTGRES_HOST = os.getenv("POSTGRES_HOST", "10.96.172.30")
@@ -48,6 +65,8 @@ _PG_RETRY_INTERVAL = 30.0  # seconds
 
 def get_pg_connection(dbname: Optional[str] = None):
     """Obtain a direct psycopg (v3) connection to PostgreSQL with 2s timeout."""
+    if not PSYCOPG_AVAILABLE or psycopg is None:
+        raise RuntimeError("psycopg is not installed in the current environment.")
     if dbname:
         return psycopg.connect(
             host=POSTGRES_HOST,
@@ -70,9 +89,12 @@ def get_sqlite_connection():
 def _get_active_db() -> Tuple[Any, str]:
     """
     Attempts PostgreSQL connection first.
-    If PostgreSQL was recently unreachable, serves immediately via SQLite fallback.
+    If PostgreSQL was recently unreachable or psycopg is missing, serves immediately via SQLite fallback.
     Returns (connection, 'pg' | 'sqlite').
     """
+    if not PSYCOPG_AVAILABLE:
+        return get_sqlite_connection(), "sqlite"
+
     import time
     global _last_pg_fail_time
     now = time.time()
@@ -206,10 +228,131 @@ def init_history_database() -> bool:
         conn.commit()
         conn.close()
         logger.info(f"PostgreSQL chat history schema verified on {POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}")
+
+        # Auto-trim legacy oversized result rows in history
+        try:
+            trim_stored_messages_history(max_rows=MAX_STORED_HISTORY_ROWS)
+        except Exception as trim_err:
+            logger.warning(f"Notice: Initial chat history trim deferred: {trim_err}")
+
         return True
     except Exception as e:
         logger.warning(f"PostgreSQL unreachable ({e}); chat history active in local SQLite fallback mode.")
+
+        # Also auto-trim SQLite fallback if active
+        try:
+            trim_stored_messages_history(max_rows=MAX_STORED_HISTORY_ROWS)
+        except Exception:
+            pass
+
         return False
+
+
+def trim_stored_messages_history(
+    max_rows: Optional[int] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """
+    Scans existing chat history messages in PostgreSQL and SQLite,
+    and trims oversized 'result' JSON arrays down to max_rows.
+    
+    Returns a summary dict with counts of scanned, trimmed, and bytes saved.
+    """
+    limit = max_rows if (max_rows is not None and max_rows > 0) else MAX_STORED_HISTORY_ROWS
+    stats = {
+        "max_rows": limit,
+        "dry_run": dry_run,
+        "pg": {"scanned": 0, "trimmed": 0, "bytes_saved": 0, "status": "skipped"},
+        "sqlite": {"scanned": 0, "trimmed": 0, "bytes_saved": 0, "status": "skipped"},
+    }
+
+    # 1. Trim PostgreSQL if available
+    if PSYCOPG_AVAILABLE:
+        try:
+            conn = get_pg_connection()
+            with conn.cursor() as cur:
+                cur.execute("SELECT id, result FROM messages WHERE result IS NOT NULL AND length(result) > 2;")
+                pg_rows = cur.fetchall()
+                stats["pg"]["scanned"] = len(pg_rows)
+
+                updates = []
+                bytes_saved = 0
+                for row in pg_rows:
+                    msg_id = row[0] if isinstance(row, (tuple, list)) else row.get("id")
+                    raw_res = row[1] if isinstance(row, (tuple, list)) else row.get("result")
+                    if not raw_res:
+                        continue
+                    try:
+                        parsed = json.loads(raw_res)
+                        if isinstance(parsed, list) and len(parsed) > limit:
+                            trimmed = parsed[:limit]
+                            trimmed_json = json.dumps(trimmed, default=str)
+                            bytes_saved += max(0, len(raw_res) - len(trimmed_json))
+                            updates.append((trimmed_json, msg_id))
+                    except Exception:
+                        continue
+
+                stats["pg"]["trimmed"] = len(updates)
+                stats["pg"]["bytes_saved"] = bytes_saved
+
+                if not dry_run and updates:
+                    cur.executemany("UPDATE messages SET result = %s WHERE id = %s;", updates)
+                    conn.commit()
+                stats["pg"]["status"] = "success"
+            conn.close()
+            if stats["pg"]["trimmed"] > 0:
+                logger.info(
+                    f"[History Trim] PostgreSQL: Scanned {stats['pg']['scanned']} messages, "
+                    f"trimmed {stats['pg']['trimmed']} records (> {limit} rows), "
+                    f"saved ~{stats['pg']['bytes_saved'] / 1024:.1f} KB."
+                )
+        except Exception as e:
+            stats["pg"]["status"] = f"error: {e}"
+            logger.warning(f"[History Trim] PostgreSQL trimming skipped/error: {e}")
+
+    # 2. Trim SQLite fallback
+    try:
+        if os.path.exists(SQLITE_DB_PATH):
+            s_conn = sqlite3.connect(SQLITE_DB_PATH)
+            cur = s_conn.cursor()
+            cur.execute("SELECT id, result FROM messages WHERE result IS NOT NULL AND length(result) > 2;")
+            s_rows = cur.fetchall()
+            stats["sqlite"]["scanned"] = len(s_rows)
+
+            s_updates = []
+            s_bytes_saved = 0
+            for msg_id, raw_res in s_rows:
+                if not raw_res:
+                    continue
+                try:
+                    parsed = json.loads(raw_res)
+                    if isinstance(parsed, list) and len(parsed) > limit:
+                        trimmed = parsed[:limit]
+                        trimmed_json = json.dumps(trimmed, default=str)
+                        s_bytes_saved += max(0, len(raw_res) - len(trimmed_json))
+                        s_updates.append((trimmed_json, msg_id))
+                except Exception:
+                    continue
+
+            stats["sqlite"]["trimmed"] = len(s_updates)
+            stats["sqlite"]["bytes_saved"] = s_bytes_saved
+
+            if not dry_run and s_updates:
+                cur.executemany("UPDATE messages SET result = ? WHERE id = ?;", s_updates)
+                s_conn.commit()
+            stats["sqlite"]["status"] = "success"
+            s_conn.close()
+            if stats["sqlite"]["trimmed"] > 0:
+                logger.info(
+                    f"[History Trim] SQLite: Scanned {stats['sqlite']['scanned']} messages, "
+                    f"trimmed {stats['sqlite']['trimmed']} records (> {limit} rows), "
+                    f"saved ~{stats['sqlite']['bytes_saved'] / 1024:.1f} KB."
+                )
+    except Exception as e:
+        stats["sqlite"]["status"] = f"error: {e}"
+        logger.warning(f"[History Trim] SQLite trimming skipped/error: {e}")
+
+    return stats
 
 
 def get_session_messages(session_id: str) -> List[Any]:
@@ -277,10 +420,12 @@ def save_chat_turn(
     trace_steps: Optional[List[Dict[str, Any]]] = None,
     timings: Optional[Dict[str, Any]] = None,
     status: Optional[str] = "completed",
+    max_stored_rows: Optional[int] = None,
 ) -> str:
     """
-    Save a full question/answer turn including rich multi-node execution steps.
-    Persists to PostgreSQL with transparent fallback to SQLite.
+    Save a full question/answer turn to persistent storage.
+    Note: Stored query result rows are capped to max_stored_rows (default MAX_STORED_HISTORY_ROWS)
+    to keep chat history lightweight, while the live response sent to the client retains 100% of rows.
     """
     try:
         conn, db_type = _get_active_db()
@@ -288,10 +433,17 @@ def save_chat_turn(
         now_dt = datetime.now(timezone.utc)
         now_str = now_dt.isoformat()
 
+        row_limit = max_stored_rows if (max_stored_rows is not None and max_stored_rows > 0) else MAX_STORED_HISTORY_ROWS
+
         result_json = None
         if result is not None:
             try:
-                result_json = json.dumps(result, default=str)
+                # Cap the number of rows stored in chat history database
+                if isinstance(result, list) and len(result) > row_limit:
+                    rows_to_store = result[:row_limit]
+                else:
+                    rows_to_store = result
+                result_json = json.dumps(rows_to_store, default=str)
             except Exception:
                 result_json = None
 
@@ -438,8 +590,17 @@ def list_user_sessions(
         return []
 
 
-def get_session_detail(session_id: str, username: str) -> Optional[Dict[str, Any]]:
-    """Fetch full session details and its message context."""
+def get_session_detail(
+    session_id: str,
+    username: str,
+    include_trace: bool = False,
+    max_rows: Optional[int] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Fetch full session details and its message context.
+    Strictly caps result rows to max_rows (default MAX_STORED_HISTORY_ROWS) so that
+    retrieving chat history for frontend loading is fast, lightweight, and never freezes the UI.
+    """
     try:
         conn, db_type = _get_active_db()
         s_row = None
@@ -481,17 +642,21 @@ def get_session_detail(session_id: str, username: str) -> Optional[Dict[str, Any
             msg_rows = [dict(r) for r in cur.fetchall()]
             conn.close()
 
+        row_limit = max_rows if (max_rows is not None and max_rows > 0) else MAX_STORED_HISTORY_ROWS
         messages = []
         for r in msg_rows:
             res_val = None
             if r.get("result"):
                 try:
                     res_val = json.loads(r["result"])
+                    # Strictly trim history rows when retrieved for frontend loading
+                    if isinstance(res_val, list) and len(res_val) > row_limit:
+                        res_val = res_val[:row_limit]
                 except Exception:
                     res_val = []
 
             trace_val = None
-            if r.get("trace_steps"):
+            if include_trace and r.get("trace_steps"):
                 try:
                     trace_val = json.loads(r["trace_steps"])
                 except Exception:
