@@ -2,6 +2,50 @@
 
 ---
 
+## v1.5.5 — Chat History Optimization, Memory Trimming & Frontend Stability
+
+**Release Date:** November 2026  
+**Codename:** Lean History & High-Performance Retrieval  
+**Status:** Production-Ready · Stable Release  
+**Base:** v1.5.4
+
+---
+
+### What's New in v1.5.5
+
+This release addresses heavy database storage usage and slow session loading when retrieving chat history, introduces automated and standalone memory trimming for PostgreSQL 16 and SQLite, and provides stability fixes for the React frontend build.
+
+#### 1. Full Live Query Results + Capped History Storage
+- **100% Live Results**: Queries executed via MCP/Impala/Hive continue to return all rows live to the user. Users retain full capability to inspect complete tabular datasets, filter rows, generate SVG charts, and export CSV/Excel files.
+- **Preview Storage Capping**: To prevent database and memory bloat, `save_chat_turn()` in `database/chat_history_pg.py` now caps stored result sets to `MAX_STORED_HISTORY_ROWS` (default: 20 rows, configurable via `CHAT_HISTORY_MAX_STORED_ROWS` in `.env`).
+- **Dramatic Storage Savings**: Reclaims up to 95% of storage per query turn in PostgreSQL 16, preventing multi-megabyte JSON payloads from accumulating in the `messages` table.
+
+#### 2. High-Speed Frontend Session Retrieval
+- **Defensive Row Slicing**: When loading the active session or browsing previous conversation threads (`get_session_detail` via HTTP or WebSocket), the backend guarantees returned messages contain at most 20 rows.
+- **Trace Stripping for User Chat**: Omitted bulky internal execution trees (`trace_steps`) from regular chat history responses. Internal node traces remain available exclusively in the Admin Stepper Dashboard (`get_query_trace_detail`), dropping session payload sizes from megabytes down to kilobytes.
+- **Zero UI Freeze**: Eliminates browser main-thread lag and avoids hitting browser `localStorage` quota limits during session switches.
+
+#### 3. Automated & Standalone History Trimming
+- **Automated Startup Migration**: Added `trim_stored_messages_history()` which executes automatically during server startup in `init_history_database()`, identifying legacy oversized messages in PostgreSQL and SQLite and trimming their stored JSON arrays in place.
+- **New CLI Tool (`trim_history.py`)**: Added a standalone utility for server administrators:
+  ```bash
+  # Preview trimming and storage reclamation:
+  python3 trim_history.py --dry-run
+
+  # Execute trimming to 20 rows:
+  python3 trim_history.py --max-rows 20
+  ```
+
+#### 4. Resilient Database Driver Support
+- Added graceful fallback in `database/chat_history_pg.py` across `psycopg` (v3) and `psycopg2`, ensuring reliable operation across diverse RHEL and development environments without startup import failures.
+
+#### 5. Frontend Stability & Subpath Alignment
+- **Vite Base Path**: Configured Vite build subpath in `vite.config.js` to prevent 404 asset loading failures under reverse proxy subpaths (`/DataLake/Citizen/Chatbot-api/`).
+- **Chatbot Access Switch**: Ensured `VITE_ALLOW_CHATBOT_ACCESS=true` so the chatbot toggle renders reliably.
+- **Query Debounce Optimization**: Configured suggestion ranking debouncing to 500ms to eliminate excessive keystroke API requests.
+
+---
+
 ## v1.5.4 — Frequency-Based Query Cache
 
 **Release Date:** August 2026  

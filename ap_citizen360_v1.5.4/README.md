@@ -1,6 +1,6 @@
 # AP Citizen 360 — Conversational NL2SQL Intelligence Platform
 
-> **Version 1.5.4** · FastAPI · LangGraph · Milvus · Valkey · Ollama · MCP · Impala/Hive
+> **Version 1.5.5** · FastAPI · LangGraph · Milvus · Valkey · PostgreSQL 16 · MCP · Impala/Hive
 
 A production-grade natural-language-to-SQL backend for the **Andhra Pradesh Citizen 360** unified data platform. Converts plain-English questions into verified SQL queries against the AP Citizen 360 curated data model — spanning citizen identity, health, education, land, agriculture, property, vehicle, welfare, and financial dimensions — with full support for both local SQLite (development) and enterprise Impala/HiveServer2 (production) backends.
 
@@ -276,6 +276,46 @@ In `.env`:
 ```env
 HIVE_MCP_ENABLED=true
 ```
+
+### Deploying Code Updates (Server Push & Run Guide)
+
+When pushing new code updates to the production/UAT server (Server 103), run the following steps to update and launch:
+
+```bash
+# 1. Pull latest code updates
+git pull origin main
+
+# 2. Trim legacy oversized history in PostgreSQL (optional but recommended)
+python3 trim_history.py --max-rows 20
+
+# 3. If Frontend code was updated, rebuild the production bundle:
+cd ../Frontend
+npm install
+npm run build
+cd ../ap_citizen360_v1.5.4
+
+# 4. Start the server (runs database checks, auto-trims history, starts workers)
+python3 run.py
+# Or use the Linux daemon script:
+# ./run.sh
+```
+
+---
+
+### Chat History Row Capping & Memory Maintenance
+
+In **v1.5.5**, SQL execution continues to deliver 100% of rows from MCP/Hive/Impala live to the user for full tables, search, filters, chart rendering, and CSV/Excel exports.
+
+However, to prevent heavy database payloads and browser freeze when switching sessions:
+- **Persistent Storage Capping**: Query results stored in PostgreSQL 16 and SQLite (`save_chat_turn`) are capped to `MAX_STORED_HISTORY_ROWS` (default: 20 rows, set via `CHAT_HISTORY_MAX_STORED_ROWS=20` in `.env`).
+- **High-Speed Session Loading**: When retrieving chat history (`get_session_detail`), the backend guarantees messages return at most 20 rows and strips internal execution traces, dropping session payload sizes from megabytes down to kilobytes.
+- **On-Demand Memory Trimming**: Run `python3 trim_history.py` to trim any legacy stored records:
+  ```bash
+  python3 trim_history.py --dry-run        # Preview records eligible for trimming
+  python3 trim_history.py --max-rows 20     # Execute trimming & reclaim storage
+  ```
+
+---
 
 ### First-Time Server Deployment
 
