@@ -105,18 +105,6 @@ export const SCHEMA_DEPARTMENTS = [
     color: '#0284c7',
     database: 'pensionap_mdf_schema',
     available: true,
-  },
-  {
-    id: 'ap_citizen360',
-    key: 'schema_citizen360',
-    layer: 'schema',
-    name: 'Citizen 360 (Curated)',
-    shortName: 'Citizen 360',
-    description: 'Unified citizen profiles, entitlements, schemes & social welfare indicators',
-    badge: 'Curated 360',
-    color: '#7c3aed',
-    database: 'ap_citizen360',
-    available: true,
   }
 ];
 
