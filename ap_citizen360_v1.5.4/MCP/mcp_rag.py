@@ -216,13 +216,15 @@ class VectorDB:
                     if q_tokens:
                         matched = sum(1 for tok in q_tokens if tok in text.lower())
                         score = 0.5 + (0.5 * matched / len(q_tokens))
+                    sub_dept = data.get("sub_department") or data.get("entity") or cdir.name
                     hits.append({
                         "database_name": db_name,
                         "table_name": tname,
                         "raw_ddl": raw_ddl,
                         "embedding_text": text,
                         "dept_name": cdir.name,
-                        "entity_name": cdir.name,
+                        "sub_department": sub_dept,
+                        "entity_name": sub_dept,
                         "score": round(score, 3),
                         "chunk_type": "mdf_schema_ddl",
                     })
@@ -269,7 +271,7 @@ class VectorDB:
                         "limit": top_k,
                         "output_fields": [
                             "target_schema_db", "target_db_name", "table_name", "raw_ddl",
-                            "embedding_text", "dept_name", "entity_name", "db_type",
+                            "embedding_text", "dept_name", "sub_department", "entity_name", "db_type",
                             "column_count", "columns_summary", "schema_layer"
                         ],
                         "search_params": {"metric_type": "COSINE"},
@@ -286,6 +288,7 @@ class VectorDB:
                             "raw_ddl":       hit["entity"]["raw_ddl"],
                             "embedding_text":hit["entity"]["embedding_text"],
                             "dept_name":     hit["entity"].get("dept_name", ""),
+                            "sub_department": hit["entity"].get("sub_department", "") or hit["entity"].get("entity_name", ""),
                             "entity_name":   hit["entity"].get("entity_name", ""),
                             "db_type":       hit["entity"].get("db_type", ""),
                             "column_count":  hit["entity"].get("column_count", 0),
@@ -723,8 +726,9 @@ def retrive_mdf_schema_rag(query: str, top_k: int = 10, department: str | None =
     for r in results:
         content = r.get("embedding_text") or r.get("raw_ddl", "")
         dept_info = f" | Dept: {r.get('dept_name', '')}" if r.get('dept_name') else ""
+        sub_info = f" | Sub-Dept: {r.get('sub_department', '')}" if r.get('sub_department') else ""
         distinct_summary = _get_yaml_distinct_summary(r.get("table_name", ""))
-        sections.append(f"[DDL: {r['database_name']}.{r['table_name']}{dept_info} | score={r['score']:.3f}]\n{content}{distinct_summary}")
+        sections.append(f"[DDL: {r['database_name']}.{r['table_name']}{dept_info}{sub_info} | score={r['score']:.3f}]\n{content}{distinct_summary}")
 
     return "\n\n".join(sections)
 

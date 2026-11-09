@@ -460,7 +460,7 @@ class VectorDBClient:
                 try:
                     desc = self._client.describe_collection(COLLECTION_MDF)
                     existing_fields = {f["name"] for f in desc.get("fields", [])}
-                    if "connection_id" not in existing_fields:
+                    if "connection_id" not in existing_fields or "sub_department" not in existing_fields:
                         need_recreate = True
                 except Exception:
                     pass
@@ -484,6 +484,7 @@ class VectorDBClient:
         schema.add_field(field_name="target_db_name", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="target_schema_db", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="dept_name", datatype=DataType.VARCHAR, max_length=512)
+        schema.add_field(field_name="sub_department", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="entity_name", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="table_name", datatype=DataType.VARCHAR, max_length=256)
         schema.add_field(field_name="column_count", datatype=DataType.INT64)
@@ -1076,6 +1077,7 @@ def load_mdf_csv_schemas(csv_dir: str, department: str | None = None, write_yaml
                 "connection_id": meta.get("connection_id", ""),
                 "db_type": meta.get("db_type", ""),
                 "dept_name": dept_name,
+                "sub_department": entity_name,
                 "entity_name": entity_name,
                 "source_db_name": meta.get("source_db_name", ""),
                 "source_schema_name": meta.get("source_schema_name", ""),
@@ -1161,6 +1163,7 @@ def build_mdf_records(
             "target_db_name":     str(mr.get("target_db_name", "")),
             "target_schema_db":   str(mr.get("target_schema_db", "")),
             "dept_name":          str(mr.get("dept_name", "")),
+            "sub_department":     str(mr.get("sub_department", ""))[:256],
             "entity_name":        str(mr.get("entity_name", "")),
             "table_name":         str(mr.get("table_name", "")),
             "column_count":       int(mr.get("column_count", len(mr.get("columns", [])))),
@@ -1272,7 +1275,8 @@ def load_mdf_yaml_schemas(
                 "target_db_name": target_schema,
                 "target_schema_db": target_schema,
                 "dept_name": dept_slug,
-                "entity_name": dept_slug,
+                "sub_department": sub_dept,
+                "entity_name": sub_dept or dept_slug,
                 "table_name": tbl,
                 "column_count": len(cols),
                 "columns_summary": chunk_cols_summary[:10000],
