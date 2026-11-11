@@ -1,0 +1,72 @@
+database: APSBTET
+table: CCIC_MasterDistrictWiseInstitutionWiseCourseDetails
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "contains all CCIC Institutions district wise Details Data Table CCIC_MasterDistrictWiseInstitutionWiseCourseDetails in database APSBTET (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: CCIC
+table_type: Master
+incremental_column: "NO"
+raw_ddl: "CREATE TABLE [APSBTET].[dbo].[CCIC_MasterDistrictWiseInstitutionWiseCourseDetails] (\n    cid int NOT NULL,\n    districtid int,\n    institutionid varchar(50),\n    courseid int,\n    createdby varchar(50),\n    createddate datetime,\n    coursename varchar(100),\n    noofseatsallocated varchar(50),\n    examcentercode varchar(10),\n    ccd varchar(10),\n    present_spell_course_status varchar(10),\n    updatedstatus varchar(50)\n);"
+columns:
+- name: CID
+  type: INT
+  primary_key: false
+  description: "Unique identifier for the record or center"
+  business_rule: "Must uniquely identify the applicable centre/record and should reference a valid configured record."
+- name: DistrictID
+  type: INT
+  primary_key: false
+  description: "Unique identifier of the district"
+  business_rule: "Must reference a valid district in the district master."
+- name: InstitutionID
+  type: VARCHAR
+  primary_key: false
+  description: "Unique identifier of the institution"
+  business_rule: "Must reference a valid institution in the institution master."
+- name: CourseID
+  type: INT
+  primary_key: false
+  description: "Unique identifier of the course"
+  business_rule: "Must reference a valid course applicable to the institution/record."
+- name: CreatedBy
+  type: VARCHAR
+  primary_key: false
+  description: "User who created the record"
+  business_rule: "Should identify the user or system that created the record."
+- name: CreatedDate
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was created"
+  business_rule: "Should record the date and time when the record was created."
+- name: COURSEName
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the course"
+  business_rule: "Should contain the name of the course corresponding to the configured CourseID."
+- name: NoOfSeatsAllocated
+  type: VARCHAR
+  primary_key: false
+  description: "Number of seats allocated"
+  business_rule: "Should specify the number of seats allocated to the applicable examination centre/course and should not exceed the approved capacity."
+- name: ExamCenterCode
+  type: VARCHAR
+  primary_key: false
+  description: "Code of the examination center"
+  business_rule: "Must contain a valid examination centre code."
+- name: CCD
+  type: VARCHAR
+  primary_key: false
+  description: "Course or center-related code"
+  business_rule: "Must contain the valid course/centre-related code associated with the record."
+- name: Present_Spell_Course_Status
+  type: VARCHAR
+  primary_key: false
+  description: "Status of the course for the current examination spell"
+  business_rule: "Should indicate whether the course is active/available for the current examination spell according to the configured status."
+- name: UpdatedStatus
+  type: VARCHAR
+  primary_key: false
+  description: "Current updated status of the record"
+  flag: "display status=Y means updated and N means not updated"
+  business_rule: "Should indicate the latest processing or operational status of the record."

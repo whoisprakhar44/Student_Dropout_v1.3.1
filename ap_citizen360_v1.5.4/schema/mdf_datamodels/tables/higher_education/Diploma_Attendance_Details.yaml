@@ -1,0 +1,71 @@
+database: APSBTET_DIPLOMA
+table: Diploma_Attendance_Details
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "DIPLOMA students attendance details Table Diploma_Attendance_Details in database APSBTET_DIPLOMA (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: DIPLOMA
+table_type: Master
+incremental_column: "YES(Column name: Created_Data)"
+raw_ddl: "CREATE TABLE [APSBTET_DIPLOMA].[dbo].[Diploma_Attendance_Details] (\n    registrationno varchar(200) NOT NULL,\n    examinationcenter varchar(64),\n    attendancemarktime varchar(100),\n    username varchar(64),\n    remarks varchar(max),\n    atttype varchar(50),\n    created_date datetime NOT NULL,\n    att_date date NOT NULL,\n    semister varchar(50),\n    a_branch varchar(50),\n    paper varchar(50),\n    scancodetype varchar(20)\n);"
+columns:
+- name: RegistrationNo
+  type: VARCHAR
+  primary_key: false
+  description: "Student registration number"
+  business_rule: "Must correspond to a valid student/candidate registration number for the applicable examination spell."
+- name: ExaminationCenter
+  type: VARCHAR
+  primary_key: false
+  description: "Examination centre assigned to the student"
+  business_rule: "Should contain a valid examination centre assigned to the candidate for the applicable examination."
+- name: AttendanceMarkTime
+  type: VARCHAR
+  primary_key: false
+  description: "Date/time when attendance was marked"
+  business_rule: "Should record the date and time at which attendance was marked and, where applicable, fall within the permitted examination/attendance period."
+- name: UserName
+  type: VARCHAR
+  primary_key: false
+  description: "Username of the person/system recording attendance"
+  business_rule: "Should identify the user/system that recorded or processed the attendance information."
+- name: Remarks
+  type: VARCHAR
+  primary_key: false
+  description: "Additional remarks or comments"
+  business_rule: "Should capture additional information or exceptional circumstances related to the record; optional unless required by the applicable process."
+- name: AttType
+  type: VARCHAR
+  primary_key: false
+  description: "Attendance type"
+  business_rule: "Must contain a valid configured attendance type applicable to the candidate's attendance record."
+- name: Created_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the attendance record was created"
+  business_rule: "Should record the system date/time when the attendance record is created."
+- name: Att_Date
+  type: DATE
+  primary_key: false
+  description: "Date of attendance"
+  business_rule: "Should correspond to the date on which the candidate's attendance is recorded and should normally match the scheduled examination date."
+- name: Semister
+  type: VARCHAR
+  primary_key: false
+  description: "Semester associated with the student/examination"
+  business_rule: "Should identify the semester applicable to the candidate/examination record."
+- name: A_Branch
+  type: VARCHAR
+  primary_key: false
+  description: "Academic branch/course of the student"
+  business_rule: "Should correspond to a valid academic branch/course applicable to the candidate or examination paper."
+- name: Paper
+  type: VARCHAR
+  primary_key: false
+  description: "Examination paper/subject"
+  business_rule: "Must correspond to a valid examination paper/subject configured for the applicable examination spell."
+- name: ScanCodeType
+  type: VARCHAR
+  primary_key: false
+  description: "Type/category of scanned code"
+  business_rule: "Must identify the configured type/category of scan code used for processing the examination record."

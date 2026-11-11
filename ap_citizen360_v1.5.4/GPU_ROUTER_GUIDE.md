@@ -252,3 +252,4 @@ if __name__ == "__main__":
 | `SSL: CERTIFICATE_VERIFY_FAILED` | Personal PC does not trust government corporate intermediate certificate | Use `-k` / `--insecure` with `curl` or set `verify=False` in python `requests`. |
 | `404 Not Found` | Request path did not match any routed prefix | Check URL path. Ensure it matches `/v1/embeddings`, `/v1/chat/completions`, or `/router/health`. |
 | `Connection refused on port 8001` | `gpu_router.py` process stopped or firewall blocked | Run `ps aux \| grep gpu_router.py` on Jump Server. Ensure port 8001 is permitted in firewall (`sudo ufw allow 8001` or iptables). |
+

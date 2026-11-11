@@ -1,0 +1,23 @@
+database: appolyappl
+table: rcresults
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "It contains file names of a rank card for  whatsapp governance. Table rcresults in database appolyappl (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Registration and results"
+table_type: Transaction
+raw_ddl: "CREATE TABLE [appolyappl].[appolyappl].[rcresults] (\n    sno bigint NOT NULL,\n    htno nvarchar(150),\n    hfname nvarchar(max),\n    CONSTRAINT PK_appolyappl_rcresults PRIMARY KEY (sno)\n);"
+columns:
+- name: sno
+  type: BIGINT
+  primary_key: false
+  description: "Sequence number"
+  business_rule: "Unique incremental value"
+- name: htno
+  type: NVARCHAR
+  primary_key: false
+  description: "Hallticket number of the candidate"
+- name: hfname
+  type: NVARCHAR
+  primary_key: false
+  description: "Rank card file name"

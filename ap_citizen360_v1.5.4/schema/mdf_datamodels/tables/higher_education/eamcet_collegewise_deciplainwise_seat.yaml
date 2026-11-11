@@ -1,0 +1,43 @@
+database: AP_EAP_AGR_CET_25_26
+table: eamcet_collegewise_deciplainwise_seat
+department: higher_education
+entity: APSCHE
+description: "College-wise and discipline-wise seat availability/details. Table eamcet_collegewise_deciplainwise_seat in database AP_EAP_AGR_CET_25_26 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "AP_EAPCET_25_26 | AP_PGCET_25_26"
+table_type: Master
+raw_ddl: "CREATE TABLE [AP_EAP_AGR_CET_25_26].[dbo].[eamcet_collegewise_deciplainwise_seat] (\n    inst_code varchar(50) NOT NULL,\n    inst_name nvarchar(255),\n    branch_code varchar(50) NOT NULL,\n    branch_name nvarchar(255),\n    dist_name nvarchar(255),\n    region nvarchar(255),\n    course_type nvarchar(255),\n    totalseats int,\n    totalseats_b4phasei int,\n    temp_l int,\n    temp_ur int,\n    CONSTRAINT PK_AP_EAP_AGR_CET_25_26_eamcet_collegewise_deciplainwise_seat PRIMARY KEY (inst_code, branch_code)\n);"
+columns:
+- name: inst_code
+  type: VARCHAR
+  primary_key: false
+- name: inst_name
+  type: NVARCHAR
+  primary_key: false
+- name: branch_code
+  type: VARCHAR
+  primary_key: false
+- name: branch_name
+  type: NVARCHAR
+  primary_key: false
+- name: dist_name
+  type: NVARCHAR
+  primary_key: false
+- name: region
+  type: NVARCHAR
+  primary_key: false
+- name: course_type
+  type: NVARCHAR
+  primary_key: false
+- name: totalseats
+  type: INT
+  primary_key: false
+- name: totalseats_b4phasei
+  type: INT
+  primary_key: false
+- name: temp_l
+  type: INT
+  primary_key: false
+- name: temp_ur
+  type: INT
+  primary_key: false

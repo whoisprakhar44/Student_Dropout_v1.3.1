@@ -1,0 +1,64 @@
+database: apdpharm
+table: choice
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Contains Choices given by Candidats Table choice in database apdpharm (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+also_in_databases: appolycet
+module: "Counselling and reports"
+table_type: Transaction
+incremental_column: entry_date
+raw_ddl: "CREATE TABLE [apdpharm].[apdpharm].[choice] (\n    roll_no numeric(14,0) NOT NULL,\n    roll_no numeric(14,0) NOT NULL,\n    choice_no smallint NOT NULL,\n    inst_code varchar(8) NOT NULL,\n    inst_code varchar(8) NOT NULL,\n    branch_code varchar(4) NOT NULL,\n    rank numeric(8,0) NOT NULL,\n    entry_by numeric(14,0) NOT NULL,\n    entry_date smalldatetime NOT NULL,\n    client_ip nvarchar(200) NOT NULL,\n    course_type varchar(3) NOT NULL,\n    dist_code varchar(4) NOT NULL,\n    choice_hash binary(42) NOT NULL,\n    scratch_hash varchar(32) NOT NULL,\n    isfreezed bit,\n    CONSTRAINT PK_apdpharm_choice PRIMARY KEY (roll_no, inst_code, branch_code)\n);"
+columns:
+- name: roll_no
+  type: "NUMERIC(14, 0)"
+  primary_key: true
+  description: "Dpharmacy Hallticket Number"
+- name: choice_no
+  type: SMALLINT
+  primary_key: false
+  description: "Choice given by the candidate"
+- name: inst_code
+  type: "VARCHAR(8)"
+  primary_key: true
+  description: "Institute Code selected in Choice"
+- name: branch_code
+  type: "VARCHAR(4)"
+  primary_key: true
+  description: "Branch Code for Selected Institute in Choice"
+- name: rank
+  type: "NUMERIC(8, 0)"
+  primary_key: false
+  description: "Candiate Rank Details"
+- name: entry_by
+  type: "NUMERIC(14, 0)"
+  primary_key: false
+  description: "Details of Choice given by"
+- name: entry_date
+  type: SMALLDATETIME
+  primary_key: false
+  description: "Choice Given Date"
+- name: client_ip
+  type: "NVARCHAR(200)"
+  primary_key: false
+  description: "IP Address of Device where Choice is Given"
+- name: course_type
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "Dummy Column"
+- name: dist_code
+  type: "VARCHAR(4)"
+  primary_key: false
+  description: "Institute District Code"
+- name: choice_hash
+  type: "BINARY(42)"
+  primary_key: false
+  description: "choice hash value internal Verification (Portal)"
+- name: scratch_hash
+  type: "VARCHAR(32)"
+  primary_key: false
+  description: "hash value for particular columns for internal Verification (Portal)"
+- name: Isfreezed
+  type: BIT
+  primary_key: false
+  description: "Freeze Status"

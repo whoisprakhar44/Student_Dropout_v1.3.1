@@ -1,0 +1,536 @@
+database: APSBTET_DIPLOMA
+table: TBL_DIPLOMA_INTERNET_RESULT_GRADE_GRADEPOINTS_C23
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Table for student results Table TBL_DIPLOMA_INTERNET_RESULT_GRADE_GRADEPOINTS_C23 in database APSBTET_DIPLOMA (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: DIPLOMA
+table_type: Master
+incremental_column: "YES(COLUMN Name: result_date"
+raw_ddl: "CREATE TABLE [APSBTET_DIPLOMA].[dbo].[TBL_DIPLOMA_INTERNET_RESULT_GRADE_GRADEPOINTS_C23] (\n    pin varchar(15) NOT NULL,\n    year_or_semester tinyint NOT NULL,\n    month_year varchar(5) NOT NULL,\n    scheme varchar(5) NOT NULL,\n    batch tinyint NOT NULL,\n    centre smallint NOT NULL,\n    branch varchar(5) NOT NULL,\n    name varchar(100) NOT NULL,\n    father_name varchar(100) NOT NULL,\n    gender varchar(1) NOT NULL,\n    shift tinyint NOT NULL,\n    regular_or_supply varchar(1) NOT NULL,\n    result tinyint NOT NULL,\n    total_marks smallint NOT NULL,\n    sgpa varchar(100),\n    fee_paid_status varchar(1) NOT NULL,\n    eligibility_status varchar(1) NOT NULL,\n    subject_code_01 smallint,\n    endmarks_01 smallint,\n    sessionalmarks_01 smallint,\n    result_01 varchar(1),\n    credit_01 float,\n    grade_point_01 int,\n    grade_01 varchar(10),\n    subject_code_02 smallint,\n    endmarks_02 smallint,\n    sessionalmarks_02 smallint,\n    result_02 varchar(1),\n    credit_02 float,\n    grade_point_02 int,\n    grade_02 varchar(10),\n    subject_code_03 smallint,\n    endmarks_03 smallint,\n    sessionalmarks_03 smallint,\n    result_03 varchar(1),\n    credit_03 float,\n    grade_point_03 int,\n    grade_03 varchar(10),\n    subject_code_04 smallint,\n    endmarks_04 smallint,\n    sessionalmarks_04 smallint,\n    result_04 varchar(1),\n    credit_04 float,\n    grade_point_04 int,\n    grade_04 varchar(10),\n    subject_code_05 smallint,\n    endmarks_05 smallint,\n    sessionalmarks_05 smallint,\n    result_05 varchar(1),\n    credit_05 float,\n    grade_point_05 int,\n    grade_05 varchar(10),\n    subject_code_06 smallint,\n    endmarks_06 smallint,\n    sessionalmarks_06 smallint,\n    result_06 varchar(1),\n    credit_06 float,\n    grade_point_06 int,\n    grade_06 varchar(10),\n    subject_code_07 smallint,\n    endmarks_07 smallint,\n    sessionalmarks_07 smallint,\n    result_07 varchar(1),\n    credit_07 float,\n    grade_point_07 int,\n    grade_07 varchar(10),\n    subject_code_08 smallint,\n    endmarks_08 smallint,\n    sessionalmarks_08 smallint,\n    result_08 varchar(1),\n    credit_08 float,\n    grade_point_08 int,\n    grade_08 varchar(10),\n    subject_code_09 smallint,\n    endmarks_09 smallint,\n    sessionalmarks_09 smallint,\n    result_09 varchar(1),\n    credit_09 float,\n    grade_point_09 int,\n    grade_09 varchar(10),\n    subject_code_10 smallint,\n    endmarks_10 smallint,\n    sessionalmarks_10 smallint,\n    result_10 varchar(1),\n    credit_10 float,\n    grade_point_10 int,\n    grade_10 varchar(10),\n    subject_code_11 smallint,\n    endmarks_11 smallint,\n    sessionalmarks_11 smallint,\n    result_11 varchar(1),\n    credit_11 float,\n    grade_point_11 int,\n    grade_11 varchar(10),\n    subject_code_12 smallint,\n    endmarks_12 smallint,\n    sessionalmarks_12 smallint,\n    result_12 varchar(1),\n    credit_12 float,\n    grade_point_12 int,\n    grade_12 varchar(10),\n    result_date varchar(15) NOT NULL,\n    display_status varchar(1) NOT NULL,\n    rvrc_released varchar(1) NOT NULL\n);"
+columns:
+- name: pin
+  type: VARCHAR
+  primary_key: true
+  description: "Unique student identification number"
+  business_rule: "Must correspond to a valid student identification record."
+- name: year_or_semester
+  type: TINYINT
+  primary_key: true
+  description: "Academic year or semester"
+  business_rule: "Must correspond to a valid academic year/semester applicable to the student's scheme and branch."
+- name: month_year
+  type: VARCHAR
+  primary_key: false
+  description: "Month and year of examination"
+  business_rule: "Must represent the applicable examination month and year."
+- name: scheme
+  type: VARCHAR
+  primary_key: false
+  description: "Academic scheme applicable to the student"
+  business_rule: "Must contain a valid academic/examination scheme applicable to the student."
+- name: batch
+  type: TINYINT
+  primary_key: false
+  description: "Examination batch"
+  business_rule: "Must identify the valid examination batch associated with the student/examination."
+- name: centre
+  type: SMALLINT
+  primary_key: false
+  description: "Examination center code"
+  business_rule: "Must contain a valid examination centre code assigned to the student."
+- name: branch
+  type: VARCHAR
+  primary_key: false
+  description: "Branch code of the student"
+  business_rule: "Must correspond to a valid branch under the applicable scheme."
+- name: name
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the student"
+  business_rule: "Should match the student's official/registered name."
+- name: father_name
+  type: VARCHAR
+  primary_key: false
+  description: "Father's name of the student"
+  business_rule: "Should match the father's name in the official student record."
+- name: gender
+  type: VARCHAR
+  primary_key: false
+  description: "Gender of the student"
+  flag: "male = M , Female = F"
+  business_rule: "Should match the student's registered gender."
+- name: shift
+  type: TINYINT
+  primary_key: false
+  description: "College or examination shift"
+  business_rule: "Should contain the valid college/examination shift applicable to the student."
+- name: regular_or_supply
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates regular or supplementary examination"
+  business_rule: "Must indicate whether the attempt is Regular or Supplementary/Supply."
+- name: result
+  type: TINYINT
+  primary_key: false
+  description: "Overall result of the student"
+  business_rule: "Should be derived from subject-wise results according to the applicable result-processing rules."
+- name: total_marks
+  type: SMALLINT
+  primary_key: false
+  description: "Total marks obtained by the student"
+  business_rule: "Should be calculated from the applicable subject marks and should be consistent with the result-processing rules."
+- name: sgpa
+  type: VARCHAR
+  primary_key: false
+  description: "Semester Grade Point Average"
+  business_rule: "Should be calculated from subject credits and grade points according to the applicable SGPA calculation rules."
+- name: fee_paid_status
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether the required fee has been paid"
+  flag: "display status=Y means paid and N means not paid"
+  business_rule: "Should indicate whether all required examination fees have been successfully paid."
+- name: eligibility_status
+  type: VARCHAR
+  primary_key: false
+  description: "Eligibility status of the student"
+  flag: "display status=Y means eligible and N means not eligible"
+  business_rule: "Should be determined based on applicable eligibility criteria such as registration, attendance, fee payment and academic requirements."
+- name: subject_code_01
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 01"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_01
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 01"
+  business_rule: "Should contain the end examination marks for Subject 01 and must not exceed the configured maximum marks."
+- name: sessionalmarks_01
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 01"
+  business_rule: "Should contain the internal/sessional marks for Subject 01 and must not exceed the configured maximum sessional marks."
+- name: result_01
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 01"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 01."
+- name: Credit_01
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 01"
+  business_rule: "Should contain the approved credit value assigned to Subject 01."
+- name: grade_point_01
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 01"
+  business_rule: "Should be derived from the marks/result of Subject 01 according to the applicable grading rules."
+- name: grade_01
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 01"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 01."
+- name: subject_code_02
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 02"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_02
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 02"
+  business_rule: "Should contain the end examination marks for Subject 02 and must not exceed the configured maximum marks."
+- name: sessionalmarks_02
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 02"
+  business_rule: "Should contain the internal/sessional marks for Subject 02 and must not exceed the configured maximum sessional marks."
+- name: result_02
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 02"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 02."
+- name: Credit_02
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 02"
+  business_rule: "Should contain the approved credit value assigned to Subject 02."
+- name: grade_point_02
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 02"
+  business_rule: "Should be derived from the marks/result of Subject 02 according to the applicable grading rules."
+- name: grade_02
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 02"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 02."
+- name: subject_code_03
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 03"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_03
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 03"
+  business_rule: "Should contain the end examination marks for Subject 03 and must not exceed the configured maximum marks."
+- name: sessionalmarks_03
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 03"
+  business_rule: "Should contain the internal/sessional marks for Subject 03 and must not exceed the configured maximum sessional marks."
+- name: result_03
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 03"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 03."
+- name: Credit_03
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 03"
+  business_rule: "Should contain the approved credit value assigned to Subject 03."
+- name: grade_point_03
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 03"
+  business_rule: "Should be derived from the marks/result of Subject 03 according to the applicable grading rules."
+- name: grade_03
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 03"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 03."
+- name: subject_code_04
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 04"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_04
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 04"
+  business_rule: "Should contain the end examination marks for Subject 04 and must not exceed the configured maximum marks."
+- name: sessionalmarks_04
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 04"
+  business_rule: "Should contain the internal/sessional marks for Subject 04 and must not exceed the configured maximum sessional marks."
+- name: result_04
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 04"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 04."
+- name: Credit_04
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 04"
+  business_rule: "Should contain the approved credit value assigned to Subject 04."
+- name: grade_point_04
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 04"
+  business_rule: "Should be derived from the marks/result of Subject 04 according to the applicable grading rules."
+- name: grade_04
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 04"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 04."
+- name: subject_code_05
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 05"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_05
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 05"
+  business_rule: "Should contain the end examination marks for Subject 05 and must not exceed the configured maximum marks."
+- name: sessionalmarks_05
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 05"
+  business_rule: "Should contain the internal/sessional marks for Subject 05 and must not exceed the configured maximum sessional marks."
+- name: result_05
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 05"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 05."
+- name: Credit_05
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 05"
+  business_rule: "Should contain the approved credit value assigned to Subject 05."
+- name: grade_point_05
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 05"
+  business_rule: "Should be derived from the marks/result of Subject 05 according to the applicable grading rules."
+- name: grade_05
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 05"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 05."
+- name: subject_code_06
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 06"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_06
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 06"
+  business_rule: "Should contain the end examination marks for Subject 06 and must not exceed the configured maximum marks."
+- name: sessionalmarks_06
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 06"
+  business_rule: "Should contain the internal/sessional marks for Subject 06 and must not exceed the configured maximum sessional marks."
+- name: result_06
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 06"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 06."
+- name: Credit_06
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 06"
+  business_rule: "Should contain the approved credit value assigned to Subject 06."
+- name: grade_point_06
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 06"
+  business_rule: "Should be derived from the marks/result of Subject 06 according to the applicable grading rules."
+- name: grade_06
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 06"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 06."
+- name: subject_code_07
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 07"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_07
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 07"
+  business_rule: "Should contain the end examination marks for Subject 07 and must not exceed the configured maximum marks."
+- name: sessionalmarks_07
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 07"
+  business_rule: "Should contain the internal/sessional marks for Subject 07 and must not exceed the configured maximum sessional marks."
+- name: result_07
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 07"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 07."
+- name: Credit_07
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 07"
+  business_rule: "Should contain the approved credit value assigned to Subject 07."
+- name: grade_point_07
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 07"
+  business_rule: "Should be derived from the marks/result of Subject 07 according to the applicable grading rules."
+- name: grade_07
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 07"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 07."
+- name: subject_code_08
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 08"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_08
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 08"
+  business_rule: "Should contain the end examination marks for Subject 08 and must not exceed the configured maximum marks."
+- name: sessionalmarks_08
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 08"
+  business_rule: "Should contain the internal/sessional marks for Subject 08 and must not exceed the configured maximum sessional marks."
+- name: result_08
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 08"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 08."
+- name: Credit_08
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 08"
+  business_rule: "Should contain the approved credit value assigned to Subject 08."
+- name: grade_point_08
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 08"
+  business_rule: "Should be derived from the marks/result of Subject 08 according to the applicable grading rules."
+- name: grade_08
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 08"
+  business_rule: "Should be derived from the grade-point/marks range applicable to Subject 08."
+- name: subject_code_09
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 09"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_09
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 09"
+  business_rule: "Should contain the end examination marks for Subject 09 and must not exceed the configured maximum marks."
+- name: sessionalmarks_09
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 09"
+  business_rule: "Should contain the internal/sessional marks for Subject 09 and must not exceed the configured maximum sessional marks."
+- name: result_09
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 09"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 09."
+- name: Credit_09
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 09"
+  business_rule: "Should contain the approved credit value assigned to Subject 09."
+- name: grade_point_09
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 09"
+  business_rule: "Should be derived from the marks/result of Subject 09 according to the applicable grading rules."
+- name: grade_09
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 09"
+  business_rule: "Should be derived from the applicable grade-point/marks range for Subject 09."
+- name: subject_code_10
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 10"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_10
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 10"
+  business_rule: "Should contain the end examination marks for Subject 10 and must not exceed the configured maximum marks."
+- name: sessionalmarks_10
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 10"
+  business_rule: "Should contain the internal/sessional marks for Subject 10 and must not exceed the configured maximum sessional marks."
+- name: result_10
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 10"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 10."
+- name: Credit_10
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 10"
+  business_rule: "Should contain the approved credit value assigned to Subject 10."
+- name: grade_point_10
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 10"
+  business_rule: "Should be derived from the marks/result of Subject 10 according to the applicable grading rules."
+- name: grade_10
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 10"
+  business_rule: "Should be derived from the applicable grade-point/marks range for Subject 10."
+- name: subject_code_11
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 11"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_11
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 11"
+  business_rule: "Should contain the end examination marks for Subject 11 and must not exceed the configured maximum marks."
+- name: sessionalmarks_11
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 11"
+  business_rule: "Should contain the internal/sessional marks for Subject 11 and must not exceed the configured maximum sessional marks."
+- name: result_11
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 11"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 11."
+- name: Credit_11
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 11"
+  business_rule: "Should contain the approved credit value assigned to Subject 11."
+- name: grade_point_11
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 11"
+  business_rule: "Should be derived from the marks/result of Subject 11 according to the applicable grading rules."
+- name: grade_11
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 11"
+  business_rule: "Should be derived from the applicable grade-point/marks range for Subject 11."
+- name: subject_code_12
+  type: SMALLINT
+  primary_key: false
+  description: "Subject code for subject 12"
+  business_rule: "Must contain a valid subject code registered for the student/examination."
+- name: endmarks_12
+  type: SMALLINT
+  primary_key: false
+  description: "End examination marks for subject 12"
+  business_rule: "Should contain the end examination marks for Subject 12 and must not exceed the configured maximum marks."
+- name: sessionalmarks_12
+  type: SMALLINT
+  primary_key: false
+  description: "Internal or sessional marks for subject 12"
+  business_rule: "Should contain the internal/sessional marks for Subject 12 and must not exceed the configured maximum sessional marks."
+- name: result_12
+  type: VARCHAR
+  primary_key: false
+  description: "Result for subject 12"
+  business_rule: "Should be determined according to the applicable pass/fail/result rules for Subject 12."
+- name: Credit_12
+  type: FLOAT
+  primary_key: false
+  description: "Credits assigned to subject 12"
+  business_rule: "Should contain the approved credit value assigned to Subject 12."
+- name: grade_point_12
+  type: INT
+  primary_key: false
+  description: "Grade point obtained for subject 12"
+  business_rule: "Should be derived from the marks/result of Subject 12 according to the applicable grading rules."
+- name: grade_12
+  type: VARCHAR
+  primary_key: false
+  description: "Grade obtained for subject 12"
+  business_rule: "Should be derived from the applicable grade-point/marks range for Subject 12."
+- name: result_date
+  type: VARCHAR
+  primary_key: false
+  description: "Date on which the result was published or recorded"
+  business_rule: "Should record the date on which the result is officially processed or published."
+- name: display_status
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether the result or record is displayed"
+  flag: "display status=Y means active and N means inactive"
+  business_rule: "Should control whether the result is available for display; unpublished/unauthorized results should not be displayed."
+- name: rvrc_released
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether RVRC result has been released"
+  flag: "display status=Y means released and N means not released"
+  business_rule: "Should indicate whether the RVRC result has been finalized and officially released."

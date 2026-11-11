@@ -1,0 +1,907 @@
+database: ICET_202526
+table: counselling_data
+department: higher_education
+entity: APSCHE
+description: "Student Details Table counselling_data in database ICET_202526 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "APPECET_202526 | ECET_202526 | EDCET_202526 | LAWCET_202526 | PGECET_202526 | PGECET_PHASE2_202526 | RCET_202324"
+table_type: Transaction
+incremental_column: "Created_Date,Updated_date"
+raw_ddl: "CREATE TABLE [ICET_202526].[dbo].[counselling_data] (\n    paymentid varchar(255),\n    registrationnumber varchar(255),\n    hallticketno varchar(255) NOT NULL,\n    qualifyingexamhtno varchar(255),\n    candidatename varchar(255),\n    fathername varchar(255),\n    mothername varchar(255),\n    dob varchar(255),\n    gender varchar(255),\n    birthstate varchar(255),\n    birthdistrict varchar(255),\n    aadhaarno varchar(255),\n    ewseligibility varchar(255),\n    ewscertificateno varchar(255),\n    ncc varchar(255),\n    nccpriorityno varchar(255),\n    cap varchar(255),\n    cappriorityno varchar(255),\n    sports varchar(255),\n    sportspriorityno varchar(255),\n    vh varchar(255),\n    hi varchar(255),\n    oh varchar(255),\n    scribe varchar(255),\n    localarea varchar(255),\n    minority varchar(255),\n    subminority varchar(255),\n    bankacholdername varchar(255),\n    bankacno varchar(255),\n    bankifsccode varchar(255),\n    house varchar(255),\n    street varchar(255),\n    mandal varchar(255),\n    district varchar(255),\n    state varchar(255),\n    pincode varchar(255),\n    mobile varchar(255),\n    mobilenomentioned varchar(255),\n    alternatemobileno varchar(255),\n    landlineno varchar(255),\n    email varchar(255),\n    submitstatus varchar(255),\n    qualifyingexam varchar(255),\n    mathssubject varchar(255),\n    majorsubject1 varchar(255),\n    majorsubject2 varchar(255),\n    majorsubject3 varchar(255),\n    yopqualexam float,\n    mediumofqualexam varchar(255),\n    placeofssceq varchar(255),\n    placeofintereq varchar(255),\n    interhallticno varchar(255),\n    intermonth varchar(255),\n    interyop float,\n    qualexam-0 varchar(255),\n    qualexam-0place varchar(255),\n    qualexam-0institute varchar(255),\n    qualexam-1 varchar(255),\n    qualexam-1place varchar(255),\n    qualexam-1institute varchar(255),\n    qualexam-2 varchar(255),\n    qualexam-2place varchar(255),\n    qualexam-2institute varchar(255),\n    qualexam-3 varchar(255),\n    qualexam-3place varchar(255),\n    qualexam-3institute varchar(255),\n    qualexam-4 varchar(255),\n    qualexam-4place varchar(255),\n    qualexam-4institute varchar(255),\n    qualexam-5 varchar(255),\n    qualexam-5place varchar(255),\n    qualexam-5institute varchar(255),\n    qualexam-6 varchar(255),\n    qualexam-6place varchar(255),\n    qualexam-6institute varchar(255),\n    primarydistrict varchar(255),\n    primarypreference1 varchar(255),\n    primarypreference2 varchar(255),\n    primarypreference3 varchar(255),\n    secondarydistrict varchar(255),\n    secondarypreference1 varchar(255),\n    secondarypreference2 varchar(255),\n    secondarypreference3 varchar(255),\n    testcenterallocated varchar(255),\n    nccfilename varchar(255),\n    capfilename varchar(255),\n    sportsfilename varchar(255),\n    sadaremnoentered varchar(255),\n    sadaremname varchar(255),\n    sadaremcategory varchar(255),\n    sadarempercentage float,\n    categoryentered varchar(255),\n    belongscategoryname varchar(255),\n    castecertnoentered varchar(255),\n    castecertcandname varchar(255),\n    castecertfathername varchar(255),\n    castecertcategory varchar(255),\n    parentincomeentered varchar(255),\n    incomecertnoentered varchar(255),\n    incomecertcandname varchar(255),\n    incomecertfathername varchar(255),\n    incomecertvalidupto varchar(255),\n    incomecertincome varchar(255),\n    sschallticno varchar(255),\n    sscmonth varchar(255),\n    sscyopentered float,\n    ssccandname varchar(255),\n    sscfathername varchar(255),\n    sscdob varchar(255),\n    sscschoolname varchar(255),\n    sscdistrict varchar(255),\n    rationcardnoentered varchar(255),\n    rationcardcandname varchar(255),\n    rationcardnumber varchar(255),\n    rationcardtotalno varchar(255),\n    attendance varchar(255),\n    analytics_ability float,\n    communication_ability float,\n    mathematical_ability float,\n    final_total float,\n    n1_analytics_ability float,\n    n1_communication_ability float,\n    n1_mathematical_ability float,\n    n1_final_total float,\n    n2_analytics_ability float,\n    n2_communication_ability float,\n    n2_mathematical_ability float,\n    n2_final_total float,\n    session_id float,\n    n2_analytics_ability_digit4 float,\n    n2_communication_ability_digit4 float,\n    n2_mathematical_ability_digit4 float,\n    n2_final_total_digit4 float,\n    icet_rank float,\n    app_status varchar(50),\n    edit_status varchar(50),\n    grievance varchar(50),\n    ph_editflag varchar(50),\n    hlcname varchar(50),\n    icet_integrated_rank int,\n    icet_subject varchar(220),\n    edit_submitteddate varchar(220),\n    updated_date datetime,\n    updated_by varchar(220),\n    submitted_date varchar(220),\n    studentip varchar(220),\n    hlcdistrict varchar(220),\n    transaction_no varchar(220),\n    created_date datetime,\n    created_by varchar(220),\n    self_report varchar(220),\n    dip_branch varchar(250),\n    previous_final_status int,\n    feereimbursment varchar(10),\n    qualification_subject varchar(50),\n    entrance_exam_subject varchar(50),\n    paymentdate varchar(50),\n    submitteddate varchar(50),\n    vouserid varchar(50),\n    intermaths varchar(50),\n    bca varchar(100),\n    qualification varchar(50),\n    unique_rank int,\n    dob_new date,\n    phase int,\n    allotment_fee varchar(10),\n    category int,\n    voupdateddate datetime,\n    voupdatedip varchar(50),\n    dept_delete_flag varchar(100),\n    subcategory varchar(100),\n    iscet_qualified varchar(50),\n    previous_app_status varchar(100),\n    intermarks varchar(100),\n    ews varchar(10),\n    streamname varchar(500),\n    final_status int,\n    old_app_status varchar(100),\n    stateid int,\n    candidate_penaltyamount decimal(18,2),\n    old_localarea varchar(50),\n    permanenthouse varchar(200),\n    permanentstreet varchar(200),\n    permanentmandal varchar(200),\n    permanentdistrict varchar(200),\n    permanentstate varchar(200),\n    permanentpincode varchar(200),\n    qualexam-2district nvarchar(max),\n    qualexam-2yop nvarchar(max),\n    qualexam-2yof nvarchar(max),\n    qualexam-3district nvarchar(max),\n    qualexam-3yop nvarchar(max),\n    qualexam-3yof nvarchar(max),\n    qualexam-4district nvarchar(max),\n    qualexam-4yop nvarchar(max),\n    qualexam-4yof nvarchar(max),\n    qualexam-5district nvarchar(max),\n    qualexam-5yop nvarchar(max),\n    qualexam-5yof nvarchar(max),\n    qualexam-6district nvarchar(max),\n    qualexam-6yop nvarchar(max),\n    qualexam-6yof nvarchar(max),\n    qualexam-0district nvarchar(max),\n    qualexam-0yop nvarchar(max),\n    qualexam-0yof nvarchar(max),\n    qualexam-1district nvarchar(max),\n    qualexam-1yop nvarchar(max),\n    qualexam-1yof nvarchar(max),\n    scoutsandguides varchar(50),\n    caste_apifrom varchar(50),\n    income_apifrom varchar(50),\n    scoutsandguidespriorityno varchar(5),\n    localstatuscertificateno varchar(100),\n    sadaremcertificateno varchar(100),\n    feereimbursment_actual varchar(50),\n    pwd varchar(100),\n    candidate_state varchar(100),\n    subcaste varchar(100),\n    localstatuscategory varchar(50),\n    reg_status varchar(5),\n    CONSTRAINT PK_ICET_202526_counselling_data PRIMARY KEY (hallticketno)\n);"
+columns:
+- name: paymentid
+  type: VARCHAR
+  primary_key: false
+  description: "Student Payment Id"
+- name: registrationnumber
+  type: VARCHAR
+  primary_key: false
+  description: "Unique registration number assigned to the candidate."
+- name: hallticketno
+  type: VARCHAR
+  primary_key: false
+  description: "Hall ticket number uniquely identifying the candidate."
+- name: qualifyingexamhtno
+  type: VARCHAR
+  primary_key: false
+  description: "Hall ticket number of the candidate's qualifying examination."
+- name: candidatename
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the candidate."
+- name: fathername
+  type: VARCHAR
+  primary_key: false
+  description: "Father's name of the candidate."
+- name: mothername
+  type: VARCHAR
+  primary_key: false
+  description: "Mother's name of the candidate."
+- name: dob
+  type: VARCHAR
+  primary_key: false
+  description: "Date of birth of the candidate"
+- name: gender
+  type: VARCHAR
+  primary_key: false
+  description: "Gender of the candidate."
+- name: birthstate
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: birthdistrict
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: aadhaarno
+  type: VARCHAR
+  primary_key: false
+  description: "Aadhaar number provided by the candidate"
+- name: ewseligibility
+  type: VARCHAR
+  primary_key: false
+  description: "EWS eligibility of the candidate"
+  flag: "If YES , Student is EWS ,IF no IS Other Caste"
+- name: ewscertificateno
+  type: VARCHAR
+  primary_key: false
+  description: "EWS certificate number provided by the candidate."
+- name: ncc
+  type: VARCHAR
+  primary_key: false
+  description: "NCC eligibility of the candidate"
+  flag: "If YES = Student is NCC, NCC Priority is required; If NO = Student is not NCC, NCC Priority is not required."
+- name: nccpriorityno
+  type: VARCHAR
+  primary_key: false
+  description: "Priority number provided by the candidate."
+- name: cap
+  type: VARCHAR
+  primary_key: false
+  description: "CAP eligibility of the candidate"
+  flag: "If YES = Student is CAP, CAP Priority is required; If NO = Student is not CAP, CAPPriority is not required"
+- name: cappriorityno
+  type: VARCHAR
+  primary_key: false
+  description: "Priority number provided by the candidate."
+- name: sports
+  type: VARCHAR
+  primary_key: false
+  description: "SPORTS eligibility of the candidate"
+  flag: "If YES = Student is sports, sportsPriority is required; If NO = Student is not sports, sports Priority is not required"
+- name: sportspriorityno
+  type: VARCHAR
+  primary_key: false
+  description: "Priority number provided by the candidate."
+- name: vh
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: hi
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: oh
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: scribe
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: localarea
+  type: VARCHAR
+  primary_key: false
+  description: "Local area status of the candidate, such as Local or Non-Local."
+- name: minority
+  type: VARCHAR
+  primary_key: false
+  description: "Minority status of the candidate; MINORITY = Minority Candidate, NON-MINORITY = Non-Minority Candidate."
+- name: subminority
+  type: VARCHAR
+  primary_key: false
+  description: "Sub-minority category of the candidate, where applicable."
+- name: bankacholdername
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: bankacno
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: bankifsccode
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: house
+  type: VARCHAR
+  primary_key: false
+  description: "House/door number of the candidate's address."
+- name: street
+  type: VARCHAR
+  primary_key: false
+  description: "Street/locality of the candidate's address."
+- name: mandal
+  type: VARCHAR
+  primary_key: false
+  description: "Mandal of the candidate's address."
+- name: district
+  type: VARCHAR
+  primary_key: false
+  description: "District of the candidate's address."
+- name: state
+  type: VARCHAR
+  primary_key: false
+  description: "State of the candidate's address."
+- name: pincode
+  type: VARCHAR
+  primary_key: false
+  description: "PIN code of the candidate's address."
+- name: mobile
+  type: VARCHAR
+  primary_key: false
+  description: "Candidate's primary mobile number."
+- name: mobilenomentioned
+  type: VARCHAR
+  primary_key: false
+  description: "Person/relationship through whom the mobile number is provided, such as Mother."
+- name: alternatemobileno
+  type: VARCHAR
+  primary_key: false
+  description: "Alternate mobile number of the candidate."
+- name: landlineno
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: email
+  type: VARCHAR
+  primary_key: false
+  description: "Email address of the candidate."
+- name: submitstatus
+  type: VARCHAR
+  primary_key: false
+  description: "Student submitstatus"
+- name: qualifyingexam
+  type: VARCHAR
+  primary_key: false
+  description: "Student qualifyingexamhtno"
+- name: mathssubject
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: majorsubject1
+  type: VARCHAR
+  primary_key: false
+  description: "Student majorsubject-1"
+- name: majorsubject2
+  type: VARCHAR
+  primary_key: false
+  description: "Student majorsubject-2"
+- name: majorsubject3
+  type: VARCHAR
+  primary_key: false
+  description: "Student majorsubject-3"
+- name: yopqualexam
+  type: FLOAT
+  primary_key: false
+  description: "Student yopqualexam"
+- name: mediumofqualexam
+  type: VARCHAR
+  primary_key: false
+  description: "Student mediumofqualexam"
+- name: placeofssceq
+  type: VARCHAR
+  primary_key: false
+  description: "Student placeofsscorequi"
+- name: placeofintereq
+  type: VARCHAR
+  primary_key: false
+  description: "Student placeofinterorequi"
+- name: interhallticno
+  type: VARCHAR
+  primary_key: false
+  description: "Student interhallticno"
+- name: intermonth
+  type: VARCHAR
+  primary_key: false
+  description: "Student intermonth"
+- name: interyop
+  type: FLOAT
+  primary_key: false
+  description: "Student interyop"
+- name: qualexam-0
+  type: VARCHAR
+  primary_key: false
+  description: "Latest / Most Recent Academic Qualification"
+- name: qualexam-0place
+  type: VARCHAR
+  primary_key: false
+  description: "Place where the latest qualification was completed"
+- name: qualexam-0institute
+  type: VARCHAR
+  primary_key: false
+  description: "Institute where the latest qualification was completed"
+- name: qualexam-1
+  type: VARCHAR
+  primary_key: false
+  description: "2nd most recent academic qualification"
+- name: qualexam-1place
+  type: VARCHAR
+  primary_key: false
+  description: "Place where the 2nd most recent qualification was completed"
+- name: qualexam-1institute
+  type: VARCHAR
+  primary_key: false
+  description: "Institute where the 2nd most recent qualification was completed"
+- name: qualexam-2
+  type: VARCHAR
+  primary_key: false
+  description: "3rd most recent academic qualification"
+- name: qualexam-2place
+  type: VARCHAR
+  primary_key: false
+  description: "Place of the 3rd most recent qualification"
+- name: qualexam-2institute
+  type: VARCHAR
+  primary_key: false
+  description: "Institute of the 3rd most recent qualification"
+- name: qualexam-3
+  type: VARCHAR
+  primary_key: false
+  description: "4th most recent academic qualification"
+- name: qualexam-3place
+  type: VARCHAR
+  primary_key: false
+  description: "Place of the 4th most recent qualification"
+- name: qualexam-3institute
+  type: VARCHAR
+  primary_key: false
+  description: "Institute of the 4th most recent qualification"
+- name: qualexam-4
+  type: VARCHAR
+  primary_key: false
+  description: "5th most recent academic qualification"
+- name: qualexam-4place
+  type: VARCHAR
+  primary_key: false
+  description: "Place of the 5th most recent qualification"
+- name: qualexam-4institute
+  type: VARCHAR
+  primary_key: false
+  description: "Institute of the 5th most recent qualification"
+- name: qualexam-5
+  type: VARCHAR
+  primary_key: false
+  description: "6th most recent academic qualification"
+- name: qualexam-5place
+  type: VARCHAR
+  primary_key: false
+  description: "Place of the 6th most recent qualification"
+- name: qualexam-5institute
+  type: VARCHAR
+  primary_key: false
+  description: "Institute of the 6th most recent qualification"
+- name: qualexam-6
+  type: VARCHAR
+  primary_key: false
+  description: "7th most recent / oldest academic qualification"
+- name: qualexam-6place
+  type: VARCHAR
+  primary_key: false
+  description: "Place of the 7th most recent qualification"
+- name: qualexam-6institute
+  type: VARCHAR
+  primary_key: false
+  description: "Institute of the 7th most recent qualification"
+- name: primarydistrict
+  type: VARCHAR
+  primary_key: false
+  description: "Student primarydistrict"
+- name: primarypreference1
+  type: VARCHAR
+  primary_key: false
+  description: "Student primarypreference1"
+- name: primarypreference2
+  type: VARCHAR
+  primary_key: false
+  description: "Student primarypreference2"
+- name: primarypreference3
+  type: VARCHAR
+  primary_key: false
+  description: "Student primarypreference3"
+- name: secondarydistrict
+  type: VARCHAR
+  primary_key: false
+  description: "Student secondarydistrict"
+- name: secondarypreference1
+  type: VARCHAR
+  primary_key: false
+  description: "Student secondarypreference1"
+- name: secondarypreference2
+  type: VARCHAR
+  primary_key: false
+  description: "Student secondarypreference2"
+- name: secondarypreference3
+  type: VARCHAR
+  primary_key: false
+  description: "Student secondarypreference3"
+- name: testcenterallocated
+  type: VARCHAR
+  primary_key: false
+  description: "Student testcenterallocated"
+- name: nccfilename
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: capfilename
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sportsfilename
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sadaremnoentered
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sadaremname
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sadaremcategory
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sadarempercentage
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: categoryentered
+  type: VARCHAR
+  primary_key: false
+  description: "selected by the candidate, such as BC_B."
+- name: belongscategoryname
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: castecertnoentered
+  type: VARCHAR
+  primary_key: false
+  description: "Caste certificate number entered by the candidate."
+- name: castecertcandname
+  type: VARCHAR
+  primary_key: false
+  description: "Candidate name as mentioned in the caste certificate"
+- name: castecertfathername
+  type: VARCHAR
+  primary_key: false
+  description: "Father's name as mentioned in the caste certificate"
+- name: castecertcategory
+  type: VARCHAR
+  primary_key: false
+  description: "Caste category mentioned in the caste certificate."
+- name: parentincomeentered
+  type: VARCHAR
+  primary_key: false
+  description: "NO"
+- name: incomecertnoentered
+  type: VARCHAR
+  primary_key: false
+  description: "Income certificate number entered by the candidate."
+- name: incomecertcandname
+  type: VARCHAR
+  primary_key: false
+  description: "Candidate name as mentioned in the income certificate."
+- name: incomecertfathername
+  type: VARCHAR
+  primary_key: false
+  description: "Father's name as mentioned in the income certificate."
+- name: incomecertvalidupto
+  type: VARCHAR
+  primary_key: false
+  description: "Validity date of the income certificate."
+- name: incomecertincome
+  type: VARCHAR
+  primary_key: false
+  description: "Income amount mentioned in the income certificate."
+- name: sschallticno
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sscmonth
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sscyopentered
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: ssccandname
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sscfathername
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sscdob
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sscschoolname
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: sscdistrict
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: rationcardnoentered
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: rationcardcandname
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: rationcardnumber
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: rationcardtotalno
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: attendance
+  type: VARCHAR
+  primary_key: false
+  description: "Student Attendance"
+- name: analytics_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: communication_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: mathematical_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: final_total
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n1_analytics_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n1_communication_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n1_mathematical_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n1_final_total
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_analytics_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_communication_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_mathematical_ability
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_final_total
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: session_id
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_analytics_ability_digit4
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_communication_ability_digit4
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_mathematical_ability_digit4
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: n2_final_total_digit4
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: icet_rank
+  type: FLOAT
+  primary_key: false
+  description: "ICET rank assigned to the candidate."
+- name: app_status
+  type: VARCHAR
+  primary_key: false
+  description: "Current status of the candidate's application."
+  flag: "Payment completed then 1 not completed then NULL"
+- name: edit_status
+  type: VARCHAR
+  primary_key: false
+  description: "Status of application editing; indicates whether the application was edited/processed"
+  flag: "EDIT status =y then eligible to edit ,editstatus=N not eligible to edit"
+- name: grievance
+  type: VARCHAR
+  primary_key: false
+  description: grievance
+  flag: "Indicates whether a grievance was raised for the candidate/application; Y = Grievance Raised, N = No Grievance"
+- name: ph_editflag
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: hlcname
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the Help Line Centre associated with the candidate."
+- name: icet_integrated_rank
+  type: INT
+  primary_key: false
+  description: "Integrated ICET rank assigned to the candidate."
+- name: icet_subject
+  type: VARCHAR
+  primary_key: false
+  description: "ICET Subject"
+- name: edit_submitteddate
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: updated_date
+  type: DATETIME
+  primary_key: false
+  description: "Last Updated Date by Candiate"
+- name: updated_by
+  type: VARCHAR
+  primary_key: false
+  description: Login
+- name: submitted_date
+  type: VARCHAR
+  primary_key: false
+  description: "Submitted Date"
+- name: studentip
+  type: VARCHAR
+  primary_key: false
+  description: "student System or Phone Ip address"
+- name: hlcdistrict
+  type: VARCHAR
+  primary_key: false
+  description: "District in which the Help Line Centre is located."
+- name: transaction_no
+  type: VARCHAR
+  primary_key: false
+  description: "Unique transaction/reference number associated with the application or payment."
+- name: created_date
+  type: DATETIME
+  primary_key: false
+  description: "Login Submitted date"
+- name: created_by
+  type: VARCHAR
+  primary_key: false
+  description: LOGIN
+- name: self_report
+  type: VARCHAR
+  primary_key: false
+  description: "Self Report In college Status"
+- name: dip_branch
+  type: VARCHAR
+  primary_key: false
+  description: "Diploma branch/discipline of the candidate."
+- name: previous_final_status
+  type: INT
+  primary_key: false
+  description: "Final processing status of the candidate's application."
+- name: feereimbursment
+  type: VARCHAR
+  primary_key: false
+  description: "Fee reimbursement eligibility"
+  flag: "Fee reimbursement eligibility/status; YES = Applicable/Eligible, NO = Not Applicable/Not Eligible."
+- name: qualification_subject
+  type: VARCHAR
+  primary_key: false
+  description: "Qualification subject"
+- name: entrance_exam_subject
+  type: VARCHAR
+  primary_key: false
+  description: "Entrance test exam subject"
+- name: paymentdate
+  type: VARCHAR
+  primary_key: false
+  description: "Payment Paid Date"
+- name: submitteddate
+  type: VARCHAR
+  primary_key: false
+  description: "Date and time when the application/grievance was submitted."
+- name: vouserid
+  type: VARCHAR
+  primary_key: false
+  description: "User ID of the Verification Officer who processed/verified the candidate record."
+- name: intermaths
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: bca
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: qualification
+  type: VARCHAR
+  primary_key: false
+  description: Qualification
+- name: unique_rank
+  type: INT
+  primary_key: false
+  description: "Unique rank assigned to the candidate"
+- name: dob_new
+  type: DATE
+  primary_key: false
+  description: NA
+- name: phase
+  type: INT
+  primary_key: false
+  description: "Counselling/application processing phase of the candidate."
+  flag: "1-convernor,3-spot,4-catb"
+- name: allotment_fee
+  type: VARCHAR
+  primary_key: false
+  description: "allotment Fee"
+- name: category
+  type: INT
+  primary_key: false
+  description: "application processing phase of the candidate. , like spot ."
+  flag: "1-convernor,3-spot,4-catb"
+- name: voupdateddate
+  type: DATETIME
+  primary_key: false
+  description: "Vo Updated Ip Address"
+- name: voupdatedip
+  type: VARCHAR
+  primary_key: false
+  description: "vo Updated Date"
+- name: dept_delete_flag
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: subcategory
+  type: VARCHAR
+  primary_key: false
+  description: "Sub-category assigned to the candidate within the main reservation category"
+- name: iscet_qualified
+  type: VARCHAR
+  primary_key: false
+  description: "candidate qualified in CET"
+  flag: "Indicates whether the candidate qualified in CET; Y = Qualified, N = Not Qualified."
+- name: previous_app_status
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: intermarks
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: ews
+  type: VARCHAR
+  primary_key: false
+  description: NA
+  flag: "EWS eligibility/status of the candidate; Y = EWS Applicable/Eligible, N = Not Applicable/Not Eligible."
+- name: streamname
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the qualifying examination stream/branch of the candidate."
+- name: final_status
+  type: INT
+  primary_key: false
+  description: "Final processing status of the candidate's application."
+  flag: "3 means approved for weboptions,5 rejected,6-pending at candidate,7 pending at vo at verification officer"
+- name: old_app_status
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: stateid
+  type: INT
+  primary_key: false
+  description: NA
+- name: candidate_penaltyamount
+  type: DECIMAL
+  primary_key: false
+  description: "Candidate Payment amount"
+- name: old_localarea
+  type: VARCHAR
+  primary_key: false
+  description: "Previous/local area information of the candidate"
+- name: permanenthouse
+  type: VARCHAR
+  primary_key: false
+  description: "Permanent house/door number of the candidate"
+- name: permanentstreet
+  type: VARCHAR
+  primary_key: false
+  description: "Permanent street/locality address of the candidate"
+- name: permanentmandal
+  type: VARCHAR
+  primary_key: false
+  description: "Permanent Mandal of the candidate"
+- name: permanentdistrict
+  type: VARCHAR
+  primary_key: false
+  description: "Permanent District of the candidate"
+- name: permanentstate
+  type: VARCHAR
+  primary_key: false
+  description: "Permanent state of the candidate"
+- name: permanentpincode
+  type: VARCHAR
+  primary_key: false
+  description: "Permanent Pincode of the candidate"
+- name: qualexam-2district
+  type: NVARCHAR
+  primary_key: false
+  description: "District of the 3rd most recent academic qualification"
+- name: qualexam-2yop
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of Passing of the 3rd most recent academic qualification"
+- name: qualexam-2yof
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of the 3rd most recent academic qualification"
+- name: qualexam-3district
+  type: NVARCHAR
+  primary_key: false
+  description: "District of the 4th most recent academic qualification"
+- name: qualexam-3yop
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of Passing of the 4th most recent academic qualification"
+- name: qualexam-3yof
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of the 4th most recent academic qualification"
+- name: qualexam-4district
+  type: NVARCHAR
+  primary_key: false
+  description: "District of the 5th most recent academic qualification"
+- name: qualexam-4yop
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of Passing of the 5th most recent academic qualification"
+- name: qualexam-4yof
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of the 5th most recent academic qualification"
+- name: qualexam-5district
+  type: NVARCHAR
+  primary_key: false
+  description: "District of the 6th most recent academic qualification"
+- name: qualexam-5yop
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of Passing of the 6th most recent academic qualification"
+- name: qualexam-5yof
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of the 6th most recent academic qualification"
+- name: qualexam-6district
+  type: NVARCHAR
+  primary_key: false
+  description: "District of the 7th most recent / oldest academic qualification"
+- name: qualexam-6yop
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of Passing of the 7th most recent / oldest academic qualification"
+- name: qualexam-6yof
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of the 7th most recent / oldest academic qualification"
+- name: qualexam-0district
+  type: NVARCHAR
+  primary_key: false
+  description: "District of the latest academic qualification"
+- name: qualexam-0yop
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of Passing of the latest academic qualification"
+- name: qualexam-0yof
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of the latest academic qualification"
+- name: qualexam-1district
+  type: NVARCHAR
+  primary_key: false
+  description: "District of the 2nd most recent academic qualification"
+- name: qualexam-1yop
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of Passing of the 2nd most recent academic qualification"
+- name: qualexam-1yof
+  type: NVARCHAR
+  primary_key: false
+  description: "Year of the 2nd most recent academic qualification"
+- name: scoutsandguides
+  type: VARCHAR
+  primary_key: false
+  description: "Scouts and Guides category"
+  flag: "Indicates whether the candidate belongs to the Scouts and Guides category; YES = Scouts and Guides category applicable, NO = Not applicable."
+- name: caste_apifrom
+  type: VARCHAR
+  primary_key: false
+  description: "Source/API from which caste details were received"
+- name: income_apifrom
+  type: VARCHAR
+  primary_key: false
+  description: "Source/API from which income details were received"
+- name: scoutsandguidespriorityno
+  type: VARCHAR
+  primary_key: false
+  description: "candidate Priority number"
+- name: localstatuscertificateno
+  type: VARCHAR
+  primary_key: false
+  description: "Local status certificate number"
+- name: sadaremcertificateno
+  type: VARCHAR
+  primary_key: false
+  description: "SADAREM certificate number"
+- name: feereimbursment_actual
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: pwd
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether the candidate belongs to the Persons with Disability (PwD) category"
+  flag: "If PWD=Yes ,then PWD file upload"
+- name: candidate_state
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: subcaste
+  type: VARCHAR
+  primary_key: false
+  description: "Sub-caste of the candidate"
+- name: localstatuscategory
+  type: VARCHAR
+  primary_key: false
+  description: "Local status category of the candidate"
+- name: reg_status
+  type: VARCHAR
+  primary_key: false
+  description: "Registration status of the candidate"
+  flag: "If Reg status =Y then student is Registered"

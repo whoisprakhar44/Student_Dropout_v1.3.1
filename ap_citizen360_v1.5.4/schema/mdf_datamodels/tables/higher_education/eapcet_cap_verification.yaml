@@ -1,0 +1,32 @@
+database: AP_EAP_AGR_CET_25_26
+table: eapcet_cap_verification
+department: higher_education
+entity: APSCHE
+description: "CAP certificate/category verification details of candidates. Table eapcet_cap_verification in database AP_EAP_AGR_CET_25_26 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "AP_EAPCET_25_26 | AP_PGCET_25_26"
+table_type: Transaction
+incremental_column: Created_date
+raw_ddl: "CREATE TABLE [AP_EAP_AGR_CET_25_26].[dbo].[eapcet_cap_verification] (\n    hall_ticket_no varchar(50) NOT NULL,\n    cap_status varchar(10),\n    cap_priority int,\n    username varchar(50),\n    create_date datetime,\n    updated_by varchar(50),\n    updated_date datetime,\n    CONSTRAINT PK_AP_EAP_AGR_CET_25_26_eapcet_cap_verification PRIMARY KEY (hall_ticket_no)\n);"
+columns:
+- name: hall_ticket_no
+  type: VARCHAR
+  primary_key: false
+- name: cap_status
+  type: VARCHAR
+  primary_key: false
+- name: cap_priority
+  type: INT
+  primary_key: false
+- name: username
+  type: VARCHAR
+  primary_key: false
+- name: create_date
+  type: DATETIME
+  primary_key: false
+- name: updated_by
+  type: VARCHAR
+  primary_key: false
+- name: updated_date
+  type: DATETIME
+  primary_key: false

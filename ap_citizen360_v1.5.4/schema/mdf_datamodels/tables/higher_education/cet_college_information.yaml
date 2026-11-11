@@ -1,0 +1,111 @@
+database: apdpharm
+table: cet_college_information
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Contains College information Table cet_college_information in database apdpharm (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Results - dpharmacy"
+table_type: Transaction
+incremental_column: entry_dt
+raw_ddl: "CREATE TABLE [apdpharm].[apdpharm].[cet_college_information] (\n    cet_colg_code varchar(8) NOT NULL,\n    cet_colg_code varchar(8) NOT NULL,\n    cet_colg_name varchar(60) NOT NULL,\n    district varchar(50) NOT NULL,\n    mandal varchar(50) NOT NULL,\n    village varchar(50) NOT NULL,\n    pin_no numeric(6,0) NOT NULL,\n    colg_mobile_no numeric(10,0) NOT NULL,\n    college_land_lineno varchar(15) NOT NULL,\n    college_emailid varchar(50) NOT NULL,\n    college_fax varchar(15) NOT NULL,\n    website varchar(60) NOT NULL,\n    year_of_estab numeric(4,0) NOT NULL,\n    affiliated_to varchar(20) NOT NULL,\n    minority varchar(4) NOT NULL,\n    hostel_availability varchar(1) NOT NULL,\n    hostel_type varchar(8) NOT NULL,\n    near_bus_station varchar(60) NOT NULL,\n    near_rail_station varchar(60) NOT NULL,\n    principal_name varchar(60) NOT NULL,\n    principal_contact_no numeric(12,0) NOT NULL,\n    principal_emailid varchar(50) NOT NULL,\n    name_of_sec varchar(60),\n    sec_contact_no numeric(12,0),\n    sec_emailid varchar(50),\n    placement_officer varchar(60),\n    officer_contact_no numeric(12,0),\n    officer_emailid varchar(50),\n    mobile_to_comm numeric(10,0) NOT NULL,\n    emailid_to_comm varchar(50) NOT NULL,\n    entry_by varchar(15) NOT NULL,\n    entry_dt smalldatetime NOT NULL,\n    static_ip varchar(15) NOT NULL,\n    CONSTRAINT PK_apdpharm_cet_college_information PRIMARY KEY (cet_colg_code)\n);"
+columns:
+- name: cet_colg_code
+  type: "varchar(8)"
+  nullable: false
+- name: cet_colg_code
+  type: "varchar(8)"
+  nullable: false
+  primary_key: true
+- name: cet_colg_name
+  type: "varchar(60)"
+  nullable: false
+- name: district
+  type: "varchar(50)"
+  nullable: false
+- name: mandal
+  type: "varchar(50)"
+  nullable: false
+- name: village
+  type: "varchar(50)"
+  nullable: false
+- name: pin_no
+  type: "numeric(6,0)"
+  nullable: false
+- name: colg_mobile_no
+  type: "numeric(10,0)"
+  nullable: false
+- name: college_land_lineno
+  type: "varchar(15)"
+  nullable: false
+- name: college_emailid
+  type: "varchar(50)"
+  nullable: false
+- name: college_fax
+  type: "varchar(15)"
+  nullable: false
+- name: website
+  type: "varchar(60)"
+  nullable: false
+- name: year_of_estab
+  type: "numeric(4,0)"
+  nullable: false
+- name: affiliated_to
+  type: "varchar(20)"
+  nullable: false
+- name: minority
+  type: "varchar(4)"
+  nullable: false
+- name: hostel_availability
+  type: "varchar(1)"
+  nullable: false
+- name: hostel_type
+  type: "varchar(8)"
+  nullable: false
+- name: near_bus_station
+  type: "varchar(60)"
+  nullable: false
+- name: near_rail_station
+  type: "varchar(60)"
+  nullable: false
+- name: principal_name
+  type: "varchar(60)"
+  nullable: false
+- name: principal_contact_no
+  type: "numeric(12,0)"
+  nullable: false
+- name: principal_emailid
+  type: "varchar(50)"
+  nullable: false
+- name: name_of_sec
+  type: "varchar(60)"
+  nullable: true
+- name: sec_contact_no
+  type: "numeric(12,0)"
+  nullable: true
+- name: sec_emailid
+  type: "varchar(50)"
+  nullable: true
+- name: placement_officer
+  type: "varchar(60)"
+  nullable: true
+- name: officer_contact_no
+  type: "numeric(12,0)"
+  nullable: true
+- name: officer_emailid
+  type: "varchar(50)"
+  nullable: true
+- name: mobile_to_comm
+  type: "numeric(10,0)"
+  nullable: false
+- name: emailid_to_comm
+  type: "varchar(50)"
+  nullable: false
+- name: entry_by
+  type: "varchar(15)"
+  nullable: false
+- name: entry_dt
+  type: smalldatetime
+  nullable: false
+- name: static_ip
+  type: "varchar(15)"
+  nullable: false

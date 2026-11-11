@@ -1,0 +1,32 @@
+database: AP_EAP_AGR_CET_25_26
+table: eapcet_scouts_verification
+department: higher_education
+entity: APSCHE
+description: "Scouts certificate/category verification details of candidates. Table eapcet_scouts_verification in database AP_EAP_AGR_CET_25_26 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "AP_EAPCET_25_26 | AP_PGCET_25_26"
+table_type: Transaction
+incremental_column: created_date
+raw_ddl: "CREATE TABLE [AP_EAP_AGR_CET_25_26].[dbo].[eapcet_scouts_verification] (\n    hall_ticket_no varchar(50) NOT NULL,\n    scouts_status varchar(10),\n    scouts_priority int,\n    username varchar(50),\n    create_date datetime,\n    updated_by varchar(50),\n    updated_date datetime\n);"
+columns:
+- name: hall_ticket_no
+  type: VARCHAR
+  primary_key: false
+- name: scouts_status
+  type: VARCHAR
+  primary_key: false
+- name: scouts_priority
+  type: INT
+  primary_key: false
+- name: username
+  type: VARCHAR
+  primary_key: false
+- name: create_date
+  type: DATETIME
+  primary_key: false
+- name: updated_by
+  type: VARCHAR
+  primary_key: false
+- name: updated_date
+  type: DATETIME
+  primary_key: false

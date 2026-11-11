@@ -1,0 +1,153 @@
+database: APSBTET
+table: CCIC_Certificate_VerificationStatus
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "CCIC applications verification table Table CCIC_Certificate_VerificationStatus in database APSBTET (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: CCIC
+table_type: Master
+incremental_column: "NO"
+raw_ddl: "CREATE TABLE [APSBTET].[dbo].[CCIC_Certificate_VerificationStatus] (\n    registrationno varchar(50) NOT NULL,\n    aadharno varchar(50) NOT NULL,\n    photofile varchar(10),\n    signaturefile varchar(10),\n    file1 varchar(10),\n    experiencefile varchar(10),\n    experiencefile2 varchar(10),\n    experiencefile3 varchar(10),\n    experiencefile4 varchar(10),\n    createddate datetime NOT NULL,\n    createdby varchar(50) NOT NULL,\n    systemip varchar(50),\n    updateddate datetime,\n    updatedby varchar(50),\n    updatedsystemip varchar(50),\n    finalverificationstatus varchar(10),\n    academiccert_vericationstatus varchar(10),\n    photofile_rmks varchar(1024),\n    signaturefile_rmks varchar(1024),\n    file1_rmks varchar(1024),\n    experiencefile_rmks varchar(1024),\n    experiencefile_rmks2 varchar(1024),\n    experiencefile_rmks3 varchar(1024),\n    experiencefile_rmks4 varchar(1024),\n    academiccert_remarks varchar(500),\n    typecourse varchar(20),\n    assignedto varchar(100),\n    assigned_date datetime\n);"
+columns:
+- name: RegistrationNo
+  type: VARCHAR
+  primary_key: true
+  description: "Registration number of the student"
+  business_rule: "Must contain a valid registration number associated with the applicant/student."
+- name: AadharNo
+  type: VARCHAR
+  primary_key: false
+  description: "Aadhaar number of the applicant"
+  business_rule: "Should contain the applicant's Aadhaar number where required and should be validated according to applicable rules."
+- name: Photofile
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded photograph file"
+  business_rule: "Should contain the uploaded photograph file or its storage reference."
+- name: Signaturefile
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded signature file"
+  business_rule: "Should contain the uploaded signature file or its storage reference."
+- name: File1
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded supporting document file 1"
+  business_rule: "Should contain the first supporting document uploaded by the applicant where applicable."
+- name: ExperienceFile
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded experience document"
+  business_rule: "Should contain the primary experience document uploaded by the applicant where experience is required."
+- name: ExperienceFile2
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded experience document 2"
+  business_rule: "Should contain the second experience document where applicable."
+- name: ExperienceFile3
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded experience document 3"
+  business_rule: "Should contain the third experience document where applicable."
+- name: ExperienceFile4
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded experience document 4"
+  business_rule: "Should contain the fourth experience document where applicable."
+- name: CreatedDate
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was created"
+  business_rule: "Should record the date and time when the record was initially created."
+- name: CreatedBy
+  type: VARCHAR
+  primary_key: false
+  description: "User who created the record"
+  business_rule: "Should identify the user/system that created the record."
+- name: SystemIP
+  type: VARCHAR
+  primary_key: false
+  description: "IP address of the system"
+  business_rule: "Should store the IP address associated with creation or processing of the record."
+- name: UpdatedDate
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was last updated"
+  business_rule: "Should record the date and time when the record was last modified."
+- name: UpdatedBy
+  type: VARCHAR
+  primary_key: false
+  description: "User who last updated the record"
+  business_rule: "Should identify the user who last modified the record."
+- name: UpdatedSystemIP
+  type: VARCHAR
+  primary_key: false
+  description: "IP address of the system used for the update"
+  business_rule: "Should store the IP address from which the last update was performed."
+- name: FinalVerificationStatus
+  type: VARCHAR
+  primary_key: false
+  description: "Final status of application verification"
+  flag: "Y means verified , N means not verified"
+  business_rule: "Should indicate the final verification outcome of the application after all required documents and details have been reviewed."
+- name: AcademicCert_VericationStatus
+  type: VARCHAR
+  primary_key: false
+  description: "Status of academic certificate verification"
+  flag: "Y means verified , N means not verified"
+  business_rule: "Should indicate the verification status of the applicant's academic certificate/document."
+- name: Photofile_Rmks
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to photograph verification"
+  business_rule: "Should contain remarks recorded during photograph verification."
+- name: Signaturefile_Rmks
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to signature verification"
+  business_rule: "Should contain remarks recorded during signature verification."
+- name: File1_Rmks
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to supporting document 1"
+  business_rule: "Should contain remarks recorded during verification of Supporting Document 1."
+- name: ExperienceFile_Rmks
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to experience document verification"
+  business_rule: "Should contain remarks recorded during verification of the primary experience document."
+- name: ExperienceFile_Rmks2
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to experience document 2"
+  business_rule: "Should contain remarks recorded during verification of Experience Document 2."
+- name: ExperienceFile_Rmks3
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to experience document 3"
+  business_rule: "Should contain remarks recorded during verification of Experience Document 3."
+- name: ExperienceFile_Rmks4
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to experience document 4"
+  business_rule: "Should contain remarks recorded during verification of Experience Document 4."
+- name: AcademicCert_Remarks
+  type: VARCHAR
+  primary_key: false
+  description: "Remarks related to academic certificate verification"
+  business_rule: "Should contain remarks recorded during academic certificate verification."
+- name: TypeCourse
+  type: VARCHAR
+  primary_key: false
+  description: "Type of course"
+  business_rule: "Must identify the type/category of course selected by the applicant."
+- name: AssignedTo
+  type: VARCHAR
+  primary_key: false
+  description: "User or officer assigned to the application"
+  business_rule: "Should identify the user/officer responsible for processing or verification of the application."
+- name: Assigned_Date
+  type: DATETIME
+  primary_key: false
+  description: "Date on which the application was assigned"
+  business_rule: "Should record the date and time on which the application was assigned to the responsible user/officer."

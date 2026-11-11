@@ -1,0 +1,30 @@
+database: apdpharm
+table: inst_courtorder_cases
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Contains Court Order Details Table inst_courtorder_cases in database apdpharm (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Results - dpharmacy"
+table_type: Transaction
+incremental_column: entry_dt
+raw_ddl: "CREATE TABLE [apdpharm].[apdpharm].[inst_courtorder_cases] (\n    inst_code varchar(8) NOT NULL,\n    wpno varchar(20) NOT NULL,\n    order_date smalldatetime NOT NULL,\n    entry_by varchar(20) NOT NULL,\n    entry_dt smalldatetime NOT NULL,\n    static_ip varchar(20) NOT NULL,\n    CONSTRAINT PK_apdpharm_inst_courtorder_cases PRIMARY KEY (inst_code)\n);"
+columns:
+- name: inst_code
+  type: "varchar(8)"
+  nullable: false
+  primary_key: true
+- name: wpno
+  type: "varchar(20)"
+  nullable: false
+- name: order_date
+  type: smalldatetime
+  nullable: false
+- name: entry_by
+  type: "varchar(20)"
+  nullable: false
+- name: entry_dt
+  type: smalldatetime
+  nullable: false
+- name: static_ip
+  type: "varchar(20)"
+  nullable: false

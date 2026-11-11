@@ -23,6 +23,19 @@ export const SCHEMA_DEPARTMENTS = [
     available: true,
   },
   {
+    id: 'higher_education',
+    alias: 'higher_edu',
+    key: 'schema_higher_education',
+    layer: 'schema',
+    name: 'Higher Education (APSCHE)',
+    shortName: 'Higher Edu',
+    description: 'Admissions, counseling allotments, candidate profiles & academic certificates (APSCHE, SBTET)',
+    badge: 'Higher Edu Data',
+    color: '#7c3aed',
+    database: 'higher_education_mdf_schema',
+    available: true,
+  },
+  {
     id: 'transport',
     key: 'schema_transport',
     layer: 'schema',
@@ -358,6 +371,21 @@ export const WELCOME_ENERGY_SCHEMA_FAQ_QUESTIONS = [
   'Count LT billing records by tariff category.',
   'Show meter reading records for high-consumption consumers.',
   'List substations grouped by district in AP TRANSCO.',
+];
+
+export const INITIAL_HIGHER_EDUCATION_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_higher_education_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! 🎓 Welcome to Higher Education Schema Mode.\nAsk questions directly against Higher Education MDF tables (APSCHE, SBTET, APPECET, ECET, ICET, PGECET, Polytechnic, CCIC, TWSH, Diploma) covering candidate counseling, admissions, allotments, academic certificates, and college seats.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_HIGHER_EDUCATION_SCHEMA_FAQ_QUESTIONS = [
+  'Count allotted candidates grouped by institute code in allotment.',
+  'Show total candidate admissions in bipc_admissionsreporting.',
+  'Find vacancy seats across colleges in catb_vacancy.',
+  'What is the distribution of candidates by caste category in candidate?',
+  'List diploma examination results grouped by grade in TBL_DIPLOMA_INTERNET_RESULT.'
 ];
 
 

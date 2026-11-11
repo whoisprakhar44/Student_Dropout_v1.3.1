@@ -1,0 +1,57 @@
+database: apceepphoto
+table: ssc_cand_mst
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "It contains SSC candidates data which is obtained from SSC board with out photo and signature Table ssc_cand_mst in database apceepphoto (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Registration and results"
+table_type: "Yearly Master"
+incremental_column: "No"
+raw_ddl: "CREATE TABLE [apceepphoto].[apceep].[ssc_cand_mst] (\n    tenth_ht_no varchar(14) NOT NULL,\n    tenth_year numeric(4,0) NOT NULL,\n    cname varchar(60),\n    fname varchar(60),\n    sex char(1) NOT NULL,\n    dob_date smalldatetime NOT NULL,\n    caste_code varchar(6) NOT NULL,\n    tenth_board varchar(5) NOT NULL,\n    adhar_no numeric(14,0),\n    icrno nvarchar(15),\n    sch_code nvarchar(15),\n    CONSTRAINT PK_apceepphoto_ssc_cand_mst PRIMARY KEY (tenth_ht_no, tenth_year, tenth_board)\n);"
+columns:
+- name: tenth_ht_no
+  type: VARCHAR
+  primary_key: false
+  description: "Tenth class hallticket number"
+  business_rule: "Unique value"
+- name: tenth_year
+  type: NUMERIC
+  primary_key: false
+  description: "Tenth class passed year"
+- name: cname
+  type: VARCHAR
+  primary_key: false
+  description: "Candidate name"
+- name: fname
+  type: VARCHAR
+  primary_key: false
+  description: "father name"
+- name: sex
+  type: CHAR
+  primary_key: false
+  description: gender
+  flag: "M=male, F=female"
+- name: dob_date
+  type: SMALLDATETIME
+  primary_key: false
+  description: "date of birth of the candidate"
+- name: caste_code
+  type: VARCHAR
+  primary_key: false
+  description: "caste of the candidate"
+  flag: "Direct codes"
+- name: tenth_board
+  type: VARCHAR
+  primary_key: false
+  description: "board of the candidate - ssc"
+- name: adhar_no
+  type: NUMERIC
+  primary_key: false
+  description: "no aadhar- having only sequence id"
+- name: icrno
+  type: NVARCHAR
+  primary_key: false
+- name: sch_code
+  type: NVARCHAR
+  primary_key: false
+  description: "school codes"

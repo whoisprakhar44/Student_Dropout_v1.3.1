@@ -1,0 +1,44 @@
+database: RCET_202324
+table: branch_master
+department: higher_education
+entity: APSCHE
+description: "All Branch Details Table branch_master in database RCET_202324 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "AP_EAP_AGR_CET_25_26 | AP_EAPCET_25_26 | AP_PGCET_25_26 | APPECET_202526 | ECET_202526 | EDCET_202526 | ICET_202526 | LAWCET_202526 | PGECET_202526 | PGECET_PHASE2_202526"
+table_type: Master
+raw_ddl: "CREATE TABLE [RCET_202324].[dbo].[branch_master] (\n    branch_code varchar(255) NOT NULL,\n    subject_code nvarchar(255),\n    branch_name varchar(255),\n    subject_name nvarchar(255),\n    course_type varchar(255),\n    createdby varchar(50),\n    createddate datetime,\n    isactive bit,\n    remarks varchar(100)\n);"
+columns:
+- name: branch_code
+  type: VARCHAR
+  primary_key: true
+  description: Branch_code
+- name: branch_name
+  type: VARCHAR
+  primary_key: false
+  description: "Branch Names"
+- name: course_type
+  type: VARCHAR
+  primary_key: false
+  description: "based on the study course"
+- name: createdby
+  type: VARCHAR
+  primary_key: false
+  description: "Created By"
+- name: createddate
+  type: DATETIME
+  primary_key: false
+  description: CreatedDate
+- name: isactive
+  type: BIT
+  primary_key: false
+  description: "Active Status"
+- name: remarks
+  type: VARCHAR
+  primary_key: false
+  description: Remarks
+- name: subject_code
+  type: NVARCHAR
+  primary_key: false
+- name: subject_name
+  type: NVARCHAR
+  primary_key: false

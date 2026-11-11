@@ -8,6 +8,7 @@ import {
   INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE,
   INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE,
   INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE,
+  INITIAL_HIGHER_EDUCATION_SCHEMA_WELCOME_MESSAGE,
   SUGGESTION_LAYOUTS,
   WS_CONNECTION_STATUS,
   CHAT_LAYERS,
@@ -187,7 +188,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const effectiveDept = department || (isSchema ? 'pension' : null);
     let defaultWelcome = INITIAL_WELCOME_MESSAGE;
     if (isSchema) {
-      if (effectiveDept === 'school') {
+      if (effectiveDept === 'school' || effectiveDept === 'school_education') {
         defaultWelcome = INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE;
       } else if (effectiveDept === 'pension') {
         defaultWelcome = INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE;
@@ -195,6 +196,8 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         defaultWelcome = INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE;
       } else if (effectiveDept === 'energy') {
         defaultWelcome = INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE;
+      } else if (effectiveDept === 'higher_education' || effectiveDept === 'higher_edu') {
+        defaultWelcome = INITIAL_HIGHER_EDUCATION_SCHEMA_WELCOME_MESSAGE;
       } else {
         defaultWelcome = INITIAL_SCHEMA_WELCOME_MESSAGE;
       }
@@ -203,13 +206,17 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     return {
       id: newId,
       title: isSchema
-        ? (effectiveDept === 'school'
+        ? (effectiveDept === 'school' || effectiveDept === 'school_education'
             ? 'New School Schema Query'
             : (effectiveDept === 'pension'
                 ? 'New Pension Schema Query'
                 : (effectiveDept === 'transport'
                     ? 'New Transport Schema Query'
-                    : (effectiveDept === 'energy' ? 'New Energy Schema Query' : 'New Schema Query'))))
+                    : (effectiveDept === 'energy'
+                        ? 'New Energy Schema Query'
+                        : (effectiveDept === 'higher_education' || effectiveDept === 'higher_edu'
+                            ? 'New Higher Education Schema Query'
+                            : 'New Schema Query')))))
         : 'New Conversation',
       layer: layer || CHAT_LAYERS.CURATED,
       department: effectiveDept,

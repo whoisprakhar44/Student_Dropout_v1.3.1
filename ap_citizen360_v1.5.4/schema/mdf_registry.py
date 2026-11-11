@@ -35,6 +35,11 @@ KNOWN_ALIAS_EXTENSIONS = {
         "nredcap", "solar", "distribution", "billing", "cpdcl", "spdcl",
         "ltbill", "ltcoll", "billpdb", "apspcldatabase",
     ],
+    "higher_education": [
+        "higher_edu", "higher education", "colleges", "college", "university",
+        "apsche", "sbtet", "diploma", "pharmacy", "allotment", "admissions",
+        "higher_education_mdf_schema", "appecet", "polytechnic", "ecet", "icet",
+    ],
 }
 
 

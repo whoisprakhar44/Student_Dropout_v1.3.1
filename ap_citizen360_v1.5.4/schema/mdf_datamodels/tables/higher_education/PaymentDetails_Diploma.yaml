@@ -1,0 +1,111 @@
+database: APSBTET_DIPLOMA
+table: PaymentDetails_Diploma
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "table for diploma payments Table PaymentDetails_Diploma in database APSBTET_DIPLOMA (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: DIPLOMA
+table_type: Transaction
+incremental_column: "YES(Column name: Created_Data)"
+raw_ddl: "CREATE TABLE [APSBTET_DIPLOMA].[dbo].[PaymentDetails_Diploma] (\n    pgrefno varchar(100),\n    request_id varchar(50) NOT NULL,\n    app_id varchar(50),\n    base_amount varchar(20),\n    convience_charges varchar(20),\n    gst varchar(20),\n    serviceid varchar(20),\n    check_sum varchar(50),\n    customer_name varchar(100),\n    servicecharge varchar(10),\n    paymentmode varchar(5),\n    email varchar(100),\n    phonenum varchar(15),\n    createdby varchar(50) NOT NULL,\n    cust_address varchar(max),\n    city varchar(100),\n    pincode varchar(10),\n    created_date datetime,\n    updated_date datetime,\n    gradep varchar(100),\n    CONSTRAINT PK_APSBTET_DIPLOMA_PaymentDetails_Diploma PRIMARY KEY (request_id)\n);"
+columns:
+- name: PGRefNo
+  type: VARCHAR
+  primary_key: false
+  description: "Payment gateway reference number"
+  business_rule: "Should store the payment gateway reference number associated with the payment transaction."
+- name: Request_Id
+  type: VARCHAR
+  primary_key: true
+  description: "Request identifier"
+  business_rule: "Should uniquely identify the application/service request."
+- name: App_Id
+  type: VARCHAR
+  primary_key: false
+  description: "Application identifier"
+  business_rule: "Should uniquely identify the application submitted by the applicant."
+- name: Base_amount
+  type: VARCHAR
+  primary_key: false
+  description: "Base amount payable for the service"
+  business_rule: "Should be calculated according to the applicable service/fee configuration before additional charges and taxes."
+- name: Convience_Charges
+  type: VARCHAR
+  primary_key: false
+  description: "Convenience charges applicable to the transaction"
+  business_rule: "Should be calculated according to the applicable convenience-charge rules."
+- name: GST
+  type: VARCHAR
+  primary_key: false
+  description: "Goods and Services Tax amount"
+  business_rule: "Should be calculated on the applicable taxable amount using the applicable GST rate."
+- name: ServiceID
+  type: VARCHAR
+  primary_key: false
+  description: "Identifier of the service"
+  business_rule: "Must contain a valid service identifier configured in the system."
+- name: check_sum
+  type: VARCHAR
+  primary_key: false
+  description: "Checksum used for data or transaction validation"
+  business_rule: "Should be generated and validated according to the transaction validation mechanism; invalid checksum transactions should not be accepted."
+- name: Customer_Name
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the customer or applicant"
+  business_rule: "Should normally be populated from the applicant/customer details associated with the transaction."
+- name: ServiceCharge
+  type: VARCHAR
+  primary_key: false
+  description: "Service charge applicable to the transaction"
+  business_rule: "Should be calculated according to the applicable service-charge configuration."
+- name: paymentMode
+  type: VARCHAR
+  primary_key: false
+  description: "Mode of payment used"
+  business_rule: "Must contain a supported payment method for the transaction."
+- name: email
+  type: VARCHAR
+  primary_key: false
+  description: "Email address of the applicant"
+  business_rule: "Should contain the applicant/customer email address where required and should follow the valid email format."
+- name: phoneNum
+  type: VARCHAR
+  primary_key: false
+  description: "Phone number of the applicant"
+  business_rule: "Should contain the applicant/customer mobile number and follow the applicable format."
+- name: createdBy
+  type: VARCHAR
+  primary_key: false
+  description: "User who created the record"
+  business_rule: "Should identify the user/system responsible for creating the record."
+- name: cust_address
+  type: VARCHAR
+  primary_key: false
+  description: "Customer or applicant address"
+  business_rule: "Should contain the applicant/customer address associated with the transaction."
+- name: city
+  type: VARCHAR
+  primary_key: false
+  description: "City of the applicant"
+  business_rule: "Should contain the applicant/customer city."
+- name: pincode
+  type: VARCHAR
+  primary_key: false
+  description: "Pincode of the applicant"
+  business_rule: "Should contain a valid postal PIN code where applicable."
+- name: created_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was created"
+  business_rule: "Should be automatically populated when the record is created and should not normally change afterward."
+- name: Updated_Date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was last updated"
+  business_rule: "Should be automatically updated whenever the record is modified."
+- name: GradeP
+  type: VARCHAR
+  primary_key: false
+  description: "Grade or grade-related value"
+  business_rule: "Should contain the grade/grade-related value applicable to the associated application or service."

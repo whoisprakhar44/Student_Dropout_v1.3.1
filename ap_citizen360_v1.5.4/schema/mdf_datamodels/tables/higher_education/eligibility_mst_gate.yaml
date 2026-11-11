@@ -1,0 +1,30 @@
+database: PGECET_202526
+table: eligibility_mst_gate
+department: higher_education
+entity: APSCHE
+description: "PGECET Engineering Courses mapping Table eligibility_mst_gate in database PGECET_202526 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: PGECET_PHASE2_202526
+table_type: MASTER
+raw_ddl: "CREATE TABLE [PGECET_202526].[dbo].[eligibility_mst_gate] (\n    branch_code varchar(100) NOT NULL,\n    branch_name nvarchar(255) NOT NULL,\n    qualification varchar(100) NOT NULL,\n    qualification_subject varchar(100) NOT NULL,\n    eligibility varchar(100) NOT NULL\n);"
+columns:
+- name: branch_code
+  type: VARCHAR
+  primary_key: false
+  description: "Unique code assigned to the branch"
+- name: branch_name
+  type: NVARCHAR
+  primary_key: false
+  description: "Name of the branch or course specialization"
+- name: qualification
+  type: VARCHAR
+  primary_key: false
+  description: "Minimum educational qualification required for the branch"
+- name: qualification_subject
+  type: VARCHAR
+  primary_key: false
+  description: "Subject or specialization required under the specified qualification"
+- name: eligibility
+  type: VARCHAR
+  primary_key: false
+  description: "Eligibility criteria or eligible qualification category for the branch"
