@@ -1,4 +1,5 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useLayoutEffect } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useChatbot } from '../hooks/useChatbot';
 import { VIEW_MODES, ROLES } from '../constants/chatbotConstants';
 import ChatHeader from './ChatHeader';
@@ -19,9 +20,17 @@ export const FullScreenChat = ({ suggestionLayout }) => {
     suggestionsDisabled,
     setSuggestionsDisabled,
     activeRightView,
-    canShowAboutSection
+    canShowAboutSection,
+    hasMoreMessages,
+    isLoadingOlder,
+    loadOlderMessages,
+    activeSessionId,
   } = useChatbot();
+
+  const messagesContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const isPrependingRef = useRef(false);
+  const prevScrollHeightRef = useRef(0);
 
   const isWelcomeState = !messages.some(msg => msg.role === ROLES.USER);
 
@@ -32,8 +41,26 @@ export const FullScreenChat = ({ suggestionLayout }) => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleScroll = (e) => {
+    const el = e.target;
+    if (el.scrollTop <= 30 && hasMoreMessages && !isLoadingOlder) {
+      isPrependingRef.current = true;
+      prevScrollHeightRef.current = el.scrollHeight;
+      loadOlderMessages(activeSessionId);
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (isPrependingRef.current && messagesContainerRef.current) {
+      const newHeight = messagesContainerRef.current.scrollHeight;
+      const diff = newHeight - prevScrollHeightRef.current;
+      messagesContainerRef.current.scrollTop = diff;
+      isPrependingRef.current = false;
+    }
+  }, [messages]);
+
   useEffect(() => {
-    if (activeRightView !== 'about') {
+    if (activeRightView !== 'about' && !isPrependingRef.current) {
       scrollToBottom();
     }
   }, [messages, isLoading, activeRightView]);
@@ -72,7 +99,17 @@ export const FullScreenChat = ({ suggestionLayout }) => {
               className="cb-fullscreen-chat-flow"
               style={{ display: activeRightView === 'about' ? 'none' : 'flex' }}
             >
-              <div className={`cb-fullscreen-messages ${isWelcomeState ? 'welcome-mode' : ''}`}>
+              <div
+                ref={messagesContainerRef}
+                onScroll={handleScroll}
+                className={`cb-fullscreen-messages ${isWelcomeState ? 'welcome-mode' : ''}`}
+              >
+                {isLoadingOlder && (
+                  <div className="cb-messages-top-loader">
+                    <Loader2 size={16} className="cb-spin" />
+                    <span>Loading earlier messages...</span>
+                  </div>
+                )}
                 {isWelcomeState ? (
                   <WelcomeScreen onSend={sendMessage} />
                 ) : (

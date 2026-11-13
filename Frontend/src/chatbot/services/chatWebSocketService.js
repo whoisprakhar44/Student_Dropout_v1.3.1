@@ -506,7 +506,7 @@ class ChatWebSocketService {
     });
   }
 
-  getSessionHistory(sessionId, username, layer = 'curated', department = null) {
+  getSessionHistory(sessionId, username, layer = 'curated', department = null, options = {}) {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
     const user =
@@ -524,6 +524,9 @@ class ChatWebSocketService {
       cfms_id: cfmsId || undefined,
       layer,
       department,
+      limit: options.limit !== undefined ? options.limit : undefined,
+      before_id: options.before_id || options.beforeId || undefined,
+      offset: options.offset !== undefined ? options.offset : undefined,
     });
   }
 

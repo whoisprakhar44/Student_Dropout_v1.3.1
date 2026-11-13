@@ -2170,6 +2170,8 @@ class RBACManager:
             "allowDevTools": not dev_tools_protected,
             "allow_devtools": not dev_tools_protected,
             "piiAccess": effective.get("pii_access", False),
+            "chatHistoryPageLimit": int(os.getenv("CHAT_HISTORY_PAGE_SIZE", "10")),
+            "chatPageLimit": int(os.getenv("CHAT_HISTORY_PAGE_SIZE", "10")),
             "token_props": token_data_dict,
             "user_overrides": user_priv_overrides,
             "universal_overrides": universal_states,

@@ -41,6 +41,8 @@ logger = logging.getLogger("app")
 # Maximum query result rows stored into chat history database (PostgreSQL)
 # Note: Live API & WebSocket responses still return 100% of rows from MCP to the user
 MAX_STORED_HISTORY_ROWS = int(os.getenv("CHAT_HISTORY_MAX_STORED_ROWS", "20"))
+# Default turns per page for paginated chat history loading (1 turn = 1 user prompt + 1 agent reply)
+CHAT_HISTORY_PAGE_SIZE = int(os.getenv("CHAT_HISTORY_PAGE_SIZE", "10"))
 
 # ── Environment & Connection Configuration ────────────────────────────────────
 POSTGRES_HOST = os.getenv("POSTGRES_HOST", "10.96.172.30")
@@ -393,11 +395,23 @@ def get_session_detail(
     username: str,
     include_trace: bool = False,
     max_rows: Optional[int] = None,
+    limit_turns: Optional[int] = None,
+    before_id: Optional[str] = None,
+    offset_turns: Optional[int] = None,
+    active_job_finder: Optional[Any] = None,
 ) -> Optional[Dict[str, Any]]:
     """
-    Fetch full session details and its message context from PostgreSQL.
-    Strictly caps result rows to max_rows (default MAX_STORED_HISTORY_ROWS) so that
-    retrieving chat history for frontend loading is fast, lightweight, and never freezes the UI.
+    Fetch full session details and its message context from PostgreSQL with turn-based pagination.
+    
+    Pagination rules:
+    - 1 turn = 1 user prompt + 1 assistant reply (or pending in-flight turn).
+    - If limit_turns is None or 0: defaults to CHAT_HISTORY_PAGE_SIZE (10 turns).
+    - If limit_turns is -1: returns all turns without capping.
+    - If before_id is provided: returns the page of turns immediately preceding before_id.
+    - If offset_turns is provided: skips that many recent turns and loads previous page.
+    - If an active query job is running in queue for this session, it is appended so the
+      user can observe its in-flight 'processing' or 'queued' status.
+    - Strictly caps tabular result rows to max_rows (default MAX_STORED_HISTORY_ROWS) to keep loading fast.
     """
     try:
         conn = get_pg_connection()
@@ -412,19 +426,120 @@ def get_session_detail(
                 return None
 
             cur.execute(
-                "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
+                "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC, id ASC",
                 (session_id,),
             )
-            msg_rows = cur.fetchall()
+            raw_msg_rows = cur.fetchall()
         conn.close()
+
+        msg_rows = list(raw_msg_rows)
+
+        # Check for active in-flight job for this session (e.g. running on GPU server or queued in Valkey)
+        if active_job_finder and callable(active_job_finder):
+            try:
+                active_job = active_job_finder(session_id)
+                if active_job and active_job.get("status") in ("queued", "processing"):
+                    job_q = active_job.get("question")
+                    # Only append if not already committed to DB
+                    has_matching = any(
+                        r.get("content") == job_q for r in msg_rows if r.get("role") == "user"
+                    )
+                    if not has_matching:
+                        job_id = active_job.get("job_id") or active_job.get("request_id") or str(uuid.uuid4())
+                        now_dt = datetime.now(timezone.utc)
+                        meta_dict = active_job.get("payload_meta") or {}
+                        msg_rows.append({
+                            "id": f"msg_user_{job_id}",
+                            "role": "user",
+                            "content": job_q,
+                            "sql": None,
+                            "result": None,
+                            "layer": meta_dict.get("layer"),
+                            "department": meta_dict.get("department"),
+                            "trace_steps": None,
+                            "timings": None,
+                            "status": "completed",
+                            "created_at": now_dt,
+                        })
+                        msg_rows.append({
+                            "id": f"msg_bot_{job_id}",
+                            "role": "assistant",
+                            "content": active_job.get("message") or "Thinking... Analyzing query and data...",
+                            "sql": None,
+                            "result": None,
+                            "layer": meta_dict.get("layer"),
+                            "department": meta_dict.get("department"),
+                            "trace_steps": None,
+                            "timings": None,
+                            "status": active_job.get("status", "processing"),
+                            "created_at": now_dt,
+                        })
+            except Exception as job_err:
+                logger.debug(f"Error checking active job for session {session_id}: {job_err}")
+
+        # Partition messages into conversation turns (turn starts with role='user')
+        turns: List[List[Dict[str, Any]]] = []
+        current_turn: List[Dict[str, Any]] = []
+
+        for r in msg_rows:
+            if r.get("role") == "user":
+                if current_turn:
+                    turns.append(current_turn)
+                    current_turn = []
+            current_turn.append(r)
+        if current_turn:
+            turns.append(current_turn)
+
+        total_turns = len(turns)
+        total_messages = len(msg_rows)
+
+        # Determine page size in turns
+        if limit_turns is None or limit_turns == 0:
+            page_size = CHAT_HISTORY_PAGE_SIZE
+        elif limit_turns == -1:
+            page_size = max(1, total_turns)
+        else:
+            page_size = max(1, limit_turns)
+
+        # Slice target turns based on before_id or offset_turns or default latest page
+        if before_id:
+            target_idx = None
+            for idx, t in enumerate(turns):
+                if any(str(m.get("id")) == str(before_id) for m in t):
+                    target_idx = idx
+                    break
+            if target_idx is not None:
+                start_idx = max(0, target_idx - page_size)
+                selected_turns = turns[start_idx:target_idx]
+                has_more = (start_idx > 0)
+                next_before_id = selected_turns[0][0]["id"] if (has_more and selected_turns and selected_turns[0]) else None
+            else:
+                start_idx = max(0, total_turns - page_size)
+                selected_turns = turns[start_idx:]
+                has_more = (start_idx > 0)
+                next_before_id = selected_turns[0][0]["id"] if (has_more and selected_turns and selected_turns[0]) else None
+        elif offset_turns is not None and offset_turns > 0:
+            end_idx = max(0, total_turns - offset_turns)
+            start_idx = max(0, end_idx - page_size)
+            selected_turns = turns[start_idx:end_idx]
+            has_more = (start_idx > 0)
+            next_before_id = selected_turns[0][0]["id"] if (has_more and selected_turns and selected_turns[0]) else None
+        else:
+            start_idx = max(0, total_turns - page_size)
+            selected_turns = turns[start_idx:]
+            has_more = (start_idx > 0)
+            next_before_id = selected_turns[0][0]["id"] if (has_more and selected_turns and selected_turns[0]) else None
+
+        # Flatten selected turns back to message list
+        selected_messages = [msg for turn in selected_turns for msg in turn]
 
         row_limit = max_rows if (max_rows is not None and max_rows > 0) else MAX_STORED_HISTORY_ROWS
         messages = []
-        for r in msg_rows:
+        for r in selected_messages:
             res_val = None
             if r.get("result"):
                 try:
-                    res_val = json.loads(r["result"])
+                    res_val = json.loads(r["result"]) if isinstance(r["result"], str) else r["result"]
                     # Strictly trim history rows when retrieved for frontend loading
                     if isinstance(res_val, list) and len(res_val) > row_limit:
                         res_val = res_val[:row_limit]
@@ -434,28 +549,28 @@ def get_session_detail(
             trace_val = None
             if include_trace and r.get("trace_steps"):
                 try:
-                    trace_val = json.loads(r["trace_steps"])
+                    trace_val = json.loads(r["trace_steps"]) if isinstance(r["trace_steps"], str) else r["trace_steps"]
                 except Exception:
                     trace_val = None
 
             timings_val = None
             if r.get("timings"):
                 try:
-                    timings_val = json.loads(r["timings"])
+                    timings_val = json.loads(r["timings"]) if isinstance(r["timings"], str) else r["timings"]
                 except Exception:
                     timings_val = None
 
             messages.append({
-                "id": r["id"],
+                "id": str(r["id"]),
                 "role": r["role"],
                 "content": r["content"],
-                "sql": r["sql"],
+                "sql": r.get("sql"),
                 "result": res_val,
                 "layer": r.get("layer"),
                 "department": r.get("department"),
                 "trace_steps": trace_val,
                 "timings": timings_val,
-                "status": r.get("status", "completed"),
+                "status": r.get("status") or "completed",
                 "created_at": r["created_at"].isoformat() if hasattr(r["created_at"], "isoformat") else str(r["created_at"]),
             })
 
@@ -467,6 +582,14 @@ def get_session_detail(
             "created_at": s_row["created_at"].isoformat() if hasattr(s_row["created_at"], "isoformat") else str(s_row["created_at"]),
             "updated_at": s_row["updated_at"].isoformat() if hasattr(s_row["updated_at"], "isoformat") else str(s_row["updated_at"]),
             "messages": messages,
+            "pagination": {
+                "has_more": has_more,
+                "next_before_id": next_before_id,
+                "total_turns": total_turns,
+                "total_messages": total_messages,
+                "returned_turns": len(selected_turns),
+                "limit": page_size,
+            },
         }
     except Exception as e:
         logger.error(f"Error fetching session detail from PostgreSQL: {e}")

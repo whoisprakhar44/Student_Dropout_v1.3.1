@@ -39,6 +39,7 @@ export const normalizeBackendMessage = (msg) => {
   if (!msg) return null;
 
   const timestamp = msg.created_at || msg.timestamp || new Date().toISOString();
+  const status = msg.status || 'completed';
 
   let tables = [];
   let summary = msg.summary || null;
@@ -67,7 +68,11 @@ export const normalizeBackendMessage = (msg) => {
   }
 
   if (Array.isArray(msg.result) && msg.result.length === 0 && !content && !summary) {
-    content = 'No records found matching your query.';
+    if (status === 'processing' || status === 'queued') {
+      content = 'Thinking... Analyzing query and database schema...';
+    } else {
+      content = 'No records found matching your query.';
+    }
   }
 
   // Deduplicate content and summary to prevent printing summary twice
@@ -82,6 +87,7 @@ export const normalizeBackendMessage = (msg) => {
     sql: msg.sql || null,
     tables: tables,
     summary: summary,
+    status: status,
     timings: msg.timings || null,
     timestamp: timestamp,
     sessionId: msg.session_id || msg.sessionId,
@@ -369,13 +375,15 @@ export const chatbotApi = {
   },
 
   /**
-   * Retrieve the full message thread for a specific session ID via WebSocket or POST /ask
+   * Retrieve the message thread for a specific session ID via WebSocket or POST /ask (supports turn pagination)
    * 
    * @param {string} sessionId
    * @param {string} [layer='curated']
-   * @returns {Promise<Object>} Session object with complete messages array
+   * @param {string} [department=null]
+   * @param {Object} [options={}] - { limit, before_id, offset }
+   * @returns {Promise<Object>} Session object with messages array and pagination metadata
    */
-  getSessionHistory: async (sessionId, layer = 'curated', department = null) => {
+  getSessionHistory: async (sessionId, layer = 'curated', department = null, options = {}) => {
     if (!sessionId) return null;
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
@@ -385,7 +393,7 @@ export const chatbotApi = {
     const wsAvailable = await chatWebSocketService.ensureConnected(1500);
     if (wsAvailable) {
       try {
-        const wsRes = await chatWebSocketService.getSessionHistory(sessionId, username, layer, department);
+        const wsRes = await chatWebSocketService.getSessionHistory(sessionId, username, layer, department, options);
         const data = wsRes.data;
         if (data) {
           const rawMessages = Array.isArray(data.messages) ? data.messages : [];
@@ -395,9 +403,11 @@ export const chatbotApi = {
             id: data.id || sessionId,
             title: data.title || 'Conversation',
             layer: data.layer || layer,
+            department: data.department || department,
             createdAt: data.created_at || new Date().toISOString(),
             updatedAt: data.updated_at || new Date().toISOString(),
             messages: normalizedMessages,
+            pagination: data.pagination || null,
           };
         }
       } catch (wsErr) {
@@ -424,6 +434,9 @@ export const chatbotApi = {
           session_id: sessionId,
           layer: layer,
           department: department,
+          limit: options.limit !== undefined ? options.limit : undefined,
+          before_id: options.before_id || options.beforeId || undefined,
+          offset: options.offset !== undefined ? options.offset : undefined,
         }),
       });
 
@@ -439,9 +452,11 @@ export const chatbotApi = {
         id: data.id || sessionId,
         title: data.title || 'Conversation',
         layer: data.layer || layer,
+        department: data.department || department,
         createdAt: data.created_at || new Date().toISOString(),
         updatedAt: data.updated_at || new Date().toISOString(),
         messages: normalizedMessages,
+        pagination: data.pagination || null,
       };
     } catch (err) {
       console.warn(`Could not fetch session history for ${sessionId} from backend:`, err.message);

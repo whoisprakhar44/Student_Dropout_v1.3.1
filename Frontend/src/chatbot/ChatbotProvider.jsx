@@ -102,6 +102,9 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   const [activeRightView, setActiveRightView] = useState('chat'); // 'chat' | 'about'
   const [selectedSchemaGroup, setSelectedSchemaGroup] = useState(null);
 
+  // Pagination state per session thread: { [sessionId]: { hasMore, nextBeforeId, totalTurns, isLoadingOlder } }
+  const [sessionPagination, setSessionPagination] = useState({});
+
   const activeRequestsRef = useRef({}); // { [sessionId]: { requestId, controller } }
 
   // Derived loading & progress for active session
@@ -353,12 +356,34 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
           if (targetId) {
             setActiveSessionId(targetId);
 
-            // Fetch full message thread for the active session
-            const sessionDetails = await chatbotApi.getSessionHistory(targetId, activeLayer, activeDepartment);
+            // Fetch initial message page for the active session (turn-paginated)
+            const chatLimit = Number(sduiPrivileges?.chatHistoryPageLimit || sduiPrivileges?.chatPageLimit || 10);
+            const sessionDetails = await chatbotApi.getSessionHistory(targetId, activeLayer, activeDepartment, { limit: chatLimit });
             if (isMounted && sessionDetails && Array.isArray(sessionDetails.messages)) {
               setSessions(prev =>
                 prev.map(s => (s.id === targetId ? { ...s, messages: sessionDetails.messages } : s))
               );
+              if (sessionDetails.pagination) {
+                setSessionPagination(prev => ({
+                  ...prev,
+                  [targetId]: {
+                    hasMore: sessionDetails.pagination.has_more ?? false,
+                    nextBeforeId: sessionDetails.pagination.next_before_id ?? null,
+                    totalTurns: sessionDetails.pagination.total_turns ?? 0,
+                    isLoadingOlder: false,
+                  }
+                }));
+              }
+              const hasPending = sessionDetails.messages.some(
+                m => m.role === 'assistant' && (m.status === 'processing' || m.status === 'queued')
+              );
+              if (hasPending) {
+                setLoadingSessions(prev => ({ ...prev, [targetId]: true }));
+                setSessionProgress(prev => ({
+                  ...prev,
+                  [targetId]: { step: 'processing', message: 'Analyzing query and synthesizing response...' }
+                }));
+              }
             }
           }
         } else if (sessions.length === 0 || !sessions.some(s => (s.layer || CHAT_LAYERS.CURATED) === activeLayer)) {
@@ -853,22 +878,116 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
     const current = sessions.find(s => s.id === sessionId);
     const sessionLayer = current?.layer || activeLayer;
+    const sessionDept = (sessionLayer === CHAT_LAYERS.SCHEMA) ? (current?.department || activeDepartment) : null;
     chatStorage.saveActiveSessionId(sessionId, sessionLayer);
 
-    // If messages are not yet loaded for this session, fetch from backend
+    const chatLimit = Number(sduiPrivileges?.chatHistoryPageLimit || sduiPrivileges?.chatPageLimit || 10);
+
+    // If messages are not yet loaded for this session, fetch from backend (turn-paginated)
     if (!current || !current.messages || current.messages.length <= 1) {
       try {
-        const sessionDetails = await chatbotApi.getSessionHistory(sessionId, sessionLayer);
+        const sessionDetails = await chatbotApi.getSessionHistory(sessionId, sessionLayer, sessionDept, { limit: chatLimit });
         if (sessionDetails && Array.isArray(sessionDetails.messages) && sessionDetails.messages.length > 0) {
           setSessions(prev =>
             prev.map(s => (s.id === sessionId ? { ...s, messages: sessionDetails.messages } : s))
           );
+          if (sessionDetails.pagination) {
+            setSessionPagination(prev => ({
+              ...prev,
+              [sessionId]: {
+                hasMore: sessionDetails.pagination.has_more ?? false,
+                nextBeforeId: sessionDetails.pagination.next_before_id ?? null,
+                totalTurns: sessionDetails.pagination.total_turns ?? 0,
+                isLoadingOlder: false,
+              }
+            }));
+          }
+          const hasPending = sessionDetails.messages.some(
+            m => m.role === 'assistant' && (m.status === 'processing' || m.status === 'queued')
+          );
+          if (hasPending) {
+            setLoadingSessions(prev => ({ ...prev, [sessionId]: true }));
+            setSessionProgress(prev => ({
+              ...prev,
+              [sessionId]: { step: 'processing', message: 'Analyzing query and synthesizing response...' }
+            }));
+          }
         }
       } catch (err) {
         console.warn('Failed to load session messages from backend:', err);
       }
     }
-  }, [sessions, activeLayer]);
+  }, [sessions, activeLayer, activeDepartment, sduiPrivileges]);
+
+  const loadOlderMessages = useCallback(async (targetSessionId) => {
+    const sessionId = targetSessionId || activeSessionId;
+    if (!sessionId) return;
+
+    const currentPag = sessionPagination[sessionId];
+    if (currentPag?.isLoadingOlder || currentPag?.hasMore === false) {
+      return;
+    }
+
+    const currentSession = sessions.find(s => s.id === sessionId);
+    const sessionLayer = currentSession?.layer || activeLayer;
+    const sessionDept = (sessionLayer === CHAT_LAYERS.SCHEMA)
+      ? (currentSession?.department || activeDepartment || 'school_education')
+      : null;
+
+    const chatLimit = Number(sduiPrivileges?.chatHistoryPageLimit || sduiPrivileges?.chatPageLimit || 10);
+    const beforeId = currentPag?.nextBeforeId || currentSession?.messages?.[0]?.id;
+
+    setSessionPagination(prev => ({
+      ...prev,
+      [sessionId]: {
+        ...(prev[sessionId] || {}),
+        isLoadingOlder: true,
+      }
+    }));
+
+    try {
+      const olderDetails = await chatbotApi.getSessionHistory(
+        sessionId,
+        sessionLayer,
+        sessionDept,
+        {
+          limit: chatLimit,
+          before_id: beforeId,
+        }
+      );
+
+      if (olderDetails && Array.isArray(olderDetails.messages) && olderDetails.messages.length > 0) {
+        setSessions(prev => prev.map(s => {
+          if (s.id !== sessionId) return s;
+          const existingIds = new Set((s.messages || []).map(m => m.id));
+          const newOlder = olderDetails.messages.filter(m => !existingIds.has(m.id));
+          return {
+            ...s,
+            messages: [...newOlder, ...(s.messages || [])],
+          };
+        }));
+      }
+
+      setSessionPagination(prev => ({
+        ...prev,
+        [sessionId]: {
+          hasMore: olderDetails?.pagination?.has_more ?? false,
+          nextBeforeId: olderDetails?.pagination?.next_before_id ?? null,
+          totalTurns: olderDetails?.pagination?.total_turns ?? (prev[sessionId]?.totalTurns || 0),
+          isLoadingOlder: false,
+        }
+      }));
+    } catch (err) {
+      console.warn('Failed to load older messages for session:', err);
+      setSessionPagination(prev => ({
+        ...prev,
+        [sessionId]: {
+          ...(prev[sessionId] || {}),
+          isLoadingOlder: false,
+        }
+      }));
+    }
+  }, [activeSessionId, sessionPagination, sessions, activeLayer, activeDepartment, sduiPrivileges]);
 
   const cancelCurrentRequest = useCallback(async (sessionIdToCancel) => {
     const targetId = sessionIdToCancel || activeSessionId;
@@ -1227,10 +1346,17 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
     createNewSession,
     loadSession,
+    loadOlderMessages,
     deleteSession,
 
     clearChat,
     clearAllSessions,
+
+    // Turn-based chat pagination metadata
+    hasMoreMessages: Boolean(sessionPagination[activeSessionId]?.hasMore),
+    isLoadingOlder: Boolean(sessionPagination[activeSessionId]?.isLoadingOlder),
+    sessionPagination,
+    chatHistoryPageLimit: Number(sduiPrivileges?.chatHistoryPageLimit || sduiPrivileges?.chatPageLimit || 10),
 
     // User Identity from JWT
     username,
@@ -1292,6 +1418,8 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     cancelCurrentRequest,
     createNewSession,
     loadSession,
+    loadOlderMessages,
+    sessionPagination,
     deleteSession,
     clearChat,
     clearAllSessions,

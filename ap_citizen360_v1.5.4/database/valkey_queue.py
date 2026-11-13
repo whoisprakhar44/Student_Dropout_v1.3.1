@@ -269,6 +269,19 @@ class ValkeyQueueManager:
                 pass
         return self._job_store.get(job_id)
 
+    def get_active_job_for_session(self, session_id: str) -> Optional[Dict[str, Any]]:
+        """Retrieve active in-flight job (QUEUED or PROCESSING) for a session if any."""
+        if not session_id:
+            return None
+        # Check local job store first
+        for job_id, job in reversed(list(self._job_store.items())):
+            if (
+                job.get("session_id") == session_id
+                and job.get("status") in (JobStatus.QUEUED, JobStatus.PROCESSING)
+            ):
+                return job
+        return None
+
     def _update_job(self, job_id: str, updates: Dict[str, Any]):
         """Update job fields in both local cache and Valkey."""
         job = self._job_store.get(job_id, {})

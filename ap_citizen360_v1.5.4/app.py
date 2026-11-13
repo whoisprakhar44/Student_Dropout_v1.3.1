@@ -299,6 +299,8 @@ class AskRequest(BaseModel):
     cfms_id: str | None = Field(default=None, description="CFMS ID unique identifier.")
     token: str | None = Field(default=None, description="Optional SSO JWT token.")
     limit: int | None = Field(default=-1, description="Optional limit for suggestion count (-1 returns all).")
+    before_id: str | None = Field(default=None, description="Optional cursor message ID to fetch older turns preceding it.")
+    offset: int | None = Field(default=None, description="Optional offset turns for chat history pagination.")
     layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_pension', 'school_education', 'transport', etc.")
     department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', 'school_education', 'transport', 'ap_community360', etc.")
 
@@ -328,6 +330,9 @@ class MessageDetail(BaseModel):
     result: list[dict[str, Any]] | None = None
     layer: str | None = None
     department: str | None = None
+    trace_steps: list[dict[str, Any]] | None = None
+    timings: dict[str, Any] | None = None
+    status: str | None = "completed"
     created_at: str
 
 
@@ -339,6 +344,7 @@ class SessionDetail(BaseModel):
     created_at: str
     updated_at: str
     messages: list[MessageDetail]
+    pagination: dict[str, Any] | None = None
 
 
 def init_database() -> None:
@@ -2018,12 +2024,24 @@ async def ask(payload: AskRequest, request: Request):
             for s in sessions_data
         ]
 
-    # 2b. Action: History Session (fetch full message context for a given session_id)
+    # 2b. Action: History Session (fetch full message context with turn-based pagination)
     elif action == "history_session":
         session_id = payload.session_id or payload.thread_id
         if not session_id:
             raise HTTPException(status_code=400, detail="session_id is required for history_session action")
-        detail = get_session_detail(session_id, username)
+        
+        limit_val = payload.limit if (payload.limit is not None and payload.limit > 0) else None
+        before_id = getattr(payload, "before_id", None)
+        offset_val = getattr(payload, "offset", None)
+
+        detail = get_session_detail(
+            session_id,
+            username,
+            limit_turns=limit_val,
+            before_id=before_id,
+            offset_turns=offset_val,
+            active_job_finder=queue_manager.get_active_job_for_session,
+        )
         if not detail:
             raise HTTPException(status_code=404, detail="Session not found")
         messages = [
@@ -2035,6 +2053,9 @@ async def ask(payload: AskRequest, request: Request):
                 result=m.get("result"),
                 layer=m.get("layer"),
                 department=m.get("department"),
+                trace_steps=m.get("trace_steps"),
+                timings=m.get("timings"),
+                status=m.get("status", "completed"),
                 created_at=m["created_at"],
             )
             for m in detail["messages"]
@@ -2047,6 +2068,7 @@ async def ask(payload: AskRequest, request: Request):
             created_at=detail["created_at"],
             updated_at=detail["updated_at"],
             messages=messages,
+            pagination=detail.get("pagination"),
         )
 
     # 3. Action: Delete Session
@@ -2457,7 +2479,7 @@ class WebSocketSessionHandler:
                     "data": sessions
                 })
 
-            # 3b. History Session (messages context)
+            # 3b. History Session (messages context with turn-based pagination)
             elif action in ("ws_history_session", "history_session"):
                 session_id = payload.get("session_id") or payload.get("thread_id")
                 if not session_id:
@@ -2468,7 +2490,32 @@ class WebSocketSessionHandler:
                         "detail": "session_id is required for history_session"
                     })
                     return
-                detail = get_session_detail(session_id, username)
+                limit_val = payload.get("limit")
+                before_id = payload.get("before_id") or payload.get("beforeId")
+                offset_val = payload.get("offset")
+                
+                parsed_limit = None
+                if limit_val is not None:
+                    try:
+                        parsed_limit = int(limit_val)
+                    except (ValueError, TypeError):
+                        parsed_limit = None
+
+                parsed_offset = None
+                if offset_val is not None:
+                    try:
+                        parsed_offset = int(offset_val)
+                    except (ValueError, TypeError):
+                        parsed_offset = None
+
+                detail = get_session_detail(
+                    session_id,
+                    username,
+                    limit_turns=parsed_limit,
+                    before_id=before_id,
+                    offset_turns=parsed_offset,
+                    active_job_finder=queue_manager.get_active_job_for_session,
+                )
                 if not detail:
                     await self.send_json({
                         "type": "error",

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Send, Mic, MicOff, Square, Plus, Database, Check } from 'lucide-react';
+import { Send, Mic, MicOff, Square, Plus, Database, Check, X } from 'lucide-react';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { useChatbot } from '../hooks/useChatbot';
@@ -15,6 +15,7 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
   }
 
   const [isSchemaMenuOpen, setIsSchemaMenuOpen] = useState(false);
+  const [hoveredDept, setHoveredDept] = useState(null);
   const schemaPickerRef = useRef(null);
 
   const activeLayer = chatbotCtx?.activeLayer || CHAT_LAYERS.CURATED;
@@ -24,6 +25,12 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
   const selectAllDepartments = chatbotCtx?.selectAllDepartments;
   const selectSingleDepartment = chatbotCtx?.selectSingleDepartment;
   const availableSchemaDepts = chatbotCtx?.SCHEMA_DEPARTMENTS || SCHEMA_DEPARTMENTS;
+
+  const selectedDeptObjects = useMemo(() => {
+    return activeDepartments
+      .map((id) => availableSchemaDepts.find((x) => x.id === id))
+      .filter(Boolean);
+  }, [activeDepartments, availableSchemaDepts]);
 
   const triggerLabel = useMemo(() => {
     if (activeDepartments.length === 1) {
@@ -218,19 +225,63 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
         onToggleDisabled={handleToggleDisabled}
       />
 
+      {/* Selected Schema Departments Capsules / Bubbles (Modern AI Tool Pills) */}
+      {isSchemaMode && selectedDeptObjects.length > 0 && (
+        <div className="cb-schema-capsules-bar" role="toolbar" aria-label="Active Schema Datasets">
+          <div className="cb-schema-capsules-scroll">
+            {selectedDeptObjects.map((dept) => {
+              const deptColor = dept.color || '#8b5cf6';
+              return (
+                <div
+                  key={dept.id}
+                  className="cb-schema-capsule"
+                  style={{
+                    '--capsule-color': deptColor,
+                  }}
+                  title={dept.description || dept.name}
+                >
+                  <span className="cb-schema-capsule-dot" style={{ backgroundColor: deptColor }} />
+                  <Database size={11} className="cb-schema-capsule-icon" />
+                  <span className="cb-schema-capsule-name">{dept.shortName || dept.name}</span>
+                  {dept.badge && (
+                    <span className={`cb-schema-badge cb-capsule-badge ${dept.id || 'pension'}`}>
+                      {dept.badge}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="cb-schema-capsule-remove"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (toggleDepartment) {
+                        toggleDepartment(dept.id);
+                      }
+                    }}
+                    title={`Remove ${dept.name}`}
+                    aria-label={`Remove ${dept.name}`}
+                  >
+                    <X size={11} strokeWidth={2.4} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="cb-input-container">
-        {/* Schema Dataset Selector (+ button) */}
+        {/* Schema Dataset Selector (ONLY + button) */}
         {isSchemaMode && (
           <div className="cb-schema-picker-anchor" ref={schemaPickerRef}>
             <button
               type="button"
-              className={`cb-schema-picker-trigger ${isSchemaMenuOpen ? 'active' : ''}`}
+              className={`cb-schema-picker-trigger cb-schema-plus-only ${isSchemaMenuOpen ? 'active' : ''}`}
               onClick={() => setIsSchemaMenuOpen(prev => !prev)}
-              title={`Schema Datasets: ${triggerLabel}`}
+              title={isSchemaMenuOpen ? 'Close dataset options' : `Select schema datasets (${activeDepartments.length} active)`}
               aria-label="Select schema datasets"
             >
-              <Plus size={16} className={`cb-schema-plus-icon ${isSchemaMenuOpen ? 'rotated' : ''}`} />
-              <span className="cb-schema-picker-label">{triggerLabel}</span>
+              <Plus size={18} className={`cb-schema-plus-icon ${isSchemaMenuOpen ? 'rotated' : ''}`} />
             </button>
 
             {isSchemaMenuOpen && (
@@ -259,7 +310,7 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
                       </button>
                     </div>
                   </div>
-                  <div className="cb-schema-popover-sub">Strict isolation: only checked departments are queried</div>
+                  <div className="cb-schema-popover-sub">Strict isolation: only checked datasets are queried</div>
                 </div>
                 <div className="cb-schema-popover-list">
                   {availableSchemaDepts.map((dept) => {
@@ -269,6 +320,9 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
                         key={dept.id}
                         type="button"
                         className={`cb-schema-popover-item ${isSelected ? 'selected' : ''}`}
+                        title={dept.description || dept.name}
+                        onMouseEnter={() => setHoveredDept(dept)}
+                        onMouseLeave={() => setHoveredDept(null)}
                         onClick={() => {
                           if (toggleDepartment) {
                             toggleDepartment(dept.id);
@@ -293,9 +347,6 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
                               </span>
                             )}
                           </div>
-                          {dept.description && (
-                            <span className="cb-schema-popover-item-desc">{dept.description}</span>
-                          )}
                         </div>
                         <div className={`cb-schema-popover-check ${isSelected ? 'checked' : 'unchecked'}`}>
                           {isSelected && <Check size={14} strokeWidth={2.5} />}
@@ -304,8 +355,13 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
                     );
                   })}
                 </div>
+                {hoveredDept && hoveredDept.description && (
+                  <div className="cb-schema-popover-hover-detail">
+                    <span className="cb-schema-hover-name">{hoveredDept.name}:</span> {hoveredDept.description}
+                  </div>
+                )}
                 <div className="cb-schema-popover-footer">
-                  <span className="cb-schema-footer-note">Unselected departments are strictly excluded</span>
+                  <span className="cb-schema-footer-note">Unselected datasets are strictly excluded</span>
                   <button
                     type="button"
                     className="cb-schema-done-btn"
