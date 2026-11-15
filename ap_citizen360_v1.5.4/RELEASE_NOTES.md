@@ -13,33 +13,84 @@
 
 ### What's New in v1.5.6
 
-This release introduces column-aware schema chunking and embedding context window guardrails to resolve context-length overflow errors when ingesting wide MDF tables, adds native support for sub-department routing (e.g., Energy DISCOMs) in Milvus Standalone, implements strict multi-department retrieval isolation across RAG tools and the agent, and refines the React frontend to cleanly isolate the Curated layer from the 8 MDF Schema departments.
+This release introduces column-aware schema chunking and embedding context window guardrails to resolve context-length overflow errors when ingesting wide MDF tables, deploys the high-performance **Qwen 3.8 27B FP8** model on vLLM serving as a unified generation, guardrail, and summarization engine, adds the newly onboarded **Higher Education (APSCHE & SBTET)** department, introduces native support for sub-department routing (e.g., Higher Education CET boards, directorates, and examination wings) in Milvus Standalone, implements strict multi-department retrieval isolation across RAG tools and the agent, and refines the React frontend to cleanly isolate the Curated layer from the active MDF Schema departments.
 
 #### 1. Column-Aware Schema Chunking & Embedding Context Window Guardrails
-- **Root Cause Resolved**: Enterprise MDF source tables with 80–120+ columns (e.g. Energy billing determinants or WDCW beneficiary registers) generated schema embedding texts exceeding 15,000–30,000 characters, crossing the embedding model token context window (e.g. 2,048 tokens in vLLM / Ollama) even with a batch size of 1.
+- **Root Cause Resolved**: Enterprise MDF source tables with 80–120+ columns (e.g. WDCW beneficiary registers, student enrollment catalogs, or vehicle compliance logs) generated schema embedding texts exceeding 15,000–30,000 characters, crossing the embedding model token context window (e.g. 2,048 tokens in vLLM / Ollama) even with a batch size of 1.
 - **Column Slicing**: Tables with more columns than `MDF_CHUNK_COL_LIMIT` (default: 35) are partitioned into deterministic slices of `MDF_CHUNK_SIZE` (default: 30 columns). Each slice receives an informative context header (e.g. `Table X (Part 1/4, columns 1–30 of 105)`).
 - **Deterministic Chunk UUIDs**: Chunk IDs are computed with `uuid5(NAMESPACE_DNS, f"{target_schema}_{tbl}_chunk_{c_idx}")`, ensuring idempotent re-runs without orphan vector duplicates.
 - **Strict Context Guardrail (`MAX_EMBEDDING_CHARS`)**: Enforced a hard character clamp (default: 4,000 chars) on every embedding string before dispatching to the embedding API, mathematically eliminating token context window overflow.
 - **Progressive Batch Ingestion**: Added `--batch-size` CLI flag to `register_mdf.py` (default: 64, configurable down to 1) with real-time throughput metrics and chunk-by-chunk logging.
 
-#### 2. Native Sub-Department Support in Milvus (`sub_department`)
-- **Multi-Entity Segregation**: Handled complex departments such as **Energy**, whose schemas are split across multiple DISCOMs and operating entities: `APCPDCL`, `APEPDCL`, `APSPDCL`, `APTRANSCO`, and `APGENCO`.
+#### 2. Newly Onboarded Department: Higher Education (`higher_education`)
+- **APSCHE & SBTET Integration**: Fully onboarded the **Higher Education** domain into the Multi-Department Framework (MDF). Connects natural language queries to higher education databases spanning candidate counseling admissions, allotment registries, academic certificate verifications, faculty counts, and college seat matrices across Andhra Pradesh.
+- **Covered Statutory & Examination Wings**:
+  - **APSCHE** (Andhra Pradesh State Council of Higher Education): Common Entrance Tests (CET) counseling, candidate applications, seat allotments, college master profiles, and admission reporting for **EAPCET (Engineering, Agriculture & Pharmacy)**, **ECET**, **ICET**, **PGECET**, and **APPECET**.
+  - **SBTET** (State Board of Technical Education and Training): Polytechnic diploma admissions, examination results, grade points, RVRC registrations, CCIC master courses, and TWSH (Typewriting & Shorthand) certification.
+- **Dynamic Registry & Routing**: Registered in `schema/mdf_registry.py` and `schema/mdf_registry.json` under database `higher_education_mdf_schema` with comprehensive search aliases (`higher_edu`, `apsche`, `sbtet`, `diploma`, `pharmacy`, `polytechnic`, `eapcet`, `ecet`, `icet`).
+- **Frontend & SDUI Integration**: Added to `SCHEMA_DEPARTMENTS` in `chatbotConstants.js` with dedicated styling (color `#7c3aed`, badge `"Higher Edu Data"`), dynamic welcome hero message (`INITIAL_HIGHER_EDUCATION_SCHEMA_WELCOME_MESSAGE`), and tailored starter suggestions (`WELCOME_HIGHER_EDUCATION_SCHEMA_FAQ_QUESTIONS`).
+
+#### 3. Native Sub-Department Support in Milvus (`sub_department`)
+- **Multi-Entity Scoping**: Handled complex departments partitioned across multiple operating authorities, examination directorates, and statutory boards:
+  - **Higher Education (`higher_education`) Sub-Entities & Examination Boards**:
+    - `APSCHE` — State Council of Higher Education (CET admissions, counseling, seat matrix)
+    - `SBTET` — State Board of Technical Education & Training (Diplomas, Polytechnic, TWSH, CCIC)
+    - State Universities & Autonomous Affiliated Degree Colleges
+    - Entrance & Examination Streams: `EAPCET`, `ECET`, `ICET`, `PGECET`, `APPECET`, `Diploma`, `Pharmacy`
 - **Milvus Schema Migration**: Added `sub_department` (`VARCHAR(256)`) scalar field to the `mdf_schema_chunks` collection (`mdf_store` partition).
 - **Automated Collection Introspection**: `pipeline.py` automatically detects whether the existing Milvus collection contains `sub_department`. If missing, it auto-migrates or recreates the schema seamlessly during `register_mdf.py --recreate`.
+- **Granular Entity Filtering**: `MCP/mcp_rag.py` passes `sub_department` and `entity_name` in vector payloads and retrieval headers (e.g. `[DDL: db.table | Dept: higher_education | Sub-Dept: APSCHE]`), enabling the agent to pinpoint exact board or examination tables without cross-entity confusion.
 
-#### 3. Multi-Department Selection & Strict RAG Isolation
+#### 4. Complete MDF Schema Department & Sub-Department Inventory (8 Active Domains)
+
+| # | Department Name | Identifier (`dept_slug`) | Target Database / Schema | Sub-Departments / Operating Entities | Primary Domain Coverage |
+|---|---|---|---|---|---|
+| 1 | **School Education** | `school_education` | `sims_schattd_mdf_schema` | District / Mandal School Directorates | Student attendance, enrollment, dropout tracking, infrastructure. |
+| 2 | **Higher Education** | `higher_education` | `higher_education_mdf_schema` | APSCHE, SBTET, CET Admissions, State Universities | Degree/Polytechnic admissions, allotments, seat matrix, exam results. |
+| 3 | **Transport** | `transport` | `vahan_ap_mdf_schema` | RTA Districts, State Transport Authority | Vehicle registrations (VAHAN), driving licences, permits, tax collections. |
+| 4 | **Pension** | `pension` | `pensionap_mdf_schema` | Society for Elimination of Rural Poverty (SERP) | YSR Pension Kanuka welfare disbursements, beneficiary verification. |
+| 5 | **Civil Supplies** | `civil_supplies_pdsrcms` | `cs_public_mdf_schema` | Public Distribution System (PDS) | Ration cards (Rice cards), fair price shops, monthly foodgrain allocations. |
+| 6 | **GSWS** | `gsws` | `gswsonline_mdf_schema` | Grama & Ward Secretariats | Citizen service delivery, volunteer touchpoints, petition/grievance SLAs. |
+| 7 | **Public Health** | `public_health` | `apsrdh_mdf_schema` | Civil Registration System (CRS), Health Directorates | Vital statistics (birth/death registrations), maternal health, hospitals. |
+| 8 | **WDCW** | `women_development_and_child_welfare` | `wdcw_mdf_schema` | Anganwadi Services & Child Development Project Offices (CDPO) | Early childhood nutrition, pregnant/lactating women welfare programs. |
+
+#### 5. Dual Conversation Layers & Layer Selection: Curated vs. Schema Mode
+- **Dual-Layer Architecture**:
+  - **Curated Layer**: Designed for high-level macro analytics over unified citizen models (`ap_citizen360`, `ap_community360`). Focuses on holistic citizen profiles, household welfare status, cross-sector demographic breakdowns, and state-level social indicators.
+  - **Schema Layer**: Dedicated environment for querying raw relational operational tables across the 8 active state MDF departments (School Education, Higher Education, Transport, Pension, Civil Supplies, GSWS, Public Health, WDCW).
+- **Interactive Layer Selection Controls**:
+  - **Header Mode Switcher**: A fluid slider toggle in the chat interface allowing users to switch between Curated and Schema modes instantaneously with smooth state transitions.
+  - **"Open Curated Chat" Action**: One-click contextual trigger enabling users to switch directly from department-specific queries to citizen-centric analytical models.
+  - **Dynamic Welcome & Starters**: Switching conversation layers dynamically updates the hero greeting banner, iconography, and pre-baked FAQ suggestion chips (macro citizen analytics for Curated vs. relational operational SQL patterns for Schema).
+- **Multi-Department Schema Dataset Selector**:
+  - Popover dataset picker with count badges, "Select All" and "Reset" triggers.
+  - Enables single-department or composite multi-department querying with strict RAG scoping.
+- **Backend Layer & Department Resolution**:
+  - Unified resolution implemented in `schema/mdf_registry.py` (`resolve_layer_and_department()`), normalizing incoming layer and department parameters across HTTP, SSE, and WebSocket protocols.
+  - Guarantees strict retrieval isolation: Curated queries search exclusively against the `schema_store` partition in Milvus, while Schema queries strictly apply scalar filters against `mdf_schema_chunks`.
+
+#### 6. Multi-Department Selection & Strict RAG Isolation
 - **Elimination of Cross-Query Leakage**: Removed legacy unrestricted keyword fallbacks and cross-query parameters in `MCP/mcp_rag.py`.
 - **Strict Milvus Scalar Filtering**: Enforced `dept_name in [...] or target_schema_db in [...]` scalar filtering in Milvus. Retrieval is strictly quarantined to user-selected departments; queries cannot pollute or cross into unselected department tables.
 - **Composite Multi-Schema Prompts**: In `my_agent/utils/nodes.py`, the agent injects isolated DDL blocks prefixed with explicit schema qualifications (`schema_name.table_name`), instructing the LLM to write multi-department JOINs across only the authorized schemas.
 - **Dynamic Multi-Department Resolution**: Updated `schema/mdf_registry.py` to support comma-separated multi-department resolution (e.g. `transport,school_education`).
 
-#### 4. Clean Frontend Separation & Redundancy Removal
+#### 7. Server-Side Model Architecture: Qwen 3.8 27B FP8 for Generation, Guardrails & Summarization
+- **Unified Backbone via vLLM**: On high-throughput production GPU infrastructure (Server 30), deployed **Qwen 3.8 27B FP8** served through **vLLM** (`VLLM_BASE_URL=http://10.96.172.30:8000/v1`) as a unified multi-task intelligence backbone across three primary nodes in the LangGraph pipeline:
+  - **Generation Model (`VLLM_CHAT_MODEL=qwen`)**: Powers natural-language-to-SQL generation, complex multi-schema join reasoning, and dialect-specific query construction across both Curated and operational MDF schemas.
+  - **Pre-Execution Guardrail Model (`VLLM_GUARDRAIL_MODEL=qwen`)**: Performs sub-second evaluation of incoming user prompts, intercepting prompt injections, unsafe execution requests, and malicious payload attempts with strict timeout safeguards (`VLLM_GUARDRAIL_TIMEOUT=5.0s`).
+  - **Result Summarization Model (`VLLM_SUMMARIZE_MODEL=qwen`)**: Ingests live SQL query execution results, synthesizing clear narrative summaries, highlighting critical metrics, and explaining tabular trends for end users (`VLLM_SUMMARIZE_NUM_CTX=2048`).
+- **Hardware-Accelerated FP8 Quantization**:
+  - **50% VRAM Reduction**: Cuts GPU memory footprint in half compared to 16-bit precision, enabling larger active batch sizes and expanded context windows (up to 16,384 tokens) without out-of-memory crashes.
+  - **High-Throughput Concurrency**: Accelerates token generation throughput across the parallel Valkey worker pool while preserving full precision in SQL syntax, table aliases, and column join constraints.
+
+#### 8. Clean Frontend Separation & Redundancy Removal
 - **Curated vs Schema Layer Cleanliness**: Removed redundant `ap_citizen360` ("Citizen 360") from the Schema-mode department list (`SCHEMA_DEPARTMENTS`) and top dashboard banner schema buttons.
   - **Curated Layer**: Strictly maps to `ap_citizen360` / `ap_community360` analytical Iceberg models accessed via the mode switch slider or "Open Curated Chat".
-  - **Schema Layer**: Exclusively covers the 8 raw relational MDF schemas: School Education, Transport, Energy, Civil Supplies, GSWS, Public Health, WDCW, and Pension.
+  - **Schema Layer**: Exclusively covers the 8 raw relational MDF schemas: School Education, Higher Education, Transport, Pension, Civil Supplies, GSWS, Public Health, and WDCW.
 - **Multi-Department Selector UI**: Added multi-department selection checkboxes, badge counter triggers, and selection clear/apply controls.
 
-#### 5. CLI & Engine Stability
+#### 9. CLI & Engine Stability
 - **Missing Module / Method Safeguards**: Added `import time` import guard in `pipeline.py`, single-string `embed()` helper in `EmbeddingGenerator`, and `search_mdf()` search method in `VectorDBClient`.
 - **End-to-End Documentation**: Added comprehensive server migration and ingestion instructions to `README.md`.
 
@@ -366,33 +417,40 @@ All client interactions flow through a single `POST /ask` endpoint using an `act
 
 ---
 
-## Technology Stack
+## Technology Stack (v1.5.6 Full-Stack Architecture)
 
 | Layer | Technology | Version | Role |
 |---|---|---|---|
-| **Agent Framework** | LangGraph | 1.2.9 | StateGraph engine, node routing, retry loop |
-| **Agent Framework** | LangChain Core | 1.5.1 | Base message schemas, prompt templates |
-| **Agent Framework** | langchain-mcp-adapters | 0.3.1 | LangChain ↔ MCP integration layer |
-| **Agent Framework** | langgraph-checkpoint | 4.1.1 | Persistent state checkpointing |
-| **MCP Protocol** | mcp | 1.29.0 | FastMCP stdio server + client transport |
-| **API Server** | FastAPI | 0.115.6 | REST endpoints, streaming, CORS |
-| **API Server** | Uvicorn | 0.32.1 | ASGI server runtime |
-| **Data Validation** | Pydantic | 2.13.4 | Request/response schemas, state types |
-| **Data Validation** | pydantic-settings | 2.7.0 | Environment variable validation |
-| **Vector Store** | pymilvus | >=2.4.0 | Milvus Standalone Python client |
-| **LLM Runtime** | Ollama | 0.6.2 | Local model serving (chat + embeddings) |
-| **LLM Bindings** | langchain-ollama | 1.1.0 | LangChain-Ollama integration |
-| **Embedding Model** | nomic-embed-text | 768-d | Document and schema vectorization |
-| **PDF Parsing** | PyMuPDF (fitz) | 1.28.0 | PDF text extraction, heading detection |
-| **DOCX Parsing** | python-docx | 1.2.0 | Word document structure extraction |
-| **OCR** | rapidocr-onnxruntime | — | Embedded image text extraction (no system deps) |
-| **Speech-to-Text** | Faster-Whisper | — | Real-time audio transcription |
-| **Chart Rendering** | vl-convert-python | — | Vega-Lite → SVG server-side rendering |
-| **Impala Driver** | impyla | 0.24.0 | HiveServer2 / Impala DB-API 2 driver |
-| **Kerberos SASL** | thrift_sasl | — | GSSAPI Kerberos authentication transport |
-| **Excel Logging** | openpyxl | 3.1.5 | Query audit log reader/writer |
-| **Schema Format** | YAML (PyYAML) | — | Curated table and join definitions |
-| **Dev Package Manager** | uv | — | Fast Python venv and dependency management |
+| **Agent Framework** | LangGraph | 1.2.9 | Multi-node StateGraph engine, conditional branching, self-correcting verify loops |
+| **Agent Orchestration** | LangChain Core | 1.5.1 | Base message schemas, prompt templates, structured output parsing |
+| **Agent Integration** | langchain-mcp-adapters | 0.3.1 | LangChain ↔ MCP bridge converting FastMCP tools to LangChain Bindings |
+| **State Checkpointing** | langgraph-checkpoint | 4.1.1 | Thread and session state persistence |
+| **Tool Execution Layer** | MCP (Model Context Protocol) | 1.29.0 | FastMCP stdio client/server protocol isolating SQL, Hive, and RAG tools |
+| **API Gateway** | FastAPI | 0.115.6 | Async REST endpoints, Server-Sent Events (SSE), CORS governance, health checks |
+| **ASGI Server** | Uvicorn | 0.32.1 | High-throughput asynchronous ASGI web server runtime |
+| **Embeddable Client** | React & Vite | 18.x / 5.4+ | `<ChatbotProvider>` embeddable context, dual-layer mode switcher, SDUI gates |
+| **Frontend Styling** | Tailwind CSS & Lucide Icons | 3.4+ / 0.460+ | Responsive layout, theme badges, accessible chat bubbles, and icon sets |
+| **Distributed Queue & Concurrency** | Valkey | 8.x / 7.2+ | FIFO distributed query queue, concurrency locking (`is_query_running`), worker pools |
+| **2-Tier Query Cache** | Valkey (Tier-1) + Milvus (Tier-2) | 8.x / 2.4+ | Exact MD5 hash cache (Tier-1) + Cosine semantic similarity vector cache (Tier-2) |
+| **Vector Database** | Milvus Standalone (Server 30) | >=2.4.0 | High-performance schema vector store (`schema_chunks`, `mdf_schema_chunks` with `sub_department`) |
+| **Metadata & RBAC Store** | PostgreSQL 16 | 16.x | Enterprise RBAC policy engine, connection pooling, 20-row history preview capping |
+| **Offline Dev Store** | SQLite | 3.x | Graceful local fallback for chat history and offline development |
+| **LLM Inference Runtime** | vLLM (Production Server 30) · Ollama (Local Dev) | 0.6.2+ / vLLM | High-throughput GPU model serving with OpenAI-compatible API endpoint |
+| **SQL Generation Model** | Qwen 3.8 27B FP8 (`VLLM_CHAT_MODEL=qwen`) | 27B Parameters (FP8) | Primary natural language to SQL generation, schema reasoning & intent classification |
+| **Guardrail Safety Model** | Qwen 3.8 27B FP8 (`VLLM_GUARDRAIL_MODEL=qwen`) | 27B Parameters (FP8) | Pre-execution safety evaluation, prompt injection defense, and query scope validation |
+| **Summarization Model** | Qwen 3.8 27B FP8 (`VLLM_SUMMARIZE_MODEL=qwen`) | 27B Parameters (FP8) | Tabular insight generation, key metric extraction, and plain-English answer synthesis |
+| **Quantization Format** | FP8 (8-bit Floating Point) | FP8-E4M3 / E5M2 | 50% VRAM reduction, double inference throughput, near-lossless SQL reasoning |
+| **LLM Bindings** | langchain-ollama / OpenAI Client | 1.1.0 | Asynchronous LangChain model and embedding provider wrappers |
+| **Embedding Model** | nomic-embed-text / v1.5 | 768-d | Schema DDL and document vectorization (clamped by `MAX_EMBEDDING_CHARS=4000`) |
+| **Enterprise Data Warehouse** | Apache Impala / HiveServer2 | CDP 7.x | Kerberos-authenticated enterprise big data SQL engine |
+| **Data Warehouse Drivers** | impyla / thrift_sasl | 0.24.0 | HiveServer2 DB-API 2 client with GSSAPI Kerberos transport |
+| **PostgreSQL Drivers** | psycopg / psycopg2 | 3.x / 2.9+ | Resilient connection pool drivers with fallback and type inference |
+| **Data Visualization & Charts** | Vega-Lite & vl-convert-python | 5.x / 1.7+ | Server-side SVG chart rendering + client-side interactive SVG charts (`ChatCharts`) |
+| **Document Processing & OCR** | PyMuPDF / python-docx / RapidOCR | 1.28.0 / 1.2.0 | PDF/DOCX text parsing with embedded onnxruntime OCR without system deps |
+| **Speech-to-Text & Audio** | Faster-Whisper & Web Speech API | — | Real-time streaming PCM binary transcription over WebSocket + TTS read-aloud |
+| **Audit & Export** | openpyxl | 3.1.5 | Structured Excel export and query execution logging |
+| **Schema Definitions** | PyYAML | 6.0+ | Human-readable declarative schema metadata and join relationship mappings |
+| **Package Management** | uv | 0.5+ | Ultra-fast Python virtual environment and dependency lock manager |
 
 ---
 
@@ -518,20 +576,21 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 
 ## Future Roadmap
 
-| Priority | Item |
-|---|---|
-| High | JWT-based authentication and role-based access control |
-| High | Multi-instance session store (Redis or PostgreSQL) |
-| High | HTTPS / TLS configuration |
-| Medium | LangGraph Studio integration for agent debugging and visualization |
-| Medium | Streaming SQL results (row-by-row) over Server-Sent Events |
-| Medium | ~~Query result caching for repeated identical queries~~ ✅ **Done in v1.5.4** |
-| Medium | Automated schema drift alerting (email / webhook) |
-| Medium | Cache analytics dashboard (hit/miss rates, top cached queries) |
-| Low | OpenAI / Gemini model support in addition to Ollama |
-| Low | Milvus Standalone deployment for high-throughput environments |
-| Low | Multi-language support for regional language query input |
-| Low | Immutable audit logging with tamper-evident query history |
+| Priority | Item | Status |
+|---|---|---|
+| High | JWT-based authentication and role-based access control | ✅ **Done in v1.5.6 (PostgreSQL 16 RBAC & SSO/JWT)** |
+| High | Multi-instance session store (PostgreSQL / Valkey) | ✅ **Done in v1.5.5 & v1.5.6** |
+| High | Multi-department operational schema ingestion & chunking | ✅ **Done in v1.5.6 (MDF 30-col Slicing & Guardrails)** |
+| High | Milvus Standalone deployment for high-throughput environments | ✅ **Done in v1.5.6 (Server 30 Standalone)** |
+| High | Query result caching for repeated identical queries | ✅ **Done in v1.5.4 (2-Tier Valkey + Milvus Cache)** |
+| High | HTTPS / TLS configuration | In Progress |
+| Medium | LangGraph Studio integration for agent debugging and visualization | Planned |
+| Medium | Streaming SQL results (row-by-row) over Server-Sent Events | Planned |
+| Medium | Automated schema drift alerting (email / webhook) | Planned |
+| Medium | Cache analytics dashboard (hit/miss rates, top cached queries) | Planned |
+| Low | OpenAI / Gemini model support in addition to Ollama | Planned |
+| Low | Multi-language support for regional language query input | Planned |
+| Low | Immutable audit logging with tamper-evident query history | Planned |
 
 ---
 
@@ -539,20 +598,23 @@ Multiplexing all operations through a single endpoint with an `action` discrimin
 
 | Field | Value |
 |---|---|
-| **Version** | 1.5.4 |
-| **Release Type** | Incremental Feature Release |
-| **Release Date** | August 2026 |
-| **Base Version** | 1.5.2 |
-| **Platform** | AP Citizen 360 — Government of Andhra Pradesh |
-| **Backend Runtime** | Python 3.11+ |
-| **Primary LLM Runtime** | Ollama (local, air-gapped compatible) |
-| **Cache Layer** | Valkey 8.x (Tier-1) + Milvus Standalone (Tier-2) |
-| **Vector Database** | Milvus Standalone (Server 30) |
-| **Database Backends** | SQLite (development) · Apache Impala / HiveServer2 (production) |
-| **Agent Framework** | LangGraph 1.2.9 |
-| **API Protocol** | REST (FastAPI) + MCP stdio (tool execution) + WebSocket (speech) |
+| **Version** | 1.5.6 |
+| **Release Type** | Production General Availability (GA) · Unified Full-Stack Platform Release |
+| **Release Date** | November 2026 |
+| **Base Version** | 1.5.5 (incorporating v1.5.4 Valkey queue/cache and v1.5.2 core engine) |
+| **Platform** | AP Citizen 360 Enterprise NL2SQL Intelligence Platform — Government of Andhra Pradesh |
+| **Backend Runtime** | Python 3.10+ / 3.11+ (FastAPI 0.115.6, Uvicorn 0.32.1, LangGraph 1.2.9, MCP) |
+| **Frontend Tooling** | Vite 5.4 · React 18 · Tailwind CSS 3.4 · Lucide Icons (`<ChatbotProvider>`) |
+| **Primary LLM Runtime** | vLLM (Production Server 30 GPU cluster) · Ollama (Local development fallback) |
+| **Core Models Deployment** | **Qwen 3.8 27B FP8** (Unified model serving across Generation, Pre-Execution Guardrails & Summarization) |
+| **Distributed Cache & Queue** | Valkey 8.x (FIFO worker queue & exact-match cache) + Milvus Standalone (semantic cache) |
+| **Vector Database** | Milvus Standalone 2.3+ (Server 30, `mdf_schema_chunks` with `sub_department` routing) |
+| **Metadata & History Store** | PostgreSQL 16 (connection pooling, RBAC policy engine, 20-row history preview capping) |
+| **Data Warehouse Backends** | Apache Impala / HiveServer2 (Kerberos CDP cluster) · SQLite (offline development) |
+| **Agent Framework** | LangGraph 1.2.9 + MCP (Model Context Protocol stdio tools) |
+| **API Protocol** | REST (FastAPI) + WebSocket (multiplexed bidi chat, progress streaming & speech) + MCP stdio |
 
 ---
 
-*This document covers the AP Citizen 360 NL2SQL Intelligence Platform v1.5.4.*  
-*Internal release — Government of Andhra Pradesh.*
+*This document covers the AP Citizen 360 NL2SQL Intelligence Platform v1.5.6.*  
+*Production General Availability release — Government of Andhra Pradesh.*
