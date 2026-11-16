@@ -1,0 +1,76 @@
+database: SMTPDB (SMTDB)
+table: TBL_NOT_COMMUNICATING_METERS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_NOT_COMMUNICATING_METERS under SMTPDB (SMTDB)
+  (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).TBL_NOT_COMMUNICATING_METERS (\n    MTUSCNO\
+  \ VARCHAR2(39),\n    DLP_USCNO VARCHAR2(20),\n    BILL__USCNO VARCHAR2(13),\n  \
+  \  MTIRDA VARCHAR2(15),\n    APCPDCL_MNO VARCHAR2(60),\n    DLP_MNO VARCHAR2(40),\n\
+  \    BILDET_MNO VARCHAR2(20),\n    RTC DATE,\n    BILLINGDT DATE,\n    BLKWH NUMBER(25,2),\n\
+  \    BLKVAH NUMBER(25,2),\n    DLPKWH FLOAT(126),\n    DLPKVAH FLOAT(126),\n   \
+  \ AGE NUMBER\n);"
+columns:
+- name: MTUSCNO
+  type: VARCHAR2(39)
+  nullable: true
+  description: Unique service connection number associated with the meter
+- name: DLP_USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service connection number associated with the DLP meter
+- name: BILL__USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Service connection number associated with billing details
+- name: MTIRDA
+  type: VARCHAR2(15)
+  nullable: true
+  description: Meter-related identification or IRDA information
+- name: APCPDCL_MNO
+  type: VARCHAR2(60)
+  nullable: true
+  description: Meter number maintained in the APCPDCL system
+- name: DLP_MNO
+  type: VARCHAR2(40)
+  nullable: true
+  description: Meter number associated with the DLP system
+- name: BILDET_MNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter number available in billing details
+- name: RTC
+  type: DATE
+  nullable: true
+  description: Date and time associated with the meter reading or communication record
+- name: BILLINGDT
+  type: DATE
+  nullable: true
+  description: Billing date of the meter record
+- name: BLKWH
+  type: NUMBER(25,2)
+  nullable: true
+  description: Block-wise energy consumption in kWh
+- name: BLKVAH
+  type: NUMBER(25,2)
+  nullable: true
+  description: Block-wise apparent energy consumption in kVAh
+- name: DLPKWH
+  type: FLOAT(126)
+  nullable: true
+  description: Energy consumption in kWh obtained from the DLP system
+- name: DLPKVAH
+  type: FLOAT(126)
+  nullable: true
+  description: Apparent energy consumption in kVAh obtained from the DLP system
+- name: AGE
+  type: NUMBER
+  nullable: true
+  description: Age or duration associated with the meter record
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

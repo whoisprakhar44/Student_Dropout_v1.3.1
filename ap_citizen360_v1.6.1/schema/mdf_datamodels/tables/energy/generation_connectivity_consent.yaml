@@ -1,0 +1,68 @@
+database: aptransco
+table: generation_connectivity_consent
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table generation_connectivity_consent under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.generation_connectivity_consent (\n    id bigint,\n\
+  \    application_id uuid,\n    option_no integer,\n    evacuation_execution_option\
+  \ text,\n    land_consent_option text,\n    ats_execution_option varchar,\n    submitted_by_id\
+  \ bigint,\n    submitted_at timestamp with time zone,\n    remarks text,\n    payload\
+  \ jsonb\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of GenerationConnectivityConsent model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of GenerationConnectivityConsent model (connectivity
+    app)
+- name: option_no
+  type: INTEGER
+  nullable: true
+  description: option_no field of GenerationConnectivityConsent model (connectivity
+    app)
+- name: evacuation_execution_option
+  type: TEXT
+  nullable: true
+  description: evacuation_execution_option field of GenerationConnectivityConsent
+    model (connectivity app)
+- name: land_consent_option
+  type: TEXT
+  nullable: true
+  description: land_consent_option field of GenerationConnectivityConsent model (connectivity
+    app)
+- name: ats_execution_option
+  type: VARCHAR
+  nullable: true
+  description: ats_execution_option field of GenerationConnectivityConsent model (connectivity
+    app)
+- name: submitted_by_id
+  type: BIGINT
+  nullable: true
+  description: submitted_by field of GenerationConnectivityConsent model (connectivity
+    app)
+- name: submitted_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: submitted_at field of GenerationConnectivityConsent model (connectivity
+    app)
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: remarks field of GenerationConnectivityConsent model (connectivity
+    app)
+- name: payload
+  type: JSONB
+  nullable: true
+  description: payload field of GenerationConnectivityConsent model (connectivity
+    app)
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

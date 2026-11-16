@@ -1,0 +1,58 @@
+database: appolyappl
+table: hlc_payment_gw_request
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "It contains hlc payment request data for bulk payment. Table hlc_payment_gw_request in database appolyappl (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Registration and results"
+table_type: Transaction
+incremental_column: Payment_request_dt
+raw_ddl: "CREATE TABLE [appolyappl].[appolyappl].[hlc_payment_gw_request] (\n    merchantid varchar(7) NOT NULL,\n    hlc_usr_id varchar(22) NOT NULL,\n    hlc_usr_id varchar(22) NOT NULL,\n    amount numeric(18,0) NOT NULL,\n    no_of_candidates int NOT NULL,\n    client_ip nvarchar(200) NOT NULL,\n    payment_request_dt datetime NOT NULL,\n    request_message varchar(1500) NOT NULL,\n    request_id varchar(30) NOT NULL,\n    status varchar(8) NOT NULL,\n    request_seq_id numeric(18,0) NOT NULL,\n    CONSTRAINT PK_appolyappl_hlc_payment_gw_request PRIMARY KEY (hlc_usr_id, request_id)\n);"
+columns:
+- name: merchantid
+  type: VARCHAR
+  primary_key: false
+  description: "Id generated for payments - only polycet"
+- name: hlc_usr_id
+  type: VARCHAR
+  primary_key: false
+  description: "user id generated for help line centres"
+- name: hlc_usr_id
+  type: VARCHAR
+  primary_key: false
+  description: "user id generated for help line centres"
+- name: amount
+  type: NUMERIC
+  primary_key: false
+  description: "Bulk amount based on number of candidates paid by hlc"
+  business_rule: "Dynamic amount based on number of candidates"
+- name: no_of_candidates
+  type: INT
+  primary_key: false
+  description: "Number of candidates"
+- name: client_ip
+  type: NVARCHAR
+  primary_key: false
+  description: "Hlc ip"
+- name: payment_request_dt
+  type: DATETIME
+  primary_key: false
+  description: "Payment request date"
+- name: request_message
+  type: VARCHAR
+  primary_key: false
+  description: "Request message"
+- name: request_id
+  type: VARCHAR
+  primary_key: false
+  description: "unique request id for transaction"
+  business_rule: "Unique value"
+- name: status
+  type: VARCHAR
+  primary_key: false
+  description: "Status of payment"
+- name: request_seq_id
+  type: NUMERIC
+  primary_key: false
+  description: "Identity value"
+  business_rule: "Auto incremental sequence value"

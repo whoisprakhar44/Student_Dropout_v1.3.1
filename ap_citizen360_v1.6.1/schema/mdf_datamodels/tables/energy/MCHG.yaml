@@ -1,0 +1,358 @@
+database: BILLPDB (CPDCL)
+table: MCHG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MCHG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).MCHG (\n    MCUSCNO VARCHAR2(13),\n    MCPARTCD\
+  \ NUMBER(6),\n    MCIHCSCNO VARCHAR2(20),\n    MCPHVLT NUMBER(1),\n    MCVOLTAGE\
+  \ VARCHAR2(10),\n    MCCURRENT VARCHAR2(22),\n    MCMAKE VARCHAR2(25),\n    MCTYPE\
+  \ VARCHAR2(10),\n    MCNUMBER VARCHAR2(30),\n    MCMF NUMBER(10,3),\n    MCCLASS\
+  \ VARCHAR2(10),\n    MCDIGITS NUMBER(2),\n    MCIRDT DATE,\n    MCIRDG NUMBER(8),\n\
+  \    MCRPU NUMBER(9),\n    MCPURORDNO VARCHAR2(30),\n    MCKVAH NUMBER(15,3),\n\
+  \    MCKVARH NUMBER(15,3),\n    MCSEAL VARCHAR2(30),\n    MCREMARKS VARCHAR2(100),\n\
+  \    MCDEDT DATE,\n    MCPAACD VARCHAR2(12),\n    MCTEMPVAR VARCHAR2(50),\n    MCTEMPDT\
+  \ DATE,\n    MCTEMPNUM NUMBER(10),\n    MCRMDMF NUMBER(10,3),\n    MCMFDATE DATE,\n\
+  \    MCIRDA VARCHAR2(5),\n    MCMRTSEAL1 VARCHAR2(30),\n    MCMRTSEAL2 VARCHAR2(30),\n\
+  \    MCMRTSEAL3 VARCHAR2(30),\n    MCMRTSEAL4 VARCHAR2(30),\n    MCACCT_ID VARCHAR2(12),\n\
+  \    IS_TOD_AVAIL VARCHAR2(1),\n    MCKVAH_TOD1 NUMBER(18,3),\n    MCKVAH_TOD2 NUMBER(18,3),\n\
+  \    MCKVAH_TOD3 NUMBER(18,3),\n    MCKVAH_TOD4 NUMBER(18,3),\n    MCKVAH_TOD5 NUMBER(18,3),\n\
+  \    MCKVAH_TOD6 NUMBER(18,3),\n    MCPO_NUMBER VARCHAR2(200),\n    MCPO_DATE DATE,\n\
+  \    MCUSCNO VARCHAR2,\n    MCPARTCD NUMBER,\n    MCIHCSCNO VARCHAR2,\n    MCPHVLT\
+  \ NUMBER,\n    MCVOLTAGE VARCHAR2,\n    MCCURRENT VARCHAR2,\n    MCMAKE VARCHAR2,\n\
+  \    MCTYPE VARCHAR2,\n    MCNUMBER VARCHAR2,\n    MCMF NUMBER,\n    MCCLASS VARCHAR2,\n\
+  \    MCDIGITS NUMBER,\n    MCIRDT DATE,\n    MCIRDG NUMBER,\n    MCRPU NUMBER,\n\
+  \    MCPURORDNO VARCHAR2,\n    MCKVAH NUMBER,\n    MCKVARH NUMBER,\n    MCSEAL VARCHAR2,\n\
+  \    MCREMARKS VARCHAR2,\n    MCDEDT DATE,\n    MCPAACD VARCHAR2,\n    MCMFDATE\
+  \ DATE,\n    MCIRDA VARCHAR2,\n    MCMRTSEAL1 VARCHAR2,\n    MCMRTSEAL2 VARCHAR2,\n\
+  \    MCMRTSEAL3 VARCHAR2,\n    MCMRTSEAL4 VARCHAR2,\n    MCACCT_ID VARCHAR2,\n \
+  \   IS_TOD_AVAIL VARCHAR2,\n    MCKVAH_TOD1 NUMBER,\n    MCKVAH_TOD2 NUMBER,\n \
+  \   MCKVAH_TOD3 NUMBER,\n    MCKVAH_TOD4 NUMBER,\n    MCKVAH_TOD5 NUMBER,\n    MCKVAH_TOD6\
+  \ NUMBER,\n    MCPO_NUMBER VARCHAR2,\n    MCPO_DATE DATE\n);"
+columns:
+- name: MCUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: MCPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: MCIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: MCPHVLT
+  type: NUMBER(1)
+  nullable: true
+  description: Phase/Voltage Type Indicator
+- name: MCVOLTAGE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter Voltage
+- name: MCCURRENT
+  type: VARCHAR2(22)
+  nullable: true
+  description: Meter Current Rating
+- name: MCMAKE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Meter Make/Manufacturer
+- name: MCTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter Type
+- name: MCNUMBER
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Number
+- name: MCMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Meter Multiplication Factor
+- name: MCCLASS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter Accuracy Class
+- name: MCDIGITS
+  type: NUMBER(2)
+  nullable: true
+  description: Number of Meter Digits
+- name: MCIRDT
+  type: DATE
+  nullable: true
+  description: Meter Initial Reading Date
+- name: MCIRDG
+  type: NUMBER(8)
+  nullable: true
+  description: Meter Initial Reading
+- name: MCRPU
+  type: NUMBER(9)
+  nullable: true
+  description: Meter RPU/Related Meter Value
+- name: MCPURORDNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Purchase Order Number
+- name: MCKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: KVAH Reading
+- name: MCKVARH
+  type: NUMBER(15,3)
+  nullable: true
+  description: KVARH Reading
+- name: MCSEAL
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Seal Number
+- name: MCREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or Additional Information
+- name: MCDEDT
+  type: DATE
+  nullable: true
+  description: Meter Details/Decommission Date
+- name: MCPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PA Account/Code
+- name: MCTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary Variable/Details
+- name: MCTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: MCTEMPNUM
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary Numeric Value
+- name: MCRMDMF
+  type: NUMBER(10,3)
+  nullable: true
+  description: Recorded Maximum Demand Multiplication Factor
+- name: MCMFDATE
+  type: DATE
+  nullable: true
+  description: Meter Multiplication Factor Date
+- name: MCIRDA
+  type: VARCHAR2(5)
+  nullable: true
+  description: Meter Initial Reading/Reading Type
+- name: MCMRTSEAL1
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Terminal/Related Seal 1
+- name: MCMRTSEAL2
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Terminal/Related Seal 2
+- name: MCMRTSEAL3
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Terminal/Related Seal 3
+- name: MCMRTSEAL4
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter Terminal/Related Seal 4
+- name: MCACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: IS_TOD_AVAIL
+  type: VARCHAR2(1)
+  nullable: true
+  description: Indicates Whether Time-of-Day (TOD) Meter Data is Available
+- name: MCKVAH_TOD1
+  type: NUMBER(18,3)
+  nullable: true
+  description: TOD KVAH Reading 1
+- name: MCKVAH_TOD2
+  type: NUMBER(18,3)
+  nullable: true
+  description: TOD KVAH Reading 2
+- name: MCKVAH_TOD3
+  type: NUMBER(18,3)
+  nullable: true
+  description: TOD KVAH Reading 3
+- name: MCKVAH_TOD4
+  type: NUMBER(18,3)
+  nullable: true
+  description: TOD KVAH Reading 4
+- name: MCKVAH_TOD5
+  type: NUMBER(18,3)
+  nullable: true
+  description: TOD KVAH Reading 5
+- name: MCKVAH_TOD6
+  type: NUMBER(18,3)
+  nullable: true
+  description: TOD KVAH Reading 6
+- name: MCPO_NUMBER
+  type: VARCHAR2(200)
+  nullable: true
+  description: Purchase Order Number/Reference
+- name: MCPO_DATE
+  type: DATE
+  nullable: true
+  description: Purchase Order Date
+- name: MCUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: MCPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code.
+- name: MCIHCSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: MCPHVLT
+  type: NUMBER
+  nullable: true
+  description: Phase of the consumer (single phae, three phase…)
+- name: MCVOLTAGE
+  type: VARCHAR2
+  nullable: true
+  description: voltage of the connection.
+- name: MCCURRENT
+  type: VARCHAR2
+  nullable: true
+  description: Current of the connection.
+- name: MCMAKE
+  type: VARCHAR2
+  nullable: true
+  description: Meter make.
+- name: MCTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Meter type - mechanical, irda, smart….
+- name: MCNUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Meter number.
+- name: MCMF
+  type: NUMBER
+  nullable: true
+  description: Multiplication factor of the meter.
+- name: MCCLASS
+  type: VARCHAR2
+  nullable: true
+  description: Meter class.
+- name: MCDIGITS
+  type: NUMBER
+  nullable: true
+  description: Number of digits it displays.
+- name: MCIRDT
+  type: DATE
+  nullable: true
+  description: Meter initial reading date.
+- name: MCIRDG
+  type: NUMBER
+  nullable: true
+  description: Meter initial reading.
+- name: MCRPU
+  type: NUMBER
+  nullable: true
+  description: Number of rotations per unit.
+- name: MCPURORDNO
+  type: VARCHAR2
+  nullable: true
+  description: Purchase order number.
+- name: MCKVAH
+  type: NUMBER
+  nullable: true
+  description: Meter initial kvah reading.
+- name: MCKVARH
+  type: NUMBER
+  nullable: true
+  description: Meter initial kvarh reading.
+- name: MCSEAL
+  type: VARCHAR2
+  nullable: true
+  description: Meter seal number.
+- name: MCREMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks.
+- name: MCDEDT
+  type: DATE
+  nullable: true
+  description: Date of data entry in to the system.
+- name: MCPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Paacd with service type.
+- name: MCMFDATE
+  type: DATE
+  nullable: true
+  description: Manufacture date.
+- name: MCIRDA
+  type: VARCHAR2
+  nullable: true
+  description: Type of meter ir meter / smart / mechanical or electrical.
+- name: MCMRTSEAL1
+  type: VARCHAR2
+  nullable: true
+  description: Meter seal number 1.
+- name: MCMRTSEAL2
+  type: VARCHAR2
+  nullable: true
+  description: Meter seal number 2.
+- name: MCMRTSEAL3
+  type: VARCHAR2
+  nullable: true
+  description: Meter seal number 3.
+- name: MCMRTSEAL4
+  type: VARCHAR2
+  nullable: true
+  description: Meter seal number 4.
+- name: MCACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Service account id.
+- name: IS_TOD_AVAIL
+  type: VARCHAR2
+  nullable: true
+  description: Is time of demand data available for this meter?
+- name: MCKVAH_TOD1
+  type: NUMBER
+  nullable: true
+  description: Meter change meter tod1 of kvah data.
+- name: MCKVAH_TOD2
+  type: NUMBER
+  nullable: true
+  description: Meter change meter tod2 of kvah data.
+- name: MCKVAH_TOD3
+  type: NUMBER
+  nullable: true
+  description: Meter change meter tod3 of kvah data.
+- name: MCKVAH_TOD4
+  type: NUMBER
+  nullable: true
+  description: Meter change meter tod4 of kvah data.
+- name: MCKVAH_TOD5
+  type: NUMBER
+  nullable: true
+  description: Meter change meter tod5 of kvah data.
+- name: MCKVAH_TOD6
+  type: NUMBER
+  nullable: true
+  description: Meter change meter tod6 of kvah data.
+- name: MCPO_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Purchase order number.
+- name: MCPO_DATE
+  type: DATE
+  nullable: true
+  description: Purchase order date.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

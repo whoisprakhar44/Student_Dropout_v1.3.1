@@ -1,0 +1,456 @@
+database: HTPDB (HTCPDCL)
+table: HTCONS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HTCONS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HTCONS (\n    CTCASEID NUMBER,\n    CTCASENO\
+  \ VARCHAR2,\n    CTSCNO VARCHAR2,\n    CTTYP_IND NUMBER,\n    CTINSP_DATE DATE,\n\
+  \    CTINSP_TIME VARCHAR2,\n    CTNAME VARCHAR2,\n    CTADD1 VARCHAR2,\n    CTADD2\
+  \ VARCHAR2,\n    CTADD3 VARCHAR2,\n    CTADD4 VARCHAR2,\n    CTCATCD VARCHAR2,\n\
+  \    CTSUBCATCD VARCHAR2,\n    CIRCLEID VARCHAR2,\n    CTDIVCD VARCHAR2,\n    CTSUBDIVID\
+  \ VARCHAR2,\n    CTSECCD NUMBER,\n    CTSUBSTCD NUMBER,\n    CTEROCD NUMBER,\n \
+  \   CTSUPCOMDATE DATE,\n    CTCONTMAXDEM NUMBER,\n    CTCONTLOAD NUMBER,\n    CTTRANSCAP\
+  \ NUMBER,\n    CTGENCAP NUMBER,\n    CTTOD VARCHAR2,\n    CTMRTTESTDT DATE,\n  \
+  \  FEEDER_CODE NUMBER,\n    FEEDER_NAME VARCHAR2,\n    CTCMD VARCHAR2,\n    CTACTUAL_KV\
+  \ VARCHAR2,\n    CTSPECIFIED_KV VARCHAR2,\n    STATUS VARCHAR2,\n    CTIRR_ID NUMBER,\n\
+  \    CTCAT VARCHAR2,\n    IRREG VARCHAR2,\n    TYPE_IND VARCHAR2,\n    OBSER VARCHAR2,\n\
+  \    CONFIRM VARCHAR2,\n    NATURE VARCHAR2,\n    MTR_PH1 VARCHAR2,\n    MTR_PH2\
+  \ VARCHAR2,\n    MTR_PH3 VARCHAR2,\n    MTR_L1 VARCHAR2,\n    MTR_L2 VARCHAR2,\n\
+  \    MTR_L3 VARCHAR2,\n    TTB_VR VARCHAR2,\n    TTB_VY VARCHAR2,\n    TTB_VB VARCHAR2,\n\
+  \    TTB_IR VARCHAR2,\n    TTB_IY VARCHAR2,\n    TTB_IB VARCHAR2,\n    TF_VL1 VARCHAR2,\n\
+  \    TF_VL2 VARCHAR2,\n    TF_VL3 VARCHAR2,\n    TF_VPH1 VARCHAR2,\n    TF_VPH2\
+  \ VARCHAR2,\n    TF_VPH3 VARCHAR2,\n    TF_IL1 VARCHAR2,\n    TF_IL2 VARCHAR2,\n\
+  \    TF_IL3 VARCHAR2,\n    METER_CONFIRM VARCHAR2,\n    INSP_NAME VARCHAR2,\n  \
+  \  INSP_DESG VARCHAR2,\n    TTB_VRY VARCHAR2,\n    TTB_VYB VARCHAR2,\n    TTB_VBR\
+  \ VARCHAR2,\n    LRNO VARCHAR2,\n    LRDT DATE,\n    COPYTO VARCHAR2,\n    NATUREOFDEFECT\
+  \ VARCHAR2,\n    CONFIRM1 VARCHAR2,\n    CONFIRM2 VARCHAR2,\n    CONFIRM3 VARCHAR2,\n\
+  \    FINAL_AMT NUMBER,\n    NATURE_OTHERS VARCHAR2,\n    CASETYPE VARCHAR2,\n  \
+  \  FAOAMT NUMBER,\n    CTFIRNO VARCHAR2,\n    USERID VARCHAR2,\n    CTINSP_SECTION\
+  \ VARCHAR2,\n    CTINSP_CIRCLE VARCHAR2,\n    CTSECTION VARCHAR2,\n    CTSUBDIVISION\
+  \ VARCHAR2,\n    CTDIVISION VARCHAR2,\n    CTCIRCLE VARCHAR2,\n    FIR_STATUS VARCHAR2,\n\
+  \    PAO_AMOUNT NUMBER,\n    FAO_AMOUNT NUMBER,\n    SCN_AMOUNT NUMBER,\n    TOTAL_AMT\
+  \ NUMBER,\n    AMT_RECEIVED NUMBER,\n    PENDING_AMT NUMBER,\n    TOTAL_CONNECTED_LOAD\
+  \ NUMBER,\n    SCN_STATUS VARCHAR2,\n    THEFT_COMPLAINT VARCHAR2,\n    CASESTATUS\
+  \ VARCHAR2,\n    IP_ADDRESS VARCHAR2,\n    FNAMEACC VARCHAR2,\n    SURNAME VARCHAR2,\n\
+  \    DT_HT_REP DATE,\n    ACKNDATE DATE,\n    ACKNFILE BLOB,\n    ACKNTRNDT DATE\n\
+  );"
+columns:
+- name: CTCASEID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier for the inspection case record. Primary case ID.
+- name: CTCASENO
+  type: VARCHAR2
+  nullable: true
+  description: Case number.
+- name: CTSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service Connection Number (SC No.) associated with the case.
+- name: CTTYP_IND
+  type: NUMBER
+  nullable: true
+  description: Type indicator identifying the category/type of case or inspection.
+- name: CTINSP_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the inspection was conducted.
+- name: CTINSP_TIME
+  type: VARCHAR2
+  nullable: true
+  description: Time at which the inspection was conducted.
+- name: CTNAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the consumer.
+- name: CTADD1
+  type: VARCHAR2
+  nullable: true
+  description: Address  1.
+- name: CTADD2
+  type: VARCHAR2
+  nullable: true
+  description: Consumer Address 2.
+- name: CTADD3
+  type: VARCHAR2
+  nullable: true
+  description: Consumer address 3.
+- name: CTADD4
+  type: VARCHAR2
+  nullable: true
+  description: Consumer address  4.
+- name: CTCATCD
+  type: VARCHAR2
+  nullable: true
+  description: category code.
+- name: CTSUBCATCD
+  type: VARCHAR2
+  nullable: true
+  description: Sub-category code.
+- name: CIRCLEID
+  type: VARCHAR2
+  nullable: true
+  description: code of the circle.
+- name: CTDIVCD
+  type: VARCHAR2
+  nullable: true
+  description: Division code.
+- name: CTSUBDIVID
+  type: VARCHAR2
+  nullable: true
+  description: Sub-division code.
+- name: CTSECCD
+  type: NUMBER
+  nullable: true
+  description: Code of the section.
+- name: CTSUBSTCD
+  type: NUMBER
+  nullable: true
+  description: Substation code.
+- name: CTEROCD
+  type: NUMBER
+  nullable: true
+  description: ERO Code.
+- name: CTSUPCOMDATE
+  type: DATE
+  nullable: true
+  description: Date of commencement/supply of electricity to the service connection.
+- name: CTCONTMAXDEM
+  type: NUMBER
+  nullable: true
+  description: Contracted maximum demand.
+- name: CTCONTLOAD
+  type: NUMBER
+  nullable: true
+  description: Connected load of the consumer.
+- name: CTTRANSCAP
+  type: NUMBER
+  nullable: true
+  description: Transformer capacity associated with the connection/installation.
+- name: CTGENCAP
+  type: NUMBER
+  nullable: true
+  description: Generator capacity, if applicable.
+- name: CTTOD
+  type: VARCHAR2
+  nullable: true
+  description: Time of Day.
+- name: CTMRTTESTDT
+  type: DATE
+  nullable: true
+  description: Date of meter test.
+- name: FEEDER_CODE
+  type: NUMBER
+  nullable: true
+  description: Unique code of the feeder.
+- name: FEEDER_NAME
+  type: VARCHAR2
+  nullable: true
+  description: description of the feeder.
+- name: CTCMD
+  type: VARCHAR2
+  nullable: true
+  description: Contracted Maximum Demand.
+- name: CTACTUAL_KV
+  type: VARCHAR2
+  nullable: true
+  description: Voltage.
+- name: CTSPECIFIED_KV
+  type: VARCHAR2
+  nullable: true
+  description: Specified voltage.
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the case.
+- name: CTIRR_ID
+  type: NUMBER
+  nullable: true
+  description: Irregularity Id.
+- name: CTCAT
+  type: VARCHAR2
+  nullable: true
+  description: Consumer category.
+- name: IRREG
+  type: VARCHAR2
+  nullable: true
+  description: Irregularity identified during inspection.
+- name: TYPE_IND
+  type: VARCHAR2
+  nullable: true
+  description: Type indicator describing the type/nature of irregularity or case.
+- name: OBSER
+  type: VARCHAR2
+  nullable: true
+  description: Inspection observation.
+- name: CONFIRM
+  type: VARCHAR2
+  nullable: true
+  description: Confirmation indicator for the inspection/irregularity.
+- name: NATURE
+  type: VARCHAR2
+  nullable: true
+  description: Nature.
+- name: MTR_PH1
+  type: VARCHAR2
+  nullable: true
+  description: Meter reading for Phase 1.
+- name: MTR_PH2
+  type: VARCHAR2
+  nullable: true
+  description: Meter reading for Phase 2.
+- name: MTR_PH3
+  type: VARCHAR2
+  nullable: true
+  description: Meter reading for Phase 3.
+- name: MTR_L1
+  type: VARCHAR2
+  nullable: true
+  description: Meter measurement for Line 1.
+- name: MTR_L2
+  type: VARCHAR2
+  nullable: true
+  description: Meter measurement for Line 2.
+- name: MTR_L3
+  type: VARCHAR2
+  nullable: true
+  description: Meter measurement for Line 3.
+- name: TTB_VR
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block voltage measurement – R phase.
+- name: TTB_VY
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block voltage measurement – Y phase.
+- name: TTB_VB
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block voltage measurement – B phase.
+- name: TTB_IR
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block current measurement – R phase.
+- name: TTB_IY
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block current measurement – Y phase.
+- name: TTB_IB
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block current measurement – B phase.
+- name: TF_VL1
+  type: VARCHAR2
+  nullable: true
+  description: Transformer voltage measurement – Line 1.
+- name: TF_VL2
+  type: VARCHAR2
+  nullable: true
+  description: Transformer voltage measurement – Line 2.
+- name: TF_VL3
+  type: VARCHAR2
+  nullable: true
+  description: Transformer voltage measurement – Line 3.
+- name: TF_VPH1
+  type: VARCHAR2
+  nullable: true
+  description: phase voltage measurement – Phase 1.
+- name: TF_VPH2
+  type: VARCHAR2
+  nullable: true
+  description: voltage measurement – Phase 2.
+- name: TF_VPH3
+  type: VARCHAR2
+  nullable: true
+  description: voltage measurement – Phase 3.
+- name: TF_IL1
+  type: VARCHAR2
+  nullable: true
+  description: Transformer current measurement – Line 1.
+- name: TF_IL2
+  type: VARCHAR2
+  nullable: true
+  description: Transformer current measurement – Line 2.
+- name: TF_IL3
+  type: VARCHAR2
+  nullable: true
+  description: Transformer current measurement – Line 3.
+- name: METER_CONFIRM
+  type: VARCHAR2
+  nullable: true
+  description: Indicates whether the meter/test results were confirmed.
+- name: INSP_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the inspecting officer/person who conducted the inspection.
+- name: INSP_DESG
+  type: VARCHAR2
+  nullable: true
+  description: Designation of the inspecting officer.
+- name: TTB_VRY
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block voltage measurement between R and Y phases.
+- name: TTB_VYB
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block voltage measurement between Y and B phases.
+- name: TTB_VBR
+  type: VARCHAR2
+  nullable: true
+  description: Test Terminal Block voltage measurement between B and R phases.
+- name: LRNO
+  type: VARCHAR2
+  nullable: true
+  description: Letter Nmber.
+- name: LRDT
+  type: DATE
+  nullable: true
+  description: Date associated with the letter/report represented by LRNO.
+- name: COPYTO
+  type: VARCHAR2
+  nullable: true
+  description: List of persons/offices to whom a copy of the notice/report is sent.
+- name: NATUREOFDEFECT
+  type: VARCHAR2
+  nullable: true
+  description: Detailed description of the defect, irregularity, or violation identified.
+- name: CONFIRM1
+  type: VARCHAR2
+  nullable: true
+  description: Confirmation result 1.
+- name: CONFIRM2
+  type: VARCHAR2
+  nullable: true
+  description: Confirmation result 2.
+- name: CONFIRM3
+  type: VARCHAR2
+  nullable: true
+  description: Confirmation result 3.
+- name: FINAL_AMT
+  type: NUMBER
+  nullable: true
+  description: Final amount assessed against the case.
+- name: NATURE_OTHERS
+  type: VARCHAR2
+  nullable: true
+  description: Type of irregularity when it does not fit predefined categories.
+- name: CASETYPE
+  type: VARCHAR2
+  nullable: true
+  description: Type of case.
+- name: FAOAMT
+  type: NUMBER
+  nullable: true
+  description: FAO amount associated with the case.
+- name: CTFIRNO
+  type: VARCHAR2
+  nullable: true
+  description: FIR number registered for the case.
+- name: USERID
+  type: VARCHAR2
+  nullable: true
+  description: User ID of the employee.
+- name: CTINSP_SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Name of inspection section.
+- name: CTINSP_CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Name of inspection circle.
+- name: CTSECTION
+  type: VARCHAR2
+  nullable: true
+  description: Name of the section.
+- name: CTSUBDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Name of the sub division.
+- name: CTDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Name of the division.
+- name: CTCIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Name of the circle.
+- name: FIR_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the FIR.
+- name: PAO_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount related to PAO order.
+- name: FAO_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount related to FAO order.
+- name: SCN_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount mentioned in the Show Cause Notice (SCN).
+- name: TOTAL_AMT
+  type: NUMBER
+  nullable: true
+  description: Total amount calculated for the case.
+- name: AMT_RECEIVED
+  type: NUMBER
+  nullable: true
+  description: Amount received.
+- name: PENDING_AMT
+  type: NUMBER
+  nullable: true
+  description: Outstanding amount still pending for payment.
+- name: TOTAL_CONNECTED_LOAD
+  type: NUMBER
+  nullable: true
+  description: Total connected electrical load.
+- name: SCN_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the Show Cause Notice (SCN).
+- name: THEFT_COMPLAINT
+  type: VARCHAR2
+  nullable: true
+  description: Indicator showing whether the case involves a theft complaint.
+- name: CASESTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status Of the case.
+- name: IP_ADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: IP address from which the record was created.
+- name: FNAMEACC
+  type: VARCHAR2
+  nullable: true
+  description: First name of the person associated with the case.
+- name: SURNAME
+  type: VARCHAR2
+  nullable: true
+  description: Surname of the consumer.
+- name: DT_HT_REP
+  type: DATE
+  nullable: true
+  description: Record entry date.
+- name: ACKNDATE
+  type: DATE
+  nullable: true
+  description: Acknowledgement date.
+- name: ACKNFILE
+  type: BLOB
+  nullable: true
+  description: Acknowledgement file.
+- name: ACKNTRNDT
+  type: DATE
+  nullable: true
+  description: Date to acknowledgement transaction.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

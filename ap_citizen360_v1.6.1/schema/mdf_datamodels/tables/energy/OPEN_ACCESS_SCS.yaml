@@ -1,0 +1,31 @@
+database: HTPDB (HTCPDCL)
+table: OPEN_ACCESS_SCS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OPEN_ACCESS_SCS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).OPEN_ACCESS_SCS (\n    USCNO VARCHAR2(10),\n\
+  \    CRE_DT DATE,\n    STATUS NUMBER,\n    OLD_USCNO VARCHAR2(8)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Service connection number associated with the open access SCS record.
+- name: CRE_DT
+  type: DATE
+  nullable: true
+  description: Date on which the record was created.
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: Current status of the open access SCS record.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

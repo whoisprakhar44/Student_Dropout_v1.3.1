@@ -1,0 +1,338 @@
+database: BILLPDB (CPDCL)
+table: PRCRJ
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PRCRJ under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).PRCRJ (\n    RJNO VARCHAR2,\n    RJUSCNO VARCHAR2,\n\
+  \    RJPARTCD NUMBER,\n    RJIHCSCNO VARCHAR2,\n    RJMONTHS VARCHAR2,\n    RJAUTHORITY\
+  \ VARCHAR2,\n    RJDT DATE,\n    RJTYPE VARCHAR2,\n    RJFOR VARCHAR2,\n    RJEC\
+  \ NUMBER,\n    RJCC NUMBER,\n    RJED NUMBER,\n    RJSUR NUMBER,\n    RJIED NUMBER,\n\
+  \    RJFSA NUMBER,\n    RJSSB NUMBER,\n    RJCAPSUR NUMBER,\n    RJFIXCHG NUMBER,\n\
+  \    RJPENINT NUMBER,\n    RJCONAMT NUMBER,\n    RJLPFSUR NUMBER,\n    RJLVSUR NUMBER,\n\
+  \    RJRCFEE NUMBER,\n    RJTOTAL NUMBER,\n    RJOTHER NUMBER,\n    RJOTHDESC VARCHAR2,\n\
+  \    RJSD NUMBER,\n    RJNARRATION VARCHAR2,\n    RJSAP VARCHAR2,\n    RJOLDRDG\
+  \ NUMBER,\n    RJOLDSTAT VARCHAR2,\n    RJOLDRDGDT DATE,\n    RJNEWRDG NUMBER,\n\
+  \    RJNEWSTAT VARCHAR2,\n    RJNEWRDGDT DATE,\n    RJUNITS NUMBER,\n    RJDEDT\
+  \ DATE,\n    RJOLDKVAH NUMBER,\n    RJNEWKVAH NUMBER,\n    RJOLDRKVAH NUMBER,\n\
+  \    RJNEWRKVAH NUMBER,\n    RJTEMPDT DATE,\n    RJTEMPVAR VARCHAR2,\n    RJTEMPNUM\
+  \ NUMBER,\n    RJPAACD VARCHAR2,\n    RJACCT_ID VARCHAR2,\n    RJFPPCA1 NUMBER,\n\
+  \    RJFPPCA2 NUMBER,\n    RJFPPCA3 NUMBER,\n    RJFPPCA4 NUMBER,\n    RJOTHER2\
+  \ NUMBER,\n    RJOTHER3 NUMBER,\n    RJOTHER4 NUMBER,\n    RJECADJ NUMBER,\n   \
+  \ RJCCADJ NUMBER,\n    RJLG NUMBER,\n    RJTRANSCHRG NUMBER,\n    RJTRUEUP NUMBER,\n\
+  \    RJGRIDCHG NUMBER,\n    RJADDTIONAL NUMBER,\n    BLTOD1 NUMBER,\n    RJTOD1\
+  \ NUMBER,\n    BLTOD2 NUMBER,\n    RJTOD2 NUMBER,\n    BLTOD3 NUMBER,\n    RJTOD3\
+  \ NUMBER,\n    BLTOD4 NUMBER,\n    RJTOD4 NUMBER,\n    BLTOD5 NUMBER,\n    RJTOD5\
+  \ NUMBER,\n    BLTOD6 NUMBER,\n    RJTOD6 NUMBER,\n    RJTODKVAH NUMBER,\n    RJPRC\
+  \ NUMBER,\n    RJPRCCGST NUMBER,\n    RJPRCSGST NUMBER\n);"
+columns:
+- name: RJNO
+  type: VARCHAR2
+  nullable: true
+  description: Rj number as per the aao office.
+- name: RJUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number of the consumer / mapped pole rental agency.
+- name: RJPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section name.
+- name: RJIHCSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: RJMONTHS
+  type: VARCHAR2
+  nullable: true
+  description: Rj againest which month.
+- name: RJAUTHORITY
+  type: VARCHAR2
+  nullable: true
+  description: Approval authority of the rj.
+- name: RJDT
+  type: DATE
+  nullable: true
+  description: Rj date.
+- name: RJTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Rj type - (cr , dr) credit or debit.
+- name: RJFOR
+  type: VARCHAR2
+  nullable: true
+  description: For which month.
+- name: RJEC
+  type: NUMBER
+  nullable: true
+  description: Rj on energy charges.
+- name: RJCC
+  type: NUMBER
+  nullable: true
+  description: Rj on customer charges.
+- name: RJED
+  type: NUMBER
+  nullable: true
+  description: Rj on elecricity duty.
+- name: RJSUR
+  type: NUMBER
+  nullable: true
+  description: Rj on sur charges.
+- name: RJIED
+  type: NUMBER
+  nullable: true
+  description: Rj on interest on electricity duty.
+- name: RJFSA
+  type: NUMBER
+  nullable: true
+  description: Rj on fuel surcharge adjustment.
+- name: RJSSB
+  type: NUMBER
+  nullable: true
+  description: Rj on solar subsidy.
+- name: RJCAPSUR
+  type: NUMBER
+  nullable: true
+  description: Rj on capacity surcharge charges.
+- name: RJFIXCHG
+  type: NUMBER
+  nullable: true
+  description: Rj on fixed charges.
+- name: RJPENINT
+  type: NUMBER
+  nullable: true
+  description: Rj on penal interest charges.
+- name: RJCONAMT
+  type: NUMBER
+  nullable: true
+  description: Rj on concession amount.
+- name: RJLPFSUR
+  type: NUMBER
+  nullable: true
+  description: Rj on low power factor charges.
+- name: RJLVSUR
+  type: NUMBER
+  nullable: true
+  description: Rj on low voltage surcharge charges.
+- name: RJRCFEE
+  type: NUMBER
+  nullable: true
+  description: Rj on reconnection fee.
+- name: RJTOTAL
+  type: NUMBER
+  nullable: true
+  description: Rj total amount.
+- name: RJOTHER
+  type: NUMBER
+  nullable: true
+  description: Rj on other head of account.
+- name: RJOTHDESC
+  type: VARCHAR2
+  nullable: true
+  description: Other head description.
+- name: RJSD
+  type: NUMBER
+  nullable: true
+  description: Rj on security deposit.
+- name: RJNARRATION
+  type: VARCHAR2
+  nullable: true
+  description: Narration of the rj.
+- name: RJSAP
+  type: VARCHAR2
+  nullable: true
+  description: Sap code for account wise data transfer.
+- name: RJOLDRDG
+  type: NUMBER
+  nullable: true
+  description: Old reading for adjustment of readings.
+- name: RJOLDSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Old status for adjustment.
+- name: RJOLDRDGDT
+  type: DATE
+  nullable: true
+  description: Old reading date for adjustment.
+- name: RJNEWRDG
+  type: NUMBER
+  nullable: true
+  description: Reading after adjustment of readings.
+- name: RJNEWSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Old status after adjustment.
+- name: RJNEWRDGDT
+  type: DATE
+  nullable: true
+  description: Old reading date after adjustment.
+- name: RJUNITS
+  type: NUMBER
+  nullable: true
+  description: Number of units adjusted.
+- name: RJDEDT
+  type: DATE
+  nullable: true
+  description: Rj data entry date.
+- name: RJOLDKVAH
+  type: NUMBER
+  nullable: true
+  description: Rj old kvah of the service.
+- name: RJNEWKVAH
+  type: NUMBER
+  nullable: true
+  description: Rj new kvah of the service.
+- name: RJOLDRKVAH
+  type: NUMBER
+  nullable: true
+  description: Rj old rkvah of the service.
+- name: RJNEWRKVAH
+  type: NUMBER
+  nullable: true
+  description: Rj new rkvah of the service.
+- name: RJTEMPDT
+  type: DATE
+  nullable: true
+  description: Dummy / same as rj table.
+- name: RJTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Dummy / same as rj table.
+- name: RJTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Dummy / same as rj table.
+- name: RJPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private account agency name with service type.
+- name: RJACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Account number of service number.
+- name: RJFPPCA1
+  type: NUMBER
+  nullable: true
+  description: Rj on fppca1 charges.
+- name: RJFPPCA2
+  type: NUMBER
+  nullable: true
+  description: Rj on fppca2 charges.
+- name: RJFPPCA3
+  type: NUMBER
+  nullable: true
+  description: Rj on fppca3 charges.
+- name: RJFPPCA4
+  type: NUMBER
+  nullable: true
+  description: Rj on fppca4 charges.
+- name: RJOTHER2
+  type: NUMBER
+  nullable: true
+  description: Rj on other charges 2 charges.
+- name: RJOTHER3
+  type: NUMBER
+  nullable: true
+  description: Rj on other charges 3 charges.
+- name: RJOTHER4
+  type: NUMBER
+  nullable: true
+  description: Rj on other charges 4 charges.
+- name: RJECADJ
+  type: NUMBER
+  nullable: true
+  description: Rj on energy charges adjustment vchsrges.
+- name: RJCCADJ
+  type: NUMBER
+  nullable: true
+  description: Rj on customer charges adjustment vchsrges.
+- name: RJLG
+  type: NUMBER
+  nullable: true
+  description: Rj on loss or gain charges.
+- name: RJTRANSCHRG
+  type: NUMBER
+  nullable: true
+  description: Rj on transaction charges.
+- name: RJTRUEUP
+  type: NUMBER
+  nullable: true
+  description: Rj on trueup charges.
+- name: RJGRIDCHG
+  type: NUMBER
+  nullable: true
+  description: Rj on grid charges.
+- name: RJADDTIONAL
+  type: NUMBER
+  nullable: true
+  description: Rj on additional charges.
+- name: BLTOD1
+  type: NUMBER
+  nullable: true
+  description: Rj on tod1 value existing.
+- name: RJTOD1
+  type: NUMBER
+  nullable: true
+  description: Rj on tod1 value after adjustment.
+- name: BLTOD2
+  type: NUMBER
+  nullable: true
+  description: Rj on tod2 value existing.
+- name: RJTOD2
+  type: NUMBER
+  nullable: true
+  description: Rj on tod2 value after adjustment.
+- name: BLTOD3
+  type: NUMBER
+  nullable: true
+  description: Rj on tod3 value existing.
+- name: RJTOD3
+  type: NUMBER
+  nullable: true
+  description: Rj on tod3 value after adjustment.
+- name: BLTOD4
+  type: NUMBER
+  nullable: true
+  description: Rj on tod4 value existing.
+- name: RJTOD4
+  type: NUMBER
+  nullable: true
+  description: Rj on tod4 value after adjustment.
+- name: BLTOD5
+  type: NUMBER
+  nullable: true
+  description: Rj on tod5 value existing.
+- name: RJTOD5
+  type: NUMBER
+  nullable: true
+  description: Rj on tod5 value after adjustment.
+- name: BLTOD6
+  type: NUMBER
+  nullable: true
+  description: Rj on tod6 value existing.
+- name: RJTOD6
+  type: NUMBER
+  nullable: true
+  description: Rj on tod6 value after adjustment.
+- name: RJTODKVAH
+  type: NUMBER
+  nullable: true
+  description: Rj on tod kvah value.
+- name: RJPRC
+  type: NUMBER
+  nullable: true
+  description: Rj on pole rental charges.
+- name: RJPRCCGST
+  type: NUMBER
+  nullable: true
+  description: Rj on central gst charges.
+- name: RJPRCSGST
+  type: NUMBER
+  nullable: true
+  description: Rj on state gst charges.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

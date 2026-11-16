@@ -1,0 +1,35 @@
+database: cs_public_mdf_schema
+table: reservation_category
+department: civil_supplies_pdsrcms
+description: Schema layer table reservation_category under cs_public_mdf_schema (Consumer
+  Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.reservation_category (\n    category_name\
+  \ character varying,\n    rcat_name_en character varying,\n    rcat_code numeric,\n\
+  \    impds_code integer,\n    active smallint,\n    rcat_name_ll character varying\n\
+  );"
+columns:
+- name: category_name
+  type: CHARACTER VARYING
+  nullable: true
+  description: Category name attribute.
+- name: rcat_name_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: Rcat name en attribute.
+- name: rcat_code
+  type: NUMERIC
+  nullable: true
+  description: Rcat code attribute.
+- name: impds_code
+  type: INTEGER
+  nullable: true
+  description: Impds code attribute.
+- name: active
+  type: SMALLINT
+  nullable: true
+  description: Active attribute.
+- name: rcat_name_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: Rcat name ll attribute.

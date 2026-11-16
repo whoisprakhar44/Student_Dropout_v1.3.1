@@ -1,0 +1,87 @@
+database: aptransco
+table: wing_officer_levels
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table wing_officer_levels under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.wing_officer_levels (\n    id uuid,\n    wing_id\
+  \ uuid,\n    responsible_role varchar(50),\n    level_number int,\n    level_name\
+  \ varchar(150),\n    designation varchar(200),\n    can_edit_checklist boolean,\n\
+  \    applicable_stages text[],\n    is_active boolean,\n    sort_order int,\n  \
+  \  created_at timestamptz,\n    updated_at timestamptz,\n    created_by uuid,\n\
+  \    updated_by uuid,\n    is_deleted boolean,\n    version int\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: wing_id
+  type: UUID
+  nullable: true
+  description: Wing whose officer hierarchy is being configured.
+- name: responsible_role
+  type: VARCHAR(50)
+  nullable: true
+  description: Role responsible for acting at this officer level.
+- name: level_number
+  type: INT
+  nullable: true
+  description: Numeric value of level number.
+- name: level_name
+  type: VARCHAR(150)
+  nullable: true
+  description: Name of level.
+- name: designation
+  type: VARCHAR(200)
+  nullable: true
+  description: Designation of the officer at this hierarchy level.
+- name: can_edit_checklist
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating whether edit checklist.
+- name: applicable_stages
+  type: TEXT[]
+  nullable: true
+  description: List of applicable stages values.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the record is currently active and available for
+    use.
+- name: sort_order
+  type: INT
+  nullable: true
+  description: Sequence number controlling the display order of the records.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

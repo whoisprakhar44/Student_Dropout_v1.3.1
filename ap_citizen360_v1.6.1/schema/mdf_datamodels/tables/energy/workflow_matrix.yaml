@@ -1,0 +1,58 @@
+database: aptransco_vbts
+table: workflow_matrix
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table workflow_matrix under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.workflow_matrix (\n    id integer,\n    level\
+  \ varchar,\n    designation varchar,\n    sub_group varchar,\n    activity_1 varchar,\n\
+  \    activity_2 varchar,\n    activity_3 varchar,\n    activity_4 varchar,\n   \
+  \ created_at timestamp,\n    updated_at timestamp\n);"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: System-generated primary key.
+- name: level
+  type: VARCHAR
+  nullable: true
+  description: Workflow level, L1 to L7.
+- name: designation
+  type: VARCHAR
+  nullable: true
+  description: Designation ordinarily associated with the level. Indicative only -
+    any officer may sit at any level.
+- name: sub_group
+  type: VARCHAR
+  nullable: true
+  description: Employee sub-group code that maps to this level.
+- name: activity_1
+  type: VARCHAR
+  nullable: true
+  description: First activity performed at this level.
+- name: activity_2
+  type: VARCHAR
+  nullable: true
+  description: Second activity performed at this level, where applicable.
+- name: activity_3
+  type: VARCHAR
+  nullable: true
+  description: Third activity performed at this level, where applicable.
+- name: activity_4
+  type: VARCHAR
+  nullable: true
+  description: Fourth activity performed at this level, where applicable.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was last updated.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,239 @@
+<!-- Tab 0: All User Queries & Execution Stepper -->
+    <div class="tab-panel {% if active_page == "queries" %}active{% endif %}" id="tab-queries">
+      <div class="section-intro-card">
+        <div class="section-intro-text">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            All User Queries & Backend Execution Stepper
+          </h2>
+          <p>
+            Monitor live queries received from each user in real-time. Click any user to review their query history, and click any query to inspect the detailed internal multi-node execution path, decisions made, inputs, outputs, and SQL synthesis.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="nav-btn nav-btn-primary" id="refreshQueriesBtn" title="Refresh Queries">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 21h5v-5"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overview Statistics Bar -->
+      <div class="metrics-grid" style="margin-bottom: 20px;">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Total User Queries</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricTotalQueries">-</div>
+          <div class="metric-trend text-muted"><span>All logged turns</span></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Active Users</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricTotalUsers">-</div>
+          <div class="metric-trend text-muted"><span>Unique query authors</span></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Step Traces Recorded</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricRecordedTraces">-</div>
+          <div class="metric-trend text-emerald"><span>Active for new queries</span></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Query Success Rate</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricSuccessRate">-</div>
+          <div class="metric-trend text-muted"><span>Execution reliability</span></div>
+        </div>
+      </div>
+
+      <!-- Split Layout Workspace -->
+      <div class="queries-workspace">
+        
+        <!-- Left Column: Users Directory List -->
+        <div class="queries-users-col">
+          <div class="queries-col-header">
+            <h3>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              </svg>
+              <span>User Directory</span>
+            </h3>
+            <span class="badge badge-secondary" id="qUsersCountBadge">0</span>
+          </div>
+
+          <div class="queries-search-box">
+            <input type="text" id="qUserSearchInput" placeholder="Search user by name or role...">
+          </div>
+
+          <div class="queries-users-list" id="qUsersList">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Right Column: User Queries List & Deep Stepper Inspector -->
+        <div class="queries-detail-col" id="queriesDetailCol">
+          
+          <!-- State 1: No user selected -->
+          <div id="noUserSelectedState" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface-color); border: 1px dashed var(--border-color); border-radius: var(--card-radius); padding: 60px 20px; text-align: center;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--surface-hover); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--ap-gold-accent);">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-color); margin-bottom: 6px;">Select a User to Inspect Queries</h3>
+            <p style="font-size: 13px; color: var(--text-muted); max-width: 420px; line-height: 1.5;">
+              Choose any user from the directory on the left to see all queries they have sent, along with complete multi-node backend execution step traces.
+            </p>
+          </div>
+
+          <!-- State 2: Active User Workspace (Split into Prompts List + Stepper Inspector) -->
+          <div id="userActiveWorkspace" style="display: none; width: 100%; gap: 18px;">
+            
+            <!-- Sub-column 1: User Queries Prompts List -->
+            <div class="queries-list-subcol">
+              <div class="queries-col-header">
+                <div>
+                  <h3 id="selectedUserNameTitle">User Queries</h3>
+                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;" id="selectedUserSubTitle">-</div>
+                </div>
+                <span class="badge badge-primary" id="selectedUserQueryCountBadge">0</span>
+              </div>
+
+              <div class="queries-search-box">
+                <input type="text" id="qPromptSearchInput" placeholder="Filter prompts...">
+              </div>
+
+              <div class="queries-prompts-list" id="qPromptsList">
+                <!-- Dynamically populated query cards -->
+              </div>
+            </div>
+
+            <!-- Sub-column 2: Stepper & Response Deep Inspector -->
+            <div class="queries-stepper-subcol">
+              
+              <!-- When no query card is selected -->
+              <div id="noQuerySelectedState" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px;">
+                <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--surface-hover); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; color: var(--ap-gold-accent);">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                  </svg>
+                </div>
+                <h4 style="font-size: 15px; font-weight: 700; color: var(--text-color); margin-bottom: 6px;">Select a Query Turn</h4>
+                <p style="font-size: 12.5px; color: var(--text-muted); max-width: 360px;">
+                  Click on any query prompt from the list to reveal how the backend processed it across each execution stage.
+                </p>
+              </div>
+
+              <!-- When a query is selected -->
+              <div id="queryDetailContainer" style="display: none;">
+                
+                <!-- Query Prompt Card -->
+                <div class="query-detail-header-card">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                    <div class="query-full-prompt" id="qDetailPromptText">Query Prompt Text</div>
+                    <button class="nav-btn" id="copyPromptBtn" title="Copy user prompt" style="padding: 4px 8px; font-size: 11px;">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span>Copy</span>
+                    </button>
+                  </div>
+
+                  <div class="query-info-chips">
+                    <div class="query-chip"><span>Session:</span> <strong id="qDetailSessionId">-</strong></div>
+                    <div class="query-chip"><span>Layer:</span> <strong id="qDetailLayer">-</strong></div>
+                    <div class="query-chip"><span>Department:</span> <strong id="qDetailDept">-</strong></div>
+                    <div class="query-chip"><span>Executed:</span> <strong id="qDetailTime">-</strong></div>
+                    <div class="query-chip"><span>Total Latency:</span> <strong id="qDetailLatency" style="color: var(--ap-gold-accent);">-</strong></div>
+                    <div class="query-chip"><span>Status:</span> <span id="qDetailStatusBadge" class="badge badge-success">COMPLETED</span></div>
+                  </div>
+                </div>
+
+                <!-- Assistant Response & SQL Card -->
+                <div class="query-response-card">
+                  <h4>
+                    <span>Executive Summary & SQL Query</span>
+                    <button class="nav-btn" id="copySqlBtn" style="padding: 4px 8px; font-size: 11px;">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span>Copy SQL</span>
+                    </button>
+                  </h4>
+                  <div style="font-size: 13px; color: var(--text-color); line-height: 1.5; margin-bottom: 10px;" id="qDetailSummaryText">
+                    Summary text
+                  </div>
+                  <div class="query-sql-box" id="qDetailSqlBox">-- No SQL generated for this query</div>
+                  <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 8px; display: flex; justify-content: space-between;">
+                    <span id="qDetailRowsCount">0 rows returned</span>
+                    <span id="qDetailGenTime">Gen Time: 0s | Exec Time: 0s</span>
+                  </div>
+                </div>
+
+                <!-- Stepper Flow Container -->
+                <div>
+                  <div class="stepper-header-bar">
+                    <h3>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      <span>Backend Execution Stepper & Node Decisions</span>
+                    </h3>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                      <span class="badge badge-secondary" id="stepperNodesCountBadge">0 Nodes</span>
+                      <button class="nav-btn" id="toggleAllDrawersBtn" style="padding: 4px 8px; font-size: 11px;">Expand All</button>
+                    </div>
+                  </div>
+
+                  <!-- Historical Notice (shown if old query without recorded trace) -->
+                  <div class="historical-notice-box" id="historicalQueryNotice" style="display: none;">
+                    <div class="historical-notice-icon">ℹ️</div>
+                    <div>
+                      <div style="font-weight: 700; font-size: 13.5px; color: var(--warning-color); margin-bottom: 4px;">
+                        Historical Query Turn
+                      </div>
+                      <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+                        Detailed multi-node execution step traces were not recorded for this past query. Real-time step recording has now been activated for all subsequent queries.
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Active Stepper Nodes Timeline -->
+                  <div class="stepper-timeline" id="stepperTimeline">
+                    <!-- Step items rendered dynamically via JS -->
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>

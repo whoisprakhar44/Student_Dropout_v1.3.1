@@ -1,0 +1,74 @@
+database: BILLPDB (CPDCL)
+table: CSC2SAPCOLL_RFC
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSC2SAPCOLL_RFC under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CSC2SAPCOLL_RFC (\n    CSREGNO VARCHAR2(25),\n\
+  \    CSDEVCHG NUMBER,\n    CSSD NUMBER,\n    CSSLCHG NUMBER,\n    CONCHGS NUMBER,\n\
+  \    CSSVCHG NUMBER,\n    CSADVCCCHGS NUMBER,\n    CSOTHERCHGS NUMBER,\n    CSPRNO\
+  \ VARCHAR2(50),\n    CSPRDT DATE,\n    TRANDT DATE,\n    SAPSTATUS VARCHAR2(1),\n\
+  \    CSREGDATE DATE,\n    CSCOUNTER VARCHAR2(50)\n);"
+columns:
+- name: CSREGNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer service registration number
+- name: CSDEVCHG
+  type: NUMBER
+  nullable: true
+  description: Development charges applicable to the service
+- name: CSSD
+  type: NUMBER
+  nullable: true
+  description: Security deposit amount
+- name: CSSLCHG
+  type: NUMBER
+  nullable: true
+  description: Service line charges
+- name: CONCHGS
+  type: NUMBER
+  nullable: true
+  description: Connection charges applicable to the service
+- name: CSSVCHG
+  type: NUMBER
+  nullable: true
+  description: Supervision charges
+- name: CSADVCCCHGS
+  type: NUMBER
+  nullable: true
+  description: Advance CC charges / advance collection charges
+- name: CSOTHERCHGS
+  type: NUMBER
+  nullable: true
+  description: Other applicable charges
+- name: CSPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment-receipt number
+- name: CSPRDT
+  type: DATE
+  nullable: true
+  description: Payment-receipt date
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date and time
+- name: SAPSTATUS
+  type: VARCHAR2(1)
+  nullable: true
+  description: SAP transaction status indicator
+- name: CSREGDATE
+  type: DATE
+  nullable: true
+  description: Consumer service registration date
+- name: CSCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter/collection point where the transaction was processed
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

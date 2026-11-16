@@ -1,0 +1,145 @@
+database: ap_community360
+table: fact_facility_coverage_phc
+department: ap_community360
+description: Primary Health Centre catchment population coverage and travel-threshold summary snapshot table.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_coverage_phc
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_coverage_phc`(\n    `facility_coverage_id` BIGINT,\n    `canonical_facility_id`\
+  \ STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `snapshot_date` DATE,\n    `households_served` BIGINT,\n\
+  \    `population_served` BIGINT,\n    `population_within_travel_threshold` BIGINT,\n    `population_outside_travel_threshold`\
+  \ BIGINT,\n    `average_delivery_distance_km` DECIMAL(8,3),\n    `average_delivery_time_minutes` DECIMAL(8,2),\n    `max_distance_km`\
+  \ DECIMAL(8,3),\n    `phc_service_coverage_percentage` DECIMAL(6,2),\n    `source_system` STRING,\n    `batch_id` STRING,\n\
+  \    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_coverage_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate key
+  sample_values:
+  - 81001
+  - 81002
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-PHC-001
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type
+  sample_values:
+  - 2
+  - 3
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography
+  sample_values:
+  - 101001
+  - 101002
+- name: snapshot_date
+  type: DATE
+  nullable: true
+  description: Snapshot evaluation date
+  sample_values:
+  - '2026-01-01'
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Households served in catchment
+  sample_values:
+  - 6500
+  - 14200
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Total population served in catchment
+  sample_values:
+  - 26000
+  - 58000
+- name: population_within_travel_threshold
+  type: BIGINT
+  nullable: true
+  description: Population living within 30 min travel threshold
+  sample_values:
+  - 24200
+  - 52100
+- name: population_outside_travel_threshold
+  type: BIGINT
+  nullable: true
+  description: Population living outside 30 min travel threshold
+  sample_values:
+  - 1800
+  - 5900
+- name: average_delivery_distance_km
+  type: DECIMAL(8,3)
+  nullable: true
+  description: Average access distance in kilometers
+  sample_values:
+  - 3.2
+  - 4.8
+- name: average_delivery_time_minutes
+  type: DECIMAL(8,2)
+  nullable: true
+  description: Average travel time in minutes
+  sample_values:
+  - 20.5
+  - 32.0
+- name: max_distance_km
+  type: DECIMAL(8,3)
+  nullable: true
+  description: Maximum distance in catchment
+  sample_values:
+  - 7.5
+  - 11.2
+- name: phc_service_coverage_percentage
+  type: DECIMAL(6,2)
+  nullable: true
+  description: PHC healthcare coverage percentage
+  sample_values:
+  - 93.07
+  - 89.82
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - HMIS_COVERAGE
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_coverage_id
+relationships:
+- ap_community360.fact_facility_coverage_phc joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_coverage_phc joins to dim_geography via geography_id.
+business_terms:
+- phc_coverage
+- population_served
+- coverage_percentage
+- travel_threshold
+- fact
+- Iceberg
+common_operations:
+- join fact_facility_coverage_phc with dim_facility on canonical_facility_id
+- filter PHCs where phc_service_coverage_percentage < 80.0

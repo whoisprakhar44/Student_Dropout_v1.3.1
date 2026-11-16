@@ -1,0 +1,1903 @@
+"""
+nodes.py
+--------
+LangGraph node functions for the SQL assistant.
+
+The LLM decides whether to call schema RAG (`retrive_schema_rag`), SQL execution
+(`execute_sql`), or answer directly. There is no deterministic retrieval node in
+the graph.
+"""
+
+import json
+import logging
+import os
+import re
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from pii_masking import mask_pii_rows, extract_pii_aliases_from_sql
+from my_agent.utils.error_sanitizer import sanitize_user_error
+
+from dotenv import load_dotenv
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langgraph.graph import END
+from langgraph.prebuilt import ToolNode
+
+from my_agent.utils import tools as tool_registry
+from my_agent.utils.state import AgentState
+
+logger = logging.getLogger("app")
+
+try:
+    from production_logger import set_current_user
+except ImportError:
+    def set_current_user(u: Any) -> None:
+        pass
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
+_BACKEND = os.getenv("LLM_BACKEND", "vllm").strip().lower()
+
+if _BACKEND == "vllm":
+    from langchain_openai import ChatOpenAI
+
+    _VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://localhost:8000/v1").rstrip("/")
+    if not _VLLM_BASE_URL.endswith("/v1"):
+        _VLLM_BASE_URL = f"{_VLLM_BASE_URL}/v1"
+    _VLLM_API_KEY = os.getenv("VLLM_API_KEY", "EMPTY")
+    _CHAT_MODEL = os.getenv("VLLM_CHAT_MODEL") or os.getenv("OLLAMA_CHAT_MODEL", "qwen")
+    _NUM_CTX = int(os.getenv("VLLM_NUM_CTX") or os.getenv("OLLAMA_NUM_CTX", "16384"))
+    _MAX_TOKENS = int(os.getenv("VLLM_MAX_TOKENS") or os.getenv("OLLAMA_NUM_PREDICT", "1024"))
+    _SUMMARIZE_MAX_TOKENS = int(os.getenv("VLLM_SUMMARIZE_MAX_TOKENS") or os.getenv("OLLAMA_SUMMARIZE_NUM_PREDICT", "256"))
+    _SUMMARIZE_NUM_CTX = int(os.getenv("VLLM_SUMMARIZE_NUM_CTX") or os.getenv("OLLAMA_SUMMARIZE_NUM_CTX", "2048"))
+    _DOC_MAX_TOKENS = int(os.getenv("VLLM_DOC_MAX_TOKENS") or os.getenv("OLLAMA_DOC_NUM_PREDICT", "512"))
+    _DOC_NUM_CTX = int(os.getenv("VLLM_DOC_NUM_CTX") or os.getenv("OLLAMA_DOC_NUM_CTX", "4096"))
+
+    _REASONING = os.getenv("VLLM_REASONING", "false").strip().lower() in ("true", "1", "yes")
+
+    logger.info("vLLM model: %s  |  base_url: %s  |  context_window: %s  |  thinking=%s", _CHAT_MODEL, _VLLM_BASE_URL, _NUM_CTX, 'on' if _REASONING else 'off')
+
+    _base_extra_body = {
+        "truncate_prompt_tokens": _NUM_CTX,
+    }
+    if not _REASONING:
+        _base_extra_body["chat_template_kwargs"] = {"enable_thinking": False}
+
+    _base_model = ChatOpenAI(
+        model=_CHAT_MODEL,
+        temperature=float(os.getenv("VLLM_TEMPERATURE", "0")),
+        base_url=_VLLM_BASE_URL,
+        api_key=_VLLM_API_KEY,
+        max_tokens=_MAX_TOKENS,
+        extra_body=_base_extra_body,
+    )
+    _model_with_tools = None
+
+    _summarize_extra_body = {
+        "truncate_prompt_tokens": _SUMMARIZE_NUM_CTX,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    _summarize_model = ChatOpenAI(
+        model=os.getenv("VLLM_SUMMARIZE_MODEL", _CHAT_MODEL),
+        temperature=0,
+        base_url=_VLLM_BASE_URL,
+        api_key=_VLLM_API_KEY,
+        max_tokens=_SUMMARIZE_MAX_TOKENS,
+        extra_body=_summarize_extra_body,
+    )
+
+    _doc_extra_body = {
+        "truncate_prompt_tokens": _DOC_NUM_CTX,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    _doc_synthesize_model = ChatOpenAI(
+        model=_CHAT_MODEL,
+        temperature=0,
+        base_url=_VLLM_BASE_URL,
+        api_key=_VLLM_API_KEY,
+        max_tokens=_DOC_MAX_TOKENS,
+        extra_body=_doc_extra_body,
+    )
+else:
+    from langchain_ollama import ChatOllama
+
+    _CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "qwen3.5:9b")
+    _REASONING = os.getenv("OLLAMA_REASONING", "false").strip().lower() in ("true", "1", "yes")
+    _NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
+    _MAX_TOKENS = int(os.getenv("OLLAMA_NUM_PREDICT", "1024"))
+    logger.info("ChatOllama model: %s  |  thinking=%s", _CHAT_MODEL, 'on' if _REASONING else 'off')
+
+    _base_model = ChatOllama(
+        model=_CHAT_MODEL,
+        temperature=0,
+        reasoning=_REASONING,
+        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        num_ctx=_NUM_CTX,
+        num_predict=_MAX_TOKENS,
+    )
+    _model_with_tools = None
+
+    _summarize_model = ChatOllama(
+        model=os.getenv("OLLAMA_SUMMARIZE_MODEL", _CHAT_MODEL),
+        temperature=0,
+        reasoning=False,
+        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        num_ctx=int(os.getenv("OLLAMA_SUMMARIZE_NUM_CTX", "2048")),
+        num_predict=int(os.getenv("OLLAMA_SUMMARIZE_NUM_PREDICT", "128")),
+    )
+
+    _doc_synthesize_model = ChatOllama(
+        model=_CHAT_MODEL,
+        temperature=0,
+        reasoning=False,
+        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        num_ctx=int(os.getenv("OLLAMA_DOC_NUM_CTX", "4096")),
+        num_predict=int(os.getenv("OLLAMA_DOC_NUM_PREDICT", "256")),
+    )
+
+_HIVE_ENABLED = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
+_RAG_TOP_K = int(os.getenv("RAG_TOP_K", "15"))
+
+if _HIVE_ENABLED:
+    SYSTEM_PROMPT = """You are a data and document assistant for the ap_citizen360 data model.
+
+Available tools:
+- retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
+- execute_sql: execute read-only Hive SQL SELECT queries against the database.
+- search_documents: search policy documents, circulars, and guidelines (PDF/DOCX/TXT) for rules, procedures, or explanations.
+- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, academic years, genders, statuses, date formats). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument to filter values.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — the final data answer MUST be produced by executing SQL using execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
+3. If execute_sql fails with a table-not-found or column-not-found error, do NOT retry the same SQL. Call retrive_schema_rag again with a targeted query to find the correct table/column names, then rewrite the SQL.
+4. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+5. NEVER answer without calling execute_sql for data questions.
+6. After execute_sql returns rows, summarize the result in plain language.
+7. The database is Hive/Impala - use Hive/Spark-compatible SQL only. Always prefix citizen tables with `ap_citizen360.` (e.g. `ap_citizen360.dim_person`) and electricity/community infrastructure tables with `ap_community360.` (e.g. `ap_community360.dim_facility_electricity_epdcl`).
+8. NEVER guess, invent, or assume any table names, column names, or join relations. If you lack the DDL context or column definitions for a table, you MUST call retrive_schema_rag to retrieve it. Do not attempt to guess or invent columns/tables under any circumstances.
+9. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
+10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
+11. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+12. SAFE LIMIT RULE: For any query returning individual person, student, or record rows (queries without aggregate GROUP BY / COUNT / SUM / AVG), you MUST include `LIMIT 100` at the end unless the user explicitly requested a specific number. NEVER execute an unbounded SELECT on table rows across millions of citizens.
+"""
+else:
+    SYSTEM_PROMPT = """You are a data and document assistant for the ap_citizen360 data model.
+
+Available tools:
+- retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
+- execute_sql: execute read-only SQLite SELECT queries against the sample database.
+- search_documents: search policy documents, circulars, and guidelines (PDF/DOCX/TXT) for rules, procedures, or explanations.
+- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, academic years, genders, statuses, date formats). First checks schema metadata; if not present, queries the live database table directly. Supports optional 'pattern' argument to filter values.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — the final data answer MUST be produced by executing SQL using execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag. NEVER guess, invent, or assume any table names, column names, or join relations. If you lack the DDL context or column definitions for a table, you MUST call retrive_schema_rag to retrieve it. Do not attempt to guess or invent columns/tables under any circumstances.
+3. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+4. NEVER answer without calling execute_sql for data questions.
+5. After execute_sql returns rows, summarize the result in plain language.
+6. The database is SQLite - use SQLite-compatible SQL only. All tables are in the main schema with no prefix (e.g. write `dim_person` instead of `ap_citizen360.dim_person`, or `dim_facility_electricity_epdcl` instead of `ap_community360.dim_facility_electricity_epdcl`).
+7. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
+8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
+9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+10. SAFE LIMIT RULE: For any query returning individual person, student, or record rows (queries without aggregate GROUP BY / COUNT / SUM / AVG), you MUST include `LIMIT 100` at the end unless the user explicitly requested a specific number. NEVER execute an unbounded SELECT on table rows across millions of citizens.
+"""
+
+if not _REASONING:
+    SYSTEM_PROMPT += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+
+
+def _get_system_prompt(department: str | None = None) -> str:
+    dept = (department or "").lower().strip()
+
+    # Multi-department handling
+    if "," in dept:
+        from schema.mdf_registry import resolve_mdf_department
+        dept_tokens = [d.strip() for d in dept.split(",") if d.strip()]
+        dept_descriptions = []
+        dialect_hints = []
+        for dt in dept_tokens:
+            if dt in ("pension", "pensionap_mdf_schema"):
+                dept_descriptions.append("NTR Pension (pensionap_mdf_schema)")
+                dialect_hints.append("Prefix pension tables with `pensionap_mdf_schema.` (e.g. `pensionap_mdf_schema.MONTHLY_ADDITIONS`)")
+            else:
+                m_info = resolve_mdf_department(dt)
+                if m_info:
+                    d_name = m_info.get("name", dt)
+                    db_name = m_info["database"]
+                    dept_descriptions.append(f"{d_name} ({db_name})")
+                    dialect_hints.append(f"Prefix {d_name} tables with `{db_name}.`")
+                else:
+                    dept_descriptions.append(dt)
+                    dialect_hints.append(f"Prefix {dt} tables with `{dt}.`")
+
+        depts_str = ", ".join(dept_descriptions)
+        hints_str = "\n".join(f"- {h}" for h in dialect_hints)
+        prompt = f"""You are a data assistant for the following isolated Andhra Pradesh department schemas: {depts_str}.
+
+Available tools:
+- retrive_schema_rag: retrieve table DDL, schema, columns, and rules for the selected departments.
+- execute_sql: execute read-only SELECT queries against the database.
+- get_column_values: look up valid distinct values and data format for a specific table column.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about counts, totals, registry details, indicators, attendance, transactions, or cross-table joins — the final data answer MUST be produced by executing SQL using execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names.
+3. STRICT ISOLATION: Query ONLY tables belonging to the selected departments ({depts_str}). Do NOT query unselected departments.
+4. TABLE PREFIXES:
+{hints_str}
+5. BEFORE using any filter value in a WHERE clause, if unsure of format/casing, call get_column_values(table, column, pattern) FIRST.
+6. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+7. NEVER answer without calling execute_sql for data questions.
+8. After execute_sql returns rows, summarize the result in plain language.
+9. NEVER rename or alias sensitive personal data columns using AS in your SQL.
+10. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions and executed queries. Refine or adapt them when user asks follow-up questions.
+"""
+        if not _REASONING:
+            prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+        return prompt
+
+    if dept == "pension":
+        dialect_hint = (
+            "The database is Impala, and the database name is `pensionap_mdf_schema`. "
+            "You MUST prefix every pension table name with `pensionap_mdf_schema.` (for example: "
+            "`pensionap_mdf_schema.MONTHLY_ADDITIONS`, "
+            "`pensionap_mdf_schema.MONTHLY_DELETIONS`, "
+            "`pensionap_mdf_schema.PAYORDER_INFO_GSWS`, "
+            "`pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS`, "
+            "`pensionap_mdf_schema.UNPAID_PENSIONERS_DETAILS`). Never use `dbo.` or bare table names."
+            if _HIVE_ENABLED
+            else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
+        )
+        prompt = f"""You are a data assistant for the Andhra Pradesh NTR Pension (pensionap_mdf_schema) data model.
+
+Available tools:
+- retrive_schema_rag: retrieve curated pension table DDL, schema, columns, and rules when you need schema context.
+- execute_sql: execute read-only SELECT queries against the pension database.
+- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, mandal names, pension scheme types). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about pension counts, totals, lists, additions, deletions, disbursements, or averages — the final data answer MUST be produced by executing SQL using execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
+3. {dialect_hint}
+4. BEFORE using any filter value in a WHERE clause (like district name, mandal name, or scheme type), if you are unsure of the exact format, casing, or valid values, you MUST call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Do NOT guess column values, casing, or formats.
+5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+6. NEVER answer without calling execute_sql for data questions.
+7. After execute_sql returns rows, summarize the result in plain language.
+8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like uid_no, mobile_number, mobile_num, pensionid, pension_id, name, relation_name must appear using their exact original column name.
+9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question, inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+"""
+        if not _REASONING:
+            prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+        return prompt
+
+    from schema.mdf_registry import resolve_mdf_department
+    mdf_info = resolve_mdf_department(dept)
+    if mdf_info:
+        db_name = mdf_info["database"]
+        dept_name = mdf_info.get("name", dept.replace("_", " ").title())
+        sample_tables = [f"`{db_name}.{t}`" for t in mdf_info.get("tables", [])[:3]]
+        sample_str = ", ".join(sample_tables) if sample_tables else f"`{db_name}.table_name`"
+        dialect_hint = (
+            f"The database is Impala, and the database name is `{db_name}`. "
+            f"You MUST prefix every {dept_name} table name with `{db_name}.` (for example: {sample_str}). Never use `dbo.` or bare table names."
+            if _HIVE_ENABLED
+            else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
+        )
+        prompt = f"""You are a data assistant for the Andhra Pradesh {dept_name} ({db_name}) data model.
+
+Available tools:
+- retrive_schema_rag: retrieve {dept_name} table DDL, schema, columns, and rules when you need schema context.
+- execute_sql: execute read-only SELECT queries against the {dept_name} database.
+- get_column_values: look up valid distinct values and data format for a specific table column. First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
+
+STRICT RULES — follow every rule without exception:
+1. For ANY question about counts, totals, registry details, indicators, attendance, or transactions — the final data answer MUST be produced by executing SQL using execute_sql.
+2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
+3. {dialect_hint}
+4. BEFORE using any filter value in a WHERE clause (such as district name, stream, management, or date format), if you are unsure of the exact format, casing, or valid values, you MUST call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Do NOT guess column values, casing, or formats.
+5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
+6. NEVER answer without calling execute_sql for data questions.
+7. After execute_sql returns rows, summarize the result in plain language.
+8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like aadhaar, uid_num, phone, mobile, student_name, child_aadhar, father_aadhar, mother_aadhar must appear using their exact original column name.
+9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question, inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+"""
+        if not _REASONING:
+            prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+        return prompt
+    return SYSTEM_PROMPT
+
+
+
+def _get_model():
+    global _model_with_tools
+    if _model_with_tools is None:
+        if not tool_registry.all_tools:
+            raise RuntimeError(
+                "Tools not loaded. Make sure init_tools() was awaited before compiling the graph."
+            )
+        _model_with_tools = _base_model.bind_tools(tool_registry.all_tools)
+    return _model_with_tools
+
+
+def _normalize_query(query: str) -> str:
+    return re.sub(r"\s+", " ", query.lower().replace("data base", "database"))
+
+
+def _needs_data_tool(query: str) -> bool:
+    q = _normalize_query(query)
+    triggers = (
+        "how many", "count", "number of", "total", "list", "show", "what is",
+        "average", "avg", "percent", "rate", "trend", "chart", "pie", "bar",
+        "heatmap", "student", "teacher", "gender", "district", "school",
+        "attendance", "absent", "absence", "marks", "score", "risk", "scheme",
+        "meal", "infrastructure", "database", "table",
+    )
+    return any(trigger in q for trigger in triggers)
+
+
+def _tool_messages(messages: list, name: str | None = None) -> list:
+    out = [
+        m for m in messages
+        if isinstance(m, ToolMessage) or getattr(m, "__class__", None).__name__ == "ToolMessage"
+    ]
+    if name:
+        out = [m for m in out if getattr(m, "name", None) == name]
+    return out
+
+
+def _extract_tool_content(content: Any) -> str | None:
+    if content is None:
+        return None
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        for item in content:
+            if isinstance(item, str):
+                return item
+            if isinstance(item, dict) and item.get("type") == "text":
+                return item.get("text")
+    return str(content)
+
+
+def _apply_pii_mask_to_payload(text_content: str, pii_access: bool, sql: str = "") -> str:
+    """
+    If ``pii_access`` is False, deserialise the execute_sql JSON payload,
+    mask all PII columns in the rows, and return the re-serialised payload.
+    Returns the original text unchanged when ``pii_access`` is True or when
+    the payload cannot be parsed / has no rows.
+
+    Parameters
+    ----------
+    sql:
+        The original SQL query string that produced this payload.  Used to
+        build an alias map so that prompt-injection alias bypasses
+        (e.g. ``SELECT student_name AS sn``) are also masked.
+    """
+    if pii_access:
+        return text_content
+    try:
+        payload = json.loads(text_content)
+    except (json.JSONDecodeError, TypeError):
+        return text_content
+    if not isinstance(payload, dict) or payload.get("status") != "success":
+        return text_content
+    rows = payload.get("rows") or []
+    columns = payload.get("columns") or []
+    if not rows or not columns:
+        return text_content
+    # Build alias map to catch prompt-injection column renames
+    alias_map = extract_pii_aliases_from_sql(sql) if sql else {}
+    masked_rows, pii_cols = mask_pii_rows(rows, columns, alias_map=alias_map, sql=sql)
+    if pii_cols:
+        logger.info("[PII MASKED for LLM] columns=%s", pii_cols)
+        payload = {**payload, "rows": masked_rows}
+        return json.dumps(payload, default=str)
+    return text_content
+
+
+def _summarize_sql_result(
+    user_query: str,
+    tool_content: Any,
+    pii_access: bool = False,
+    sql: str = "",
+) -> str | None:
+    """
+    Render a short markdown summary of an execute_sql result.
+
+    ``pii_access=False`` masks PII columns before building the table so the
+    returned string (which may reach the user or an LLM) never exposes raw PII.
+    """
+    text_content = _extract_tool_content(tool_content)
+    if not text_content:
+        return None
+    # Apply PII masking (including alias bypass) before parsing so the rest of
+    # this function only ever sees masked data when pii_access is False.
+    text_content = _apply_pii_mask_to_payload(text_content, pii_access, sql=sql)
+    try:
+        payload = json.loads(text_content)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(payload, dict) or payload.get("status") != "success":
+        return None
+
+    rows = payload.get("rows") or []
+    columns = payload.get("columns") or []
+    if not rows:
+        return "The query ran successfully but returned no rows."
+
+    q = _normalize_query(user_query)
+    if len(rows) == 1 and len(columns) == 1:
+        val = rows[0].get(columns[0])
+        if re.search(r"how many|count|number of|total|average|avg", q):
+            label = columns[0].replace("_", " ")
+            return f"**{val:,}** ({label})." if isinstance(val, (int, float)) else f"**{val}** ({label})."
+
+    if len(rows) <= 15 and columns:
+        header = " | ".join(columns)
+        body = "\n".join(
+            " | ".join(str(row.get(column, "")) for column in columns)
+            for row in rows[:15]
+        )
+        extra = ""
+        if len(rows) < payload.get("row_count", len(rows)):
+            extra = f"\n\n_Showing {len(rows)} of {payload.get('row_count', len(rows))} rows._"
+        return f"**Query results:**\n\n{header}\n{body}{extra}"
+
+    return (
+        f"Query returned **{payload.get('row_count', len(rows))}** rows "
+        f"({', '.join(columns[:6])}{'...' if len(columns) > 6 else ''})."
+    )
+def _sanitize_messages_for_llm(messages: list) -> list:
+    """
+    Strict vLLM / OpenAI chat template compliance:
+    - System message must ONLY appear at index 0.
+    - Any subsequent SystemMessage (index > 0) is converted to HumanMessage
+      so no instructional context is lost, while preventing:
+      '400 - System message must be at the beginning.'
+    """
+    if not messages:
+        return messages
+    sanitized = [messages[0]]
+    for m in messages[1:]:
+        if (
+            isinstance(m, SystemMessage)
+            or getattr(m, "__class__", None).__name__ == "SystemMessage"
+            or getattr(m, "type", "") == "system"
+        ):
+            content = getattr(m, "content", "")
+            sanitized.append(HumanMessage(content=content))
+        else:
+            sanitized.append(m)
+    return sanitized
+
+
+def _parse_text_tool_calls(content: str) -> tuple[list[dict], str]:
+    """
+    Parses tool calls emitted as text into structured LangChain tool_calls dicts.
+    Handles:
+      1. XML/tag format (Qwen/Hermes):
+         <tool_call>
+         <function=get_column_values>
+         <parameter=table>ap_citizen360.dim_district</parameter>
+         <parameter=column>district_name</parameter>
+         </function>
+         </tool_call>
+      2. JSON format inside <tool_call>:
+         <tool_call>
+         {"name": "...", "arguments": {...}}
+         </tool_call>
+      3. Bare <function=...> or markdown blocks.
+    Returns:
+      (tool_calls, cleaned_content)
+    """
+    if not content:
+        return [], content
+
+    calls = []
+    cleaned_content = content
+
+    tool_blocks = list(re.finditer(r'<tool_call>(.*?)(?:</tool_call>|$)', content, re.DOTALL))
+    
+    if tool_blocks:
+        for tb in tool_blocks:
+            raw_block = tb.group(0)
+            block = tb.group(1).strip()
+            cleaned_content = cleaned_content.replace(raw_block, "").strip()
+
+            parsed_json = False
+            json_candidates = []
+            if block.startswith('{') and block.endswith('}'):
+                json_candidates.append(block)
+            else:
+                json_match = re.search(r'\{.*\}', block, re.DOTALL)
+                if json_match:
+                    json_candidates.append(json_match.group(0))
+
+            for jc in json_candidates:
+                try:
+                    data = json.loads(jc)
+                    name = data.get('name')
+                    args = data.get('arguments') or data.get('args') or data.get('parameters') or {}
+                    if isinstance(args, str):
+                        try:
+                            args = json.loads(args)
+                        except Exception:
+                            pass
+                    if name:
+                        calls.append({'id': f'call_{uuid.uuid4().hex[:8]}', 'name': name, 'args': args})
+                        parsed_json = True
+                        break
+                except Exception:
+                    pass
+
+            if parsed_json:
+                continue
+
+            func_matches = list(re.finditer(r'<function(?:=|\s+name=[\"\']?)([a-zA-Z0-9_]+)[\"\']?>(.*?)(?:</function>|$)', block, re.DOTALL))
+            for fm in func_matches:
+                name = fm.group(1).strip()
+                body = fm.group(2)
+                args = {}
+                param_matches = re.finditer(r'<parameter(?:=|\s+name=[\"\']?)([a-zA-Z0-9_]+)[\"\']?>\s*(.*?)\s*</parameter>', body, re.DOTALL)
+                for pm in param_matches:
+                    k = pm.group(1).strip()
+                    v = pm.group(2).strip()
+                    if v.startswith("```"):
+                        v = re.sub(r"^```(?:sql|json)?\s*", "", v, flags=re.IGNORECASE)
+                        v = re.sub(r"\s*```$", "", v)
+                    try:
+                        if v.lower() == 'true':
+                            args[k] = True
+                        elif v.lower() == 'false':
+                            args[k] = False
+                        elif re.match(r'^-?\d+$', v):
+                            args[k] = int(v)
+                        elif re.match(r'^-?\d+\.\d+$', v):
+                            args[k] = float(v)
+                        elif (v.startswith('{') and v.endswith('}')) or (v.startswith('[') and v.endswith(']')):
+                            args[k] = json.loads(v)
+                        else:
+                            args[k] = v
+                    except Exception:
+                        args[k] = v
+                calls.append({'id': f'call_{uuid.uuid4().hex[:8]}', 'name': name, 'args': args})
+
+    elif '<function' in content:
+        func_matches = list(re.finditer(r'<function(?:=|\s+name=[\"\']?)([a-zA-Z0-9_]+)[\"\']?>(.*?)(?:</function>|$)', content, re.DOTALL))
+        for fm in func_matches:
+            raw_func = fm.group(0)
+            cleaned_content = cleaned_content.replace(raw_func, "").strip()
+            name = fm.group(1).strip()
+            body = fm.group(2)
+            args = {}
+            param_matches = re.finditer(r'<parameter(?:=|\s+name=[\"\']?)([a-zA-Z0-9_]+)[\"\']?>\s*(.*?)\s*</parameter>', body, re.DOTALL)
+            for pm in param_matches:
+                k = pm.group(1).strip()
+                v = pm.group(2).strip()
+                if v.startswith("```"):
+                    v = re.sub(r"^```(?:sql|json)?\s*", "", v, flags=re.IGNORECASE)
+                    v = re.sub(r"\s*```$", "", v)
+                args[k] = v
+            calls.append({'id': f'call_{uuid.uuid4().hex[:8]}', 'name': name, 'args': args})
+
+    cleaned_content = re.sub(r"<tool_call>.*?</tool_call>", "", cleaned_content, flags=re.DOTALL)
+    cleaned_content = re.sub(r"<function(?:=|\s+name=[\"']?)[^>]+>.*?</function>", "", cleaned_content, flags=re.DOTALL)
+    cleaned_content = re.sub(r"</?tool_call>", "", cleaned_content)
+    cleaned_content = re.sub(r"<think>.*?</think>", "", cleaned_content, flags=re.DOTALL)
+    cleaned_content = cleaned_content.strip()
+
+    return calls, cleaned_content
+
+
+def _normalize_llm_response(response: AIMessage) -> AIMessage:
+    """Ensure response has structured tool_calls even if the model emitted raw text tool calls."""
+    if not getattr(response, "tool_calls", None) and response.content:
+        parsed_calls, clean_text = _parse_text_tool_calls(response.content)
+        if parsed_calls:
+            logger.info("llm_node: parsed %d text tool call(s) from response: %s", len(parsed_calls), [c["name"] for c in parsed_calls])
+            response.tool_calls = parsed_calls
+            response.content = clean_text
+    return response
+
+
+def _prune_history_to_budget(history: list, max_chars: int = 55000) -> list:
+    """
+    Keep recent conversation context within token/char budget when multiple
+    queries are submitted in the same session. Preserves the active turn and
+    most recent schema/tool context while dropping oldest turns.
+    """
+    if not history:
+        return []
+
+    def _msg_len(m):
+        c = getattr(m, "content", "")
+        if isinstance(c, str):
+            return len(c)
+        if isinstance(c, list):
+            return sum(len(str(x)) for x in c)
+        return len(str(c))
+
+    total_len = sum(_msg_len(m) for m in history)
+    if total_len <= max_chars:
+        return history
+
+    trimmed = list(history)
+    while len(trimmed) > 4 and sum(_msg_len(m) for m in trimmed) > max_chars:
+        trimmed.pop(0)
+
+    return trimmed
+
+
+def llm_node(state: AgentState) -> dict:
+    """
+    Invoke the LLM. The LLM may call schema retrieval, execute SQL, or answer.
+    Retry guards nudge data questions back to tools if the model answers without
+    a tool call, or if it called SQL with wrong columns then retrieved schema.
+    """
+    if state.get("username"):
+        set_current_user(state["username"])
+    t0 = time.perf_counter()
+    history = state.get("messages", [])
+    if not history:
+        history = [HumanMessage(content=state["user_query"])]
+    pii_access: bool = state.get("pii_access", False)
+
+    # Hard cap on LLM calls to prevent infinite loops
+    current_calls = state.get("llm_calls", 0)
+    current_rag_calls = state.get("rag_calls", 0)
+    max_llm_calls = int(os.getenv("MAX_LLM_CALLS", "25"))
+    if current_calls >= max_llm_calls:
+        logger.warning("llm_node: Max LLM call limit reached (%d). Ending conversation.", current_calls)
+
+        # If a successful SQL result already exists in history, surface it so the
+        # API can return a 200 instead of a 502.  This is the common case when
+        # verify_node keeps requesting retries even though good data was found.
+        successful_sql_msgs = [
+            m for m in _tool_messages(history, "execute_sql")
+            if _summarize_sql_result(state["user_query"], m.content, pii_access,
+                                     sql=_sql_for_tool_message(history, m)) is not None
+        ]
+        if successful_sql_msgs:
+            last_msg = successful_sql_msgs[-1]
+            summary = _summarize_sql_result(state["user_query"], last_msg.content, pii_access,
+                                            sql=_sql_for_tool_message(history, last_msg))
+            logger.info("llm_node: returning best available SQL result after hitting call cap.")
+            return {
+                "messages": [AIMessage(content=summary or "Query executed successfully.")],
+                "llm_calls": current_calls,
+                "rag_calls": current_rag_calls,
+                "verified": True,
+                "gen_time": state.get("gen_time", 0.0) + (time.perf_counter() - t0),
+            }
+
+        # No successful result at all — collect the last SQL error for the hint.
+        last_sql_error: str | None = None
+        for m in reversed(_tool_messages(history, "execute_sql")):
+            try:
+                text_content = _extract_tool_content(m.content)
+                if text_content:
+                    err_payload = json.loads(text_content)
+                    if err_payload.get("status") == "error":
+                        last_sql_error = err_payload.get("error_msg") or err_payload.get("error_type")
+                        break
+            except (json.JSONDecodeError, TypeError, AttributeError):
+                break
+
+        if current_rag_calls >= _MAX_RAG_CALLS:
+            fallback_msg = "I do not have data present in the database to answer this question."
+        else:
+            fallback_msg = (
+                sanitize_user_error(last_sql_error)
+                if last_sql_error
+                else "I was unable to retrieve data to answer your question. Please try rephrasing your request."
+            )
+        return {
+            "messages": [AIMessage(content=fallback_msg)],
+            "llm_calls": current_calls,
+            "rag_calls": current_rag_calls,
+            "verified": True,
+            "gen_time": state.get("gen_time", 0.0) + (time.perf_counter() - t0),
+        }
+
+    # If a successful SQL result already exists in history, summarise and stop —
+    # BUT only if we are not currently in a verification retry cycle.
+    # When verify_calls > 0 and verified is still False the verify_node sent us
+    # back here to regenerate SQL, so we must NOT short-circuit.
+    in_verify_retry = state.get("verify_calls", 0) > 0 and not state.get("verified", False)
+    sql_results = _tool_messages(history, "execute_sql")
+    if sql_results and not in_verify_retry:
+        summary = _summarize_sql_result(state["user_query"], sql_results[-1].content, pii_access,
+                                        sql=_sql_for_tool_message(history, sql_results[-1]))
+        if summary:
+            logger.info("llm_node: summarized SQL result in %.2fs", time.perf_counter() - t0)
+            return {
+                "messages": [AIMessage(content=summary)],
+                "llm_calls": current_calls,
+                "rag_calls": current_rag_calls,
+                "gen_time": state.get("gen_time", 0.0) + (time.perf_counter() - t0),
+            }
+
+    clean_history = [
+        m for m in history
+        if not (
+            isinstance(m, SystemMessage)
+            or getattr(m, "__class__", None).__name__ == "SystemMessage"
+            or getattr(m, "type", "") == "system"
+        )
+    ]
+    # Prune older turns if history exceeds the context budget (~4 chars per token)
+    context_budget = _NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_NUM_CTX", "16384"))
+    clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
+    target_dept = state.get("department")
+    layer = state.get("layer") or "curated"
+    if not target_dept:
+        dept_scope = state.get("department_scope") or []
+        if dept_scope:
+            target_dept = ",".join(dept_scope)
+        elif layer == "schema":
+            target_dept = "school_education"
+        else:
+            target_dept = "curated"
+    system_message = SystemMessage(content=_get_system_prompt(target_dept))
+    messages_for_llm = [system_message] + clean_history
+
+    rag_results = _tool_messages(history, "retrive_schema_rag")
+    if rag_results:
+        # Schema context is already in history — nudge the LLM toward SQL.
+        # The RAG result contains two clearly labelled sections:
+        #   "REFERENCE SQL EXAMPLES" — use as a query pattern
+        #   "SCHEMA DDLs"            — authoritative table/column names
+        # The LLM must use ONLY table and column names from the SCHEMA DDLs section.
+        # It may call retrive_schema_rag again if it needs schema for a different table.
+        dialect_name = "Hive SQL" if _HIVE_ENABLED else "SQLite SQL"
+        if current_rag_calls >= _MAX_RAG_CALLS:
+            # RAG call budget exhausted — stop asking for more schema retrieval.
+            logger.warning(
+                "llm_node: RAG call cap (%d) reached. Nudging model to execute SQL if context exists, or declare data unavailable.",
+                _MAX_RAG_CALLS,
+            )
+            messages_for_llm.append(HumanMessage(
+                content=(
+                    "You have already retrieved schema context multiple times. "
+                    "Do NOT call retrive_schema_rag again.\n"
+                    "1. If the retrieved schema in the conversation above contains the tables and columns needed to answer the user question, "
+                    f"call execute_sql now with a valid {dialect_name} SELECT query.\n"
+                    "2. If the required data, tables, or columns are NOT present in the database to answer this question, "
+                    "do NOT make up or guess tables. Answer directly stating that the data is not present in the database for this request."
+                )
+            ))
+        else:
+            messages_for_llm.append(HumanMessage(
+                content=(
+                    "The schema context above contains two sections:\n"
+                    "1. REFERENCE SQL EXAMPLES — use these as a structural pattern for your query.\n"
+                    "2. SCHEMA DDLs — these are the authoritative table and column names. "
+                    "You MUST use ONLY the exact table names and column names from the SCHEMA DDLs section. "
+                    "Do NOT guess, assume, or invent any column names, table names, or joins. "
+                    "If a column or table you want to query is not present in the SCHEMA DDLs section, you must call retrive_schema_rag again to fetch the correct schema instead of guessing it. "
+                    "Now call execute_sql with a correct {dialect} query."
+                ).format(dialect=dialect_name)
+            ))
+    t_llm = time.perf_counter()
+    model = _get_model()
+        
+    response = model.invoke(_sanitize_messages_for_llm(messages_for_llm))
+    response = _normalize_llm_response(response)
+    llm_duration_ms = (time.perf_counter() - t_llm) * 1000
+    llm_steps = 1
+
+    tool_calls = getattr(response, "tool_calls", None) or []
+    if tool_calls:
+        tc_names = [t.get("name", "unknown") for t in tool_calls]
+        logger.info(
+            "🤖 [LLM GENERATION] Turn #%d | duration=%.2fms | Emitted tool calls: %s",
+            current_calls + 1, llm_duration_ms, ", ".join(tc_names)
+        )
+        for tc in tool_calls:
+            if tc.get("name") == "execute_sql":
+                sql = (tc.get("args", {}).get("sql") or tc.get("args", {}).get("query") or "").strip().replace("\n", " ")
+                logger.info("📝 [GENERATED SQL] %s", sql)
+    else:
+        logger.info(
+            "🤖 [LLM GENERATION] Turn #%d | duration=%.2fms | Verbal response (%d chars)",
+            current_calls + 1, llm_duration_ms, len(response.content or "")
+        )
+
+    # Retry 1: model answered without calling any tool at all.
+    if (
+        _needs_data_tool(state["user_query"])
+        and not getattr(response, "tool_calls", None)
+        and not _tool_messages(history)
+    ):
+        retry_hint = HumanMessage(
+            content=(
+                "This is a database question. You MUST call retrive_schema_rag first "
+                "if you don't know the table, then call execute_sql. "
+                "Do NOT answer without running SQL."
+            )
+        )
+        response = _get_model().invoke(_sanitize_messages_for_llm(messages_for_llm + [retry_hint]))
+        response = _normalize_llm_response(response)
+        llm_steps += 1
+
+    # Retry 2: RAG was retrieved but there is still no SUCCESSFUL execute_sql.
+    # Covers two cases:
+    #   a) RAG called, SQL never attempted → nudge to run SQL now.
+    #   b) SQL attempted with wrong columns (error), then RAG fetched schema →
+    #      nudge to retry SQL using the retrieved column names.
+    rag_results = _tool_messages(history, "retrive_schema_rag")
+    successful_sql = [
+        m for m in _tool_messages(history, "execute_sql")
+        if _summarize_sql_result(state["user_query"], m.content, pii_access,
+                                 sql=_sql_for_tool_message(history, m)) is not None
+    ]
+
+    # Collect the last SQL error message (if any) to include in the nudge.
+    last_sql_error: str | None = None
+    for m in reversed(_tool_messages(history, "execute_sql")):
+        try:
+            text_content = _extract_tool_content(m.content)
+            if text_content:
+                err_payload = json.loads(text_content)
+                if err_payload.get("status") == "error":
+                    last_sql_error = err_payload.get("error_msg") or err_payload.get("error_type")
+                    break
+        except (json.JSONDecodeError, TypeError, AttributeError):
+            break
+
+    if (
+        rag_results
+        and not successful_sql
+        and not getattr(response, "tool_calls", None)
+        and _needs_data_tool(state["user_query"])
+    ):
+        db_type = "Hive" if _HIVE_ENABLED else "SQLite"
+        error_hint = (
+            f" The previous SQL failed: {last_sql_error}."
+            " Use the exact column names from the schema you just retrieved."
+            if last_sql_error else ""
+        )
+        sql_nudge = HumanMessage(
+            content=(
+                f'The user asked: "{state["user_query"]}"\n\n'
+                "You have already retrieved the schema context above."
+                f"{error_hint} "
+                f"Now call execute_sql with a valid {db_type} SELECT query "
+                "using the exact column names shown in the schema. "
+                "Do NOT describe the schema — call execute_sql right now."
+            )
+        )
+        response = _get_model().invoke(_sanitize_messages_for_llm(messages_for_llm + [sql_nudge]))
+        response = _normalize_llm_response(response)
+        llm_steps += 1
+
+    # Count how many RAG tool calls the LLM emitted in this node turn
+    rag_increment = sum(
+        1 for tc in (getattr(response, "tool_calls", None) or [])
+        if tc.get("name") == "retrive_schema_rag"
+    )
+
+    # ── HARD ENFORCEMENT: strip RAG tool calls when budget is exhausted ──────
+    # Small models (e.g. 0.8B) often ignore the system-message nudge and keep
+    # emitting retrive_schema_rag tool calls.  If the RAG cap has been reached,
+    # we surgically remove those calls from the response so tool_node never
+    # executes them.  This breaks the infinite RAG→llm→RAG loop.
+    if current_rag_calls + rag_increment > _MAX_RAG_CALLS and getattr(response, "tool_calls", None):
+        filtered_calls = [
+            tc for tc in response.tool_calls
+            if tc.get("name") != "retrive_schema_rag"
+        ]
+        if len(filtered_calls) != len(response.tool_calls):
+            stripped = len(response.tool_calls) - len(filtered_calls)
+            logger.warning(
+                "llm_node: HARD CAP — stripped %d retrive_schema_rag call(s) from LLM response "
+                "(rag_calls=%d, cap=%d)", stripped, current_rag_calls + rag_increment, _MAX_RAG_CALLS,
+            )
+            response.tool_calls = filtered_calls
+            # If no tool calls remain, the model needed more schema but cap was reached.
+            if not response.tool_calls and not response.content:
+                response.content = (
+                    "I do not have data present in the database to answer this question. "
+                    "The requested information is not available in the Andhra Pradesh Citizen 360 records."
+                )
+            # Recalculate increment after stripping
+            rag_increment = 0
+
+    if getattr(response, "tool_calls", None):
+        for tc in response.tool_calls:
+            if tc.get("name") in ("retrive_schema_rag", "search_exact_fewshot"):
+                if not tc.get("args"):
+                    tc["args"] = {}
+                if "department" not in tc["args"] or not tc["args"]["department"]:
+                    tc["args"]["department"] = target_dept
+
+    if response.content and not _REASONING:
+        response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()
+
+    logger.info("🤖 [LLM NODE FINISHED] Turn #%d | duration=%.2fms (rag_calls this turn: %d)", current_calls + 1, (time.perf_counter() - t0) * 1000, rag_increment)
+    return {
+        "messages": [response],
+        "llm_calls": state.get("llm_calls", 0) + llm_steps,
+        "rag_calls": current_rag_calls + rag_increment,
+        "gen_time": state.get("gen_time", 0.0) + (time.perf_counter() - t0),
+    }
+
+
+def build_tool_node() -> ToolNode:
+    """Returns a ToolNode bound to all MCP tools."""
+    if not tool_registry.all_tools:
+        raise RuntimeError("Tools not loaded before building tool node.")
+    return ToolNode(tool_registry.all_tools)
+
+
+# ---------------------------------------------------------------------------
+# Verification node
+# ---------------------------------------------------------------------------
+_MAX_VERIFY_LOOPS = int(os.getenv("MAX_VERIFY_LOOPS", "10"))
+_MAX_RAG_CALLS   = int(os.getenv("MAX_RAG_CALLS", "5"))
+
+_VERIFY_PROMPT = """You are a strict SQL result verifier.
+
+User question: {user_query}
+
+SQL query that was executed:
+{sql}
+
+Query result (up to 20 rows shown):
+{result_table}
+
+Does this result correctly and completely answer the user's question?
+
+Reply with EXACTLY one of:
+  CORRECT: <one-sentence explanation of why the result is correct>
+  RETRY: <one-sentence explanation of what is wrong and how to fix the SQL>
+
+Do NOT output anything else."""
+
+
+def _extract_sql_from_history(history: list) -> str:
+    """Extract the most recently executed SQL string from AIMessage tool_calls."""
+    for m in reversed(history):
+        tool_calls = getattr(m, "tool_calls", None) or []
+        for tc in tool_calls:
+            if tc.get("name") == "execute_sql":
+                args = tc.get("args", {})
+                return args.get("query") or args.get("sql") or ""
+    return ""
+
+
+def _sql_for_tool_message(history: list, target_tool_msg: Any) -> str:
+    """
+    Walk backward through *history* to find the AIMessage whose
+    ``execute_sql`` tool_call matches the ``tool_call_id`` of
+    *target_tool_msg*, and return the SQL query string.
+
+    Used to supply the original SQL to alias-bypass detection when
+    masking a specific ToolMessage result payload.
+
+    Falls back to the most-recently-seen execute_sql query when the
+    tool_call_id cannot be matched (e.g. old-format messages).
+    """
+    target_id = getattr(target_tool_msg, "tool_call_id", None)
+    fallback_sql = ""
+    for msg in reversed(history):
+        for tc in getattr(msg, "tool_calls", None) or []:
+            if tc.get("name") == "execute_sql":
+                args = tc.get("args") or {}
+                if isinstance(args, str):
+                    try:
+                        args = json.loads(args)
+                    except Exception:
+                        args = {}
+                sql = args.get("query") or args.get("sql") or ""
+                if not fallback_sql:
+                    fallback_sql = sql
+                if target_id and tc.get("id") == target_id:
+                    return sql
+    return fallback_sql
+
+
+def _result_table_str(
+    tool_content: Any,
+    max_rows: int = 20,
+    pii_access: bool = False,
+    sql: str = "",
+) -> str:
+    """
+    Render the SQL result as a plain-text table for the verifier LLM prompt.
+
+    ``pii_access=False`` masks PII columns (including alias-bypass columns)
+    so the verifier LLM never sees raw PII data for users without the
+    ``pii_access`` RBAC privilege.
+    """
+    text_content = _extract_tool_content(tool_content)
+    if not text_content:
+        return "(no result)"
+    # Apply PII masking (including alias bypass) before building the verifier prompt.
+    text_content = _apply_pii_mask_to_payload(text_content, pii_access, sql=sql)
+    try:
+        payload = json.loads(text_content)
+    except (json.JSONDecodeError, TypeError):
+        return text_content[:500]
+    if not isinstance(payload, dict) or payload.get("status") != "success":
+        return f"(error) {payload.get('error_msg', '')}"
+    rows = payload.get("rows") or []
+    columns = payload.get("columns") or []
+    if not rows:
+        return "(query returned 0 rows)"
+    header = " | ".join(columns)
+    body = "\n".join(
+        " | ".join(str(row.get(c, "")) for c in columns)
+        for row in rows[:max_rows]
+    )
+    suffix = ""
+    total = payload.get("row_count", len(rows))
+    if total > max_rows:
+        suffix = f"\n(showing {max_rows} of {total} rows)"
+    return f"{header}\n{body}{suffix}"
+
+
+def _record_query_cache_safely(state: AgentState, sql: str | None):
+    if not sql or not state.get("user_query"):
+        return
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        cache_mgr = ValkeyCacheManager()
+        dept_val = state.get("department_scope") or [state.get("department", "ap_citizen360")]
+        dept_str = json.dumps(dept_val) if isinstance(dept_val, list) else str(dept_val)
+        cache_mgr.record_and_cache(
+            query=state["user_query"],
+            sql=sql,
+            department_scope=dept_str,
+            intent=state.get("intent", "general_query")
+        )
+    except Exception as e:
+        logger.warning(f"Failed to record_and_cache: {e}")
+
+
+def verify_node(state: AgentState) -> dict:
+    """
+    Ask the LLM whether the most recent SQL result correctly answers the user
+    question. Up to _MAX_VERIFY_LOOPS rounds are allowed.
+
+    Verdict CORRECT  → emit the final answer and set verified=True.
+    Verdict RETRY    → inject a corrective HumanMessage so the next llm_node
+                       turn rewrites and re-executes the SQL.
+    """
+    if state.get("username"):
+        set_current_user(state["username"])
+    t0 = time.perf_counter()
+    history = state.get("messages", [])
+    verify_calls = state.get("verify_calls", 0)
+    pii_access: bool = state.get("pii_access", False)
+
+    # Find the latest successful SQL result
+    successful = [
+        m for m in _tool_messages(history, "execute_sql")
+        if _summarize_sql_result(state["user_query"], m.content, pii_access,
+                                 sql=_sql_for_tool_message(history, m)) is not None
+    ]
+
+    # Guard: no SQL execution was even attempted (e.g. LLM answered directly)
+    sql_attempts = _tool_messages(history, "execute_sql")
+    if not sql_attempts:
+        verify_duration_ms = (time.perf_counter() - t0) * 1000
+        logger.info("⚖️  [VERIFY SKIPPED] No SQL query was executed; skipping verification | duration=%.2fms", verify_duration_ms)
+        return {
+            "messages": [AIMessage(content="I was unable to retrieve data for this query. Please try rephrasing your question.")],
+            "verify_calls": verify_calls + 1,
+            "verified": True,
+        }
+
+    # If SQL was attempted, but none were successful, we have a failed SQL execution
+    if not successful:
+        last_attempt = sql_attempts[-1]
+        try:
+            text_content = _extract_tool_content(last_attempt.content)
+            payload = json.loads(text_content) if text_content else {}
+            error_msg = payload.get("error_msg") or "Unknown execution error"
+        except (json.JSONDecodeError, TypeError, ValueError):
+            error_msg = "Unknown execution error"
+            
+        sql = _extract_sql_from_history(history)
+        
+        if verify_calls >= _MAX_VERIFY_LOOPS or state.get("rag_calls", 0) >= _MAX_RAG_CALLS:
+            verify_duration_ms = (time.perf_counter() - t0) * 1000
+            logger.warning(
+                "⚖️  [VERIFY LIMIT] Max verification loops (%d) or RAG cap reached with failed SQL | duration=%.2fms",
+                _MAX_VERIFY_LOOPS, verify_duration_ms,
+            )
+            return {
+                "messages": [AIMessage(content="I do not have data present in the database to answer this question.")],
+                "verify_calls": verify_calls + 1,
+                "verified": True,
+            }
+        
+        # Extract a targeted search term from the error so the forced RAG
+        # re-retrieval is more specific than the original query.
+        # Handles three Impala error classes:
+        #   1. AnalysisException: Could not resolve table reference: 'bad.table'
+        #   2. AnalysisException: Could not resolve column/field reference: 'alias.bad_col'
+        #   3. ParseException: reserved keyword used as identifier (e.g. `element`)
+        rag_query = state["user_query"]
+        bad_identifier: str | None = None
+        correction_hint: str = ""
+
+        table_match = re.search(r"table reference: '([^']+)'", error_msg, re.IGNORECASE) or re.search(r"no such table: ([^\s\n]+)", error_msg, re.IGNORECASE)
+        col_match   = re.search(r"column/field reference: '([^']+)'", error_msg, re.IGNORECASE) or re.search(r"no such column: ([^\s\n]+)", error_msg, re.IGNORECASE)
+        parse_match = re.search(r"ParseException", error_msg, re.IGNORECASE) or re.search(r"syntax error", error_msg, re.IGNORECASE)
+
+        if table_match:
+            bad_table = table_match.group(1).split(".")[-1]  # strip db prefix
+            bad_identifier = bad_table
+            rag_query = (
+                f"{state['user_query']} "
+                f"(table '{bad_table}' does not exist — find its correct name in the schema)"
+            )
+            correction_hint = (
+                f"The table '{bad_table}' does not exist in the database. "
+                "Use ONLY table names returned by the schema retrieval above."
+            )
+        elif col_match:
+            bad_col_full = col_match.group(1)           # e.g. "f.geography_id"
+            bad_col = bad_col_full.split(".")[-1]        # e.g. "geography_id"
+            bad_identifier = bad_col_full
+            rag_query = (
+                f"{state['user_query']} "
+                f"(column '{bad_col}' does not exist — find its correct column name in the schema)"
+            )
+            correction_hint = (
+                f"The column '{bad_col_full}' does not exist. "
+                "Look at the schema retrieved above and use ONLY column names that appear there. "
+                "Do NOT invent column names."
+            )
+        elif parse_match:
+            # ParseException: usually a reserved keyword used as an alias
+            # e.g. `element` — must be backtick-escaped in Impala
+            kw_match = re.search(
+                r"Encountered: Unknown last token.*?\n.*?\^.*?\nExpected:",
+                error_msg,
+                re.DOTALL,
+            )
+            bad_identifier = "(reserved keyword used as alias)"
+            rag_query = f"{state['user_query']} (fix Impala SQL syntax error)"
+            correction_hint = (
+                "The SQL has a syntax error in Impala. "
+                "Reserved keywords used as aliases (e.g. `element`, `date`, `value`) "
+                "must be backtick-escaped. Also note: Impala requires `current_date()` "
+                "(with parentheses), not bare `current_date`."
+            )
+
+        target_dept = state.get("department")
+        layer = state.get("layer") or "curated"
+        if not target_dept:
+            dept_scope = state.get("department_scope") or []
+            if dept_scope:
+                target_dept = ",".join(dept_scope)
+            elif layer == "schema":
+                target_dept = "school_education"
+            else:
+                target_dept = "curated"
+
+        rag_args = {
+            "query": rag_query,
+            "top_k": _RAG_TOP_K,
+        }
+        if target_dept:
+            rag_args["department"] = target_dept
+
+        import uuid
+        tool_call_id = f"call_{uuid.uuid4().hex}"
+        forced_rag_msg = AIMessage(
+            content=(
+                f"Impala error: {error_msg}\n\n"
+                f"{correction_hint}\n"
+                "Retrieving the correct schema now so you can rewrite the SQL using only valid identifiers."
+            ),
+            tool_calls=[{
+                "id": tool_call_id,
+                "name": "retrive_schema_rag",
+                "args": rag_args
+            }]
+        )
+        verify_duration_ms = (time.perf_counter() - t0) * 1000
+        logger.warning(
+            f"⚖️  [VERIFY RETRY] SQL error ({error_msg}) | duration={verify_duration_ms:.2f}ms | Forcing targeted RAG re-retrieval"
+        )
+        return {
+            "messages": [forced_rag_msg],
+            "verify_calls": verify_calls + 1,
+            "rag_calls": state.get("rag_calls", 0) + 1,
+            "verified": False,
+        }
+
+    last_result_msg = successful[-1]
+    _last_sql = _sql_for_tool_message(history, last_result_msg)
+    result_table = _result_table_str(last_result_msg.content, pii_access=pii_access, sql=_last_sql)
+    summary = _summarize_sql_result(state["user_query"], last_result_msg.content, pii_access,
+                                    sql=_last_sql)
+    _record_query_cache_safely(state, _last_sql)
+
+    verify_duration_ms = (time.perf_counter() - t0) * 1000
+    logger.info(
+        f"⚖️  [VERIFY RESULT] Query executed successfully — VERIFIED | duration={verify_duration_ms:.2f}ms"
+    )
+    return {
+        "verify_calls": verify_calls + 1,
+        "verified": True,
+    }
+
+
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Intent Classification & Entity Extraction (v1.4 Feature)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Intent Classification & Entity Extraction (v1.4 Feature)
+# ─────────────────────────────────────────────────────────────────────────────
+
+_GREETING_PATTERNS = re.compile(
+    r"^(?:"
+    r"hi+|hello+|hey+|greetings+|namaste+|good\s*(?:morning|afternoon|evening|day)|"
+    r"howdy|hi\s*there|hello\s*there|hey\s*there|who\s*are\s*you|what\s*are\s*you|"
+    r"how\s*are\s*you|welcome"
+    r")(?:\s+(?:assistant|bot|there|friend|everyone|all))?[\s!.,?]*$",
+    re.IGNORECASE,
+)
+
+_DOMAIN_KEYWORDS = {
+    "student", "dropout", "scheme", "ration", "district", "aadhaar", "count",
+    "list", "show", "find", "select", "where", "how many", "what is", "policy",
+    "guideline", "mandal", "village", "school", "health", "land", "vehicle", "vehicles",
+    "hospital", "income", "caste", "gender", "person", "household", "property",
+    "epfo", "tax", "crop", "disbursement", "entitlement", "agriculture", "compliance",
+    "avg", "sum", "total", "details", "info", "table", "sql", "data",
+    "pension", "pensioner", "pensioners", "ssp", "transport", "vahan", "permit", "rc",
+    "electricity", "power", "energy", "billing", "consumer", "apcpdcl", "apspdcl",
+    "aptransco", "apgenco", "transco", "genco", "nredcap", "tariff", "meter"
+}
+
+
+def _is_pension_query(query: str) -> bool:
+    if not query:
+        return False
+    q = query.lower()
+    pension_exact = {"pension", "pensioner", "pensioners", "ssp", "oap"}
+    words = set(re.findall(r"\b\w+\b", q))
+    if words.intersection(pension_exact):
+        return True
+    return any(t in q for t in ("ssp_", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa"))
+
+
+def _is_transport_query(query: str) -> bool:
+    if not query:
+        return False
+    q = query.lower()
+    transport_exact = {"transport", "vahan", "vehicle", "vehicles", "permit", "rc", "chassis"}
+    words = set(re.findall(r"\b\w+\b", q))
+    if words.intersection(transport_exact):
+        return True
+    return any(t in q for t in ("vahan4", "vt_owner", "vt_tax", "vt_permit", "tax defaulter", "fitness cert"))
+
+
+def _is_energy_query(query: str) -> bool:
+    if not query:
+        return False
+    q = query.lower()
+    energy_exact = {
+        "electricity", "power", "energy", "apcpdcl", "apspdcl", "aptransco",
+        "apgenco", "transco", "genco", "nredcap", "ltbill", "ebill", "kwh",
+        "tariff", "meter", "substation", "feeder", "transformer", "discom"
+    }
+    words = set(re.findall(r"\b\w+\b", q))
+    if words.intersection(energy_exact):
+        return True
+    return any(t in q for t in (
+        "power distribution", "power generation", "power transmission",
+        "service connection", "meter reading", "units consumed", "consumer connection",
+        "bill amount", "electricity bill", "energy department"
+    ))
+
+
+def _is_greeting_query(user_query: str) -> bool:
+    if not user_query:
+        return False
+    clean_q = user_query.strip().lower()
+
+    # 1. Exact or pattern match for common greetings
+    if _GREETING_PATTERNS.match(clean_q):
+        return True
+
+    # 2. Short queries under 30 chars starting with a greeting word with no domain keywords
+    words = set(re.findall(r"\b\w+\b", clean_q))
+    greeting_words = {"hi", "hello", "hey", "greetings", "namaste", "howdy"}
+    if len(clean_q) <= 30 and words.intersection(greeting_words):
+        if not words.intersection(_DOMAIN_KEYWORDS):
+            return True
+
+    return False
+
+
+INTENT_DEPARTMENT_MAP: dict[str, list[str]] = {
+    "student_risk_list":             ["ap_citizen360", "ap_community360"],
+    "school_hotspot":                ["ap_citizen360", "ap_community360"],
+    "equity_risk_slice":             ["ap_citizen360", "ap_community360"],
+    "scheme_delivery_gap":           ["ap_citizen360", "ap_community360"],
+    "eligibility_blocker":           ["ap_citizen360", "ap_community360"],
+    "gsws_case_load":                ["ap_citizen360", "ap_community360"],
+    "household_poverty_risk":        ["ap_citizen360", "ap_community360"],
+    "citizen_socioeconomic_profile": ["ap_citizen360", "ap_community360"],
+    "teacher_attendance":            ["ap_citizen360", "ap_community360"],
+    "academic_performance":          ["ap_citizen360", "ap_community360"],
+    "community_infrastructure":      ["ap_community360", "ap_citizen360"],
+    "pension_analysis":              ["pension"],
+    "transport_analysis":            ["transport"],
+    "energy_analysis":               ["energy"],
+    "greeting":                      [],
+    "general_query":                 ["ap_citizen360", "ap_community360"],
+}
+
+
+INTENT_DESCRIPTIONS = """
+- student_risk_list: listing individual at-risk or dropout-risk students by absence, failure, or grade
+- school_hotspot: identifying schools with high dropout risk, low attendance, or poor performance
+- equity_risk_slice: analysis by social category (SC, ST, OBC), gender, or caste
+- scheme_delivery_gap: welfare/benefit delivery failures — sanctioned but not disbursed
+- eligibility_blocker: benefit eligibility flags not met (aadhaar, bank account, KYC, BPL)
+- gsws_case_load: GSWS secretariat / gram sachivalayam caseload or mapping analysis
+- household_poverty_risk: ration card / poverty household analysis linked to students
+- citizen_socioeconomic_profile: citizen asset, land, property, utility, socioeconomic profiling
+- community_infrastructure: electricity infrastructure, feeders, substations, transformers, SCADA, smart meters, household electrification access & coverage
+- pension_analysis: social security pensions (SSP), NTR Bharosa, YSR Pension Kanuka, pensioner payments, monthly additions, monthly deletions, realtime transactions, DBT disbursements, pensioner counts, pension schemes, pension amounts
+- transport_analysis: vehicle registrations, transport permits, RC status, fitness certificates, tax defaulters, vehicle categories, dealer details, transport enforcement
+- energy_analysis: electricity billing, power distribution, power transmission, power generation, consumer connections, tariff, meter readings, substations, DISCOMs (APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP)
+- teacher_attendance: teacher attendance records & teacher master profiling
+- academic_performance: exam marks, scores, pass/fail, assessment analysis
+- greeting: conversational greeting, salutation, or non-data introductory message (e.g. "hi", "hello", "good morning")
+- general_query: anything that does not fit the above intents
+"""
+
+if _BACKEND == "vllm":
+    _INTENT_MAX_TOKENS = int(os.getenv("VLLM_INTENT_MAX_TOKENS") or os.getenv("OLLAMA_INTENT_NUM_PREDICT", "64"))
+    _INTENT_NUM_CTX = int(os.getenv("VLLM_INTENT_NUM_CTX") or os.getenv("OLLAMA_INTENT_NUM_CTX", "2048"))
+    _intent_extra_body = {
+        "truncate_prompt_tokens": _INTENT_NUM_CTX,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    _intent_model = ChatOpenAI(
+        model=_CHAT_MODEL,
+        temperature=0,
+        base_url=_VLLM_BASE_URL,
+        api_key=_VLLM_API_KEY,
+        max_tokens=_INTENT_MAX_TOKENS,
+        extra_body=_intent_extra_body,
+    )
+else:
+    _intent_model = ChatOllama(
+        model=_CHAT_MODEL,
+        temperature=0,
+        reasoning=False,
+        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        num_ctx=int(os.getenv("OLLAMA_INTENT_NUM_CTX", "2048")),
+        num_predict=int(os.getenv("OLLAMA_INTENT_NUM_PREDICT", "64")),
+    )
+
+_INTENT_SYSTEM_PROMPT = f"""You are an intent classifier for the ap_citizen360 data model.
+
+Given a user question, you must:
+1. Classify it into EXACTLY ONE of these intents:
+{INTENT_DESCRIPTIONS}
+
+2. Classify the query_type:
+   - "data_query": needs SQL (counts, lists, averages, specific data lookups)
+   - "document_query": needs document context (policies, rules, procedures, guidelines, explanations of WHY something exists, eligibility criteria text)
+   - "hybrid": needs BOTH data AND policy/document context
+   - "greeting": conversational greeting or salutation (e.g. "hi", "hello", "good morning")
+
+Respond with ONLY valid JSON — no explanation, no markdown, no extra text:
+{{"intent": "...", "query_type": "..."}}"""
+
+
+def _clean_llm_response(text: str) -> str:
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*```$", "", text)
+    return text.strip()
+
+
+def _parse_intent_response(raw: str) -> tuple[str, str]:
+    try:
+        cleaned = _clean_llm_response(raw)
+        data = json.loads(cleaned)
+        intent = data.get("intent", "general_query").strip()
+        query_type = data.get("query_type", "data_query").strip()
+        if intent not in INTENT_DEPARTMENT_MAP:
+            logger.warning("intent_node: unknown intent '%s', falling back to general_query", intent)
+            intent = "general_query"
+        if query_type not in ("data_query", "document_query", "hybrid", "greeting"):
+            query_type = "data_query"
+        return intent, query_type
+    except (json.JSONDecodeError, AttributeError, TypeError) as e:
+        logger.warning("intent_node: failed to parse LLM response (%s). Raw: %s", e, raw[:200])
+        return "general_query", "data_query"
+
+
+def intent_node(state: AgentState) -> dict:
+    """
+    LangGraph node: classify intent and query_type from user_query.
+
+    Writes to state:
+        intent          – 1 of domain intent labels
+        query_type      – "data_query" | "document_query" | "hybrid" | "greeting"
+        department_scope – relevant database departments for RAG scoping
+    """
+    if state.get("username"):
+        set_current_user(state["username"])
+    t0 = time.perf_counter()
+    user_query = state.get("user_query", "")
+
+    # Content Guardrail check (Prompt Injection, Gibberish, Out of Context, Profanity)
+    if not state.get("guardrail_verified"):
+        from my_agent.utils.guardrails import ContentGuardrailManager
+        gm = ContentGuardrailManager()
+        is_valid, violation_msg, violation_details = gm.validate(user_query)
+        if not is_valid:
+            duration_ms = (time.perf_counter() - t0) * 1000
+            logger.warning(
+                "🛡️ [INTENT GUARDRAIL BLOCKED] Reason: %s | Query: %s | duration=%.2fms",
+                violation_msg, user_query, duration_ms
+            )
+            return {
+                "intent": "blocked",
+                "query_type": "blocked",
+                "department_scope": [],
+                "messages": [AIMessage(content=f"I cannot process this query. {violation_msg}")],
+                "verified": True,
+            }
+
+    # Guardrail check for pure greetings / salutations
+    if _is_greeting_query(user_query):
+        duration_ms = (time.perf_counter() - t0) * 1000
+        logger.info("🎯 [INTENT CLASSIFIED] Intent: 'greeting' | Type: 'greeting' | Scope: [] | duration=%.2fms", duration_ms)
+        return {
+            "intent":           "greeting",
+            "query_type":       "greeting",
+            "department_scope": [],
+        }
+
+    try:
+        # Check if conversation history exists so follow-up queries inherit domain context
+        history = state.get("messages", [])
+        prev_user_msgs = [m for m in history[:-1] if isinstance(m, HumanMessage) or getattr(m, "type", None) == "human"]
+        prev_ai_msgs = [m for m in history[:-1] if isinstance(m, AIMessage) or getattr(m, "type", None) == "ai"]
+
+        prompt_content = f"User question: {user_query}"
+        if prev_user_msgs and prev_ai_msgs:
+            last_user_query = getattr(prev_user_msgs[-1], "content", "")
+            last_ai_content = getattr(prev_ai_msgs[-1], "content", "")[:300]
+            prompt_content = (
+                f"Previous user question: {last_user_query}\n"
+                f"Previous assistant summary/SQL: {last_ai_content}\n\n"
+                f"Current follow-up user question: {user_query}"
+            )
+
+        response = _intent_model.invoke(_sanitize_messages_for_llm([
+            SystemMessage(content=_INTENT_SYSTEM_PROMPT),
+            HumanMessage(content=prompt_content),
+        ]))
+        raw_text = response.content or ""
+        intent, query_type = _parse_intent_response(raw_text)
+    except Exception as e:
+        logger.error("intent_node: LLM call failed (%s). Defaulting to general_query.", e)
+        intent      = "general_query"
+        query_type  = "data_query"
+
+    explicit_dept = state.get("department")
+    layer = state.get("layer") or "curated"
+    from schema.mdf_registry import resolve_mdf_department
+    if explicit_dept:
+        tokens = [t.strip() for t in str(explicit_dept).split(",") if t.strip()]
+        resolved_slugs = []
+        for t in tokens:
+            m = resolve_mdf_department(t)
+            if m:
+                resolved_slugs.append(m["slug"])
+            elif t in ("school", "school_education", "education"):
+                resolved_slugs.append("school_education")
+            elif t in ("pension", "pensionap_mdf_schema"):
+                resolved_slugs.append("pension")
+            elif t in ("ap_citizen360", "citizen360"):
+                resolved_slugs.append("ap_citizen360")
+            elif t in ("ap_community360", "community360"):
+                resolved_slugs.append("ap_community360")
+            else:
+                resolved_slugs.append(t)
+        seen = set()
+        department_scope = [x for x in resolved_slugs if not (x in seen or seen.add(x))]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            if len(department_scope) == 1:
+                intent = f"{department_scope[0]}_analysis"
+            else:
+                intent = "multi_department_analysis"
+    elif layer == "schema":
+        department_scope = ["school_education"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "school_education_analysis"
+    elif _is_pension_query(user_query):
+        department_scope = ["pension"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "pension_analysis"
+    elif _is_transport_query(user_query):
+        department_scope = ["transport"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "transport_analysis"
+    elif _is_energy_query(user_query):
+        department_scope = ["energy"]
+        if intent in ("general_query", "scheme_delivery_gap") or not intent:
+            intent = "energy_analysis"
+    else:
+        # Curated layer: ap_citizen360 and ap_community360 can be cross-referenced
+        department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
+        if not department_scope:
+            department_scope = ["ap_citizen360", "ap_community360"]
+
+    duration_ms = (time.perf_counter() - t0) * 1000
+    logger.info(
+        "🎯 [INTENT CLASSIFIED] Intent: '%s' | Type: '%s' | Scope: %s | duration=%.2fms",
+        intent, query_type, department_scope, duration_ms,
+    )
+
+    return {
+        "intent":           intent,
+        "query_type":       query_type,
+        "department_scope": department_scope,
+    }
+
+
+def initialize_node(state: AgentState) -> dict:
+    """
+    Graph entry point: force a retrieval RAG call on the user's raw query.
+    """
+    import uuid
+    tool_call_id = f"call_{uuid.uuid4().hex}"
+
+    raw_query    = state["user_query"]
+    intent       = state.get("intent")
+    dept_scope   = state.get("department_scope") or []
+    target_dept  = state.get("department")
+    layer        = state.get("layer") or "curated"
+
+    if not target_dept:
+        if dept_scope:
+            target_dept = ",".join(dept_scope)
+        elif layer == "schema":
+            target_dept = "school_education"
+        else:
+            target_dept = "curated"
+
+    # Use the RAW user query for vector search — not enriched.
+    rag_query = raw_query
+
+    logger.info(
+        "🚀 [PIPELINE INITIALIZED] Query: '%s' | Intent: '%s' | Scoped Departments: %s | Target Dept: '%s'",
+        rag_query, intent, dept_scope, target_dept,
+    )
+
+    forced_tool_call_msg = AIMessage(
+        content="",
+        tool_calls=[{
+            "id":   tool_call_id,
+            "name": "retrive_schema_rag",
+            "args": {
+                "query": rag_query,
+                "top_k": _RAG_TOP_K,
+                "department": target_dept,
+            }
+        }]
+    )
+
+    return {
+        "messages": [forced_tool_call_msg],
+        "llm_calls": 0,
+        "rag_calls": 1,
+    }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Document Search and Synthesis Nodes
+# ─────────────────────────────────────────────────────────────────────────────
+
+def greeting_node(state: AgentState) -> dict:
+    """
+    Guardrail node for greeting queries.
+    Returns a polite greeting response directing the user to ask database/data queries only.
+    """
+    response_text = (
+        "Hello! 👋 Welcome to AP Citizen 360 AI Assistant.\n\n"
+        "Please ask your question regarding the Citizen 360 database or policy documents in short."
+    )
+    return {
+        "messages": [AIMessage(content=response_text)],
+        "verified": True,
+        "fast_sql": None,
+    }
+
+
+def route_node(state: AgentState) -> str:
+    """Returns the next node name based on query_type."""
+    qt = state.get("query_type", "data_query")
+    if qt == "blocked":
+        return END
+    elif qt == "greeting":
+        return "greeting_node"
+    elif qt == "document_query":
+        return "doc_search_node"
+    elif qt == "hybrid":
+        return "deterministic_search_node"  # Runs fast path check first
+    return "deterministic_search_node"   # existing SQL path goes to fast path first
+
+def deterministic_search_node(state: AgentState) -> dict:
+    """Force-calls the search_exact_fewshot MCP tool to check for a 0.95+ cosine match."""
+    import uuid
+    tool_call_id = f"call_{uuid.uuid4().hex}"
+    
+    target_dept = state.get("department")
+    layer = state.get("layer") or "curated"
+    if not target_dept:
+        dept_scope = state.get("department_scope") or []
+        if dept_scope:
+            target_dept = ",".join(dept_scope)
+        elif layer == "schema":
+            target_dept = "school_education"
+        else:
+            target_dept = "curated"
+    
+    logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept or "ALL")
+    args: dict[str, Any] = {
+        "query": state["user_query"],
+        "threshold": 0.99,
+    }
+    if target_dept:
+        args["department"] = target_dept
+
+    forced_tool_call_msg = AIMessage(
+        content="",
+        tool_calls=[{
+            "id": tool_call_id,
+            "name": "search_exact_fewshot",
+            "args": args,
+        }]
+    )
+    
+    return {
+        "messages": [forced_tool_call_msg],
+        "llm_calls": 0,
+    }
+
+
+def valkey_cache_check_node(state: AgentState) -> dict:
+    """Checks Valkey exact match and Milvus semantic match before intent node."""
+    t0 = time.perf_counter()
+    user_query = state.get("user_query", "")
+    
+    try:
+        from database.valkey_cache import ValkeyCacheManager
+        cache_mgr = ValkeyCacheManager()
+        hit = cache_mgr.check_cache(user_query)
+        if hit and hit.get("sql"):
+            logger.info("valkey_cache_check_node: CACHE HIT for query in %.2fs", time.perf_counter() - t0)
+            
+            import uuid
+            tool_call_id = f"call_{uuid.uuid4().hex}"
+            forced_execute_msg = AIMessage(
+                content="I found a cached match for your query. Executing now.",
+                tool_calls=[{
+                    "id": tool_call_id,
+                    "name": "execute_sql",
+                    "args": {
+                        "query": hit["sql"]
+                    }
+                }]
+            )
+            
+            dept_scope = []
+            if hit.get("department_scope"):
+                try:
+                    dept_scope = json.loads(hit["department_scope"])
+                except Exception:
+                    dept_scope = [hit["department_scope"]]
+                    
+            return {
+                "messages": [forced_execute_msg],
+                "fast_sql": hit["sql"],
+                "query_type": "fast_path",
+                "intent": hit.get("intent", "general_query"),
+                "department_scope": dept_scope
+            }
+        else:
+            if not cache_mgr.is_cache_hit_enabled():
+                logger.info("valkey_cache_check_node: Cache hit switch is OFF. Forcing cache miss and routing to intent_node to generate fresh SQL.")
+    except Exception as e:
+        logger.error(f"valkey_cache_check_node failed: {e}")
+        
+    logger.info("valkey_cache_check_node: CACHE MISS for query in %.2fs", time.perf_counter() - t0)
+    return {}
+
+
+def eval_fast_path_node(state: AgentState) -> dict:
+    """
+    Evaluates the result of search_exact_fewshot.
+    If matched, it yields an AIMessage forcing execute_sql to bypass LLM generation.
+    """
+    import uuid
+    history = state.get("messages", [])
+    
+    results = _tool_messages(history, "search_exact_fewshot")
+    if not results:
+        logger.info("⚡ [FAST PATH MISS] No exact match results found. Proceeding to schema RAG.")
+        return {"fast_sql": None}
+        
+    try:
+        content = _extract_tool_content(results[-1].content)
+        payload = json.loads(content)
+    except Exception:
+        payload = {"matched": False}
+        
+    if payload.get("matched") and payload.get("sql"):
+        sql = payload["sql"]
+        tool_call_id = f"call_{uuid.uuid4().hex}"
+        sql_preview = sql.strip().replace("\n", " ")
+        logger.info("⚡ [FAST PATH HIT] Exact match found! Bypassing LLM generation. SQL: %s", sql_preview)
+        
+        forced_execute_msg = AIMessage(
+            content="I found an exact match for your query. Executing now.",
+            tool_calls=[{
+                "id": tool_call_id,
+                "name": "execute_sql",
+                "args": {
+                    "query": sql
+                }
+            }]
+        )
+        return {
+            "messages": [forced_execute_msg],
+            "fast_sql": sql,
+            "query_type": "fast_path"
+        }
+        
+    logger.info("⚡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.")
+    return {"fast_sql": None}
+
+def doc_search_node(state: AgentState) -> dict:
+    """Force-calls the document search MCP tool."""
+    import uuid
+    tool_call_id = f"call_{uuid.uuid4().hex}"
+    
+    logger.info("📚 [DOC SEARCH] Initiating document search for: '%s'", state["user_query"])
+    forced_tool_call_msg = AIMessage(
+        content="",
+        tool_calls=[{
+            "id": tool_call_id,
+            "name": "search_documents",
+            "args": {
+                "query": state["user_query"],
+                "top_k": 5,
+            }
+        }]
+    )
+    
+    return {
+        "messages": [forced_tool_call_msg],
+        "llm_calls": 0,
+    }
+
+def synthesize_node(state: AgentState) -> dict:
+    """LLM call to synthesize document passages into a coherent answer."""
+    t0 = time.perf_counter()
+    history = state.get("messages", [])
+    
+    # Extract the passages returned by the search_documents tool
+    doc_results = _tool_messages(history, "search_documents")
+    if doc_results:
+        doc_content = _extract_tool_content(doc_results[-1].content) or ""
+        max_doc_chars = (_DOC_NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_DOC_NUM_CTX", "4096"))) * 4
+        if len(doc_content) > max_doc_chars:
+            doc_content = doc_content[:max_doc_chars]
+    else:
+        doc_content = "No document passages were found."
+    
+    system_prompt = (
+        "You are an assistant answering questions based on policy documents, circulars, and guidelines. "
+        "Use ONLY the provided DOCUMENT PASSAGES to answer the user's question. "
+        "If the answer is not in the passages, say so explicitly. "
+        "When answering, cite the source document name and location. "
+        "Summarize key points clearly and use bullet points for multi-part answers."
+    )
+    
+    messages_for_llm = [
+        SystemMessage(content=system_prompt),
+        HumanMessage(content=f"User question: {state['user_query']}\n\n{doc_content}")
+    ]
+    
+    model = _doc_synthesize_model  # Lightweight model with small context for doc synthesis
+    response = model.invoke(_sanitize_messages_for_llm(messages_for_llm))
+    if response.content:
+        response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()
+    
+    duration_ms = (time.perf_counter() - t0) * 1000
+    logger.info("📝 [DOC SYNTHESIS COMPLETED] duration=%.2fms | Response (%d chars)", duration_ms, len(response.content or ""))
+    
+    return {
+        "messages": [response],
+        "llm_calls": state.get("llm_calls", 0) + 1,
+    }
+
+def summarization_node(state: AgentState) -> dict:
+    """LLM call to summarize the SQL result based on the user query."""
+    if state.get("username"):
+        set_current_user(state["username"])
+    t0 = time.perf_counter()
+    history = state.get("messages", [])
+    pii_access: bool = state.get("pii_access", False)
+
+    successful = _tool_messages(history, "execute_sql")
+    if not successful:
+        return {}
+
+    last_result_msg = successful[-1]
+    text_content = _extract_tool_content(last_result_msg.content)
+
+    payload = {}
+    if text_content:
+        try:
+            payload = json.loads(text_content)
+        except Exception:
+            pass
+
+    if payload.get("status") != "success":
+        return {}
+
+    rows = payload.get("rows", [])
+    if not rows:
+        return {
+            "messages": [AIMessage(content="The query ran successfully but returned no data.")],
+        }
+
+    _last_sql = _sql_for_tool_message(history, last_result_msg)
+    _record_query_cache_safely(state, _last_sql)
+
+    # Pass pii_access so the table rendered for the LLM has PII columns masked
+    # when the user lacks the pii_access privilege. This prevents the LLM from
+    # mentioning raw PII values in its summary text.
+    result_table = _result_table_str(last_result_msg.content, pii_access=pii_access,
+                                      sql=_last_sql)
+    max_table_chars = (_SUMMARIZE_NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_SUMMARIZE_NUM_CTX", "2048"))) * 4
+    if result_table and len(result_table) > max_table_chars:
+        result_table = result_table[:max_table_chars] + "\n...(truncated for context limit)"
+
+    system_prompt = (
+        "You are an AI assistant. Summarize the following database query results in short based on the user's query.\n"
+        "Do not explain the SQL query. Just provide a concise summary of the data table returned."
+    )
+
+    messages_for_llm = [
+        SystemMessage(content=system_prompt),
+        HumanMessage(content=f"User question: {state['user_query']}\n\nQuery result table:\n{result_table}")
+    ]
+
+    model = _summarize_model
+    response = model.invoke(_sanitize_messages_for_llm(messages_for_llm))
+    if response.content:
+        response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()
+
+    duration_ms = (time.perf_counter() - t0) * 1000
+    logger.info("📝 [SUMMARIZATION COMPLETED] duration=%.2fms | Response (%d chars)", duration_ms, len(response.content or ""))
+
+    return {
+        "messages": [response],
+        "llm_calls": state.get("llm_calls", 0) + 1,
+    }

@@ -1,0 +1,988 @@
+database: BILLPDB (CPDCL)
+table: ONLINEHTINSPECTIONREPORT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ONLINEHTINSPECTIONREPORT under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ONLINEHTINSPECTIONREPORT (\n    USCNO VARCHAR2,\n\
+  \    INSPECTIONDATE DATE,\n    METERTYPE VARCHAR2,\n    CONNECTEDLOAD VARCHAR2,\n\
+  \    NOLOAD VARCHAR2,\n    KWH VARCHAR2,\n    KVAH VARCHAR2,\n    KVARHLOG VARCHAR2,\n\
+  \    KVARHLEAD VARCHAR2,\n    RMD VARCHAR2,\n    IR VARCHAR2,\n    IY VARCHAR2,\n\
+  \    IB VARCHAR2,\n    RY VARCHAR2,\n    YB VARCHAR2,\n    BR VARCHAR2,\n    RN\
+  \ VARCHAR2,\n    YN VARCHAR2,\n    BN VARCHAR2,\n    METERMAKE VARCHAR2,\n    METERSNO\
+  \ VARCHAR2,\n    CAPACITY VARCHAR2,\n    CLASS VARCHAR2,\n    DATEOFMANFACT DATE,\n\
+  \    IRKWH VARCHAR2,\n    IRKVH VARCHAR2,\n    CTSCREW VARCHAR2,\n    POTENTIALBIOMETRIC\
+  \ VARCHAR2,\n    CTSCREWOPEND VARCHAR2,\n    POTENTIALSCREW VARCHAR2,\n    SCREWTIGHTED\
+  \ VARCHAR2,\n    ERRORIMAGE BLOB,\n    PERCENTAGEERROR VARCHAR2,\n    POWERFACTOR\
+  \ NUMBER,\n    FILEPATH VARCHAR2,\n    YEAROFMANUFACTURE VARCHAR2,\n    ERRORREPORT\
+  \ VARCHAR2,\n    POINTOBSERVE VARCHAR2,\n    IR1 VARCHAR2,\n    IY1 VARCHAR2,\n\
+  \    IB1 VARCHAR2,\n    RY1 VARCHAR2,\n    YB1 VARCHAR2,\n    BR1 VARCHAR2,\n  \
+  \  RN1 VARCHAR2,\n    YN1 VARCHAR2,\n    BN1 VARCHAR2,\n    TYPE VARCHAR2,\n   \
+  \ TYPE2 VARCHAR2,\n    CTRATIO VARCHAR2,\n    CTRATIO1 VARCHAR2,\n    CTRATIO3 VARCHAR2,\n\
+  \    PTRATIO VARCHAR2,\n    PTRATIO1 VARCHAR2,\n    PTRATIO3 VARCHAR2,\n    MF VARCHAR2,\n\
+  \    MF1 VARCHAR2,\n    MF3 VARCHAR2,\n    MDMF1 VARCHAR2,\n    YEAR_START VARCHAR2,\n\
+  \    YEAR_START2 VARCHAR2,\n    METERMAKE1 VARCHAR2,\n    METERMAKE2 VARCHAR2,\n\
+  \    METERMAKE3 VARCHAR2,\n    METERSNO1 VARCHAR2,\n    METERSNO2 VARCHAR2,\n  \
+  \  METERSNO3 VARCHAR2,\n    CAPACITY2 VARCHAR2,\n    CLASS2 VARCHAR2,\n    IRKWH2\
+  \ VARCHAR2,\n    IRKVH2 VARCHAR2,\n    REMARKS VARCHAR2,\n    NAMEOFINSPOFFC VARCHAR2,\n\
+  \    DESIGNATION VARCHAR2,\n    METERTYPE2 VARCHAR2,\n    METERTYPE1 VARCHAR2,\n\
+  \    METERTYPE3 VARCHAR2,\n    METERMAKE4 VARCHAR2,\n    METERMAKE5 VARCHAR2,\n\
+  \    METERSNO4 VARCHAR2,\n    METERSNO5 VARCHAR2,\n    METERTYPE4 VARCHAR2,\n  \
+  \  MFLOAD VARCHAR2,\n    MF4 VARCHAR2,\n    USERNAME VARCHAR2,\n    LATITUDE VARCHAR2,\n\
+  \    LONGITUDE VARCHAR2,\n    OTHER_DEPT VARCHAR2,\n    OTHER_NAME VARCHAR2,\n \
+  \   OTHER_DESIG VARCHAR2,\n    INSPECT_PURPOSE VARCHAR2,\n    REGNO VARCHAR2,\n\
+  \    INCRYMENTING_TYPE VARCHAR2,\n    FINALREMARKS VARCHAR2,\n    COMPLAINT_PERSON\
+  \ VARCHAR2,\n    ACTIONPRAPOSALS VARCHAR2,\n    OTHER_DEPT_NAME VARCHAR2,\n    CUST_REPRESENT\
+  \ VARCHAR2,\n    CUST_RELATION VARCHAR2,\n    SIGNED VARCHAR2,\n    SERVICE_TYPE\
+  \ VARCHAR2,\n    DISTRIBUTION VARCHAR2,\n    METERNODISPLAY VARCHAR2,\n    METERNORDNGDISPLAY\
+  \ VARCHAR2,\n    CTACCU VARCHAR2,\n    CTACCU1 VARCHAR2,\n    CTACCU2 VARCHAR2,\n\
+  \    PTACCU VARCHAR2,\n    PTACCU1 VARCHAR2,\n    PTACCU2 VARCHAR2,\n    CMCNAME\
+  \ VARCHAR2,\n    CMCAT VARCHAR2,\n    CMCTRLOAD NUMBER,\n    USCNO VARCHAR2(20),\n\
+  \    INSPECTIONDATE DATE,\n    METERTYPE VARCHAR2(20),\n    CONNECTEDLOAD VARCHAR2(20),\n\
+  \    NOLOAD VARCHAR2(20),\n    KWH VARCHAR2(20),\n    KVAH VARCHAR2(20),\n    KVARHLOG\
+  \ VARCHAR2(20),\n    KVARHLEAD VARCHAR2(20),\n    RMD VARCHAR2(20),\n    IR VARCHAR2(20),\n\
+  \    IY VARCHAR2(20),\n    IB VARCHAR2(20),\n    RY VARCHAR2(20),\n    YB VARCHAR2(20),\n\
+  \    BR VARCHAR2(20),\n    RN VARCHAR2(20),\n    YN VARCHAR2(20),\n    BN VARCHAR2(20),\n\
+  \    METERMAKE VARCHAR2(20),\n    METERSNO VARCHAR2(20),\n    CAPACITY VARCHAR2(20),\n\
+  \    CLASS VARCHAR2(20),\n    DATEOFMANFACT DATE,\n    IRKWH VARCHAR2(20),\n   \
+  \ IRKVH VARCHAR2(20),\n    CTSCREW VARCHAR2(20),\n    POTENTIALBIOMETRIC VARCHAR2(20),\n\
+  \    CTSCREWOPEND VARCHAR2(20),\n    POTENTIALSCREW VARCHAR2(20),\n    SCREWTIGHTED\
+  \ VARCHAR2(20),\n    ERRORIMAGE BLOB,\n    PERCENTAGEERROR VARCHAR2(20),\n    POWERFACTOR\
+  \ NUMBER(5,2),\n    FILEPATH VARCHAR2(200),\n    YEAROFMANUFACTURE VARCHAR2(4),\n\
+  \    ERRORREPORT VARCHAR2(10),\n    POINTOBSERVE VARCHAR2(1024),\n    IR1 VARCHAR2(20),\n\
+  \    IY1 VARCHAR2(20),\n    IB1 VARCHAR2(20),\n    RY1 VARCHAR2(20),\n    YB1 VARCHAR2(20),\n\
+  \    BR1 VARCHAR2(20),\n    RN1 VARCHAR2(20),\n    YN1 VARCHAR2(20),\n    BN1 VARCHAR2(20),\n\
+  \    TYPE VARCHAR2(15),\n    TYPE2 VARCHAR2(15),\n    CTRATIO VARCHAR2(15),\n  \
+  \  CTRATIO1 VARCHAR2(15),\n    CTRATIO3 VARCHAR2(15),\n    PTRATIO VARCHAR2(15),\n\
+  \    PTRATIO1 VARCHAR2(15),\n    PTRATIO3 VARCHAR2(15),\n    MF VARCHAR2(15),\n\
+  \    MF1 VARCHAR2(15),\n    MF3 VARCHAR2(15),\n    MDMF1 VARCHAR2(15),\n    YEAR_START\
+  \ VARCHAR2(15),\n    YEAR_START2 VARCHAR2(15),\n    METERMAKE1 VARCHAR2(15),\n \
+  \   METERMAKE2 VARCHAR2(15),\n    METERMAKE3 VARCHAR2(15),\n    METERSNO1 VARCHAR2(20),\n\
+  \    METERSNO2 VARCHAR2(20),\n    METERSNO3 VARCHAR2(20),\n    CAPACITY2 VARCHAR2(15),\n\
+  \    CLASS2 VARCHAR2(15),\n    IRKWH2 VARCHAR2(15),\n    IRKVH2 VARCHAR2(15),\n\
+  \    REMARKS VARCHAR2(200),\n    NAMEOFINSPOFFC VARCHAR2(25),\n    DESIGNATION VARCHAR2(25),\n\
+  \    METERTYPE2 VARCHAR2(10),\n    METERTYPE1 VARCHAR2(10),\n    METERTYPE3 VARCHAR2(10),\n\
+  \    METERMAKE4 VARCHAR2(15),\n    METERMAKE5 VARCHAR2(15),\n    METERSNO4 VARCHAR2(20),\n\
+  \    METERSNO5 VARCHAR2(20),\n    METERTYPE4 VARCHAR2(10),\n    MFLOAD VARCHAR2(15),\n\
+  \    MF4 VARCHAR2(18),\n    USERNAME VARCHAR2(25),\n    LATITUDE VARCHAR2(35),\n\
+  \    LONGITUDE VARCHAR2(35),\n    OTHER_DEPT VARCHAR2(11),\n    OTHER_NAME VARCHAR2(75),\n\
+  \    OTHER_DESIG VARCHAR2(45),\n    INSPECT_PURPOSE VARCHAR2(30),\n    REGNO VARCHAR2(20),\n\
+  \    INCRYMENTING_TYPE VARCHAR2(50),\n    FINALREMARKS VARCHAR2(120),\n    COMPLAINT_PERSON\
+  \ VARCHAR2(120),\n    ACTIONPRAPOSALS VARCHAR2(10),\n    OTHER_DEPT_NAME VARCHAR2(75),\n\
+  \    CUST_REPRESENT VARCHAR2(75),\n    CUST_RELATION VARCHAR2(45),\n    SIGNED VARCHAR2(5),\n\
+  \    SERVICE_TYPE VARCHAR2(10),\n    DISTRIBUTION VARCHAR2(120),\n    METERNODISPLAY\
+  \ VARCHAR2(10),\n    METERNORDNGDISPLAY VARCHAR2(10),\n    CTACCU VARCHAR2(15),\n\
+  \    CTACCU1 VARCHAR2(15),\n    CTACCU2 VARCHAR2(15),\n    PTACCU VARCHAR2(15),\n\
+  \    PTACCU1 VARCHAR2(15),\n    PTACCU2 VARCHAR2(15),\n    CMCNAME VARCHAR2(100),\n\
+  \    CMCAT VARCHAR2(25),\n    CMCTRLOAD NUMBER(10,3)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service Number
+- name: INSPECTIONDATE
+  type: DATE
+  nullable: true
+  description: Inspection Date
+- name: METERTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Meter Type
+- name: CONNECTEDLOAD
+  type: VARCHAR2
+  nullable: true
+  description: Connected Load
+- name: NOLOAD
+  type: VARCHAR2
+  nullable: true
+  description: No Load Reading
+- name: KWH
+  type: VARCHAR2
+  nullable: true
+  description: KWH Reading
+- name: KVAH
+  type: VARCHAR2
+  nullable: true
+  description: KVAH Reading
+- name: KVARHLOG
+  type: VARCHAR2
+  nullable: true
+  description: Lagging KVARH
+- name: KVARHLEAD
+  type: VARCHAR2
+  nullable: true
+  description: Leading KVARH
+- name: RMD
+  type: VARCHAR2
+  nullable: true
+  description: Recorded Maximum Demand
+- name: IR
+  type: VARCHAR2
+  nullable: true
+  description: R-Phase Current
+- name: IY
+  type: VARCHAR2
+  nullable: true
+  description: Y-Phase Current
+- name: IB
+  type: VARCHAR2
+  nullable: true
+  description: B-Phase Current
+- name: RY
+  type: VARCHAR2
+  nullable: true
+  description: R-Y Voltage
+- name: YB
+  type: VARCHAR2
+  nullable: true
+  description: Y-B Voltage
+- name: BR
+  type: VARCHAR2
+  nullable: true
+  description: B-R Voltage
+- name: RN
+  type: VARCHAR2
+  nullable: true
+  description: R-N Voltage
+- name: YN
+  type: VARCHAR2
+  nullable: true
+  description: Y-N Voltage
+- name: BN
+  type: VARCHAR2
+  nullable: true
+  description: B-N Voltage
+- name: METERMAKE
+  type: VARCHAR2
+  nullable: true
+  description: Meter Make
+- name: METERSNO
+  type: VARCHAR2
+  nullable: true
+  description: Meter Serial Number
+- name: CAPACITY
+  type: VARCHAR2
+  nullable: true
+  description: Meter Capacity
+- name: CLASS
+  type: VARCHAR2
+  nullable: true
+  description: Meter Class
+- name: DATEOFMANFACT
+  type: DATE
+  nullable: true
+  description: Date of Manufacture
+- name: IRKWH
+  type: VARCHAR2
+  nullable: true
+  description: Initial/IR KWH
+- name: IRKVH
+  type: VARCHAR2
+  nullable: true
+  description: Initial/IR KVAH
+- name: CTSCREW
+  type: VARCHAR2
+  nullable: true
+  description: CT Screw Status
+- name: POTENTIALBIOMETRIC
+  type: VARCHAR2
+  nullable: true
+  description: Potential Biometric Status
+- name: CTSCREWOPEND
+  type: VARCHAR2
+  nullable: true
+  description: CT Screw Open Status
+- name: POTENTIALSCREW
+  type: VARCHAR2
+  nullable: true
+  description: Potential Screw Status
+- name: SCREWTIGHTED
+  type: VARCHAR2
+  nullable: true
+  description: Screw Tightened Status
+- name: ERRORIMAGE
+  type: BLOB
+  nullable: true
+  description: Error Image
+- name: PERCENTAGEERROR
+  type: VARCHAR2
+  nullable: true
+  description: Percentage Error
+- name: POWERFACTOR
+  type: NUMBER
+  nullable: true
+  description: Power Factor
+- name: FILEPATH
+  type: VARCHAR2
+  nullable: true
+  description: File Path
+- name: YEAROFMANUFACTURE
+  type: VARCHAR2
+  nullable: true
+  description: Year of Manufacture
+- name: ERRORREPORT
+  type: VARCHAR2
+  nullable: true
+  description: Error Report
+- name: POINTOBSERVE
+  type: VARCHAR2
+  nullable: true
+  description: Points Observed
+- name: IR1
+  type: VARCHAR2
+  nullable: true
+  description: R-Phase Current 1
+- name: IY1
+  type: VARCHAR2
+  nullable: true
+  description: Y-Phase Current 1
+- name: IB1
+  type: VARCHAR2
+  nullable: true
+  description: B-Phase Current 1
+- name: RY1
+  type: VARCHAR2
+  nullable: true
+  description: R-Y Voltage 1
+- name: YB1
+  type: VARCHAR2
+  nullable: true
+  description: Y-B Voltage 1
+- name: BR1
+  type: VARCHAR2
+  nullable: true
+  description: B-R Voltage 1
+- name: RN1
+  type: VARCHAR2
+  nullable: true
+  description: R-N Voltage 1
+- name: YN1
+  type: VARCHAR2
+  nullable: true
+  description: Y-N Voltage 1
+- name: BN1
+  type: VARCHAR2
+  nullable: true
+  description: B-N Voltage 1
+- name: TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Meter Type/Category
+- name: TYPE2
+  type: VARCHAR2
+  nullable: true
+  description: Secondary Meter Type
+- name: CTRATIO
+  type: VARCHAR2
+  nullable: true
+  description: CT Ratio
+- name: CTRATIO1
+  type: VARCHAR2
+  nullable: true
+  description: CT Ratio 1
+- name: CTRATIO3
+  type: VARCHAR2
+  nullable: true
+  description: CT Ratio 3
+- name: PTRATIO
+  type: VARCHAR2
+  nullable: true
+  description: PT Ratio
+- name: PTRATIO1
+  type: VARCHAR2
+  nullable: true
+  description: PT Ratio 1
+- name: PTRATIO3
+  type: VARCHAR2
+  nullable: true
+  description: PT Ratio 3
+- name: MF
+  type: VARCHAR2
+  nullable: true
+  description: Multiplication Factor
+- name: MF1
+  type: VARCHAR2
+  nullable: true
+  description: Multiplication Factor 1
+- name: MF3
+  type: VARCHAR2
+  nullable: true
+  description: Multiplication Factor 3
+- name: MDMF1
+  type: VARCHAR2
+  nullable: true
+  description: MD Multiplication Factor
+- name: YEAR_START
+  type: VARCHAR2
+  nullable: true
+  description: Start Year
+- name: YEAR_START2
+  type: VARCHAR2
+  nullable: true
+  description: Start Year 2
+- name: METERMAKE1
+  type: VARCHAR2
+  nullable: true
+  description: Meter Make 1
+- name: METERMAKE2
+  type: VARCHAR2
+  nullable: true
+  description: Meter Make 2
+- name: METERMAKE3
+  type: VARCHAR2
+  nullable: true
+  description: Meter Make 3
+- name: METERSNO1
+  type: VARCHAR2
+  nullable: true
+  description: Meter Serial Number 1
+- name: METERSNO2
+  type: VARCHAR2
+  nullable: true
+  description: Meter Serial Number 2
+- name: METERSNO3
+  type: VARCHAR2
+  nullable: true
+  description: Meter Serial Number 3
+- name: CAPACITY2
+  type: VARCHAR2
+  nullable: true
+  description: Meter Capacity 2
+- name: CLASS2
+  type: VARCHAR2
+  nullable: true
+  description: Meter Class 2
+- name: IRKWH2
+  type: VARCHAR2
+  nullable: true
+  description: Initial KWH 2
+- name: IRKVH2
+  type: VARCHAR2
+  nullable: true
+  description: Initial KVAH 2
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Inspection Remarks
+- name: NAMEOFINSPOFFC
+  type: VARCHAR2
+  nullable: true
+  description: Inspecting Officer Name
+- name: DESIGNATION
+  type: VARCHAR2
+  nullable: true
+  description: Officer Designation
+- name: METERTYPE2
+  type: VARCHAR2
+  nullable: true
+  description: Meter Type 2
+- name: METERTYPE1
+  type: VARCHAR2
+  nullable: true
+  description: Meter Type 1
+- name: METERTYPE3
+  type: VARCHAR2
+  nullable: true
+  description: Meter Type 3
+- name: METERMAKE4
+  type: VARCHAR2
+  nullable: true
+  description: Meter Make 4
+- name: METERMAKE5
+  type: VARCHAR2
+  nullable: true
+  description: Meter Make 5
+- name: METERSNO4
+  type: VARCHAR2
+  nullable: true
+  description: Meter Serial Number 4
+- name: METERSNO5
+  type: VARCHAR2
+  nullable: true
+  description: Meter Serial Number 5
+- name: METERTYPE4
+  type: VARCHAR2
+  nullable: true
+  description: Meter Type 4
+- name: MFLOAD
+  type: VARCHAR2
+  nullable: true
+  description: Load Multiplication Factor
+- name: MF4
+  type: VARCHAR2
+  nullable: true
+  description: Multiplication Factor 4
+- name: USERNAME
+  type: VARCHAR2
+  nullable: true
+  description: User Name
+- name: LATITUDE
+  type: VARCHAR2
+  nullable: true
+  description: Latitude OF THE INSPECTION LOCATION
+- name: LONGITUDE
+  type: VARCHAR2
+  nullable: true
+  description: LOGNGITUDE OF THE INSPECTION LOCATION
+- name: OTHER_DEPT
+  type: VARCHAR2
+  nullable: true
+  description: Other Department
+- name: OTHER_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Other Person Name
+- name: OTHER_DESIG
+  type: VARCHAR2
+  nullable: true
+  description: Other Person Designation
+- name: INSPECT_PURPOSE
+  type: VARCHAR2
+  nullable: true
+  description: Inspection Purpose
+- name: REGNO
+  type: VARCHAR2
+  nullable: true
+  description: Registration Number
+- name: INCRYMENTING_TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Incrementing Type
+- name: FINALREMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Final Remarks
+- name: COMPLAINT_PERSON
+  type: VARCHAR2
+  nullable: true
+  description: Complainant Name
+- name: ACTIONPRAPOSALS
+  type: VARCHAR2
+  nullable: true
+  description: Action Proposals
+- name: OTHER_DEPT_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Other Department Name
+- name: CUST_REPRESENT
+  type: VARCHAR2
+  nullable: true
+  description: Customer Representative
+- name: CUST_RELATION
+  type: VARCHAR2
+  nullable: true
+  description: Customer Relation
+- name: SIGNED
+  type: VARCHAR2
+  nullable: true
+  description: Signed Status
+- name: SERVICE_TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Service Type
+- name: DISTRIBUTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution Details
+- name: METERNODISPLAY
+  type: VARCHAR2
+  nullable: true
+  description: Meter Number Display
+- name: METERNORDNGDISPLAY
+  type: VARCHAR2
+  nullable: true
+  description: Meter Number Reading Display
+- name: CTACCU
+  type: VARCHAR2
+  nullable: true
+  description: CT Accuracy
+- name: CTACCU1
+  type: VARCHAR2
+  nullable: true
+  description: CT Accuracy 1
+- name: CTACCU2
+  type: VARCHAR2
+  nullable: true
+  description: CT Accuracy 2
+- name: PTACCU
+  type: VARCHAR2
+  nullable: true
+  description: PT Accuracy
+- name: PTACCU1
+  type: VARCHAR2
+  nullable: true
+  description: PT Accuracy 1
+- name: PTACCU2
+  type: VARCHAR2
+  nullable: true
+  description: PT Accuracy 2
+- name: CMCNAME
+  type: VARCHAR2
+  nullable: true
+  description: C&M Name
+- name: CMCAT
+  type: VARCHAR2
+  nullable: true
+  description: C&M Category
+- name: CMCTRLOAD
+  type: NUMBER
+  nullable: true
+  description: C&M CT Load
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique service connection number
+- name: INSPECTIONDATE
+  type: DATE
+  nullable: true
+  description: Date of inspection
+- name: METERTYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type of meter inspected
+- name: CONNECTEDLOAD
+  type: VARCHAR2(20)
+  nullable: true
+  description: Connected electrical load of the service
+- name: NOLOAD
+  type: VARCHAR2(20)
+  nullable: true
+  description: No-load condition or reading observed during inspection
+- name: KWH
+  type: VARCHAR2(20)
+  nullable: true
+  description: Energy consumption reading in kWh
+- name: KVAH
+  type: VARCHAR2(20)
+  nullable: true
+  description: Apparent energy consumption reading in kVAh
+- name: KVARHLOG
+  type: VARCHAR2(20)
+  nullable: true
+  description: Lagging reactive energy reading in kVARh
+- name: KVARHLEAD
+  type: VARCHAR2(20)
+  nullable: true
+  description: Leading reactive energy reading in kVARh
+- name: RMD
+  type: VARCHAR2(20)
+  nullable: true
+  description: Recorded maximum demand
+- name: IR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current reading for R phase
+- name: IY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current reading for Y phase
+- name: IB
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current reading for B phase
+- name: RY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Voltage reading between R and Y phases
+- name: YB
+  type: VARCHAR2(20)
+  nullable: true
+  description: Voltage reading between Y and B phases
+- name: BR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Voltage reading between B and R phases
+- name: RN
+  type: VARCHAR2(20)
+  nullable: true
+  description: R phase to neutral voltage reading
+- name: YN
+  type: VARCHAR2(20)
+  nullable: true
+  description: Y phase to neutral voltage reading
+- name: BN
+  type: VARCHAR2(20)
+  nullable: true
+  description: B phase to neutral voltage reading
+- name: METERMAKE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Make or manufacturer of the meter
+- name: METERSNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Serial number of the meter
+- name: CAPACITY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter capacity
+- name: CLASS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Accuracy class of the meter
+- name: DATEOFMANFACT
+  type: DATE
+  nullable: true
+  description: Date of meter manufacture
+- name: IRKWH
+  type: VARCHAR2(20)
+  nullable: true
+  description: Initial or inspection reference kWh reading
+- name: IRKVH
+  type: VARCHAR2(20)
+  nullable: true
+  description: Initial or inspection reference kVAh reading
+- name: CTSCREW
+  type: VARCHAR2(20)
+  nullable: true
+  description: CT screw status or observation
+- name: POTENTIALBIOMETRIC
+  type: VARCHAR2(20)
+  nullable: true
+  description: Potential biometric/seal-related observation
+- name: CTSCREWOPEND
+  type: VARCHAR2(20)
+  nullable: true
+  description: Status of CT screw opening detection
+- name: POTENTIALSCREW
+  type: VARCHAR2(20)
+  nullable: true
+  description: Potential screw status or observation
+- name: SCREWTIGHTED
+  type: VARCHAR2(20)
+  nullable: true
+  description: Status of screw tightening
+- name: ERRORIMAGE
+  type: BLOB
+  nullable: true
+  description: Image associated with meter error or inspection
+- name: PERCENTAGEERROR
+  type: VARCHAR2(20)
+  nullable: true
+  description: Percentage error observed in the meter
+- name: POWERFACTOR
+  type: NUMBER(5,2)
+  nullable: true
+  description: Power factor recorded during inspection
+- name: FILEPATH
+  type: VARCHAR2(200)
+  nullable: true
+  description: File path of the inspection-related document or image
+- name: YEAROFMANUFACTURE
+  type: VARCHAR2(4)
+  nullable: true
+  description: Year in which the meter was manufactured
+- name: ERRORREPORT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Error report status or indicator
+- name: POINTOBSERVE
+  type: VARCHAR2(1024)
+  nullable: true
+  description: Points or observations recorded during inspection
+- name: IR1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary R phase current reading
+- name: IY1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary Y phase current reading
+- name: IB1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary B phase current reading
+- name: RY1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary R-Y voltage reading
+- name: YB1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary Y-B voltage reading
+- name: BR1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary B-R voltage reading
+- name: RN1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary R-N voltage reading
+- name: YN1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary Y-N voltage reading
+- name: BN1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Secondary B-N voltage reading
+- name: TYPE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Meter or equipment type
+- name: TYPE2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Secondary meter or equipment type
+- name: CTRATIO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current transformer ratio
+- name: CTRATIO1
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current transformer ratio for the first additional meter/equipment
+- name: CTRATIO3
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current transformer ratio for the third additional meter/equipment
+- name: PTRATIO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Potential transformer ratio
+- name: PTRATIO1
+  type: VARCHAR2(15)
+  nullable: true
+  description: Potential transformer ratio for the first additional meter/equipment
+- name: PTRATIO3
+  type: VARCHAR2(15)
+  nullable: true
+  description: Potential transformer ratio for the third additional meter/equipment
+- name: MF
+  type: VARCHAR2(15)
+  nullable: true
+  description: Multiplication factor
+- name: MF1
+  type: VARCHAR2(15)
+  nullable: true
+  description: Multiplication factor for the first additional meter/equipment
+- name: MF3
+  type: VARCHAR2(15)
+  nullable: true
+  description: Multiplication factor for the third additional meter/equipment
+- name: MDMF1
+  type: VARCHAR2(15)
+  nullable: true
+  description: Maximum demand multiplication factor
+- name: YEAR_START
+  type: VARCHAR2(15)
+  nullable: true
+  description: Start year or period for the meter/equipment
+- name: YEAR_START2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Start year or period for the second meter/equipment
+- name: METERMAKE1
+  type: VARCHAR2(15)
+  nullable: true
+  description: Make of the first additional meter
+- name: METERMAKE2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Make of the second additional meter
+- name: METERMAKE3
+  type: VARCHAR2(15)
+  nullable: true
+  description: Make of the third additional meter
+- name: METERSNO1
+  type: VARCHAR2(20)
+  nullable: true
+  description: Serial number of the first additional meter
+- name: METERSNO2
+  type: VARCHAR2(20)
+  nullable: true
+  description: Serial number of the second additional meter
+- name: METERSNO3
+  type: VARCHAR2(20)
+  nullable: true
+  description: Serial number of the third additional meter
+- name: CAPACITY2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Capacity of the second meter
+- name: CLASS2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Accuracy class of the second meter
+- name: IRKWH2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Reference kWh reading for the second meter
+- name: IRKVH2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Reference kVAh reading for the second meter
+- name: REMARKS
+  type: VARCHAR2(200)
+  nullable: true
+  description: General remarks recorded during inspection
+- name: NAMEOFINSPOFFC
+  type: VARCHAR2(25)
+  nullable: true
+  description: Name of the inspecting officer
+- name: DESIGNATION
+  type: VARCHAR2(25)
+  nullable: true
+  description: Designation of the inspecting officer
+- name: METERTYPE2
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type of the second meter
+- name: METERTYPE1
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type of the first additional meter
+- name: METERTYPE3
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type of the third additional meter
+- name: METERMAKE4
+  type: VARCHAR2(15)
+  nullable: true
+  description: Make of the fourth additional meter
+- name: METERMAKE5
+  type: VARCHAR2(15)
+  nullable: true
+  description: Make of the fifth additional meter
+- name: METERSNO4
+  type: VARCHAR2(20)
+  nullable: true
+  description: Serial number of the fourth additional meter
+- name: METERSNO5
+  type: VARCHAR2(20)
+  nullable: true
+  description: Serial number of the fifth additional meter
+- name: METERTYPE4
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type of the fourth additional meter
+- name: MFLOAD
+  type: VARCHAR2(15)
+  nullable: true
+  description: Load multiplication factor
+- name: MF4
+  type: VARCHAR2(18)
+  nullable: true
+  description: Multiplication factor for the fourth meter/equipment
+- name: USERNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Username of the person who entered or submitted the inspection record
+- name: LATITUDE
+  type: VARCHAR2(35)
+  nullable: true
+  description: Latitude of the inspection location
+- name: LONGITUDE
+  type: VARCHAR2(35)
+  nullable: true
+  description: Longitude of the inspection location
+- name: OTHER_DEPT
+  type: VARCHAR2(11)
+  nullable: true
+  description: Other department associated with the inspection
+- name: OTHER_NAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the person from another department
+- name: OTHER_DESIG
+  type: VARCHAR2(45)
+  nullable: true
+  description: Designation of the person from another department
+- name: INSPECT_PURPOSE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Purpose of the inspection
+- name: REGNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Registration or reference number associated with the inspection
+- name: INCRYMENTING_TYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Type of incrementing or measurement mechanism
+- name: FINALREMARKS
+  type: VARCHAR2(120)
+  nullable: true
+  description: Final remarks recorded after inspection
+- name: COMPLAINT_PERSON
+  type: VARCHAR2(120)
+  nullable: true
+  description: Name or details of the person who raised the complaint
+- name: ACTIONPRAPOSALS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Proposed action based on inspection findings
+- name: OTHER_DEPT_NAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the other department
+- name: CUST_REPRESENT
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the customer representative
+- name: CUST_RELATION
+  type: VARCHAR2(45)
+  nullable: true
+  description: Relationship of the customer representative with the consumer
+- name: SIGNED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Indicates whether the inspection document/report was signed
+- name: SERVICE_TYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type/category of electrical service
+- name: DISTRIBUTION
+  type: VARCHAR2(120)
+  nullable: true
+  description: Distribution-related details
+- name: METERNODISPLAY
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter number display status or observation
+- name: METERNORDNGDISPLAY
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter number and reading display status or observation
+- name: CTACCU
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current transformer accuracy observation
+- name: CTACCU1
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current transformer accuracy for the first additional CT
+- name: CTACCU2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current transformer accuracy for the second additional CT
+- name: PTACCU
+  type: VARCHAR2(15)
+  nullable: true
+  description: Potential transformer accuracy observation
+- name: PTACCU1
+  type: VARCHAR2(15)
+  nullable: true
+  description: Potential transformer accuracy for the first additional PT
+- name: PTACCU2
+  type: VARCHAR2(15)
+  nullable: true
+  description: Potential transformer accuracy for the second additional PT
+- name: CMCNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the CMC or associated company/agency
+- name: CMCAT
+  type: VARCHAR2(25)
+  nullable: true
+  description: CMC category or classification
+- name: CMCTRLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: CMC transformer/load capacity or connected load value
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

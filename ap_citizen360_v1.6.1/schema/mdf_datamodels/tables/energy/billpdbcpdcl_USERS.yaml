@@ -1,0 +1,92 @@
+database: BILLPDB (CPDCL)
+table: USERS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table USERS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).USERS (\n    CIRCLE_ID NUMBER(20),\n    CIRCLE_NAME\
+  \ VARCHAR2(30),\n    DIVISION_ID NUMBER(20),\n    DIVISION_NAME VARCHAR2(30),\n\
+  \    ERO_ID NUMBER(5),\n    ERO_NAME VARCHAR2(30),\n    SUBDIVISION_ID NUMBER(20),\n\
+  \    SUBDIVISION_NAME VARCHAR2(30),\n    SECTION_ID NUMBER(5),\n    SECTION_NAME\
+  \ VARCHAR2(30),\n    OFFICER_NAME VARCHAR2(150),\n    DESIG VARCHAR2(15),\n    USERID\
+  \ VARCHAR2(50),\n    FNAME VARCHAR2(50),\n    PASSWORD VARCHAR2(20),\n    USERLEVEL\
+  \ NUMBER(3),\n    ADDRESS VARCHAR2(200),\n    PHONE VARCHAR2(15)\n);"
+columns:
+- name: CIRCLE_ID
+  type: NUMBER(20)
+  nullable: true
+  description: Unique identifier of the circle
+- name: CIRCLE_NAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the circle
+- name: DIVISION_ID
+  type: NUMBER(20)
+  nullable: true
+  description: Unique identifier of the division
+- name: DIVISION_NAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the division
+- name: ERO_ID
+  type: NUMBER(5)
+  nullable: true
+  description: Unique identifier of the ERO
+- name: ERO_NAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the ERO
+- name: SUBDIVISION_ID
+  type: NUMBER(20)
+  nullable: true
+  description: Unique identifier of the subdivision
+- name: SUBDIVISION_NAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the subdivision
+- name: SECTION_ID
+  type: NUMBER(5)
+  nullable: true
+  description: Unique identifier of the section
+- name: SECTION_NAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the section
+- name: OFFICER_NAME
+  type: VARCHAR2(150)
+  nullable: true
+  description: Name of the officer
+- name: DESIG
+  type: VARCHAR2(15)
+  nullable: true
+  description: Designation of the officer
+- name: USERID
+  type: VARCHAR2(50)
+  nullable: true
+  description: User ID used for login or identification
+- name: FNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: father name
+- name: PASSWORD
+  type: VARCHAR2(20)
+  nullable: true
+  description: Password
+- name: USERLEVEL
+  type: NUMBER(3)
+  nullable: true
+  description: user level
+- name: ADDRESS
+  type: VARCHAR2(200)
+  nullable: true
+  description: Address
+- name: PHONE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Phone number of the user or officer
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

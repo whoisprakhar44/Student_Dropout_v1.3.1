@@ -1,0 +1,27 @@
+database: in22_apgencodb
+table: ti_page_count
+department: energy
+sub_department: AP GENCO
+description: Schema layer table ti_page_count under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.ti_page_count (\n    id int,\n    cur_date date,\n\
+  \    viewCount int\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: cur_date
+  type: DATE
+  nullable: true
+  description: Current date for view counter
+- name: viewCount
+  type: INT
+  nullable: true
+  description: Page view count
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

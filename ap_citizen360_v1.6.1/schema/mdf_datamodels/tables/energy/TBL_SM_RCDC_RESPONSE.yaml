@@ -1,0 +1,87 @@
+database: SMTPDB (SMTDB)
+table: TBL_SM_RCDC_RESPONSE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_SM_RCDC_RESPONSE under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).TBL_SM_RCDC_RESPONSE (\n    REQUEST_ID VARCHAR2,\n\
+  \    CONSUMER_ID VARCHAR2,\n    METER_NO VARCHAR2,\n    STATUS VARCHAR2,\n    RELAY_STATUS\
+  \ VARCHAR2,\n    ACTIVITY_DATETIME DATE,\n    ACTIVITY VARCHAR2,\n    ACTIVITY_MODE\
+  \ VARCHAR2,\n    REMARKS VARCHAR2,\n    KWH NUMBER,\n    KVAH NUMBER,\n    KWH_E\
+  \ NUMBER,\n    KVAH_E NUMBER,\n    RMD NUMBER,\n    FAILURE_TICKET_NUMBER VARCHAR2,\n\
+  \    TRID VARCHAR2,\n    TRANDT DATE\n);"
+columns:
+- name: REQUEST_ID
+  type: VARCHAR2
+  nullable: true
+  description: Request ID
+- name: CONSUMER_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer ID
+- name: METER_NO
+  type: VARCHAR2
+  nullable: true
+  description: Meter number
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status OF THE CONSUMER CONNECTION IN RC DC ACTIVITIES
+- name: RELAY_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Relay status
+- name: ACTIVITY_DATETIME
+  type: DATE
+  nullable: true
+  description: Activity date and time
+- name: ACTIVITY
+  type: VARCHAR2
+  nullable: true
+  description: Activity type
+- name: ACTIVITY_MODE
+  type: VARCHAR2
+  nullable: true
+  description: Activity mode
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks IF ANY
+- name: KWH
+  type: NUMBER
+  nullable: true
+  description: KWH reading
+- name: KVAH
+  type: NUMBER
+  nullable: true
+  description: KVAH reading
+- name: KWH_E
+  type: NUMBER
+  nullable: true
+  description: Export KWH reading
+- name: KVAH_E
+  type: NUMBER
+  nullable: true
+  description: Export KVAH reading
+- name: RMD
+  type: NUMBER
+  nullable: true
+  description: Recorded maximum demand
+- name: FAILURE_TICKET_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Failure ticket number
+- name: TRID
+  type: VARCHAR2
+  nullable: true
+  description: Transaction ID
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

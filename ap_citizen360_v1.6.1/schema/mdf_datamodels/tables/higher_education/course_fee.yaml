@@ -1,0 +1,63 @@
+database: PGECET_202526
+table: course_fee
+department: higher_education
+entity: APSCHE
+description: "Course Feeses and eligilbe courses Table course_fee in database PGECET_202526 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "APPECET_202526 | ECET_202526 | EDCET_202526 | ICET_202526 | LAWCET_202526 | PGECET_PHASE2_202526 | RCET_202324 | appolycet"
+module: "Counselling and reports"
+table_type: Master
+raw_ddl: "CREATE TABLE [PGECET_202526].[dbo].[course_fee] (\n    fee_inst_code varchar(100) NOT NULL,\n    fee_branch_code varchar(100) NOT NULL,\n    course_type varchar(100) NOT NULL,\n    fee_with_no_exemption float,\n    fee_for_sc_st_with_exemption_gate_gpat float,\n    fee_for_sc_st_with_exemption_pgecet float,\n    fee_for_oc_bc_with_exemption_gate_gpat float,\n    fee_for_oc_bc_with_exemption_pgecet float,\n    created_by varchar(50),\n    created_date datetime,\n    updated_by varchar(50),\n    updated_date datetime,\n    fee_with_exemption float,\n    CONSTRAINT PK_PGECET_202526_course_fee PRIMARY KEY (fee_inst_code, fee_branch_code, course_type)\n);"
+columns:
+- name: fee_inst_code
+  type: VARCHAR
+  primary_key: false
+  description: "Unique code identifying the institution"
+- name: fee_branch_code
+  type: VARCHAR
+  primary_key: false
+  description: "Code identifying the branch"
+- name: course_type
+  type: VARCHAR
+  primary_key: false
+  description: "Code identifying the course"
+- name: fee_with_no_exemption
+  type: FLOAT
+  primary_key: false
+  description: "Fee amount applicable without exemption"
+- name: fee_for_sc_st_with_exemption_gate_gpat
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: fee_for_sc_st_with_exemption_pgecet
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: fee_for_oc_bc_with_exemption_gate_gpat
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: fee_for_oc_bc_with_exemption_pgecet
+  type: FLOAT
+  primary_key: false
+  description: NA
+- name: created_by
+  type: VARCHAR
+  primary_key: false
+  description: "User who created the record"
+- name: created_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was created"
+- name: updated_by
+  type: VARCHAR
+  primary_key: false
+  description: "User who last updated the record"
+- name: updated_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was last updated"
+- name: fee_with_exemption
+  type: FLOAT
+  primary_key: false
+  description: "Fee amount applicable with exemption"

@@ -1,0 +1,36 @@
+database: HTPDB (HTCPDCL)
+table: ISD_INT_RATES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ISD_INT_RATES under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).ISD_INT_RATES (\n    FY_YEAR VARCHAR2(9),\n\
+  \    FROM_DATE DATE,\n    TO_DATE DATE,\n    DAYS NUMBER,\n    ISD_RATE NUMBER(5,3)\n\
+  );"
+columns:
+- name: FY_YEAR
+  type: VARCHAR2(9)
+  nullable: true
+  description: Financial year applicable to the ISD interest rate.
+- name: FROM_DATE
+  type: DATE
+  nullable: true
+  description: Start date of the period for which the ISD interest rate is applicable.
+- name: TO_DATE
+  type: DATE
+  nullable: true
+  description: End date of the period for which the ISD interest rate is applicable.
+- name: DAYS
+  type: NUMBER
+  nullable: true
+  description: Number of days in the applicable interest rate period.
+- name: ISD_RATE
+  type: NUMBER(5,3)
+  nullable: true
+  description: ISD interest rate applicable for the specified period.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

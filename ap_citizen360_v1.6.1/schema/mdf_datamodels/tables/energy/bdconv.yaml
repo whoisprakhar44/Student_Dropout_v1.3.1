@@ -1,0 +1,74 @@
+database: isgs
+table: bdconv
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bdconv under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.bdconv (\n    id bigint,\n    bdid varchar,\n    convid\
+  \ varchar,\n    fromdt date,\n    fromtm time without time zone,\n    todt date,\n\
+  \    totm time without time zone,\n    units1 float8,\n    units2 float8,\n    actunits\
+  \ float8,\n    reason text,\n    remarks text,\n    logs text,\n    clrem text\n\
+  );"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: bdid
+  type: VARCHAR
+  nullable: true
+  description: Backdown id
+- name: convid
+  type: VARCHAR
+  nullable: true
+  description: generator alphanumeric identifier
+- name: fromdt
+  type: DATE
+  nullable: true
+  description: Backdown from date
+- name: fromtm
+  type: TIME WITHOUT TIME ZONE
+  nullable: true
+  description: Backdown from timeblock
+- name: todt
+  type: DATE
+  nullable: true
+  description: Backdown to date
+- name: totm
+  type: TIME WITHOUT TIME ZONE
+  nullable: true
+  description: Backdown to timeblock
+- name: units1
+  type: FLOAT8
+  nullable: true
+  description: Initial MW reading
+- name: units2
+  type: FLOAT8
+  nullable: true
+  description: Final MW reading
+- name: actunits
+  type: FLOAT8
+  nullable: true
+  description: Actual MW reading
+- name: reason
+  type: TEXT
+  nullable: true
+  description: Reason for the backdown
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Remarks if any
+- name: logs
+  type: TEXT
+  nullable: true
+  description: Logs for the backdown
+- name: clrem
+  type: TEXT
+  nullable: true
+  description: Closing remarks
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

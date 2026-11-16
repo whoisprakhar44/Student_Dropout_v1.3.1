@@ -1,0 +1,26 @@
+database: nredcap
+table: sqlmapoutput
+department: energy
+sub_department: NREDCAP
+description: Schema layer table sqlmapoutput under nredcap (NREDCAP).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE nredcap.sqlmapoutput (\n    id int,\n    data nvarchar\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: 'Stores NREDCAP field — id for the sqlmapoutput record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the nredcap field — id. Database constraint/behavior: Primary Key, Identity.
+    Stored as int data.'
+- name: data
+  type: NVARCHAR
+  nullable: true
+  description: Stores NREDCAP field — data for the sqlmapoutput record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the nredcap field — data. Stored as nvarchar data.
+business_terms:
+- energy
+- electricity
+- NREDCAP
+- renewable_energy

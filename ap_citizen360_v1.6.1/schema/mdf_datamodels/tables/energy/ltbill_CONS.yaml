@@ -1,0 +1,352 @@
+database: LTBILL
+table: CONS
+department: energy
+sub_department: APSPDCL
+description: Schema layer table CONS under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.CONS (\n    CMAADHAAR VARCHAR2(15 BYTE),\n    CMAADHAAR_ADDRESS\
+  \ VARCHAR2(100 BYTE),\n    CMAADHAAR_LINK VARCHAR2(20 BYTE),\n    CMAADHAAR_NAME\
+  \ VARCHAR2(100 BYTE),\n    CMAADHAAR_STATUS VARCHAR2(10 BYTE),\n    CMAADHAART VARCHAR2(15\
+  \ BYTE),\n    CMAAOCNFDT DATE,\n    CMAAOCNFREM VARCHAR2(30 BYTE),\n    CMACCT_ID\
+  \ VARCHAR2(12 BYTE),\n    CMACDIND VARCHAR2(1 BYTE),\n    CMAGRDETAILS VARCHAR2(50\
+  \ BYTE),\n    CMAREA VARCHAR2(75 BYTE),\n    CMBILLTYPE VARCHAR2(10 BYTE),\n   \
+  \ CMCAT VARCHAR2(3 BYTE),\n    CMCELL NUMBER(15,0),\n    CMCENSUS_CODE VARCHAR2(10\
+  \ BYTE),\n    CMCITY VARCHAR2(50 BYTE),\n    CMCNAME VARCHAR2(100 BYTE),\n    CMCNFBYAAO\
+  \ VARCHAR2(5 BYTE),\n    CMCONLOAD NUMBER(10,3),\n    CMCTRLOAD NUMBER(10,3),\n\
+  \    CMDCBSDMDT DATE,\n    CMDCBSDMKVAH NUMBER(15,3),\n    CMDCBSDMRDG NUMBER(15,3),\n\
+  \    CMDEDT DATE,\n    CMDEVCHARGES NUMBER(9,2),\n    CMDRNUM VARCHAR2(50 BYTE),\n\
+  \    CMDTRCD VARCHAR2(12 BYTE),\n    CMDTRLOCATION VARCHAR2(75 BYTE),\n    CMEDIND\
+  \ VARCHAR2(1 BYTE),\n    CMEMAIL VARCHAR2(50 BYTE),\n    CMFDRCD VARCHAR2(12 BYTE),\n\
+  \    CMFNAME VARCHAR2(100 BYTE),\n    CMGOVT VARCHAR2(3 BYTE),\n    CMGRP VARCHAR2(2\
+  \ BYTE),\n    CMGTDEPT VARCHAR2(6 BYTE),\n    CMGTSUBDEPT VARCHAR2(20 BYTE),\n \
+  \   CMIHCSCNO VARCHAR2(20 BYTE),\n    CMLAND VARCHAR2(20 BYTE),\n    CMLAT VARCHAR2(15\
+  \ BYTE),\n    CMLOCATION VARCHAR2(30 BYTE),\n    CMLONG VARCHAR2(15 BYTE),\n   \
+  \ CMMANDAL VARCHAR2(75 BYTE),\n    CMMTRTYPE VARCHAR2(10 BYTE),\n    CMNSCNO VARCHAR2(13\
+  \ BYTE),\n    CMOTHERSCS VARCHAR2(100 BYTE),\n    CMPAACD VARCHAR2(12 BYTE),\n \
+  \   CMPAN VARCHAR2(11 BYTE),\n    CMPAN_NAME VARCHAR2(100 BYTE),\n    CMPANCHAYAT\
+  \ VARCHAR2(75 BYTE),\n    CMPARTCD NUMBER(6,0),\n    CMPHVLT NUMBER(1,0),\n    CMPINCD\
+  \ VARCHAR2(6 BYTE),\n    CMPOLENUM VARCHAR2(30 BYTE),\n    CMPRDT DATE,\n    CMPREMISES\
+  \ VARCHAR2(50 BYTE),\n    CMPRNO VARCHAR2(10 BYTE),\n    CMREBATE NUMBER(10,2),\n\
+  \    CMREGNO VARCHAR2(30 BYTE),\n    CMREMARKS VARCHAR2(100 BYTE),\n    CMRNR VARCHAR2(2\
+  \ BYTE),\n    CMSBMCD VARCHAR2(10 BYTE),\n    CMSCHEMES VARCHAR2(25 BYTE),\n   \
+  \ CMSCMCD VARCHAR2(10 BYTE),\n    CMSD NUMBER(9,2),\n    CMSOCIALCAT VARCHAR2(5\
+  \ BYTE),\n    CMSRDT DATE,\n    CMSSCD VARCHAR2(15 BYTE),\n    CMSTATUS VARCHAR2(2\
+  \ BYTE),\n    CMSTREET VARCHAR2(75 BYTE),\n    CMSUBCAT VARCHAR2(2 BYTE),\n    CMTEMPDT\
+  \ DATE,\n    CMTEMPNUM NUMBER(17,2),\n    CMTEMPVAR VARCHAR2(50 BYTE),\n    CMTIN\
+  \ VARCHAR2(30 BYTE),\n    CMTRANSNUM VARCHAR2(25 BYTE),\n    CMUSCNO VARCHAR2(13\
+  \ BYTE)\n);"
+columns:
+- name: CMAADHAAR
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Aadhaar number — 12-digit UIDAI identity linked to service connection
+- name: CMAADHAAR_ADDRESS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Aadhaar of transferee (ownership transfer)
+- name: CMAADHAAR_LINK
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Aadhaar-linked address
+- name: CMAADHAAR_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Aadhaar linkage status code
+- name: CMAADHAAR_STATUS
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Name as per Aadhaar
+- name: CMAADHAART
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Aadhaar verification status
+- name: CMAAOCNFDT
+  type: DATE
+  nullable: true
+  description: AAO (Asst Accounts Officer) confirmation date
+- name: CMAAOCNFREM
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: AAO confirmation remarks
+- name: CMACCT_ID
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Account ID — internal billing account reference
+- name: CMACDIND
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: Arrear/Current demand indicator
+- name: CMAGRDETAILS
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Agreement details (HT consumer contract)
+- name: CMAREA
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: Area/locality name
+- name: CMBILLTYPE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Billing type
+- name: CMCAT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Consumer category code
+- name: CMCELL
+  type: NUMBER(15,0)
+  nullable: true
+  description: Mobile/cell phone number
+- name: CMCENSUS_CODE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Census village/town code
+- name: CMCITY
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: City name
+- name: CMCNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Consumer name
+- name: CMCNFBYAAO
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Confirmed by AAO flag
+- name: CMCONLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Connected load (kW/HP)
+- name: CMCTRLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted/sanctioned load (kW/HP)
+- name: CMDCBSDMDT
+  type: DATE
+  nullable: true
+  description: DC BSD meter date (disconnection)
+- name: CMDCBSDMKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: DC BSD meter kVAh reading
+- name: CMDCBSDMRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: DC BSD meter kWh reading
+- name: CMDEDT
+  type: DATE
+  nullable: true
+  description: Date of energization/connection
+- name: CMDEVCHARGES
+  type: NUMBER(9,2)
+  nullable: true
+  description: Development charges paid (₹)
+- name: CMDRNUM
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Door/premises number
+- name: CMDTRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Distribution Transformer Code — DTR feeding this connection
+- name: CMDTRLOCATION
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: DTR (Distribution Transformer) location
+- name: CMEDIND
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: ED (Electricity Duty) indicator
+- name: CMEMAIL
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Consumer email address
+- name: CMFDRCD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Feeder Code — 11kV feeder supplying the DTR
+- name: CMFNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Father/husband name
+- name: CMGOVT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Government connection flag (Y/N + dept code)
+- name: CMGRP
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Consumer group
+- name: CMGTDEPT
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: Government department code
+- name: CMGTSUBDEPT
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Government sub-department
+- name: CMIHCSCNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: IHC (Integrated Headquarters) Service Connection Number
+- name: CMLAND
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Landline telephone number
+- name: CMLAT
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: GPS Latitude of service point
+- name: CMLOCATION
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Location description
+- name: CMLONG
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: GPS Longitude of service point
+- name: CMMANDAL
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: Mandal name
+- name: CMMTRTYPE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Meter type — single-phase/three-phase/CT/trivector
+- name: CMNSCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: New Service Connection Number (post-migration)
+- name: CMOTHERSCS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Other service connections at same premises
+- name: CMPAACD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: PAA Code — Permanent Account Assignment code
+- name: CMPAN
+  type: VARCHAR2(11 BYTE)
+  nullable: true
+  description: PAN (Income Tax) number
+- name: CMPAN_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Panchayat/ULB name
+- name: CMPANCHAYAT
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: Name as per PAN card
+- name: CMPARTCD
+  type: NUMBER(6,0)
+  nullable: true
+  description: Partition Code — database partitioning key (circle/division)
+- name: CMPHVLT
+  type: NUMBER(1,0)
+  nullable: true
+  description: Phase/Voltage level
+- name: CMPINCD
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: PIN code
+- name: CMPOLENUM
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Pole number (supply pole)
+- name: CMPRDT
+  type: DATE
+  nullable: true
+  description: Provisioning/release date
+- name: CMPREMISES
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Premises type — residential/commercial/industrial
+- name: CMPRNO
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: PR (Payment Receipt) number
+- name: CMREBATE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Rebate amount (prompt payment incentive)
+- name: CMREGNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Registration number (industry/shop/establishment)
+- name: CMREMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Remarks/notes
+- name: CMRNR
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Rural/Non-Rural indicator
+- name: CMSBMCD
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Sub-division code
+- name: CMSCHEMES
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: Applicable subsidy schemes (SC/ST/BPL/agricultural)
+- name: CMSCMCD
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Scm code
+- name: CMSD
+  type: NUMBER(9,2)
+  nullable: true
+  description: Security Deposit amount (₹)
+- name: CMSOCIALCAT
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Social category — SC/ST/BC/OC/Minority
+- name: CMSRDT
+  type: DATE
+  nullable: true
+  description: Service release date
+- name: CMSSCD
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Sub-station code
+- name: CMSTATUS
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Connection status — active/disconnected/dismantled
+- name: CMSTREET
+  type: VARCHAR2(75 BYTE)
+  nullable: true
+  description: Street name
+- name: CMSUBCAT
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Sub-category
+- name: CMTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary data timestamp
+- name: CMTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Temporary numeric field (processing)
+- name: CMTEMPVAR
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Temporary varchar field (processing)
+- name: CMTIN
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: TIN (Tax Identification Number)
+- name: CMTRANSNUM
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: Transformer number
+- name: CMUSCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Unique Service Connection Number — primary consumer identifier
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

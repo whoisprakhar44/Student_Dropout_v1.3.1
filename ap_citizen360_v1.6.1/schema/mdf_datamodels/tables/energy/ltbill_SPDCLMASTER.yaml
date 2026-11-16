@@ -1,0 +1,150 @@
+database: LTBILL
+table: SPDCLMASTER
+department: energy
+sub_department: APSPDCL
+description: Schema layer table SPDCLMASTER under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.SPDCLMASTER (\n    CIRCD VARCHAR2(1 BYTE),\n    OLDCIRNAME\
+  \ VARCHAR2(15 BYTE),\n    DIVCD VARCHAR2(2 BYTE),\n    DIVNAME VARCHAR2(20 BYTE),\n\
+  \    EROCD VARCHAR2(3 BYTE),\n    ERONAME VARCHAR2(35 BYTE),\n    SUBCD VARCHAR2(4\
+  \ BYTE),\n    SUBNAME VARCHAR2(30 BYTE),\n    SECCD VARCHAR2(5 BYTE),\n    SECNAME\
+  \ VARCHAR2(25 BYTE),\n    PAANAME VARCHAR2(30 BYTE),\n    IHCUNIT VARCHAR2(10 BYTE),\n\
+  \    PAAUNIT VARCHAR2(15 BYTE),\n    ORAUSER VARCHAR2(10 BYTE),\n    RCUNIT VARCHAR2(20\
+  \ BYTE),\n    SAPERO VARCHAR2(5 BYTE),\n    SAPPRCTR VARCHAR2(12 BYTE),\n    SAPDIVCD\
+  \ VARCHAR2(5 BYTE),\n    APDRP VARCHAR2(3 BYTE),\n    MANDALCD VARCHAR2(6 BYTE),\n\
+  \    MANDALNAME VARCHAR2(30 BYTE),\n    ASSEMBLY VARCHAR2(50 BYTE),\n    REMARKS\
+  \ VARCHAR2(10 BYTE),\n    SAPSECCD VARCHAR2(10 BYTE),\n    ASSEMBLYCD VARCHAR2(6\
+  \ BYTE),\n    AREA_TYPE VARCHAR2(8 BYTE),\n    CIRNAME VARCHAR2(30 BYTE),\n    CIRLGDCODE\
+  \ NUMBER(5,0),\n    SAPDIV_PRCTR VARCHAR2(12 BYTE),\n    NEW_CIRCD VARCHAR2(3 BYTE),\n\
+  \    AREA_APERC VARCHAR2(15 BYTE)\n);"
+columns:
+- name: CIRCD
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: CIRCD CIRCLE CODE
+- name: OLDCIRNAME
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: OLDCIRNAME OLD DISTRICT NAME
+- name: DIVCD
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: DIVCD DIVISION CODE
+- name: DIVNAME
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: DIVNAME DIVISION NAME
+- name: EROCD
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: EROCD Electricity Revenue Office CODE
+- name: ERONAME
+  type: VARCHAR2(35 BYTE)
+  nullable: true
+  description: ERONAME Electricity Revenue Office NAME
+- name: SUBCD
+  type: VARCHAR2(4 BYTE)
+  nullable: true
+  description: SUBCD SUB-DIVISION CODE
+- name: SUBNAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: SUBNAME SUB-DIVISION NAME
+- name: SECCD
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: SECCD SECTION CODE
+- name: SECNAME
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: SECNAME SECTION NAME
+- name: PAANAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: PAANAME Private Accounting Agency Name
+- name: IHCUNIT
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: IHCUNIT In House CODE
+- name: PAAUNIT
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: PAAUNIT Private Accounting Agency CODE
+- name: ORAUSER
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: ORAUSER Oracle Schema
+- name: RCUNIT
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: RCUNIT Revenue Cashier Code
+- name: SAPERO
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: SAPERO SAP ERO CODE
+- name: SAPPRCTR
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: SAPPRCTR SAP ERO PROFIT CENTER CODE
+- name: SAPDIVCD
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: SAPDIVCD SAP DIVISION CODE
+- name: APDRP
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: APDRP SECTION UNDER APDRP SCHEME
+- name: MANDALCD
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: MANDALCD MANDAL CODE
+- name: MANDALNAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: MANDALNAME MANDAM NAME
+- name: ASSEMBLY
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: ASSEMBLY ASSEMBLY NAME
+- name: REMARKS
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: REMARKS REMARKS IF ANY
+- name: SAPSECCD
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: SAPSECCD SAP SECTION CODE
+- name: ASSEMBLYCD
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: ASSEMBLYCD ASSEMBLY CODE DETAILS
+- name: AREA_TYPE
+  type: VARCHAR2(8 BYTE)
+  nullable: true
+  description: AREA_TYPE URBAN / RURAL CLASSIFICATION
+- name: CIRNAME
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: CIRNAME NEW DISTRICT NAME
+- name: CIRLGDCODE
+  type: NUMBER(5,0)
+  nullable: true
+  description: CIRLGDCODE LGD CODE
+- name: SAPDIV_PRCTR
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: SAPDIV_PRCTR SAP DIVISON PROFIT CENTER CODE
+- name: NEW_CIRCD
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: NEW_CIRCD NEW DISTRICT CODE
+- name: AREA_APERC
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: AREA_APERC AREA SPECIFICATION AS PER APERC
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

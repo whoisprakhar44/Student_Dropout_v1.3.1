@@ -1,0 +1,140 @@
+<!-- Tab 5: Query Cache Management -->
+    <div class="tab-panel {% if active_page == "cache" %}active{% endif %}" id="tab-cache">
+      <!-- Section Intro Card with Live Switch -->
+      <div class="section-intro-card" style="margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 16px;">
+          <div class="section-intro-text" style="max-width: 650px;">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              </svg>
+              Query Cache Governance & Maintenance
+            </h2>
+            <p>
+              Controls Valkey Exact Match and Milvus Standalone Semantic Cache. When <strong>Cache Hit</strong> is turned <strong>OFF</strong>, queries will forcefully miss cache, print candidate similarity distances to the terminal/logs, and continue to generate fresh SQL in the next node.
+            </p>
+          </div>
+
+          <!-- Master Cache Hit Switch -->
+          <div style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 18px;">
+            <div>
+              <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px;">Cache Hit Control</div>
+              <div id="cacheHitStatusText" style="font-size: 14px; font-weight: 700; color: var(--text-color); margin-top: 2px;">Checking...</div>
+            </div>
+            <label class="switch" style="transform: scale(1.15);">
+              <input type="checkbox" id="cacheHitToggleInput" onchange="toggleCacheHit(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cache Metrics Grid -->
+      <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 24px;">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Cached Queries</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheTotalQueries">-</div>
+          <div class="metric-subtext">Valkey Exact + Milvus Vectors</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Cache Hit State</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheStateBadge" style="font-size: 20px;">-</div>
+          <div class="metric-subtext" id="cacheStateSubtext">Master switch status</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Semantic Threshold</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheSemanticThreshold">0.96</div>
+          <div class="metric-subtext">Cosine similarity cutoff</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Valkey / Milvus Link</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheBackendStatus" style="font-size: 18px;">Checking</div>
+          <div class="metric-subtext">Backend engine health</div>
+        </div>
+      </div>
+
+      <!-- Action Operations Card -->
+      <div class="table-container" style="margin-bottom: 24px;">
+        <div class="table-toolbar" style="flex-wrap: wrap; gap: 14px;">
+          <div>
+            <h3 style="font-size: 15px; font-weight: 700; color: var(--text-color);">Cache Maintenance Operations</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Backup queries to JSON, restore previous cache, or purge existing cache store.</p>
+          </div>
+          <div class="toolbar-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <!-- Backup Button -->
+            <button class="nav-btn nav-btn-primary" onclick="backupCache()" id="backupCacheBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Backup Cache (JSON)</span>
+            </button>
+
+            <!-- Import Button -->
+            <button class="nav-btn" onclick="triggerImportCache()" id="importCacheBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Import Cache</span>
+            </button>
+            <input type="file" id="cacheImportFileInput" accept=".json" style="display: none;" onchange="handleCacheFileImport(event)">
+
+            <!-- Delete / Clear Button -->
+            <button class="nav-btn" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3);" onclick="confirmDeleteCache()" id="deleteCacheBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Delete / Clear Cache</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="padding: 16px 20px; font-size: 13px; color: var(--text-muted); line-height: 1.6; border-top: 1px solid var(--border-color);">
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent); flex-shrink: 0; margin-top: 2px;">
+              <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div>
+              <strong>Force Miss Behavior Notice:</strong> When Cache Hit is disabled, queries that would normally hit Valkey exact match or Milvus semantic cache will bypass immediate execution. The system logs all candidate distances and prints <code style="background: var(--surface-color); padding: 2px 6px; border-radius: 4px; color: var(--ap-gold-accent);">[!] force miss cache turned off - proceeding to generate sql next node</code> to console/logs, ensuring that fresh SQL is always synthesized by the LLM.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>

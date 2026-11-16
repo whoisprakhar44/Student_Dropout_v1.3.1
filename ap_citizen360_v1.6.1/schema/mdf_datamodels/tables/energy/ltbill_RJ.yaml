@@ -1,0 +1,244 @@
+database: LTBILL
+table: RJ
+department: energy
+sub_department: APSPDCL
+description: Schema layer table RJ under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.RJ (\n    RJACCT_ID VARCHAR2(12 BYTE),\n    RJAUTHORITY\
+  \ VARCHAR2(30 BYTE),\n    RJCAPSUR NUMBER(10,2),\n    RJCC NUMBER(10,2),\n    RJCGST\
+  \ NUMBER(5,2),\n    RJCONAMT NUMBER(10,2),\n    RJDEDT DATE,\n    RJDT DATE,\n \
+  \   RJEC NUMBER(10,2),\n    RJED NUMBER(10,2),\n    RJFIXCHG NUMBER(10,2),\n   \
+  \ RJFOR VARCHAR2(5 BYTE),\n    RJFSA NUMBER(10,2),\n    RJIED NUMBER(10,2),\n  \
+  \  RJIHCSCNO VARCHAR2(20 BYTE),\n    RJLPFSUR NUMBER(10,2),\n    RJLVSUR NUMBER(10,2),\n\
+  \    RJMONTHS VARCHAR2(20 BYTE),\n    RJNARRATION VARCHAR2(100 BYTE),\n    RJNEWEXPKVAH\
+  \ NUMBER(12,3),\n    RJNEWEXPRDG NUMBER(12,3),\n    RJNEWKVAH NUMBER(15,3),\n  \
+  \  RJNEWRDG NUMBER(15,3),\n    RJNEWRDGDT DATE,\n    RJNEWRKVAH NUMBER(15,3),\n\
+  \    RJNEWSTAT VARCHAR2(3 BYTE),\n    RJNO VARCHAR2(20 BYTE),\n    RJOLDEXPKVAH\
+  \ NUMBER(12,3),\n    RJOLDEXPRDG NUMBER(12,3),\n    RJOLDKVAH NUMBER(15,3),\n  \
+  \  RJOLDRDG NUMBER(15,3),\n    RJOLDRDGDT DATE,\n    RJOLDRKVAH NUMBER(15,3),\n\
+  \    RJOLDSTAT VARCHAR2(3 BYTE),\n    RJOTHDESC VARCHAR2(25 BYTE),\n    RJOTHER\
+  \ NUMBER(10,2),\n    RJPAACD VARCHAR2(12 BYTE),\n    RJPARTCD NUMBER(6,0),\n   \
+  \ RJPENINT NUMBER(10,2),\n    RJRCFEE NUMBER(6,2),\n    RJSAP VARCHAR2(10 BYTE),\n\
+  \    RJSD NUMBER(10,2),\n    RJSGST NUMBER(5,2),\n    RJSPV NUMBER(5,2),\n    RJSSB\
+  \ NUMBER(10,2),\n    RJSUR NUMBER(10,2),\n    RJTEMPDT DATE,\n    RJTEMPNUM NUMBER(17,2),\n\
+  \    RJTEMPVAR VARCHAR2(70 BYTE),\n    RJTOTAL NUMBER(10,2),\n    RJTYPE VARCHAR2(2\
+  \ BYTE),\n    RJUNITS NUMBER(8,0),\n    RJUSCNO VARCHAR2(13 BYTE)\n);"
+columns:
+- name: RJACCT_ID
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Service Unique Account ID
+- name: RJAUTHORITY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Authority
+- name: RJCAPSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Capacitor charges
+- name: RJCC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Customer Charges
+- name: RJCGST
+  type: NUMBER(5,2)
+  nullable: true
+  description: CGST
+- name: RJCONAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: CONCESSION AMT
+- name: RJDEDT
+  type: DATE
+  nullable: true
+  description: Data Entered Date
+- name: RJDT
+  type: DATE
+  nullable: true
+  description: RJ Date
+- name: RJEC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Energy Charges
+- name: RJED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Electricity Duty
+- name: RJFIXCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: demand charges
+- name: RJFOR
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Current Month,Pres Financial year,Prev financial year
+- name: RJFSA
+  type: NUMBER(10,2)
+  nullable: true
+  description: Fuel Surcharge djustment
+- name: RJIED
+  type: NUMBER(10,2)
+  nullable: true
+  description: Intrest on Electricity Duty
+- name: RJIHCSCNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Inhouse number
+- name: RJLPFSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: LPF surcharge
+- name: RJLVSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: LV Surcharge
+- name: RJMONTHS
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: For Which month adjustments,MON-yy
+- name: RJNARRATION
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: RJ Narration
+- name: RJNEWEXPKVAH
+  type: NUMBER(12,3)
+  nullable: true
+  description: Revised Meter Export Kvah reading
+- name: RJNEWEXPRDG
+  type: NUMBER(12,3)
+  nullable: true
+  description: Revised Meter Export Kwh reading
+- name: RJNEWKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: New meter KVA
+- name: RJNEWRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: New Meter Reading
+- name: RJNEWRDGDT
+  type: DATE
+  nullable: true
+  description: New Meter Reading Date
+- name: RJNEWRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: NewMeter RKVA
+- name: RJNEWSTAT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: New Meter Status
+- name: RJNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: RJ number
+- name: RJOLDEXPKVAH
+  type: NUMBER(12,3)
+  nullable: true
+  description: Billed Meter Export Kvah reading
+- name: RJOLDEXPRDG
+  type: NUMBER(12,3)
+  nullable: true
+  description: Billed Meter Export Kwh reading
+- name: RJOLDKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old meter KVA
+- name: RJOLDRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Old meter reading
+- name: RJOLDRDGDT
+  type: DATE
+  nullable: true
+  description: Old Meter Reading Date
+- name: RJOLDRKVAH
+  type: NUMBER(15,3)
+  nullable: true
+  description: OldMeter RKVA
+- name: RJOLDSTAT
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: old meter status
+- name: RJOTHDESC
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: Other Amount Description
+- name: RJOTHER
+  type: NUMBER(10,2)
+  nullable: true
+  description: Any Other Amount
+- name: RJPAACD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Paa Code
+- name: RJPARTCD
+  type: NUMBER(6,0)
+  nullable: true
+  description: Section code
+- name: RJPENINT
+  type: NUMBER(10,2)
+  nullable: true
+  description: penalty interest
+- name: RJRCFEE
+  type: NUMBER(6,2)
+  nullable: true
+  description: RC FEE RJ
+- name: RJSAP
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: SAP rj type
+- name: RJSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Secure Deposit
+- name: RJSGST
+  type: NUMBER(5,2)
+  nullable: true
+  description: SGST
+- name: RJSPV
+  type: NUMBER(5,2)
+  nullable: true
+  description: Super Vision charges
+- name: RJSSB
+  type: NUMBER(10,2)
+  nullable: true
+  description: Subsidy Single Bulb
+- name: RJSUR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Surcharge
+- name: RJTEMPDT
+  type: DATE
+  nullable: true
+  description: Extra DUMMY Columns
+- name: RJTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Extra
+- name: RJTEMPVAR
+  type: VARCHAR2(70 BYTE)
+  nullable: true
+  description: Extra
+- name: RJTOTAL
+  type: NUMBER(10,2)
+  nullable: true
+  description: TOTAL RJ AMOUNT
+- name: RJTYPE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: CR/DR
+- name: RJUNITS
+  type: NUMBER(8,0)
+  nullable: true
+  description: Differenced units
+- name: RJUSCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Unique Service Number
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

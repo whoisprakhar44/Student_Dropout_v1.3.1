@@ -1,0 +1,535 @@
+database: wdcw_mdf_schema
+table: sp_bene_dtls_tab
+department: women_development_and_child_welfare
+description: Schema layer table sp_bene_dtls_tab under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.sp_bene_dtls_tab (\n    guardian_aadhaar_no_lastfour\
+  \ varchar,\n    ben_mother_name nvarchar,\n    willing_to_attend_pse nvarchar,\n\
+  \    ben_hb decimal,\n    guardian_aadhaar_no varchar,\n    ben_id int,\n    if_temporary\
+  \ varchar,\n    ben_mandal nvarchar,\n    beneficiary_type varchar,\n    ben_district\
+  \ nvarchar,\n    family_id varchar,\n    gsws_ben_aadhaar_no varchar,\n    lmp date,\n\
+  \    child_aadhar_enrolled nvarchar,\n    mr_awc_code varchar,\n    created_date\
+  \ datetime,\n    bs_beneficiary_code varchar,\n    gsws_rch_id varchar,\n    update_status\
+  \ varchar,\n    registration_date date,\n    edd date,\n    created_by varchar,\n\
+  \    delivery_date date,\n    school_type nvarchar,\n    anganwadi_code varchar,\n\
+  \    mother_aadhaar_no varchar,\n    height_weight_date date,\n    weight_at_birth\
+  \ decimal,\n    is_dob_cert_avail varchar,\n    sachivalayam_name nvarchar,\n  \
+  \  ben_gp nvarchar,\n    ben_husband_name nvarchar,\n    face_verified varchar,\n\
+  \    thr_consent nvarchar,\n    beneficiary_code varchar,\n    child_breastfed nvarchar,\n\
+  \    ben_bmi nvarchar,\n    delivery_place nvarchar,\n    aadhaar_flag varchar,\n\
+  \    abortion_happened nvarchar,\n    address_type nvarchar,\n    family_mobile_no\
+  \ varchar,\n    services_receiving nvarchar,\n    is_parent_willing_enrol_uid_awc\
+  \ nvarchar,\n    temporary_id varchar,\n    age int,\n    is_active varchar,\n \
+  \   delivery_type nvarchar,\n    pregnancy_order int,\n    poshana_beneficiary_code\
+  \ varchar,\n    dob date,\n    abortion_date date,\n    modified_date datetime,\n\
+  \    no_of_child_delivered int,\n    abha_id varchar,\n    birth_type nvarchar,\n\
+  \    mother_icds_id nvarchar,\n    upload_document nvarchar,\n    ben_mobile_no\
+  \ varchar,\n    thr_consent_date datetime,\n    is_parentname_as_uid_in_dobcert\
+  \ varchar,\n    caste nvarchar,\n    ben_weight decimal,\n    modified_by varchar,\n\
+  \    mother_ben_code varchar,\n    ben_aadhar_no_lastfour varchar,\n    hb_date\
+  \ date,\n    ben_aadhaar_no varchar,\n    ben_type nvarchar,\n    gsws_mother_aadhaar_no\
+  \ varchar,\n    ben_state nvarchar,\n    ben_name nvarchar,\n    school_going nvarchar,\n\
+  \    willing_to_full_meal nvarchar,\n    mother_aadhar_no_lastfour varchar,\n  \
+  \  ben_height decimal,\n    gender nvarchar,\n    rch_id varchar,\n    guardian_name\
+  \ varchar,\n    ben_father_name nvarchar,\n    inactive_reason nvarchar,\n    child_name\
+  \ nvarchar,\n    enrolled_date date,\n    apar_id varchar,\n    inactivated_date\
+  \ date,\n    pt_awc_code varchar\n);"
+columns:
+- name: guardian_aadhaar_no_lastfour
+  type: VARCHAR
+  nullable: true
+  description: Guardian aadhaar no lastfour attribute.
+- name: ben_mother_name
+  type: NVARCHAR
+  nullable: true
+  description: Ben mother name attribute.
+- name: willing_to_attend_pse
+  type: NVARCHAR
+  nullable: true
+  description: Willing to attend pse attribute.
+  distinct:
+  - Y
+  - N
+  - 'Yes'
+  - 'No'
+- name: ben_hb
+  type: DECIMAL
+  nullable: true
+  description: Ben hb attribute.
+- name: guardian_aadhaar_no
+  type: VARCHAR
+  nullable: true
+  description: Guardian aadhaar no attribute.
+- name: ben_id
+  type: INT
+  nullable: true
+  description: Ben id attribute.
+- name: if_temporary
+  type: VARCHAR
+  nullable: true
+  description: If temporary attribute.
+  distinct:
+  - Y
+  - N
+  - '1'
+  - '0'
+- name: ben_mandal
+  type: NVARCHAR
+  nullable: true
+  description: Ben mandal attribute.
+- name: beneficiary_type
+  type: VARCHAR
+  nullable: true
+  description: Beneficiary type attribute.
+  distinct:
+  - PW
+  - LM
+  - CH
+  - Pregnant Woman
+  - Lactating Mother
+  - Children (6m-3y)
+  - Children (3y-6y)
+  - Adolescent Girl
+- name: ben_district
+  type: NVARCHAR
+  nullable: true
+  description: Ben district attribute.
+  distinct:
+  - CHITTOOR
+  - SRIKAKULAM
+  - SRI POTTI SRIRAMULU NELLORE
+  - VIZIANAGARAM
+  - PALNADU
+  - TIRUPATI
+  - PRAKASAM
+  - KAKINADA
+  - GUNTUR
+  - ANAKAPALLI
+  - ELURU
+  - SRI SATHYA SAI
+  - ANANTHAPURAMU
+  - DR.B.R. AMBEDKAR KONASEEMA
+  - YSR KADAPA
+  - EAST GODAVARI
+  - NTR
+  - WEST GODAVARI
+  - KRISHNA
+  - BAPATLA
+  - ANNAMAYYA
+  - KURNOOL
+  - NANDYAL
+  - VISAKHAPATNAM
+  - PARVATHIPURAM MANYAM
+  - ALLURI SITHARAMA RAJU
+- name: family_id
+  type: VARCHAR
+  nullable: true
+  description: Family id attribute.
+- name: gsws_ben_aadhaar_no
+  type: VARCHAR
+  nullable: true
+  description: Gsws ben aadhaar no attribute.
+- name: lmp
+  type: DATE
+  nullable: true
+  description: Lmp attribute.
+- name: child_aadhar_enrolled
+  type: NVARCHAR
+  nullable: true
+  description: Child aadhar enrolled attribute.
+  distinct:
+  - Y
+  - N
+  - '1'
+  - '0'
+- name: mr_awc_code
+  type: VARCHAR
+  nullable: true
+  description: Mr awc code attribute.
+- name: created_date
+  type: DATETIME
+  nullable: true
+  description: Created date attribute.
+- name: bs_beneficiary_code
+  type: VARCHAR
+  nullable: true
+  description: Bs beneficiary code attribute.
+- name: gsws_rch_id
+  type: VARCHAR
+  nullable: true
+  description: Gsws rch id attribute.
+- name: update_status
+  type: VARCHAR
+  nullable: true
+  description: Update status attribute.
+- name: registration_date
+  type: DATE
+  nullable: true
+  description: Registration date attribute.
+- name: edd
+  type: DATE
+  nullable: true
+  description: Edd attribute.
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: Created by attribute.
+- name: delivery_date
+  type: DATE
+  nullable: true
+  description: Delivery date attribute.
+- name: school_type
+  type: NVARCHAR
+  nullable: true
+  description: School type attribute.
+  distinct:
+  - Government
+  - Private
+  - Aided
+  - Anganwadi
+- name: anganwadi_code
+  type: VARCHAR
+  nullable: true
+  description: Anganwadi code attribute.
+- name: mother_aadhaar_no
+  type: VARCHAR
+  nullable: true
+  description: Mother aadhaar no attribute.
+- name: height_weight_date
+  type: DATE
+  nullable: true
+  description: Height weight date attribute.
+- name: weight_at_birth
+  type: DECIMAL
+  nullable: true
+  description: Weight at birth attribute.
+- name: is_dob_cert_avail
+  type: VARCHAR
+  nullable: true
+  description: Is dob cert avail attribute.
+  distinct:
+  - Y
+  - N
+  - '1'
+  - '0'
+- name: sachivalayam_name
+  type: NVARCHAR
+  nullable: true
+  description: Sachivalayam name attribute.
+- name: ben_gp
+  type: NVARCHAR
+  nullable: true
+  description: Ben gp attribute.
+- name: ben_husband_name
+  type: NVARCHAR
+  nullable: true
+  description: Ben husband name attribute.
+- name: face_verified
+  type: VARCHAR
+  nullable: true
+  description: Face verified attribute.
+  distinct:
+  - Y
+  - N
+  - '1'
+  - '0'
+- name: thr_consent
+  type: NVARCHAR
+  nullable: true
+  description: Thr consent attribute.
+  distinct:
+  - Y
+  - N
+  - 'Yes'
+  - 'No'
+- name: beneficiary_code
+  type: VARCHAR
+  nullable: true
+  description: Beneficiary code attribute.
+- name: child_breastfed
+  type: NVARCHAR
+  nullable: true
+  description: Child breastfed attribute.
+  distinct:
+  - Y
+  - N
+  - 'Yes'
+  - 'No'
+- name: ben_bmi
+  type: NVARCHAR
+  nullable: true
+  description: Ben bmi attribute.
+- name: delivery_place
+  type: NVARCHAR
+  nullable: true
+  description: Delivery place attribute.
+  distinct:
+  - Government Hospital
+  - Private Hospital
+  - Home
+  - PHC
+  - CHC
+  - Sub Center
+- name: aadhaar_flag
+  type: VARCHAR
+  nullable: true
+  description: Aadhaar flag attribute.
+  distinct:
+  - Y
+  - N
+  - '1'
+  - '0'
+- name: abortion_happened
+  type: NVARCHAR
+  nullable: true
+  description: Abortion happened attribute.
+  distinct:
+  - Y
+  - N
+  - '1'
+  - '0'
+- name: address_type
+  type: NVARCHAR
+  nullable: true
+  description: Address type attribute.
+  distinct:
+  - Permanent
+  - Present
+  - Temporary
+- name: family_mobile_no
+  type: VARCHAR
+  nullable: true
+  description: Family mobile no attribute.
+- name: services_receiving
+  type: NVARCHAR
+  nullable: true
+  description: Services receiving attribute.
+- name: is_parent_willing_enrol_uid_awc
+  type: NVARCHAR
+  nullable: true
+  description: Is parent willing enrol uid awc attribute.
+- name: temporary_id
+  type: VARCHAR
+  nullable: true
+  description: Temporary id attribute.
+- name: age
+  type: INT
+  nullable: true
+  description: Age attribute.
+- name: is_active
+  type: VARCHAR
+  nullable: true
+  description: Is active attribute.
+  distinct:
+  - Y
+  - N
+  - '1'
+  - '0'
+- name: delivery_type
+  type: NVARCHAR
+  nullable: true
+  description: Delivery type attribute.
+  distinct:
+  - Normal
+  - Cesarean
+  - LSCS
+  - Assisted
+- name: pregnancy_order
+  type: INT
+  nullable: true
+  description: Pregnancy order attribute.
+  distinct:
+  - 1
+  - 2
+  - 3
+  - 4
+- name: poshana_beneficiary_code
+  type: VARCHAR
+  nullable: true
+  description: Poshana beneficiary code attribute.
+- name: dob
+  type: DATE
+  nullable: true
+  description: Dob attribute.
+- name: abortion_date
+  type: DATE
+  nullable: true
+  description: Abortion date attribute.
+- name: modified_date
+  type: DATETIME
+  nullable: true
+  description: Modified date attribute.
+- name: no_of_child_delivered
+  type: INT
+  nullable: true
+  description: No of child delivered attribute.
+- name: abha_id
+  type: VARCHAR
+  nullable: true
+  description: Abha id attribute.
+- name: birth_type
+  type: NVARCHAR
+  nullable: true
+  description: Birth type attribute.
+  distinct:
+  - Single
+  - Twins
+  - Triplets
+- name: mother_icds_id
+  type: NVARCHAR
+  nullable: true
+  description: Mother icds id attribute.
+- name: upload_document
+  type: NVARCHAR
+  nullable: true
+  description: Upload document attribute.
+- name: ben_mobile_no
+  type: VARCHAR
+  nullable: true
+  description: Ben mobile no attribute.
+- name: thr_consent_date
+  type: DATETIME
+  nullable: true
+  description: Thr consent date attribute.
+- name: is_parentname_as_uid_in_dobcert
+  type: VARCHAR
+  nullable: true
+  description: Is parentname as uid in dobcert attribute.
+- name: caste
+  type: NVARCHAR
+  nullable: true
+  description: Caste attribute.
+  distinct:
+  - OC
+  - BC-A
+  - BC-B
+  - BC-C
+  - BC-D
+  - BC-E
+  - SC
+  - ST
+  - Minority
+- name: ben_weight
+  type: DECIMAL
+  nullable: true
+  description: Ben weight attribute.
+- name: modified_by
+  type: VARCHAR
+  nullable: true
+  description: Modified by attribute.
+- name: mother_ben_code
+  type: VARCHAR
+  nullable: true
+  description: Mother ben code attribute.
+- name: ben_aadhar_no_lastfour
+  type: VARCHAR
+  nullable: true
+  description: Ben aadhar no lastfour attribute.
+- name: hb_date
+  type: DATE
+  nullable: true
+  description: Hb date attribute.
+- name: ben_aadhaar_no
+  type: VARCHAR
+  nullable: true
+  description: Ben aadhaar no attribute.
+- name: ben_type
+  type: NVARCHAR
+  nullable: true
+  description: Ben type attribute.
+  distinct:
+  - PW
+  - LM
+  - CH
+  - Pregnant Woman
+  - Lactating Mother
+  - Children (6m-3y)
+  - Children (3y-6y)
+  - Adolescent Girl
+- name: gsws_mother_aadhaar_no
+  type: VARCHAR
+  nullable: true
+  description: Gsws mother aadhaar no attribute.
+- name: ben_state
+  type: NVARCHAR
+  nullable: true
+  description: Ben state attribute.
+  distinct:
+  - ANDHRA PRADESH
+  - Andhra Pradesh
+- name: ben_name
+  type: NVARCHAR
+  nullable: true
+  description: Ben name attribute.
+- name: school_going
+  type: NVARCHAR
+  nullable: true
+  description: School going attribute.
+  distinct:
+  - Y
+  - N
+  - 'Yes'
+  - 'No'
+- name: willing_to_full_meal
+  type: NVARCHAR
+  nullable: true
+  description: Willing to full meal attribute.
+  distinct:
+  - Y
+  - N
+  - 'Yes'
+  - 'No'
+- name: mother_aadhar_no_lastfour
+  type: VARCHAR
+  nullable: true
+  description: Mother aadhar no lastfour attribute.
+- name: ben_height
+  type: DECIMAL
+  nullable: true
+  description: Ben height attribute.
+- name: gender
+  type: NVARCHAR
+  nullable: true
+  description: Gender attribute.
+  distinct:
+  - Male
+  - Female
+  - M
+  - F
+- name: rch_id
+  type: VARCHAR
+  nullable: true
+  description: Rch id attribute.
+- name: guardian_name
+  type: VARCHAR
+  nullable: true
+  description: Guardian name attribute.
+- name: ben_father_name
+  type: NVARCHAR
+  nullable: true
+  description: Ben father name attribute.
+- name: inactive_reason
+  type: NVARCHAR
+  nullable: true
+  description: Inactive reason attribute.
+- name: child_name
+  type: NVARCHAR
+  nullable: true
+  description: Child name attribute.
+- name: enrolled_date
+  type: DATE
+  nullable: true
+  description: Enrolled date attribute.
+- name: apar_id
+  type: VARCHAR
+  nullable: true
+  description: Apar id attribute.
+- name: inactivated_date
+  type: DATE
+  nullable: true
+  description: Inactivated date attribute.
+- name: pt_awc_code
+  type: VARCHAR
+  nullable: true
+  description: Pt awc code attribute.

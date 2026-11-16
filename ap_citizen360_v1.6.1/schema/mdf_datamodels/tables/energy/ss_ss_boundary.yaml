@@ -1,0 +1,149 @@
+database: gis_db
+table: ss_ss_boundary
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ss_ss_boundary under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.ss_ss_boundary (\n    objectid bigint,\n    globalid\
+  \ text,\n    sap_ss_id text,\n    ss_name text,\n    fielssnamelt text,\n    voltage\
+  \ text,\n    voltaglevel text,\n    othervoltageleveldetails text,\n    doc timestamp\
+  \ with time zone,\n    sstype text,\n    sasavialabilty text,\n    sasprovider text,\n\
+  \    compoundwall text,\n    othersstype text,\n    surveyno text,\n    assesmentnumber\
+  \ text,\n    landid text,\n    area_of_compound real,\n    district text,\n    zone\
+  \ text,\n    sscircle text,\n    division text,\n    subdivision text,\n    distancefromseacoast\
+  \ real,\n    windzone text,\n    created_user text,\n    created_date timestamp\
+  \ with time zone,\n    last_edited_user text,\n    last_edited_date timestamp with\
+  \ time zone,\n    status_of_data_entry text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each ss ss boundary record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: sap_ss_id
+  type: TEXT
+  nullable: true
+  description: Sap ss id attribute of the ss ss boundary record.
+- name: ss_name
+  type: TEXT
+  nullable: true
+  description: Name of the ss.
+- name: fielssnamelt
+  type: TEXT
+  nullable: true
+  description: Fielssnamelt attribute of the ss ss boundary record.
+- name: voltage
+  type: TEXT
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: voltaglevel
+  type: TEXT
+  nullable: true
+  description: Voltaglevel attribute of the ss ss boundary record.
+- name: othervoltageleveldetails
+  type: TEXT
+  nullable: true
+  description: Othervoltageleveldetails attribute of the ss ss boundary record.
+- name: doc
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Doc attribute of the ss ss boundary record.
+- name: sstype
+  type: TEXT
+  nullable: true
+  description: Sstype attribute of the ss ss boundary record.
+- name: sasavialabilty
+  type: TEXT
+  nullable: true
+  description: Sasavialabilty attribute of the ss ss boundary record.
+- name: sasprovider
+  type: TEXT
+  nullable: true
+  description: Sasprovider attribute of the ss ss boundary record.
+- name: compoundwall
+  type: TEXT
+  nullable: true
+  description: Compoundwall attribute of the ss ss boundary record.
+- name: othersstype
+  type: TEXT
+  nullable: true
+  description: Othersstype attribute of the ss ss boundary record.
+- name: surveyno
+  type: TEXT
+  nullable: true
+  description: Surveyno attribute of the ss ss boundary record.
+- name: assesmentnumber
+  type: TEXT
+  nullable: true
+  description: Assesmentnumber attribute of the ss ss boundary record.
+- name: landid
+  type: TEXT
+  nullable: true
+  description: Landid attribute of the ss ss boundary record.
+- name: area_of_compound
+  type: REAL
+  nullable: true
+  description: Area of compound attribute of the ss ss boundary record.
+- name: district
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational district under which this record falls.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: sscircle
+  type: TEXT
+  nullable: true
+  description: Sscircle attribute of the ss ss boundary record.
+- name: division
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational division under which this record falls.
+- name: subdivision
+  type: TEXT
+  nullable: true
+  description: Subdivision attribute of the ss ss boundary record.
+- name: distancefromseacoast
+  type: REAL
+  nullable: true
+  description: Distancefromseacoast attribute of the ss ss boundary record.
+- name: windzone
+  type: TEXT
+  nullable: true
+  description: Windzone attribute of the ss ss boundary record.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: status_of_data_entry
+  type: TEXT
+  nullable: true
+  description: Status of data entry attribute of the ss ss boundary record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

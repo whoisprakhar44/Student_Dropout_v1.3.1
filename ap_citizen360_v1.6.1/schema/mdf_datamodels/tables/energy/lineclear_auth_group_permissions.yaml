@@ -1,0 +1,28 @@
+database: lineclear
+table: auth_group_permissions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table auth_group_permissions under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.auth_group_permissions (\n    id bigserial,\n   \
+  \ group_id int4,\n    permission_id int4\n);"
+columns:
+- name: id
+  type: BIGSERIAL
+  nullable: true
+  description: Primary key - system-generated identifier for the group-permission
+    link.
+- name: group_id
+  type: INT4
+  nullable: true
+  description: Reference to the auth_group record the permission is granted to.
+- name: permission_id
+  type: INT4
+  nullable: true
+  description: Reference to the auth_permission record granted to the group.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,191 @@
+database: sims_schattd_mdf_schema
+table: mst_sch_mgmt
+department: school_education
+description: Schema layer table mst_sch_mgmt under sims_schattd_mdf_schema (Human
+  Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.mst_sch_mgmt (\n    ammavodi_flag varchar,\n\
+  \    sch_mgt_id varchar,\n    mdm_flag varchar,\n    sch_mgt_name varchar,\n   \
+  \ textbook_flag varchar,\n    fa_marks varchar,\n    govt_managements varchar,\n\
+  \    sch_type varchar,\n    jvk_flag varchar,\n    sch_sub_mgmt_name varchar\n);"
+columns:
+- name: ammavodi_flag
+  type: VARCHAR
+  nullable: true
+  description: 'Ammavodi flag attribute. [Value Examples: ''YES'']'
+  distinct:
+  - 'YES'
+- name: sch_mgt_id
+  type: VARCHAR
+  nullable: true
+  description: 'Sch mgt id attribute. [Value Examples: ''27'', ''42'', ''45'', ''60'',
+    ''98'', ''53'']'
+  distinct:
+  - 27
+  - 42
+  - 45
+  - 60
+  - 98
+  - 53
+  - 25
+  - 39
+  - 36
+  - 61
+  - 58
+  - 44
+  - 43
+  - 68
+  - 24
+  - 23
+  - 46
+  - 40
+  - 63
+  - 59
+  - 33
+  - 16
+  - 65
+  - 34
+  - 56
+  - 31
+  - 62
+  - 17
+  - 20
+  - 97
+  - 11
+  - 38
+  - 10
+  - 57
+  - 37
+  - 30
+  - 41
+  - 66
+  - 67
+  - 21
+  - 12
+  - 29
+  - 14
+  - 35
+  - 22
+- name: mdm_flag
+  type: VARCHAR
+  nullable: true
+  description: 'Mdm flag attribute. [Value Examples: ''NO'', ''YES'']'
+  distinct:
+  - 'NO'
+  - 'YES'
+- name: sch_mgt_name
+  type: VARCHAR
+  nullable: true
+  description: 'Sch mgt name attribute. [Value Examples: ''STATE GOVT.(DNT)'', ''PVT.UNAIDED
+    (ORTHOPAEDICALLY HANDICAPPED)'', ''AP MODEL SCHOOLS'', ''MADARSA RECOGNIZED (BY
+    WAKF BOARD/MADARSA BOARD)'', ''GOVT. ORIENTAL SCHOOLS'', ''UNRECOGNISED SCHOOLS'']'
+  distinct:
+  - STATE GOVT.(DNT)
+  - PVT.UNAIDED (ORTHOPAEDICALLY HANDICAPPED)
+  - AP MODEL SCHOOLS
+  - MADARSA RECOGNIZED (BY WAKF BOARD/MADARSA BOARD)
+  - GOVT. ORIENTAL SCHOOLS
+  - UNRECOGNISED SCHOOLS
+  - KGBVS(SSA)
+  - PVT.UNAIDED (MENTALLY RETARDED)
+  - PVT DIET
+  - PVT.AIDED
+  - SAINIK SCHOOLS
+  - PVT.UNAIDED (ICSE SYLLABUS)
+  - PVT.UNAIDED
+  - MADARSA UNRECOGNIZED
+  - PVT.AIDED SANSKRIT PATASHALAS
+  - MUNCIPAL
+  - BOARSTAL OR JUVENILLE SCHOOLS
+  - MINI GURUKULAMS
+  - PVT.UNAIDED (CBSE SYLLABUS)
+  - PVT.UNAIDED ORIENTAL SCHOOLS
+  - APREI SOCIETY SCHOOLS
+  - GOVT TW DEPT.PRIMARY SCHOOLS
+  - TW DEPT. ASHRAM SCHOOLS
+  - APTWREI SOCIETY SCHOOLS
+  - PVT.UNAIDED SANSKRIT PATASHALAS
+  - GOVT.SCHOOLS(BLIND)
+  - PVT.UNAIDED (BLIND)
+  - KGBVS RUN BY APSWREI SOCIETY
+  - GOVT.SCHOOLS(DEAF AND DUMB)
+  - KENDRIYA VIDYALAYA
+  - URBAN RESIDENTIAL SCHOOL
+  - PVT.AIDED ORIENTAL SCHOOLS
+  - BC WELFARE SCHOOLS
+  - GOVT. SANSKRIT PATASHALAS
+  - FISHERES DEPT SCHOOLS
+  - NAVODAYA VIDYALAYA
+  - NCLP
+  - CENTRAL GOVT.
+  - RAILWAY SCHOOLS
+  - AP SPORTS SCHOOL RUN BY GOVT
+  - STATE GOVT.
+  - PVT.UNAIDED (DEAF AND DUMB)
+  - PVT.UNAIDED (OPENING PERMISSION)
+  - APSWREI SOCIETY SCHOOLS
+  - MPP_ZPP SCHOOLS
+- name: textbook_flag
+  type: VARCHAR
+  nullable: true
+  description: 'Textbook flag attribute. [Value Examples: ''YES'', ''NO'']'
+  distinct:
+  - 'YES'
+  - 'NO'
+- name: fa_marks
+  type: VARCHAR
+  nullable: true
+  description: 'Fa marks attribute. [Value Examples: ''Y'', ''N'']'
+  distinct:
+  - Y
+  - N
+- name: govt_managements
+  type: VARCHAR
+  nullable: true
+  description: 'Govt managements attribute. [Value Examples: ''STATE GOVT'', ''PRIVATE'',
+    ''CENTRAL GOVT'', ''AIDED'']'
+  distinct:
+  - STATE GOVT
+  - PRIVATE
+  - CENTRAL GOVT
+  - AIDED
+- name: sch_type
+  type: VARCHAR
+  nullable: true
+  description: 'Sch type attribute. [Value Examples: ''OTHERGOVT'', ''PVT'', ''UNREC/MAD'',
+    ''TRIBALWELFARE'', ''GOVT'', ''AIDED'']'
+  distinct:
+  - OTHERGOVT
+  - PVT
+  - UNREC/MAD
+  - TRIBALWELFARE
+  - GOVT
+  - AIDED
+  - SOCIALWELFARE
+  - MPP/ZPP
+  - MODELSCHOOL
+  - BCWELFARE
+  - KGBV
+  - MUNCIPAL
+- name: jvk_flag
+  type: VARCHAR
+  nullable: true
+  description: 'Jvk flag attribute. [Value Examples: ''YES'', ''NO'']'
+  distinct:
+  - 'YES'
+  - 'NO'
+- name: sch_sub_mgmt_name
+  type: VARCHAR
+  nullable: true
+  description: 'Sch sub mgmt name attribute. [Value Examples: ''GOVT'', ''PRIVATE'',
+    ''AP TRIBAL WELFARE'', ''AIDED'', ''KGBV'', ''AP SOC WELFARE'']'
+  distinct:
+  - GOVT
+  - PRIVATE
+  - AP TRIBAL WELFARE
+  - AIDED
+  - KGBV
+  - AP SOC WELFARE
+  - AP RESIDENTIAL
+  - APMS
+  - BC WELFARE

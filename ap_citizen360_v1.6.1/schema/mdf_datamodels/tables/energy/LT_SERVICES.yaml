@@ -1,0 +1,74 @@
+database: CPDPDB
+table: LT_SERVICES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LT_SERVICES under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.LT_SERVICES (\n    CIRNAME VARCHAR2,\n    DIVNAME VARCHAR2,\n\
+  \    ERONAME VARCHAR2,\n    SUBNAME VARCHAR2,\n    SECNAME VARCHAR2,\n    CAT VARCHAR2,\n\
+  \    STATUS_CODE CHAR,\n    STATUS VARCHAR2,\n    PHASE VARCHAR2,\n    IS_SMART\
+  \ VARCHAR2,\n    IS_SOLAR VARCHAR2,\n    SCS NUMBER,\n    TRANDT DATE,\n    GOVT\
+  \ VARCHAR2\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: DIVNAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: ERONAME
+  type: VARCHAR2
+  nullable: true
+  description: Electricity Revenue Office name.
+- name: SUBNAME
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision name.
+- name: SECNAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: CAT
+  type: VARCHAR2
+  nullable: true
+  description: Consumer tariff category.
+- name: STATUS_CODE
+  type: CHAR
+  nullable: true
+  description: Service status code.
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Current service status.
+- name: PHASE
+  type: VARCHAR2
+  nullable: true
+  description: Phase of the failed transformer.
+- name: IS_SMART
+  type: VARCHAR2
+  nullable: true
+  description: Indicator identifying a smart-meter service.
+- name: IS_SOLAR
+  type: VARCHAR2
+  nullable: true
+  description: Indicator identifying a solar/net-metered service.
+- name: SCS
+  type: NUMBER
+  nullable: true
+  description: Number/service connection identifier.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: GOVT
+  type: VARCHAR2
+  nullable: true
+  description: Government consumer indicator/count.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

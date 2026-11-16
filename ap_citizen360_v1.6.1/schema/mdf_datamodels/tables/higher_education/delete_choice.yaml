@@ -1,0 +1,50 @@
+database: apdpharm
+table: delete_choice
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Contains Candidate deleted choice data Table delete_choice in database apdpharm (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Results - dpharmacy"
+table_type: Transaction
+incremental_column: entry_date
+raw_ddl: "CREATE TABLE [apdpharm].[apdpharm].[delete_choice] (\n    roll_no numeric(9,0) NOT NULL,\n    choice_no smallint NOT NULL,\n    inst_code varchar(8) NOT NULL,\n    branch_code varchar(4) NOT NULL,\n    rank numeric(8,0) NOT NULL,\n    entry_by numeric(9,0) NOT NULL,\n    entry_date smalldatetime NOT NULL,\n    client_ip varchar(15) NOT NULL,\n    course_type varchar(3) NOT NULL,\n    dist_code varchar(4) NOT NULL,\n    choice_hash binary(42) NOT NULL,\n    scratch_hash varchar(32) NOT NULL,\n    isfreezed bit\n);"
+columns:
+- name: roll_no
+  type: "numeric(9,0)"
+  nullable: false
+- name: choice_no
+  type: smallint
+  nullable: false
+- name: inst_code
+  type: "varchar(8)"
+  nullable: false
+- name: branch_code
+  type: "varchar(4)"
+  nullable: false
+- name: rank
+  type: "numeric(8,0)"
+  nullable: false
+- name: entry_by
+  type: "numeric(9,0)"
+  nullable: false
+- name: entry_date
+  type: smalldatetime
+  nullable: false
+- name: client_ip
+  type: "varchar(15)"
+  nullable: false
+- name: course_type
+  type: "varchar(3)"
+  nullable: false
+- name: dist_code
+  type: "varchar(4)"
+  nullable: false
+- name: choice_hash
+  type: "binary(42)"
+  nullable: false
+- name: scratch_hash
+  type: "varchar(32)"
+  nullable: false
+- name: isfreezed
+  type: bit
+  nullable: true

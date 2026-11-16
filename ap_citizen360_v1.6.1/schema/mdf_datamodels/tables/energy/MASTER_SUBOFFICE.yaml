@@ -1,0 +1,31 @@
+database: APTOOORDERS
+table: MASTER_SUBOFFICE
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table MASTER_SUBOFFICE under APTOOORDERS (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE APTOOORDERS.MASTER_SUBOFFICE (\n    SUBOFFICEID int,\n    SUBOFFICENAME\
+  \ nvarchar,\n    OFFICEID int,\n    STATUS nvarchar\n);"
+columns:
+- name: SUBOFFICEID
+  type: INT
+  nullable: true
+  description: Surrogate primary key.
+- name: SUBOFFICENAME
+  type: NVARCHAR
+  nullable: true
+  description: Sub-office display name.
+- name: OFFICEID
+  type: INT
+  nullable: true
+  description: Reference to a parent office.
+- name: STATUS
+  type: NVARCHAR
+  nullable: true
+  description: Active/inactive flag (legacy).
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

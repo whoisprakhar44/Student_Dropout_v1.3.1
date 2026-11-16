@@ -1,0 +1,76 @@
+database: OTHPDB (OTHDB)
+table: GEOTAGDTRPHOTOS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table GEOTAGDTRPHOTOS under OTHPDB (OTHDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB (OTHDB).GEOTAGDTRPHOTOS (\n    CCCNO VARCHAR2(10),\n\
+  \    SECNAME VARCHAR2(200),\n    FDTR BLOB,\n    HDTR BLOB,\n    VEHICLE BLOB,\n\
+  \    FLONG VARCHAR2(50),\n    FLAT VARCHAR2(50),\n    HLONG VARCHAR2(50),\n    HLAT\
+  \ VARCHAR2(50),\n    VLONG VARCHAR2(50),\n    VLAT VARCHAR2(50),\n    TRANDT DATE,\n\
+  \    GEOPARTCD VARCHAR2(5),\n    HOST VARCHAR2(20)\n);"
+columns:
+- name: CCCNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Customer Care Centre (CCC) identification number/code
+- name: SECNAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Electrical section name associated with the CCC
+- name: FDTR
+  type: BLOB
+  nullable: true
+  description: Binary data related to the field/DTR asset or associated document/map
+    data
+- name: HDTR
+  type: BLOB
+  nullable: true
+  description: Binary data related to the historical/other DTR asset information
+- name: VEHICLE
+  type: BLOB
+  nullable: true
+  description: Binary data related to the vehicle or vehicle tracking information
+- name: FLONG
+  type: VARCHAR2(50)
+  nullable: true
+  description: Longitude coordinate of the field/DTR location
+- name: FLAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Latitude coordinate of the field/DTR location
+- name: HLONG
+  type: VARCHAR2(50)
+  nullable: true
+  description: Longitude coordinate of the historical/other DTR location
+- name: HLAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Latitude coordinate of the historical/other DTR location
+- name: VLONG
+  type: VARCHAR2(50)
+  nullable: true
+  description: Longitude coordinate of the vehicle location
+- name: VLAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Latitude coordinate of the vehicle location
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the record/location information was captured or
+    updated
+- name: GEOPARTCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Section code.
+- name: HOST
+  type: VARCHAR2(20)
+  nullable: true
+  description: Host/system identifier from which the record or transaction originated
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

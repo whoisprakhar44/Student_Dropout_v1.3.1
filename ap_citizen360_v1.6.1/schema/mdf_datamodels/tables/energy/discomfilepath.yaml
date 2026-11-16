@@ -1,0 +1,48 @@
+database: isgs
+table: discomfilepath
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table discomfilepath under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.discomfilepath (\n    fpid bigint,\n    schddate date,\n\
+  \    revtype varchar,\n    filename text,\n    uploadno int,\n    uploadedby varchar,\n\
+  \    uploadedts timestamp,\n    fileurl text\n);"
+columns:
+- name: fpid
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: schddate
+  type: DATE
+  nullable: true
+  description: Schedule date
+- name: revtype
+  type: VARCHAR
+  nullable: true
+  description: Revision type whether dayahead or intraday
+- name: filename
+  type: TEXT
+  nullable: true
+  description: Uploaded filename
+- name: uploadno
+  type: INT
+  nullable: true
+  description: Number of uploads
+- name: uploadedby
+  type: VARCHAR
+  nullable: true
+  description: Uploaded name of the user
+- name: uploadedts
+  type: TIMESTAMP
+  nullable: true
+  description: Uploaded timestamp
+- name: fileurl
+  type: TEXT
+  nullable: true
+  description: file url of the uploaded file
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,136 @@
+database: ap_community360
+table: fact_facility_access
+department: ap_community360
+description: Catchment bridge fact table linking habitations/geographies to facilities, measuring travel distance, travel
+  time, and service catchment population.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access`(\n    `facility_access_id` BIGINT,\n    `geography_id`\
+  \ BIGINT,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `distance_km` DECIMAL(7,3),\n    `travel_time_min`\
+  \ DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n    `population_served` BIGINT,\n\
+  \    `households_served` BIGINT,\n    `computed_date` DATE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts`\
+  \ TIMESTAMP\n  )"
+columns:
+- name: facility_access_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate key
+  sample_values:
+  - 701001
+  - 701002
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography.geography_id (habitation served)
+  sample_values:
+  - 101001
+  - 101002
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: FK -> dim_facility.canonical_facility_id
+  sample_values:
+  - FAC-00101
+  - FAC-00102
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: FK -> dim_facility_type.facility_type_id
+  sample_values:
+  - 1
+  - 2
+- name: distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance from habitation centroid to facility in kilometers
+  sample_values:
+  - 1.25
+  - 3.8
+- name: travel_time_min
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Estimated travel time in minutes
+  sample_values:
+  - 15.0
+  - 32.5
+- name: is_nearest_of_type
+  type: BOOLEAN
+  nullable: true
+  description: Whether this is the nearest facility of this type to habitation
+  sample_values:
+  - true
+  - false
+- name: within_norm_distance
+  type: BOOLEAN
+  nullable: true
+  description: Whether distance meets planning norm radius
+  sample_values:
+  - true
+  - false
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Population mapped to facility in this habitation
+  sample_values:
+  - 3500
+  - 8900
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Households mapped to facility in this habitation
+  sample_values:
+  - 850
+  - 2100
+- name: computed_date
+  type: DATE
+  nullable: true
+  description: Access network computation date
+  sample_values:
+  - '2026-01-01'
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - GIS_ACCESSIBILITY_ENGINE
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_access_id
+relationships:
+- ap_community360.fact_facility_access joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_access joins to dim_geography via geography_id.
+- ap_community360.fact_facility_access joins to dim_facility_type via facility_type_id.
+business_terms:
+- access
+- accessibility
+- catchment
+- travel_distance
+- travel_time
+- norm_distance
+- fact
+- Iceberg
+common_operations:
+- calculate percentage of habitations within norm distance for schools or hospitals
+- find unserved habitations where is_nearest_of_type = True and within_norm_distance = False
+- aggregate population_served by facility and district

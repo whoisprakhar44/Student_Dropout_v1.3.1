@@ -1,0 +1,73 @@
+database: aptransco
+table: notification_config
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table notification_config under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.notification_config (\n    id uuid,\n    event_name\
+  \ varchar(100),\n    channel varchar(20),\n    recipient_type varchar(20),\n   \
+  \ is_enabled boolean,\n    description text,\n    created_at timestamptz,\n    updated_at\
+  \ timestamptz,\n    created_by uuid,\n    updated_by uuid,\n    is_deleted boolean,\n\
+  \    version int,\n    language varchar(8)\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: event_name
+  type: VARCHAR(100)
+  nullable: true
+  description: Name of event.
+- name: channel
+  type: VARCHAR(20)
+  nullable: true
+  description: Delivery channel used for the notification (email, SMS or in-app).
+- name: recipient_type
+  type: VARCHAR(20)
+  nullable: true
+  description: Type or classification of recipient.
+- name: is_enabled
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating whether enabled.
+- name: description
+  type: TEXT
+  nullable: true
+  description: Descriptive text explaining the purpose of the record.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: language
+  type: VARCHAR(8)
+  nullable: true
+  description: Language in which the message is composed and dispatched.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

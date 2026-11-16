@@ -1,0 +1,49 @@
+database: BILLPDB (CPDCL)
+table: SALES_FORMAT_MONTHLY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SALES_FORMAT_MONTHLY under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SALES_FORMAT_MONTHLY (\n    DIVNAME VARCHAR2(20),\n\
+  \    CAT VARCHAR2(50),\n    CATEGORY_NAME VARCHAR2(53),\n    BLCLSTAT VARCHAR2(2),\n\
+  \    SCS_COUNT NUMBER,\n    UNITS NUMBER,\n    LOAD NUMBER,\n    BILLMONTHYEAR VARCHAR2(7)\n\
+  );"
+columns:
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Name of the electrical division
+- name: CAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Consumer category code
+- name: CATEGORY_NAME
+  type: VARCHAR2(53)
+  nullable: true
+  description: Name or description of the consumer category
+- name: BLCLSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing/collection status code
+- name: SCS_COUNT
+  type: NUMBER
+  nullable: true
+  description: Number of service connections
+- name: UNITS
+  type: NUMBER
+  nullable: true
+  description: Electricity consumption units
+- name: LOAD
+  type: NUMBER
+  nullable: true
+  description: Total connected or recorded electrical load
+- name: BILLMONTHYEAR
+  type: VARCHAR2(7)
+  nullable: true
+  description: Billing month and year in the specified format
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

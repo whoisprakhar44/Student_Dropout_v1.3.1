@@ -1,0 +1,75 @@
+database: BILLPDB (CPDCL)
+table: ARRERS1000_DATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ARRERS1000_DATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ARRERS1000_DATA (\n    CIRNAME VARCHAR2(15),\n\
+  \    DIVNAME VARCHAR2(20),\n    SUBNAME VARCHAR2(30),\n    ERONAME VARCHAR2(35),\n\
+  \    SECNAME VARCHAR2(25),\n    SECCD VARCHAR2(5),\n    STATUS VARCHAR2(2) NOT NULL,\n\
+  \    SCS VARCHAR2(13) NOT NULL,\n    OB NUMBER,\n    COLL_SCS VARCHAR2(13),\n  \
+  \  COLL NUMBER,\n    CB_SCS VARCHAR2(13),\n    CB_AMOUNT NUMBER,\n    AGE NUMBER\n\
+  );"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Subdivision name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: ERO name
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Section name
+- name: SECCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Section code
+- name: STATUS
+  type: VARCHAR2(2) NOT NULL
+  nullable: true
+  description: Service/account status
+- name: SCS
+  type: VARCHAR2(13) NOT NULL
+  nullable: true
+  description: Service connection number
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance/outstanding amount
+- name: COLL_SCS
+  type: VARCHAR2(13)
+  nullable: true
+  description: Service connection number for which collection was made
+- name: COLL
+  type: NUMBER
+  nullable: true
+  description: Collection amount
+- name: CB_SCS
+  type: VARCHAR2(13)
+  nullable: true
+  description: Service connection number associated with closing balance
+- name: CB_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Closing balance/outstanding amount
+- name: AGE
+  type: NUMBER
+  nullable: true
+  description: Ageing value, likely age of outstanding dues
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

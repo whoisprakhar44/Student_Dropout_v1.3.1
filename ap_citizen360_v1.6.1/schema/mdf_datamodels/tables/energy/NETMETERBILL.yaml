@@ -1,0 +1,369 @@
+database: BILLPDB (CPDCL)
+table: NETMETERBILL
+department: energy
+sub_department: APCPDCL
+description: Schema layer table NETMETERBILL under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).NETMETERBILL (\n    NTMRUSCNO VARCHAR2(13),\n\
+  \    NTMRPARTCD NUMBER(5),\n    NTMRDGDT DATE,\n    NTMRCLSTAT VARCHAR2(3),\n  \
+  \  NTMREXPOPRDG NUMBER(10,3),\n    NTMREXPCLRDG NUMBER(10,3),\n    NTMREXPBU NUMBER(10,3),\n\
+  \    NTMRIMPBU NUMBER(10,3),\n    NTMRNETUNITS NUMBER(10,3),\n    NTMROLDFR NUMBER(10,3),\n\
+  \    NTMRNEWIR NUMBER(10,3),\n    NTMRTRANDT DATE,\n    NTMRACCT_ID VARCHAR2(12),\n\
+  \    NTMROPSTAT VARCHAR2(4),\n    NTMRPLANTCAP NUMBER(20,3),\n    NTMRRECU NUMBER(10,3),\n\
+  \    NTMREXPCALU VARCHAR2(10),\n    SOLAR_REGA_FLAG VARCHAR2(1),\n    NTMREXPEXCESSU\
+  \ VARCHAR2(10),\n    NTMRSYNC_DATE DATE,\n    NTMRSOLAR_RATE NUMBER(10,2),\n   \
+  \ NTMRSOLAR_ADJ_AMT NUMBER(12,2),\n    NTMREXP_OP_KVAH_RDG NUMBER(20,2),\n    NTMREXP_CL_KVAH_RDG\
+  \ NUMBER(20,2),\n    NTMRRECKVAHU NUMBER(20,2),\n    BANK_TRN_AMT NUMBER(10),\n\
+  \    SOLAR_CAL_AMT NUMBER(10),\n    NTMRUSCNO VARCHAR2(13),\n    NTMRPARTCD NUMBER(5),\n\
+  \    NTMRDGDT DATE,\n    NTMRCLSTAT VARCHAR2(3),\n    NTMREXPOPRDG NUMBER(10,3),\n\
+  \    NTMREXPCLRDG NUMBER(10,3),\n    NTMREXPBU NUMBER(10,3),\n    NTMRIMPBU NUMBER(10,3),\n\
+  \    NTMRNETUNITS NUMBER(10,3),\n    NTMROLDFR NUMBER(10,3),\n    NTMRNEWIR NUMBER(10,3),\n\
+  \    NTMRTRANDT DATE,\n    NTMRACCT_ID VARCHAR2(12),\n    NTMROPSTAT VARCHAR2(4),\n\
+  \    NTMRPLANTCAP NUMBER(20,3),\n    NTMRRECU NUMBER(10,3),\n    NTMREXPCALU VARCHAR2(10),\n\
+  \    SOLAR_REGA_FLAG VARCHAR2(1),\n    NTMREXPEXCESSU VARCHAR2(10),\n    NTMRSYNC_DATE\
+  \ DATE,\n    NTMRSOLAR_RATE NUMBER(10,2),\n    NTMRSOLAR_ADJ_AMT NUMBER(12,2),\n\
+  \    NTMREXP_OP_KVAH_RDG NUMBER(20,2),\n    NTMREXP_CL_KVAH_RDG NUMBER(20,2),\n\
+  \    NTMRRECKVAHU NUMBER(20,2),\n    BANK_TRN_AMT NUMBER(10),\n    SOLAR_CAL_AMT\
+  \ NUMBER(10),\n    NTMRUSCNO VARCHAR2,\n    NTMRPARTCD NUMBER,\n    NTMRDGDT DATE,\n\
+  \    NTMRCLSTAT VARCHAR2,\n    NTMREXPOPRDG NUMBER,\n    NTMREXPCLRDG NUMBER,\n\
+  \    NTMREXPBU NUMBER,\n    NTMRIMPBU NUMBER,\n    NTMRNETUNITS NUMBER,\n    NTMROLDFR\
+  \ NUMBER,\n    NTMRNEWIR NUMBER,\n    NTMRTRANDT DATE,\n    NTMRACCT_ID VARCHAR2,\n\
+  \    NTMROPSTAT VARCHAR2,\n    NTMRPLANTCAP NUMBER,\n    NTMRRECU NUMBER,\n    NTMREXPCALU\
+  \ VARCHAR2,\n    SOLAR_REGA_FLAG VARCHAR2,\n    NTMREXPEXCESSU VARCHAR2,\n    NTMRSYNC_DATE\
+  \ DATE,\n    NTMRSOLAR_RATE NUMBER,\n    NTMRSOLAR_ADJ_AMT NUMBER,\n    NTMREXP_OP_KVAH_RDG\
+  \ NUMBER,\n    NTMREXP_CL_KVAH_RDG NUMBER,\n    NTMRRECKVAHU NUMBER,\n    BANK_TRN_AMT\
+  \ NUMBER,\n    SOLAR_CAL_AMT NUMBER\n);"
+columns:
+- name: NTMRUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: NTMRPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: NTMRDGDT
+  type: DATE
+  nullable: true
+  description: Meter Reading Date
+- name: NTMRCLSTAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Closing Reading Status
+- name: NTMREXPOPRDG
+  type: NUMBER(10,3)
+  nullable: true
+  description: Expected Opening Meter Reading
+- name: NTMREXPCLRDG
+  type: NUMBER(10,3)
+  nullable: true
+  description: Expected Closing Meter Reading
+- name: NTMREXPBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Expected Billed Units
+- name: NTMRIMPBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Imported Billed Units
+- name: NTMRNETUNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Net Units
+- name: NTMROLDFR
+  type: NUMBER(10,3)
+  nullable: true
+  description: Old Meter Final Reading
+- name: NTMRNEWIR
+  type: NUMBER(10,3)
+  nullable: true
+  description: New Meter Initial Reading
+- name: NTMRTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: NTMRACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: NTMROPSTAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Opening Reading Status
+- name: NTMRPLANTCAP
+  type: NUMBER(20,3)
+  nullable: true
+  description: Solar Plant Capacity
+- name: NTMRRECU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Recorded/Calculated Units
+- name: NTMREXPCALU
+  type: VARCHAR2(10)
+  nullable: true
+  description: Expected Calculated Units
+- name: SOLAR_REGA_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Solar Registration Availability/Status Flag
+- name: NTMREXPEXCESSU
+  type: VARCHAR2(10)
+  nullable: true
+  description: Expected Excess Units
+- name: NTMRSYNC_DATE
+  type: DATE
+  nullable: true
+  description: Solar/Meter Synchronization Date
+- name: NTMRSOLAR_RATE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Solar Rate
+- name: NTMRSOLAR_ADJ_AMT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Solar Adjustment Amount
+- name: NTMREXP_OP_KVAH_RDG
+  type: NUMBER(20,2)
+  nullable: true
+  description: Expected Opening KVAH Reading
+- name: NTMREXP_CL_KVAH_RDG
+  type: NUMBER(20,2)
+  nullable: true
+  description: Expected Closing KVAH Reading
+- name: NTMRRECKVAHU
+  type: NUMBER(20,2)
+  nullable: true
+  description: Recorded KVAH Units
+- name: BANK_TRN_AMT
+  type: NUMBER(10)
+  nullable: true
+  description: Bank Transaction Amount
+- name: SOLAR_CAL_AMT
+  type: NUMBER(10)
+  nullable: true
+  description: Solar Calculated Amount
+- name: NTMRUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number associated with the net meter/solar
+    service.
+- name: NTMRPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: NTMRDGDT
+  type: DATE
+  nullable: true
+  description: Net meter reading date.
+- name: NTMRCLSTAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Net meter collection/closing status or reading status.
+- name: NTMREXPOPRDG
+  type: NUMBER(10,3)
+  nullable: true
+  description: Opening export reading of energy supplied from the consumer's solar
+    system to the grid.
+- name: NTMREXPCLRDG
+  type: NUMBER(10,3)
+  nullable: true
+  description: Closing export reading recorded for energy exported to the grid.
+- name: NTMREXPBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Exported energy units calculated from the export meter readings.
+- name: NTMRIMPBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Imported energy units consumed from the grid.
+- name: NTMRNETUNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Net energy units after adjustment of imported and exported energy.
+- name: NTMROLDFR
+  type: NUMBER(10,3)
+  nullable: true
+  description: Previous/old carried-forward units or balance.
+- name: NTMRNEWIR
+  type: NUMBER(10,3)
+  nullable: true
+  description: New/current import reading or units recorded for the billing period.
+- name: NTMRTRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the net meter transaction/reading was processed.
+- name: NTMRACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID associated with the net meter service.
+- name: NTMROPSTAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Net meter operational/status indicator.
+- name: NTMRPLANTCAP
+  type: NUMBER(20,3)
+  nullable: true
+  description: Installed solar plant capacity associated with the service.
+- name: NTMRRECU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Reconciliation/adjustment units associated with net-metering calculation.
+- name: NTMREXPCALU
+  type: VARCHAR2(10)
+  nullable: true
+  description: Export calculation unit/status used in net-metering calculations.
+- name: SOLAR_REGA_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Flag indicating solar/net-meter registration or applicable status.
+- name: NTMREXPEXCESSU
+  type: VARCHAR2(10)
+  nullable: true
+  description: Excess exported energy units or related excess-export indicator.
+- name: NTMRSYNC_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when solar/net-meter data was synchronized with the system.
+- name: NTMRSOLAR_RATE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Rate applicable for solar energy/exported energy calculation.
+- name: NTMRSOLAR_ADJ_AMT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Amount adjusted based on solar energy generation/export.
+- name: NTMREXP_OP_KVAH_RDG
+  type: NUMBER(20,2)
+  nullable: true
+  description: Opening export KVAH meter reading.
+- name: NTMREXP_CL_KVAH_RDG
+  type: NUMBER(20,2)
+  nullable: true
+  description: Closing export KVAH meter reading.
+- name: NTMRRECKVAHU
+  type: NUMBER(20,2)
+  nullable: true
+  description: Reconciliation/recorded KVAH units used in net-metering calculations.
+- name: BANK_TRN_AMT
+  type: NUMBER(10)
+  nullable: true
+  description: Amount associated with the bank transaction/payment related to the
+    solar/net-metering settlement.
+- name: SOLAR_CAL_AMT
+  type: NUMBER(10)
+  nullable: true
+  description: Amount calculated for the solar/net-metering settlement.
+- name: NTMRUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: NTMRPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code.
+- name: NTMRDGDT
+  type: DATE
+  nullable: true
+  description: Meter reading date.
+- name: NTMRCLSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Meter reading closing status.
+- name: NTMREXPOPRDG
+  type: NUMBER
+  nullable: true
+  description: Export opening reading.
+- name: NTMREXPCLRDG
+  type: NUMBER
+  nullable: true
+  description: Export closing reading.
+- name: NTMREXPBU
+  type: NUMBER
+  nullable: true
+  description: Export units.
+- name: NTMRIMPBU
+  type: NUMBER
+  nullable: true
+  description: Import units.
+- name: NTMRNETUNITS
+  type: NUMBER
+  nullable: true
+  description: Net units.
+- name: NTMROLDFR
+  type: NUMBER
+  nullable: true
+  description: Old meter final reading.
+- name: NTMRNEWIR
+  type: NUMBER
+  nullable: true
+  description: New meter initial reading.
+- name: NTMRTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.
+- name: NTMRACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Service account number.
+- name: NTMROPSTAT
+  type: VARCHAR2
+  nullable: true
+  description: Opening status of the meter.
+- name: NTMRPLANTCAP
+  type: NUMBER
+  nullable: true
+  description: Plant capacity of the solar rooftop.
+- name: NTMRRECU
+  type: NUMBER
+  nullable: true
+  description: Recorded units.
+- name: NTMREXPCALU
+  type: VARCHAR2
+  nullable: true
+  description: Export units based on calculation (144 per 1 kw plant capcity)
+- name: SOLAR_REGA_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: is it related to solar regulation flag?>.
+- name: NTMREXPEXCESSU
+  type: VARCHAR2
+  nullable: true
+  description: Export excess units.
+- name: NTMRSYNC_DATE
+  type: DATE
+  nullable: true
+  description: Plant sync date.
+- name: NTMRSOLAR_RATE
+  type: NUMBER
+  nullable: true
+  description: Rsolar rate for the consumer.
+- name: NTMRSOLAR_ADJ_AMT
+  type: NUMBER
+  nullable: true
+  description: Solar adjustment amount for this month.
+- name: NTMREXP_OP_KVAH_RDG
+  type: NUMBER
+  nullable: true
+  description: Opening kvah reading.
+- name: NTMREXP_CL_KVAH_RDG
+  type: NUMBER
+  nullable: true
+  description: Closing kvah reading.
+- name: NTMRRECKVAHU
+  type: NUMBER
+  nullable: true
+  description: Recorded kvah units.
+- name: BANK_TRN_AMT
+  type: NUMBER
+  nullable: true
+  description: Bank transaction amount.
+- name: SOLAR_CAL_AMT
+  type: NUMBER
+  nullable: true
+  description: Solar calculated amount.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

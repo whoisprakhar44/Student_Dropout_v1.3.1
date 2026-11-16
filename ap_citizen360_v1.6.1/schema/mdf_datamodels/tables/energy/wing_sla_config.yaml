@@ -1,0 +1,28 @@
+database: aptransco
+table: wing_sla_config
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table wing_sla_config under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.wing_sla_config (\n    wing_code text,\n    sla_days\
+  \ int,\n    updated_at timestamptz\n);"
+columns:
+- name: wing_code
+  type: TEXT
+  nullable: true
+  description: Surrogate primary key - system generated identifier uniquely identifying
+    the record.
+- name: sla_days
+  type: INT
+  nullable: true
+  description: Number of days allowed for the wing to act on an application.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

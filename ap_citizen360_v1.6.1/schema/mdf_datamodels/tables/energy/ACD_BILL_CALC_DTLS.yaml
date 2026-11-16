@@ -1,0 +1,45 @@
+database: HTPDB (HTCPDCL)
+table: ACD_BILL_CALC_DTLS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ACD_BILL_CALC_DTLS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).ACD_BILL_CALC_DTLS (\n    ACCT_ID VARCHAR2(10),\n\
+  \    FIN_YEAR VARCHAR2(9),\n    CHARGE_TYPE VARCHAR2(10),\n    CONSUMPTION NUMBER(15,6),\n\
+  \    CHARGE_AMT NUMBER(15,2),\n    RATE NUMBER(15,2),\n    LEVI_MTH VARCHAR2(8)\n\
+  );"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer account ID
+- name: FIN_YEAR
+  type: VARCHAR2(9)
+  nullable: true
+  description: Financial year
+- name: CHARGE_TYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Charge type
+- name: CONSUMPTION
+  type: NUMBER(15,6)
+  nullable: true
+  description: Consumption quantity
+- name: CHARGE_AMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Calculated charge amount
+- name: RATE
+  type: NUMBER(15,2)
+  nullable: true
+  description: Applicable charge rate
+- name: LEVI_MTH
+  type: VARCHAR2(8)
+  nullable: true
+  description: Levy month
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

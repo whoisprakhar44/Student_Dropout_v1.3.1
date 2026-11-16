@@ -1,0 +1,86 @@
+database: aptransco
+table: app_fieldsubstationproposalsummary
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table app_fieldsubstationproposalsummary under aptransco
+  (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.app_fieldsubstationproposalsummary (\n    id bigint,\n\
+  \    substation_to_industry_voltage character varying(200),\n    substation_to_industry_type_of_current\
+  \ character varying(200),\n    substation_to_industry_length_km character varying(50),\n\
+  \    substation_to_industry_from character varying(200),\n    substation_to_industry_to\
+  \ character varying(200),\n    substation_to_industry_address text,\n    bay_extension_no\
+  \ character varying(100),\n    bay_extension_voltage character varying(100),\n \
+  \   bay_substation character varying(200),\n    metering_bay_no character varying(100),\n\
+  \    metering_bay_voltage character varying(100),\n    metering_industry character\
+  \ varying(200),\n    metering_address text,\n    report_id bigint\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: substation_to_industry_voltage
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Substation to industry voltage captured for the Field Feasibility module.
+- name: substation_to_industry_type_of_current
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Substation to industry type of current captured for the Field Feasibility
+    module.
+- name: substation_to_industry_length_km
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Substation to industry length km captured for the Field Feasibility
+    module.
+- name: substation_to_industry_from
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Substation to industry from captured for the Field Feasibility module.
+- name: substation_to_industry_to
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Substation to industry to captured for the Field Feasibility module.
+- name: substation_to_industry_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Substation to industry
+    address.'
+- name: bay_extension_no
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Bay extension no captured for the Field Feasibility module.
+- name: bay_extension_voltage
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Bay extension voltage captured for the Field Feasibility module.
+- name: bay_substation
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Bay substation captured for the Field Feasibility module.
+- name: metering_bay_no
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Metering bay no captured for the Field Feasibility module.
+- name: metering_bay_voltage
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Metering bay voltage captured for the Field Feasibility module.
+- name: metering_industry
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Metering industry captured for the Field Feasibility module.
+- name: metering_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Metering address.'
+- name: report_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the parent report/transaction record.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

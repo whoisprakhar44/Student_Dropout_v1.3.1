@@ -1,0 +1,175 @@
+database: BILLPDB (CPDCL)
+table: DTRMAST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTRMAST under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).DTRMAST (\n    DTCIRCLE VARCHAR2(20 BYTE),\n\
+  \    DTSTRCD VARCHAR2(20 BYTE),\n    DTSTRLOCATION VARCHAR2(50 BYTE),\n    DTFDRCD\
+  \ VARCHAR2(20 BYTE),\n    DTSUBSTATIONCD VARCHAR2(20 BYTE),\n    DTSAPSECCD VARCHAR2(20\
+  \ BYTE),\n    DTSECCODE NUMBER(6, 0),\n    REMARKS VARCHAR2(100 BYTE),\n    TRANDT\
+  \ DATE,\n    DTSTATUS VARCHAR2(5 BYTE),\n    DTCAPACITY NUMBER(5, 0),\n    DTPHASE\
+  \ VARCHAR2(2 BYTE),\n    DTMSNO VARCHAR2(30 BYTE),\n    DTCHARVAL VARCHAR2(30 BYTE),\n\
+  \    DTMANAST VARCHAR2(30 BYTE),\n    DTRCAP VARCHAR2(30 BYTE),\n    DTEQUIPNO VARCHAR2(18\
+  \ BYTE),\n    ERDAT DATE,\n    DTFDRNAME VARCHAR2(50 BYTE),\n    DTSUBSTATIONNAME\
+  \ VARCHAR2(50 BYTE),\n    DTCIRCLE VARCHAR2(12),\n    DTSTRCD VARCHAR2(12),\n  \
+  \  DTSTRLOCATION VARCHAR2(50),\n    DTFDRCD VARCHAR2(12),\n    DTSUBSTATIONCD VARCHAR2(12),\n\
+  \    DTSAPSECCD VARCHAR2(9),\n    DTSECCODE NUMBER(6),\n    REMARKS VARCHAR2(100),\n\
+  \    TRANDT DATE,\n    DTSTATUS VARCHAR2(5),\n    DTCAPACITY NUMBER(5),\n    DTPHASE\
+  \ VARCHAR2(2),\n    DTMSNO VARCHAR2(30),\n    DTCHARVAL VARCHAR2(30),\n    DTMANAST\
+  \ VARCHAR2(30),\n    DTRCAP VARCHAR2(30),\n    DTEQUIPNO VARCHAR2(18)\n);"
+columns:
+- name: DTCIRCLE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Circle Code or Name
+- name: DTSTRCD
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Distribution Structure Code
+- name: DTSTRLOCATION
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Distribution Structure Location
+- name: DTFDRCD
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Feeder Code
+- name: DTSUBSTATIONCD
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Substation Code
+- name: DTSAPSECCD
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: SAP Section Code
+- name: DTSECCODE
+  type: NUMBER(6, 0)
+  nullable: true
+  description: Section Code
+- name: REMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Remarks or Comments
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date and Time
+- name: DTSTATUS
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Distribution Transformer Status
+- name: DTCAPACITY
+  type: NUMBER(5, 0)
+  nullable: true
+  description: Distribution Transformer Capacity
+- name: DTPHASE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: Transformer Phase
+- name: DTMSNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Distribution Transformer Manufacturer Serial Number
+- name: DTCHARVAL
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Distribution Transformer Characteristic Value
+- name: DTMANAST
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Distribution Transformer Manufacturer
+- name: DTRCAP
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Distribution Transformer Rated Capacity
+- name: DTEQUIPNO
+  type: VARCHAR2(18 BYTE)
+  nullable: true
+  description: Equipment Number
+- name: ERDAT
+  type: DATE
+  nullable: true
+  description: Record Creation or Entry Date
+- name: DTFDRNAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Feeder Name
+- name: DTSUBSTATIONNAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Substation Name
+- name: DTCIRCLE
+  type: VARCHAR2(12)
+  nullable: true
+  description: Electrical circle code/name associated with the DTR
+- name: DTSTRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Distribution transformer structure/pole code
+- name: DTSTRLOCATION
+  type: VARCHAR2(50)
+  nullable: true
+  description: Location of the DTR structure
+- name: DTFDRCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Feeder code connected to the DTR
+- name: DTSUBSTATIONCD
+  type: VARCHAR2(12)
+  nullable: true
+  description: Substation code associated with the DTR
+- name: DTSAPSECCD
+  type: VARCHAR2(9)
+  nullable: true
+  description: SAP section code associated with the DTR
+- name: DTSECCODE
+  type: NUMBER(6)
+  nullable: true
+  description: APCPDCL section code
+- name: REMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Additional remarks or comments about the DTR
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction/record creation or update date and time
+- name: DTSTATUS
+  type: VARCHAR2(5)
+  nullable: true
+  description: Current status of the DTR
+- name: DTCAPACITY
+  type: NUMBER(5)
+  nullable: true
+  description: DTR capacity/rating
+- name: DTPHASE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Electrical phase configuration of the DTR
+- name: DTMSNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: DTR meter/measurement system number
+- name: DTCHARVAL
+  type: VARCHAR2(30)
+  nullable: true
+  description: DTR characteristic/value information
+- name: DTMANAST
+  type: VARCHAR2(30)
+  nullable: true
+  description: DTR manufacturer/asset-related information
+- name: DTRCAP
+  type: VARCHAR2(30)
+  nullable: true
+  description: DTR capacity specification/details
+- name: DTEQUIPNO
+  type: VARCHAR2(18)
+  nullable: true
+  description: Unique DTR/equipment identification number
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,62 @@
+database: isgs
+table: bdmaster
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bdmaster under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.bdmaster (\n    bdid varchar,\n    status varchar,\n \
+  \   createdts timestamp,\n    createdby varchar,\n    lastchange timestamp,\n  \
+  \  lastchangedby varchar,\n    gentype varchar,\n    bddateo date,\n    bddatec\
+  \ date,\n    delind varchar,\n    cfrmind varchar\n);"
+columns:
+- name: bdid
+  type: VARCHAR
+  nullable: true
+  description: Backdown id
+- name: status
+  type: VARCHAR
+  nullable: true
+  description: Status of the backdown
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Created timestamp of the backdown
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: Created user of the backdown
+- name: lastchange
+  type: TIMESTAMP
+  nullable: true
+  description: Latest change timestamp of the backdown
+- name: lastchangedby
+  type: VARCHAR
+  nullable: true
+  description: Last changed user of the backdown
+- name: gentype
+  type: VARCHAR
+  nullable: true
+  description: Type of the generator
+- name: bddateo
+  type: DATE
+  nullable: true
+  description: Backdown open date
+- name: bddatec
+  type: DATE
+  nullable: true
+  description: Backdown closing date
+- name: delind
+  type: VARCHAR
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: cfrmind
+  type: VARCHAR
+  nullable: true
+  description: Accepted by the user or not
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

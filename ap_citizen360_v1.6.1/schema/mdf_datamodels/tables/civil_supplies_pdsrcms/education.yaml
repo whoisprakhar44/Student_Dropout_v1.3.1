@@ -1,0 +1,30 @@
+database: cs_public_mdf_schema
+table: education
+department: civil_supplies_pdsrcms
+description: Schema layer table education under cs_public_mdf_schema (Consumer Affairs
+  Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.education (\n    active smallint,\n  \
+  \  e_short_name character varying,\n    e_name_en character varying,\n    e_code\
+  \ integer,\n    e_name_ll character varying\n);"
+columns:
+- name: active
+  type: SMALLINT
+  nullable: true
+  description: Active attribute.
+- name: e_short_name
+  type: CHARACTER VARYING
+  nullable: true
+  description: E short name attribute.
+- name: e_name_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: E name en attribute.
+- name: e_code
+  type: INTEGER
+  nullable: true
+  description: E code attribute.
+- name: e_name_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: E name ll attribute.

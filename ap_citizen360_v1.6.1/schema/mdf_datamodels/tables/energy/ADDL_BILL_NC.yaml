@@ -1,0 +1,96 @@
+database: BILLPDB (CPDCL)
+table: ADDL_BILL_NC
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ADDL_BILL_NC under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ADDL_BILL_NC (\n    REG_NO VARCHAR2(20),\n\
+  \    USCNO VARCHAR2(13),\n    PARTCD NUMBER(5),\n    SD NUMBER(10,2),\n    DEV NUMBER(10,2),\n\
+  \    SL NUMBER(10,2),\n    ADVCC NUMBER(10,2),\n    DCWORKSEST NUMBER(10,2),\n \
+  \   OTHER_NEW NUMBER(10,2),\n    TOTDEM NUMBER(10,2),\n    REMARKS VARCHAR2(100),\n\
+  \    TRANDT DATE,\n    ACCT_ID VARCHAR2(12),\n    BILLEDON DATE,\n    SAPWBSNO VARCHAR2(25),\n\
+  \    SPV NUMBER(10,2),\n    SOURCE VARCHAR2(3),\n    MBC NUMBER(10,2),\n    AF NUMBER(5,2)\n\
+  );"
+columns:
+- name: REG_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Registration Number
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: PARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: SD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security Deposit
+- name: DEV
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development Charges
+- name: SL
+  type: NUMBER(10,2)
+  nullable: true
+  description: Service Line Charges
+- name: ADVCC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Advance Customer Charges
+- name: DCWORKSEST
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development/Distribution Work Estimated Charges
+- name: OTHER_NEW
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other New Charges
+- name: TOTDEM
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total Demand Amount
+- name: REMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or Additional Information
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: ACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: BILLEDON
+  type: DATE
+  nullable: true
+  description: Billing Date
+- name: SAPWBSNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: SAP WBS Number
+- name: SPV
+  type: NUMBER(10,2)
+  nullable: true
+  description: Supervision Charges
+- name: SOURCE
+  type: VARCHAR2(3)
+  nullable: true
+  description: Source of the Record
+- name: MBC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Meter Board/Connection related Charges
+- name: AF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Application Fee
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

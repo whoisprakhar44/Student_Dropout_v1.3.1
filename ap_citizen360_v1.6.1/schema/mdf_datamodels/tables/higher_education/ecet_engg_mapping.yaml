@@ -1,0 +1,26 @@
+database: ECET_202526
+table: ecet_engg_mapping
+department: higher_education
+entity: APSCHE
+description: "Ecet Engineering Courses mapping Table ecet_engg_mapping in database ECET_202526 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: EDCET_202526
+table_type: MASTER
+raw_ddl: "CREATE TABLE [ECET_202526].[dbo].[ecet_engg_mapping] (\n    dip_br_code varchar(100) NOT NULL,\n    dip_branch_name nvarchar(255) NOT NULL,\n    ecet_subject varchar(100) NOT NULL,\n    engg_elig_branch varchar(100) NOT NULL,\n    CONSTRAINT PK_ECET_202526_ecet_engg_mapping PRIMARY KEY (dip_br_code, ecet_subject, engg_elig_branch)\n);"
+columns:
+- name: dip_br_code
+  type: VARCHAR
+  primary_key: false
+  description: "Unique code identifying the diploma branch"
+- name: dip_branch_name
+  type: NVARCHAR
+  primary_key: false
+  description: "Name of the diploma branch"
+- name: ecet_subject
+  type: VARCHAR
+  primary_key: false
+  description: "ECET subject/discipline associated with the diploma branc"
+- name: engg_elig_branch
+  type: VARCHAR
+  primary_key: false
+  description: "Engineering branch code for which the diploma branch is eligible"

@@ -1,0 +1,202 @@
+database: ap_community360
+table: dim_facility_community_hostel
+department: ap_community360
+description: Subtype dimension (1:1 with dim_facility) for welfare hostels (SC/ST/BC/Minority/Social Welfare) housing students
+  across Andhra Pradesh.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_community_hostel
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_community_hostel`(\n    `canonical_facility_id` STRING,\n \
+  \   `hostel_code` STRING,\n    `hostel_name` STRING,\n    `hostel_category` STRING,\n    `hostel_type` STRING,\n    `gender_category`\
+  \ STRING,\n    `managing_department` STRING,\n    `sanctioned_capacity` INT,\n    `building_ownership_type` STRING,\n  \
+  \  `room_count` INT,\n    `bed_count` INT,\n    `dining_hall_available` BOOLEAN,\n    `kitchen_available` BOOLEAN,\n   \
+  \ `drinking_water_available` BOOLEAN,\n    `functional_toilet_count` INT,\n    `electricity_available` BOOLEAN,\n    `security_available`\
+  \ BOOLEAN,\n    `warden_quarter_available` BOOLEAN,\n    `nearest_school_or_college_key` STRING,\n    `source_system` STRING,\n\
+  \    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-HST-001
+- name: hostel_code
+  type: STRING
+  nullable: true
+  description: Departmental hostel natural code
+  sample_values:
+  - HST-SC-101
+- name: hostel_name
+  type: STRING
+  nullable: true
+  description: Full hostel name
+  sample_values:
+  - Dr. B.R. Ambedkar Post-Matric Boys Hostel
+- name: hostel_category
+  type: STRING
+  nullable: true
+  description: PRE_MATRIC / POST_MATRIC / COLLEGE_HOSTEL
+  sample_values:
+  - POST_MATRIC
+  - PRE_MATRIC
+- name: hostel_type
+  type: STRING
+  nullable: true
+  description: SC_WELFARE / ST_WELFARE / BC_WELFARE / SOCIAL_WELFARE / MINORITY
+  sample_values:
+  - SC_WELFARE
+  - BC_WELFARE
+- name: gender_category
+  type: STRING
+  nullable: true
+  description: BOYS / GIRLS
+  sample_values:
+  - BOYS
+  - GIRLS
+- name: managing_department
+  type: STRING
+  nullable: true
+  description: Social Welfare / Tribal Welfare / BC Welfare Dept
+  sample_values:
+  - Social Welfare Dept
+- name: sanctioned_capacity
+  type: INT
+  nullable: true
+  description: Sanctioned student intake capacity
+  sample_values:
+  - 100
+  - 200
+- name: building_ownership_type
+  type: STRING
+  nullable: true
+  description: GOVT_OWNED / RENTED
+  sample_values:
+  - GOVT_OWNED
+  - RENTED
+- name: room_count
+  type: INT
+  nullable: true
+  description: Count of living dormitories/rooms
+  sample_values:
+  - 12
+  - 24
+- name: bed_count
+  type: INT
+  nullable: true
+  description: Count of available beds
+  sample_values:
+  - 100
+  - 195
+- name: dining_hall_available
+  type: BOOLEAN
+  nullable: true
+  description: Mess/dining hall available flag
+  sample_values:
+  - true
+  - false
+- name: kitchen_available
+  type: BOOLEAN
+  nullable: true
+  description: Cooking kitchen available flag
+  sample_values:
+  - true
+  - false
+- name: drinking_water_available
+  type: BOOLEAN
+  nullable: true
+  description: Purified RO drinking water flag
+  sample_values:
+  - true
+  - false
+- name: functional_toilet_count
+  type: INT
+  nullable: true
+  description: Count of working toilets
+  sample_values:
+  - 10
+  - 16
+- name: electricity_available
+  type: BOOLEAN
+  nullable: true
+  description: Electricity available flag
+  sample_values:
+  - true
+  - false
+- name: security_available
+  type: BOOLEAN
+  nullable: true
+  description: Security personnel posted flag
+  sample_values:
+  - true
+  - false
+- name: warden_quarter_available
+  type: BOOLEAN
+  nullable: true
+  description: Residential warden quarter available flag
+  sample_values:
+  - true
+  - false
+- name: nearest_school_or_college_key
+  type: STRING
+  nullable: true
+  description: Mapped school or college facility ID
+  sample_values:
+  - FAC-SCH-001
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - JNIK_WELFARE_PORTAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- ap_community360.dim_facility_community_hostel canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_community_hostel nearest_school_or_college_key relates to dim_facility_school.canonical_facility_id.
+- ap_community360.dim_facility_community_hostel connects to ap_citizen360.dim_student who reside in welfare hostels.
+business_terms:
+- hostel
+- welfare
+- sc_welfare
+- bc_welfare
+- capacity
+- dormitory
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_community_hostel with dim_facility on canonical_facility_id
+- aggregate hostel sanctioned_capacity and bed_count by hostel_type and district
+- join dim_facility_community_hostel with ap_citizen360.dim_student to analyze resident students

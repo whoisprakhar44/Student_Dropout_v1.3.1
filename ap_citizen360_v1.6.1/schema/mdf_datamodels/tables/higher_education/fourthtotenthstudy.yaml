@@ -1,0 +1,68 @@
+database: apdpharm
+table: fourthtotenthstudy
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Used for Candidate Certificate Verification and Contains Study Details Table fourthtotenthstudy in database apdpharm (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+also_in_databases: appolycet
+module: "Counselling and reports"
+table_type: Transaction
+incremental_column: timestamp
+raw_ddl: "CREATE TABLE [apdpharm].[apdpharm].[fourthtotenthstudy] (\n    roll_no numeric(9,0) NOT NULL,\n    rank numeric(8,0) NOT NULL,\n    region varchar(5) NOT NULL,\n    timestamp smalldatetime NOT NULL,\n    machine_ip nvarchar(150) NOT NULL,\n    fourthclassdist_code varchar(3) NOT NULL,\n    fifthclassdist_code varchar(3) NOT NULL,\n    sixthclassdist_code varchar(3) NOT NULL,\n    seventhclassdist_code varchar(3) NOT NULL,\n    eigthclassdist_code varchar(3) NOT NULL,\n    ninethclassdist_code varchar(3) NOT NULL,\n    tenthclassdist_code varchar(3) NOT NULL,\n    CONSTRAINT PK_apdpharm_fourthtotenthstudy PRIMARY KEY (roll_no)\n);"
+columns:
+- name: roll_no
+  type: "NUMERIC(9, 0)"
+  primary_key: true
+  description: "Dpharmacy Hallticket Number"
+- name: rank
+  type: "NUMERIC(8, 0)"
+  primary_key: false
+  description: "Rank Details"
+- name: region
+  type: "VARCHAR(5)"
+  primary_key: false
+  description: "Region of the candidate where studied"
+  business_rule: "Inter 2nd year to 6th Class Studied Details is Collected and Region is showned to user on portal"
+- name: timestamp
+  type: SMALLDATETIME
+  primary_key: false
+  description: "Timestamp of Details Given"
+- name: machine_ip
+  type: "NVARCHAR(150)"
+  primary_key: false
+  description: "IP Address of the device where details is given"
+- name: FourthClassDist_code
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "6th class Studied District Code"
+  flag: "Master=dist_mst"
+- name: FifthClassDist_code
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "7th class Studied District Code"
+  flag: "Master=dist_mst"
+- name: SixthClassDist_code
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "8th class Studied District Code"
+  flag: "Master=dist_mst"
+- name: SeventhClassDist_code
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "9th class Studied District Code"
+  flag: "Master=dist_mst"
+- name: EigthClassDist_code
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "10th class Studied District Code"
+  flag: "Master=dist_mst"
+- name: NinethClassDist_code
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "Inter 1st Year Studied District Code"
+  flag: "Master=dist_mst"
+- name: TenthClassDist_code
+  type: "VARCHAR(3)"
+  primary_key: false
+  description: "Inter 2nd Year Studied District Code"
+  flag: "Master=dist_mst"

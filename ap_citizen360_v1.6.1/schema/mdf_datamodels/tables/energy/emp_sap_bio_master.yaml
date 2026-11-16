@@ -1,0 +1,92 @@
+database: aptransco_vbts
+table: emp_sap_bio_master
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table emp_sap_bio_master under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.emp_sap_bio_master (\n    object_id bigint,\n\
+  \    emp_id varchar,\n    sap_emp_name varchar,\n    sap_position_id varchar,\n\
+  \    sap_designation varchar,\n    sap_emp_status varchar,\n    sap_pay_unit varchar,\n\
+  \    sap_retire_or_join_date varchar,\n    bio_work_location varchar,\n    bio_work_designation\
+  \ varchar,\n    bio_work_status varchar,\n    rec_inserted_date_time timestamp,\n\
+  \    upd_date timestamp,\n    sap_original_payunit varchar,\n    mail varchar,\n\
+  \    business_area varchar,\n    sub_group varchar,\n    mobile varchar\n);"
+columns:
+- name: object_id
+  type: BIGINT
+  nullable: true
+  description: SAP object identifier for the employee record.
+- name: emp_id
+  type: VARCHAR
+  nullable: true
+  description: Employee number. The identifier the application holds against a bill.
+- name: sap_emp_name
+  type: VARCHAR
+  nullable: true
+  description: Employee name as held in SAP.
+- name: sap_position_id
+  type: VARCHAR
+  nullable: true
+  description: SAP position id. The identifier the workflow matrix holds.
+- name: sap_designation
+  type: VARCHAR
+  nullable: true
+  description: Designation held in SAP, e.g. Executive Engineer/O&M/Anantapur.
+- name: sap_emp_status
+  type: VARCHAR
+  nullable: true
+  description: 'Service status in SAP: active, retired or transferred.'
+- name: sap_pay_unit
+  type: VARCHAR
+  nullable: true
+  description: SAP pay unit the employee belongs to.
+- name: sap_retire_or_join_date
+  type: VARCHAR
+  nullable: true
+  description: Date of joining or retirement.
+- name: bio_work_location
+  type: VARCHAR
+  nullable: true
+  description: Work location recorded in the biometric system.
+- name: bio_work_designation
+  type: VARCHAR
+  nullable: true
+  description: Designation recorded in the biometric system.
+- name: bio_work_status
+  type: VARCHAR
+  nullable: true
+  description: Working status recorded in the biometric system.
+- name: rec_inserted_date_time
+  type: TIMESTAMP
+  nullable: true
+  description: When the record was first synchronised.
+- name: upd_date
+  type: TIMESTAMP
+  nullable: true
+  description: When the record was last synchronised.
+- name: sap_original_payunit
+  type: VARCHAR
+  nullable: true
+  description: Pay unit before any transfer.
+- name: mail
+  type: VARCHAR
+  nullable: true
+  description: Official e-mail address.
+- name: business_area
+  type: VARCHAR
+  nullable: true
+  description: SAP business area, used to scope which bills the officer may see.
+- name: sub_group
+  type: VARCHAR
+  nullable: true
+  description: Employee sub-group code (EA to AF), which maps to the workflow level.
+- name: mobile
+  type: VARCHAR
+  nullable: true
+  description: Mobile number used for SMS notifications.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

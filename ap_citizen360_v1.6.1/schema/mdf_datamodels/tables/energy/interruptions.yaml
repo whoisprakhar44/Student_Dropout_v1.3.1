@@ -1,0 +1,104 @@
+database: lineclear
+table: interruptions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table interruptions under lineclear (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE lineclear.interruptions (\n    id bigserial,\n    zone varchar,\n\
+  \    circle varchar,\n    division varchar,\n    subdiv varchar,\n    substat varchar,\n\
+  \    element varchar,\n    equip varchar,\n    tripdt date,\n    triptm time,\n\
+  \    restoredt date,\n    restoretm time,\n    tripind text,\n    reason text,\n\
+  \    createdby varchar,\n    createdts timestamp,\n    closedby varchar,\n    closedts\
+  \ timestamp,\n    closedrem text,\n    delind varchar,\n    intrtype varchar\n);"
+columns:
+- name: id
+  type: BIGSERIAL
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: zone
+  type: VARCHAR
+  nullable: true
+  description: Zone of APTRANSCO in which the interruption occurred.
+- name: circle
+  type: VARCHAR
+  nullable: true
+  description: Circle of APTRANSCO in which the interruption occurred.
+- name: division
+  type: VARCHAR
+  nullable: true
+  description: Division of APTRANSCO in which the interruption occurred.
+- name: subdiv
+  type: VARCHAR
+  nullable: true
+  description: Sub-division of APTRANSCO in which the interruption occurred.
+- name: substat
+  type: VARCHAR
+  nullable: true
+  description: Substation at which the interruption occurred.
+- name: element
+  type: VARCHAR
+  nullable: true
+  description: Network element (equipment/feeder) affected by the interruption.
+- name: equip
+  type: VARCHAR
+  nullable: true
+  description: Equipment affected by the interruption.
+- name: tripdt
+  type: DATE
+  nullable: true
+  description: Date the equipment tripped / the interruption started.
+- name: triptm
+  type: TIME
+  nullable: true
+  description: Time the equipment tripped / the interruption started.
+- name: restoredt
+  type: DATE
+  nullable: true
+  description: Date supply / the equipment was restored.
+- name: restoretm
+  type: TIME
+  nullable: true
+  description: Time supply / the equipment was restored.
+- name: tripind
+  type: TEXT
+  nullable: true
+  description: Indicator describing the type/category of the trip.
+- name: reason
+  type: TEXT
+  nullable: true
+  description: Reason for the interruption.
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created this record.
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was created.
+- name: closedby
+  type: VARCHAR
+  nullable: true
+  description: User who closed this record.
+- name: closedts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was closed.
+- name: closedrem
+  type: TEXT
+  nullable: true
+  description: Closing remarks recorded when the interruption record was closed.
+- name: delind
+  type: VARCHAR
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: intrtype
+  type: VARCHAR
+  nullable: true
+  description: Type/category of the interruption (e.g. forced, planned).
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

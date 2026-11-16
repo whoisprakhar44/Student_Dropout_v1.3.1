@@ -1,0 +1,113 @@
+database: LTBILL
+table: LINEMAN_PERF
+department: energy
+sub_department: APSPDCL
+description: Schema layer table LINEMAN_PERF under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.LINEMAN_PERF (\n    FORMON VARCHAR2(6),\n    APPUSER\
+  \ VARCHAR2(10),\n    SECCD NUMBER(5,0),\n    NAME VARCHAR2(40),\n    DESIG VARCHAR2(5),\n\
+  \    MOBILE VARCHAR2(10),\n    MAPPED_SCS NUMBER(5,0),\n    MTRCHG_SCS NUMBER,\n\
+  \    CHKRDG_SCS NUMBER,\n    DTR_TONGTEST NUMBER,\n    DC_APPEARED NUMBER,\n   \
+  \ DC_DISCONNECTED NUMBER,\n    DC_CLEARED NUMBER,\n    DC_PENDING NUMBER,\n    GEO_TAG\
+  \ NUMBER(4,0),\n    SCS_REL NUMBER(4,0),\n    MSMBMCH_SCS NUMBER,\n    YES_MSMBMCH_SCS\
+  \ NUMBER,\n    MNC_THREEMON NUMBER,\n    LIVENOTPAIDSCS NUMBER(5,0),\n    LIVENOTPAIDAMT\
+  \ NUMBER(20,2),\n    UDCCOLL_SCS NUMBER(5,0),\n    UDCCOLL_AMT NUMBER(20,2)\n);"
+columns:
+- name: FORMON
+  type: VARCHAR2(6)
+  nullable: true
+  description: Reporting month
+- name: APPUSER
+  type: VARCHAR2(10)
+  nullable: true
+  description: Application user identifier
+- name: SECCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Section code
+- name: NAME
+  type: VARCHAR2(40)
+  nullable: true
+  description: Name of the user/employee
+- name: DESIG
+  type: VARCHAR2(5)
+  nullable: true
+  description: Designation of the user/employee
+- name: MOBILE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Mobile number
+- name: MAPPED_SCS
+  type: NUMBER(5,0)
+  nullable: true
+  description: Number of mapped service connections
+- name: MTRCHG_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections with meter changes
+- name: CHKRDG_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections with checked meter readings
+- name: DTR_TONGTEST
+  type: NUMBER
+  nullable: true
+  description: Number of DTR tong test records
+- name: DC_APPEARED
+  type: NUMBER
+  nullable: true
+  description: Number of disconnection cases appeared
+- name: DC_DISCONNECTED
+  type: NUMBER
+  nullable: true
+  description: Number of service connections disconnected
+- name: DC_CLEARED
+  type: NUMBER
+  nullable: true
+  description: Number of disconnection cases cleared
+- name: DC_PENDING
+  type: NUMBER
+  nullable: true
+  description: Number of pending disconnection cases
+- name: GEO_TAG
+  type: NUMBER(4,0)
+  nullable: true
+  description: Number/status of geo-tagged service connections
+- name: SCS_REL
+  type: NUMBER(4,0)
+  nullable: true
+  description: Number of released service connections
+- name: MSMBMCH_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections related to MSMB meter checking
+- name: YES_MSMBMCH_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections with MSMB meter checking completed
+- name: MNC_THREEMON
+  type: NUMBER
+  nullable: true
+  description: Number of MNC cases for three months
+- name: LIVENOTPAIDSCS
+  type: NUMBER(5,0)
+  nullable: true
+  description: Number of live service connections with unpaid bills
+- name: LIVENOTPAIDAMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: Outstanding amount for live unpaid service connections
+- name: UDCCOLL_SCS
+  type: NUMBER(5,0)
+  nullable: true
+  description: Number of service connections with UDC collection
+- name: UDCCOLL_AMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: UDC collection amount
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

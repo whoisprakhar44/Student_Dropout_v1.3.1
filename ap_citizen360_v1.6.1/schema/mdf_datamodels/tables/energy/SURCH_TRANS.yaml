@@ -1,0 +1,130 @@
+database: BILLPDB (CPDCL)
+table: SURCH_TRANS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SURCH_TRANS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SURCH_TRANS (\n    USCNO VARCHAR2,\n    CAT\
+  \ VARCHAR2,\n    SUBCAT VARCHAR2,\n    PAACD VARCHAR2,\n    TRTYPE VARCHAR2,\n \
+  \   PRTORD NUMBER,\n    LEDDT DATE,\n    BLGRP VARCHAR2,\n    STDT DATE,\n    ENDT\
+  \ DATE,\n    ROWORD NUMBER,\n    TOTEC NUMBER,\n    TOTED NUMBER,\n    TOTOTH NUMBER,\n\
+  \    TOTAMT NUMBER,\n    OBEC NUMBER,\n    OBED NUMBER,\n    OBOTH NUMBER,\n   \
+  \ CBEC NUMBER,\n    CBED NUMBER,\n    CBOTH NUMBER,\n    SURAMT NUMBER,\n    IEDAMT\
+  \ NUMBER,\n    SFLAG NUMBER,\n    TRANDT DATE,\n    BLBU NUMBER,\n    CTRLOAD NUMBER\n\
+  );"
+columns:
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: CAT
+  type: VARCHAR2
+  nullable: true
+  description: Category.
+- name: SUBCAT
+  type: VARCHAR2
+  nullable: true
+  description: Sub category.
+- name: PAACD
+  type: VARCHAR2
+  nullable: true
+  description: Paa code.
+- name: TRTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Transaction type 'ob - opening balance', 'cr - collection / credit
+    addition' ,'dr - debit amount addition…
+- name: PRTORD
+  type: NUMBER
+  nullable: true
+  description: order number.
+- name: LEDDT
+  type: DATE
+  nullable: true
+  description: Ledger date.
+- name: BLGRP
+  type: VARCHAR2
+  nullable: true
+  description: Bill group.
+- name: STDT
+  type: DATE
+  nullable: true
+  description: Surcharge calculation start date.
+- name: ENDT
+  type: DATE
+  nullable: true
+  description: Surcharge calculation end date.
+- name: ROWORD
+  type: NUMBER
+  nullable: true
+  description: Reverse order of transaction.
+- name: TOTEC
+  type: NUMBER
+  nullable: true
+  description: Total pending energy charges.
+- name: TOTED
+  type: NUMBER
+  nullable: true
+  description: Total pending electricity duty.
+- name: TOTOTH
+  type: NUMBER
+  nullable: true
+  description: Total other amount.
+- name: TOTAMT
+  type: NUMBER
+  nullable: true
+  description: Total amount pending at start date till end date.
+- name: OBEC
+  type: NUMBER
+  nullable: true
+  description: Opening balance of energy charges.
+- name: OBED
+  type: NUMBER
+  nullable: true
+  description: Opening balance of electicity duty.
+- name: OBOTH
+  type: NUMBER
+  nullable: true
+  description: Openingh balance of other charges.
+- name: CBEC
+  type: NUMBER
+  nullable: true
+  description: Closing balance of energy charges.
+- name: CBED
+  type: NUMBER
+  nullable: true
+  description: Closing g balance of electricity duty.
+- name: CBOTH
+  type: NUMBER
+  nullable: true
+  description: Closing balance of other charges.
+- name: SURAMT
+  type: NUMBER
+  nullable: true
+  description: Surcharge amount for theperiod of the month.
+- name: IEDAMT
+  type: NUMBER
+  nullable: true
+  description: Ied amount for the period of the month.
+- name: SFLAG
+  type: NUMBER
+  nullable: true
+  description: Dummy.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.
+- name: BLBU
+  type: NUMBER
+  nullable: true
+  description: Kwh units.
+- name: CTRLOAD
+  type: NUMBER
+  nullable: true
+  description: Contract load.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

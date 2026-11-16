@@ -1,0 +1,131 @@
+database: HTPDB (HTCPDCL)
+table: PAY_HT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PAY_HT under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).PAY_HT (\n    CM_HTPAYID NUMBER(12,0),\n  \
+  \  USCNO VARCHAR2(20),\n    PAY_MODE VARCHAR2(16),\n    PAY_DATE DATE,\n    REC_NUM\
+  \ VARCHAR2(64),\n    PCMD NUMBER(15,2),\n    PRC NUMBER(15,2),\n    PACD NUMBER(15,2),\n\
+  \    TOTAL_AMT NUMBER(15,2),\n    BANK_NAME VARCHAR2(40),\n    CHQ_DD_NO VARCHAR2(16),\n\
+  \    CHQ_DD_DT DATE,\n    CM_COLLE VARCHAR2(20),\n    CM_THRDPRTY VARCHAR2(20),\n\
+  \    PAY_EVENT_ID VARCHAR2(12),\n    CRE_DTTM DATE,\n    MICR_ID VARCHAR2(30),\n\
+  \    PAY_STA_FLG VARCHAR2(2),\n    ACCT_ID VARCHAR2(10),\n    BCRC_NO NUMBER(15,2),\n\
+  \    BO_STATUS_REASON_CD VARCHAR2(30),\n    ACD_ICD VARCHAR2(10),\n    SAP_NO VARCHAR2(10),\n\
+  \    SAP_DT DATE,\n    CREATED_BY VARCHAR2(15),\n    CREATED_IP VARCHAR2(30),\n\
+  \    OLD_USCNO VARCHAR2(8)\n);"
+columns:
+- name: CM_HTPAYID
+  type: NUMBER(12,0)
+  nullable: true
+  description: Unique HT payment transaction identifier.
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service connection number associated with the payment.
+- name: PAY_MODE
+  type: VARCHAR2(16)
+  nullable: true
+  description: Mode of payment.
+- name: PAY_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the payment was made.
+- name: REC_NUM
+  type: VARCHAR2(64)
+  nullable: true
+  description: Payment receipt number or reference number.
+- name: PCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Payment amount related to contracted maximum demand.
+- name: PRC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Payment amount related to revenue charges.
+- name: PACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Payment amount related to additional current deposit.
+- name: TOTAL_AMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total payment amount.
+- name: BANK_NAME
+  type: VARCHAR2(40)
+  nullable: true
+  description: Name of the bank through which the payment was processed.
+- name: CHQ_DD_NO
+  type: VARCHAR2(16)
+  nullable: true
+  description: Cheque or demand draft number.
+- name: CHQ_DD_DT
+  type: DATE
+  nullable: true
+  description: Cheque or demand draft date.
+- name: CM_COLLE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Collection mode or collection channel.
+- name: CM_THRDPRTY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Third-party payment or collection reference.
+- name: PAY_EVENT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Payment event identifier.
+- name: CRE_DTTM
+  type: DATE
+  nullable: true
+  description: Date and time when the payment record was created.
+- name: MICR_ID
+  type: VARCHAR2(30)
+  nullable: true
+  description: MICR identifier associated with the payment.
+- name: PAY_STA_FLG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Payment status flag.
+- name: ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Account identifier associated with the payment.
+- name: BCRC_NO
+  type: NUMBER(15,2)
+  nullable: true
+  description: BCRC amount or value associated with the payment.
+- name: BO_STATUS_REASON_CD
+  type: VARCHAR2(30)
+  nullable: true
+  description: BO status reason code.
+- name: ACD_ICD
+  type: VARCHAR2(10)
+  nullable: true
+  description: ACD/ICD reference or code.
+- name: SAP_NO
+  type: VARCHAR2(10)
+  nullable: true
+  description: SAP payment reference number.
+- name: SAP_DT
+  type: DATE
+  nullable: true
+  description: SAP payment posting date.
+- name: CREATED_BY
+  type: VARCHAR2(15)
+  nullable: true
+  description: Username of the person who created the payment record.
+- name: CREATED_IP
+  type: VARCHAR2(30)
+  nullable: true
+  description: IP address from which the payment record was created.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

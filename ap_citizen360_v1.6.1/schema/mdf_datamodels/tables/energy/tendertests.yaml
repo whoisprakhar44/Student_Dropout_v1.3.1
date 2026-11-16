@@ -1,0 +1,82 @@
+database: apspcldatabase
+table: tendertests
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table tendertests under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.tendertests (\n    __v Integer,\n    _id ObjectId,\n\
+  \    category ObjectId,\n    closingDate Date,\n    corrigendum String,\n    createdAt\
+  \ Date,\n    description String,\n    latestStatus String,\n    link String,\n \
+  \   officeOf String,\n    tenderNotification String,\n    updatedAt Date,\n    viewStatus\
+  \ String\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: category
+  type: OBJECTID
+  nullable: true
+  description: Reference or value identifying the main content category under which
+    the record is classified.
+- name: closingDate
+  type: DATE
+  nullable: true
+  description: Tender closing date/deadline by which bids or responses are required
+    to be submitted, as applicable to the tender record.
+- name: corrigendum
+  type: STRING
+  nullable: true
+  description: Reference, document path or link to a corrigendum/amendment associated
+    with the tender notification.
+- name: createdAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was created.
+- name: description
+  type: STRING
+  nullable: true
+  description: Detailed explanatory text or summary describing the associated CMS
+    content, document, news item, report or resource.
+- name: latestStatus
+  type: STRING
+  nullable: true
+  description: Most recent status or stage of the tender/notification, maintained
+    for display and tracking of the tender's current state.
+- name: link
+  type: STRING
+  nullable: true
+  description: Web URL or application route associated with the content item, document
+    or related resource.
+- name: officeOf
+  type: STRING
+  nullable: true
+  description: Name/reference of the office or issuing authority responsible for the
+    tender/notification.
+- name: tenderNotification
+  type: STRING
+  nullable: true
+  description: Reference, document path or link to the official tender notification
+    document.
+- name: updatedAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was last updated.
+- name: viewStatus
+  type: STRING
+  nullable: true
+  description: Flag/status controlling whether the tender record is visible or available
+    for viewing on the website.
+business_terms:
+- energy
+- electricity
+- AP Solar Power Corporation
+- solar
+- renewable_energy

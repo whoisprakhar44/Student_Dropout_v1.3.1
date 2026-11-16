@@ -1,0 +1,275 @@
+database: in22_apgencodb
+table: page_data_4
+department: energy
+sub_department: AP GENCO
+description: Schema layer table page_data_4 under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.page_data_4 (\n    id int,\n    cate_id int,\n\
+  \    cate_name varchar,\n    menu_id int,\n    fields varchar,\n    fc_director_name\
+  \ varchar,\n    fc_designation varchar,\n    fc_title text,\n    fc_description\
+  \ text,\n    fc_issued_by varchar,\n    fc_issued_to varchar,\n    fc_file_upload\
+  \ varchar,\n    fc_cadre varchar,\n    fc_branch varchar,\n    fc_memo_date varchar,\n\
+  \    fc_closing_date varchar,\n    fc_notification_no varchar,\n    fc_date varchar,\n\
+  \    fc_post varchar,\n    fc_service varchar,\n    fc_start_date varchar,\n   \
+  \ fc_end_date varchar,\n    fc_remarks text,\n    fc_notification_upload varchar,\n\
+  \    fc_result_upload varchar,\n    fc_notice_no varchar,\n    fc_office_of varchar,\n\
+  \    fc_upload_tender_file varchar,\n    fc_bank_guarantee_file varchar,\n    fc_upload_amendment\
+  \ varchar,\n    fc_award_title varchar,\n    fc_thermal_value varchar,\n    fc_hydel_value\
+  \ varchar,\n    fc_non_conv_value varchar,\n    fc_date_to_be_displayed varchar,\n\
+  \    fc_to_modify_daily_generation_report varchar,\n    fc_to_modify_reservoir_levels\
+  \ varchar,\n    fc_to_modify_dash_board varchar,\n    fc_to_modify_thermal_plant\
+  \ varchar,\n    fc_to_modify_hydro_power varchar,\n    fc_to_modify_special_pump\
+  \ varchar,\n    fc_to_modify_wind_plant varchar,\n    fc_to_modify_solar_plant varchar,\n\
+  \    link_url text,\n    fc_go_no varchar,\n    fc_go_date date,\n    fc_tender_station\
+  \ varchar,\n    fc_rti_no varchar,\n    rc_closing_date varchar,\n    rc_start_date\
+  \ varchar,\n    rc_end_date varchar,\n    rc_view_notification varchar,\n    fc_award_image\
+  \ varchar,\n    fc_year varchar,\n    keyword text,\n    created_by varchar,\n \
+  \   modified_by varchar,\n    status enum,\n    created_at datetime,\n    updated_at\
+  \ timestamp\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: cate_id
+  type: INT
+  nullable: true
+  description: Content category ID (maps to data_page_cate)
+- name: cate_name
+  type: VARCHAR
+  nullable: true
+  description: Content category name (denormalized)
+- name: menu_id
+  type: INT
+  nullable: true
+  description: Website menu item ID (maps to apgenco_menu)
+- name: fields
+  type: VARCHAR
+  nullable: true
+  description: JSON/serialized field configuration for this content type
+- name: fc_director_name
+  type: VARCHAR
+  nullable: true
+  description: Director/signatory name
+- name: fc_designation
+  type: VARCHAR
+  nullable: true
+  description: Designation/post title
+- name: fc_title
+  type: TEXT
+  nullable: true
+  description: Title of notification/tender/event
+- name: fc_description
+  type: TEXT
+  nullable: true
+  description: Description/content text
+- name: fc_issued_by
+  type: VARCHAR
+  nullable: true
+  description: Notice/order issued by (authority name)
+- name: fc_issued_to
+  type: VARCHAR
+  nullable: true
+  description: Notice/order issued to (recipient)
+- name: fc_file_upload
+  type: VARCHAR
+  nullable: true
+  description: Uploaded document file path
+- name: fc_cadre
+  type: VARCHAR
+  nullable: true
+  description: Employee cadre — engineering/ministerial/technical
+- name: fc_branch
+  type: VARCHAR
+  nullable: true
+  description: Branch/discipline — mechanical/electrical/civil/C&I
+- name: fc_memo_date
+  type: VARCHAR
+  nullable: true
+  description: Memo/circular issue date
+- name: fc_closing_date
+  type: VARCHAR
+  nullable: true
+  description: Application/tender closing date
+- name: fc_notification_no
+  type: VARCHAR
+  nullable: true
+  description: Notification/circular number
+- name: fc_date
+  type: VARCHAR
+  nullable: true
+  description: Document/notice date
+- name: fc_post
+  type: VARCHAR
+  nullable: true
+  description: Post/designation for recruitment/notification
+- name: fc_service
+  type: VARCHAR
+  nullable: true
+  description: Service category — Class I/II/III/IV
+- name: fc_start_date
+  type: VARCHAR
+  nullable: true
+  description: Start date (notification validity/recruitment)
+- name: fc_end_date
+  type: VARCHAR
+  nullable: true
+  description: End date (notification validity/recruitment)
+- name: fc_remarks
+  type: TEXT
+  nullable: true
+  description: APGenco field — power generation/corporate operations
+- name: fc_notification_upload
+  type: VARCHAR
+  nullable: true
+  description: Notification document upload
+- name: fc_result_upload
+  type: VARCHAR
+  nullable: true
+  description: Result/outcome document upload
+- name: fc_notice_no
+  type: VARCHAR
+  nullable: true
+  description: Notice number
+- name: fc_office_of
+  type: VARCHAR
+  nullable: true
+  description: Issuing office name
+- name: fc_upload_tender_file
+  type: VARCHAR
+  nullable: true
+  description: Tender document upload
+- name: fc_bank_guarantee_file
+  type: VARCHAR
+  nullable: true
+  description: Bank guarantee document upload
+- name: fc_upload_amendment
+  type: VARCHAR
+  nullable: true
+  description: Tender amendment document upload
+- name: fc_award_title
+  type: VARCHAR
+  nullable: true
+  description: Award title/name
+- name: fc_thermal_value
+  type: VARCHAR
+  nullable: true
+  description: Daily thermal power generation value (MU/MW)
+- name: fc_hydel_value
+  type: VARCHAR
+  nullable: true
+  description: Daily hydel (hydroelectric) power generation value (MU/MW)
+- name: fc_non_conv_value
+  type: VARCHAR
+  nullable: true
+  description: Daily non-conventional (solar/wind) generation value (MU/MW)
+- name: fc_date_to_be_displayed
+  type: VARCHAR
+  nullable: true
+  description: Date to display on website (scheduled publishing)
+- name: fc_to_modify_daily_generation_report
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify daily generation report'
+- name: fc_to_modify_reservoir_levels
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify reservoir level data'
+- name: fc_to_modify_dash_board
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify dashboard data'
+- name: fc_to_modify_thermal_plant
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify thermal plant data'
+- name: fc_to_modify_hydro_power
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify hydro power data'
+- name: fc_to_modify_special_pump
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify special pumped storage data'
+- name: fc_to_modify_wind_plant
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify wind plant data'
+- name: fc_to_modify_solar_plant
+  type: VARCHAR
+  nullable: true
+  description: 'Permission flag: can modify solar plant data'
+- name: link_url
+  type: TEXT
+  nullable: true
+  description: URL/hyperlink
+- name: fc_go_no
+  type: VARCHAR
+  nullable: true
+  description: Government Order number referenced
+- name: fc_go_date
+  type: DATE
+  nullable: true
+  description: Government Order date
+- name: fc_tender_station
+  type: VARCHAR
+  nullable: true
+  description: Power station associated with tender
+- name: fc_rti_no
+  type: VARCHAR
+  nullable: true
+  description: RTI (Right to Information) request number
+- name: rc_closing_date
+  type: VARCHAR
+  nullable: true
+  description: Recruitment closing date
+- name: rc_start_date
+  type: VARCHAR
+  nullable: true
+  description: Start date (notification validity/recruitment)
+- name: rc_end_date
+  type: VARCHAR
+  nullable: true
+  description: End date (notification validity/recruitment)
+- name: rc_view_notification
+  type: VARCHAR
+  nullable: true
+  description: Recruitment notification document link
+- name: fc_award_image
+  type: VARCHAR
+  nullable: true
+  description: Award ceremony photograph
+- name: fc_year
+  type: VARCHAR
+  nullable: true
+  description: Financial year reference
+- name: keyword
+  type: TEXT
+  nullable: true
+  description: SEO/search keywords
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: User who created the record
+- name: modified_by
+  type: VARCHAR
+  nullable: true
+  description: User who last modified the record
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

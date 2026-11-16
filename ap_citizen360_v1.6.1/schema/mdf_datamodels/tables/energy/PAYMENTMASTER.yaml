@@ -1,0 +1,44 @@
+database: HTPDB (HTCPDCL)
+table: PAYMENTMASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PAYMENTMASTER under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).PAYMENTMASTER (\n    PMCASEID NUMBER,\n   \
+  \ ASS_AMT NUMBER,\n    PAID_AMT NUMBER,\n    CIRCLE_ID NUMBER,\n    REMARKS VARCHAR2,\n\
+  \    SCN_AMT NUMBER,\n    FAO_AMT NUMBER\n);"
+columns:
+- name: PMCASEID
+  type: NUMBER
+  nullable: true
+  description: Case ID
+- name: ASS_AMT
+  type: NUMBER
+  nullable: true
+  description: Assessed Amount
+- name: PAID_AMT
+  type: NUMBER
+  nullable: true
+  description: Paid Amount
+- name: CIRCLE_ID
+  type: NUMBER
+  nullable: true
+  description: Circle ID
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks
+- name: SCN_AMT
+  type: NUMBER
+  nullable: true
+  description: Sanctioned Amount
+- name: FAO_AMT
+  type: NUMBER
+  nullable: true
+  description: FAO Amount
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

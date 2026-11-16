@@ -1,0 +1,61 @@
+database: isgs
+table: schdrequests
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table schdrequests under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.schdrequests (\n    id integer,\n    schddt date,\n  \
+  \  message text,\n    createdby varchar,\n    createdts timestamp,\n    status varchar,\n\
+  \    remarks text,\n    approvedby varchar,\n    approvedts timestamp,\n    isuploaded\
+  \ varchar,\n    retype varchar\n);"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: schddt
+  type: DATE
+  nullable: true
+  description: Schedule date the request relates to.
+- name: message
+  type: TEXT
+  nullable: true
+  description: Text of the schedule change request/message.
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created this record.
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was created.
+- name: status
+  type: VARCHAR
+  nullable: true
+  description: Current status of this record.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Remarks if any
+- name: approvedby
+  type: VARCHAR
+  nullable: true
+  description: User who approved this record.
+- name: approvedts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was approved.
+- name: isuploaded
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether the associated file has been uploaded.
+- name: retype
+  type: VARCHAR
+  nullable: true
+  description: Type of RE (renewable energy) source.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

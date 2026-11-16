@@ -1,0 +1,116 @@
+database: gis_db
+table: towers_220kv
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table towers_220kv under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.towers_220kv (\n    objectid bigint,\n    tower_number\
+  \ text,\n    cp_sp text,\n    line_name text,\n    voltage text,\n    tower_type\
+  \ text,\n    tower_ckts_conductor text,\n    latitude double precision,\n    longitude\
+  \ double precision,\n    circle text,\n    date_of_commissioning timestamp with\
+  \ time zone,\n    relay_setting_length_in_km double precision,\n    circuit_type\
+  \ text,\n    conductor_type text,\n    no_of_conductors_per_phase integer,\n   \
+  \ span double precision,\n    zone text,\n    division text,\n    subdivision text,\n\
+  \    globalid text,\n    linename_sd_merge text,\n    span_km double precision,\n\
+  \    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each towers 220kv record.
+- name: tower_number
+  type: TEXT
+  nullable: true
+  description: Tower number attribute of the towers 220kv record.
+- name: cp_sp
+  type: TEXT
+  nullable: true
+  description: Cp sp attribute of the towers 220kv record.
+- name: line_name
+  type: TEXT
+  nullable: true
+  description: Name of the line.
+- name: voltage
+  type: TEXT
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: tower_type
+  type: TEXT
+  nullable: true
+  description: Tower type attribute of the towers 220kv record.
+- name: tower_ckts_conductor
+  type: TEXT
+  nullable: true
+  description: Tower ckts conductor attribute of the towers 220kv record.
+- name: latitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Latitude coordinate of the feature location.
+- name: longitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Longitude coordinate of the feature location.
+- name: circle
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational circle under which this record falls.
+- name: date_of_commissioning
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Date value for date of commissioning.
+- name: relay_setting_length_in_km
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Relay setting length in km attribute of the towers 220kv record.
+- name: circuit_type
+  type: TEXT
+  nullable: true
+  description: Circuit type attribute of the towers 220kv record.
+- name: conductor_type
+  type: TEXT
+  nullable: true
+  description: Conductor type attribute of the towers 220kv record.
+- name: no_of_conductors_per_phase
+  type: INTEGER
+  nullable: true
+  description: No of conductors per phase attribute of the towers 220kv record.
+- name: span
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Span attribute of the towers 220kv record.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: division
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational division under which this record falls.
+- name: subdivision
+  type: TEXT
+  nullable: true
+  description: Subdivision attribute of the towers 220kv record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: linename_sd_merge
+  type: TEXT
+  nullable: true
+  description: Linename sd merge attribute of the towers 220kv record.
+- name: span_km
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Span km attribute of the towers 220kv record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

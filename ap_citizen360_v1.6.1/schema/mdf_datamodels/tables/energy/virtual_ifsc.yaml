@@ -1,0 +1,40 @@
+database: HTPDB (HTCPDCL)
+table: virtual_ifsc
+department: energy
+sub_department: APCPDCL
+description: Schema layer table virtual_ifsc under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).virtual_ifsc (\n    CIRCLE VARCHAR2(3),\n \
+  \   BANK_CODE VARCHAR2(6),\n    BANK_ADD VARCHAR2(30),\n    IFSC_CODE VARCHAR2(11),\n\
+  \    BRANCH_CODE VARCHAR2(10),\n    CIFNO VARCHAR2(20)\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2(3)
+  nullable: true
+  description: Circle code.
+- name: BANK_CODE
+  type: VARCHAR2(6)
+  nullable: true
+  description: Bank code.
+- name: BANK_ADD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Bank address.
+- name: IFSC_CODE
+  type: VARCHAR2(11)
+  nullable: true
+  description: IFSC code.
+- name: BRANCH_CODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Branch code.
+- name: CIFNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Customer Information File number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

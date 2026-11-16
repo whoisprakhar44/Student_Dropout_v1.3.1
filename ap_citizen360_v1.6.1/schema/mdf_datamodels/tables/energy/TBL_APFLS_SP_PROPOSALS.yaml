@@ -1,0 +1,146 @@
+database: BILLPDB (CPDCL)
+table: TBL_APFLS_SP_PROPOSALS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_APFLS_SP_PROPOSALS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_APFLS_SP_PROPOSALS (\n    PROPOSAL_ID VARCHAR2(100),\n\
+  \    DISCOM_CODE VARCHAR2(50),\n    SUBSTATION_CODE VARCHAR2(50),\n    LAND_TYPE\
+  \ VARCHAR2(50),\n    LAND_EXT NUMBER(10,2),\n    LEASE_AGREMENT_NREDCAP VARCHAR2(1),\n\
+  \    DISTANCE_FROM_SS NUMBER(15,2),\n    SURVEY_NUMBERS VARCHAR2(200),\n    CONSENT_DOCUMENT\
+  \ BLOB,\n    OTHER_DOCUMENT1 BLOB,\n    OTHER_DOCUMENT2 BLOB,\n    DT_ENTRY_PRIMARYDATA\
+  \ DATE,\n    DT_ENTRY_FIELDDATA DATE,\n    DT_OF_FORWARD_TO_ADE DATE,\n    ADE_REMARKS\
+  \ VARCHAR2(2000),\n    DT_OF_FORWARD_TO_DE DATE,\n    DE_REMARKS VARCHAR2(2000),\n\
+  \    DT_OF_FORWARD_TO_SE DATE,\n    SE_REMARKS VARCHAR2(2000),\n    PROPOSAL_STATUS\
+  \ NUMBER(2),\n    AE_USER_ID VARCHAR2(200),\n    ADE_USER_ID VARCHAR2(200),\n  \
+  \  DE_USER_ID VARCHAR2(200),\n    SE_USER_ID VARCHAR2(200),\n    VILLAGE VARCHAR2(512),\n\
+  \    LAND_LATITUDE VARCHAR2(100),\n    LAND_LONGITUDE VARCHAR2(100),\n    LAND_SURY_NO\
+  \ VARCHAR2(4000),\n    MANDAL VARCHAR2(256),\n    RAD_DISTANCE_SS VARCHAR2(64)\n\
+  );"
+columns:
+- name: PROPOSAL_ID
+  type: VARCHAR2(100)
+  nullable: true
+  description: Unique identifier for the solar power plant proposal
+- name: DISCOM_CODE
+  type: VARCHAR2(50)
+  nullable: true
+  description: DISCOM code associated with the proposal
+- name: SUBSTATION_CODE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Code identifying the substation associated with the proposal
+- name: LAND_TYPE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Type of land proposed for the solar power plant
+- name: LAND_EXT
+  type: NUMBER(10,2)
+  nullable: true
+  description: area of land proposed for the solar power plant
+- name: LEASE_AGREMENT_NREDCAP
+  type: VARCHAR2(1)
+  nullable: true
+  description: Indicates whether a land lease agreement with NREDCAP is available
+- name: DISTANCE_FROM_SS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Distance of the proposed land from the associated substation
+- name: SURVEY_NUMBERS
+  type: VARCHAR2(200)
+  nullable: true
+  description: Survey numbers of the land proposed for the solar power plant
+- name: CONSENT_DOCUMENT
+  type: BLOB
+  nullable: true
+  description: Consent document submitted for the proposed land
+- name: OTHER_DOCUMENT1
+  type: BLOB
+  nullable: true
+  description: First additional supporting document uploaded with the proposal
+- name: OTHER_DOCUMENT2
+  type: BLOB
+  nullable: true
+  description: Second additional supporting document uploaded with the proposal
+- name: DT_ENTRY_PRIMARYDATA
+  type: DATE
+  nullable: true
+  description: Date and time when the primary proposal data was entered
+- name: DT_ENTRY_FIELDDATA
+  type: DATE
+  nullable: true
+  description: Date and time when the field-related proposal data was entered
+- name: DT_OF_FORWARD_TO_ADE
+  type: DATE
+  nullable: true
+  description: Date and time when the proposal was forwarded to the ADE
+- name: ADE_REMARKS
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Remarks provided by the ADE during proposal review
+- name: DT_OF_FORWARD_TO_DE
+  type: DATE
+  nullable: true
+  description: Date and time when the proposal was forwarded to the DE
+- name: DE_REMARKS
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Remarks provided by the DE during proposal review
+- name: DT_OF_FORWARD_TO_SE
+  type: DATE
+  nullable: true
+  description: Date and time when the proposal was forwarded to the SE
+- name: SE_REMARKS
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Remarks provided by the SE during proposal review
+- name: PROPOSAL_STATUS
+  type: NUMBER(2)
+  nullable: true
+  description: Status code indicating the current stage of the proposal
+- name: AE_USER_ID
+  type: VARCHAR2(200)
+  nullable: true
+  description: User ID of the AE associated with the proposal
+- name: ADE_USER_ID
+  type: VARCHAR2(200)
+  nullable: true
+  description: User ID of the ADE associated with the proposal
+- name: DE_USER_ID
+  type: VARCHAR2(200)
+  nullable: true
+  description: User ID of the DE associated with the proposal
+- name: SE_USER_ID
+  type: VARCHAR2(200)
+  nullable: true
+  description: User ID of the SE associated with the proposal
+- name: VILLAGE
+  type: VARCHAR2(512)
+  nullable: true
+  description: Name of the village where the proposed land is located
+- name: LAND_LATITUDE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Latitude coordinate of the proposed land location
+- name: LAND_LONGITUDE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Longitude coordinate of the proposed land location
+- name: LAND_SURY_NO
+  type: VARCHAR2(4000)
+  nullable: true
+  description: Survey number identifying the proposed land
+- name: MANDAL
+  type: VARCHAR2(256)
+  nullable: true
+  description: Name of the mandal where the proposed land is located
+- name: RAD_DISTANCE_SS
+  type: VARCHAR2(64)
+  nullable: true
+  description: Radial distance of the proposed land from the associated substation
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

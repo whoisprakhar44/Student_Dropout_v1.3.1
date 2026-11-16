@@ -1,0 +1,232 @@
+database: HTPDB (HTCPDCL)
+table: CSC_COMPLAINT_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSC_COMPLAINT_DETAILS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CSC_COMPLAINT_DETAILS (\n    CSC_REG_NO VARCHAR2(30),\n\
+  \    USCNO VARCHAR2(8),\n    CUSTOMER_NAME VARCHAR2(128),\n    REG_DATE DATE,\n\
+  \    COM_DESC VARCHAR2(64),\n    SLASTAT VARCHAR2(10),\n    SLADESC VARCHAR2(64),\n\
+  \    DEMAND_SAPWBSNO VARCHAR2(64),\n    DEMAND_DEVCHARGES NUMBER(15,2),\n    DEMAND_SDCHARGES\
+  \ NUMBER(15,2),\n    DEMAND_SLCHARGES NUMBER(15,2),\n    DEMAND_DCWORKSESTCHG NUMBER(15,2),\n\
+  \    DEMAND_SPVCHARGES NUMBER(15,2),\n    DEMAND_ADVCCCHARGES NUMBER(15,2),\n  \
+  \  DEMAND_OTHERCHARGES NUMBER(15,2),\n    DEMAND_TOTAL NUMBER(15,2),\n    COLL_CSPRNO\
+  \ VARCHAR2(64),\n    COLL_CSPRDT DATE,\n    COLL_CSAPPFEE NUMBER(15,2),\n    COLL_CSADVCCCHGS\
+  \ NUMBER(15,2),\n    COLL_CSTEMPCONCHGS NUMBER(15,2),\n    COLL_CSOTHERCHGS NUMBER(15,2),\n\
+  \    COLL_CSSD NUMBER(15,2),\n    COLL_CSDEVCHG NUMBER(15,2),\n    COLL_CSSLCHG\
+  \ NUMBER(15,2),\n    COLL_CSTOTAMT NUMBER(15,2),\n    COLL_CSSVCHG NUMBER(15,2),\n\
+  \    SOLAR_PLANT_CAP NUMBER(15,2),\n    SOLAR_AGR_REPORT BLOB,\n    COM_STATUS_ID\
+  \ NUMBER,\n    USER_ID VARCHAR2(10),\n    USER_IP VARCHAR2(30),\n    INSERTION_TIME\
+  \ DATE,\n    DEE_FRW_MRT_DATE DATE,\n    ADN_REQ_ID VARCHAR2(20),\n    IS_SMRT_ADDED\
+  \ VARCHAR2(2),\n    MRT_FRW_MRT_DEE DATE,\n    DEE_FRW_SAO_DATE DATE,\n    SAO_FRW_JAO_DATE\
+  \ DATE,\n    JAO_CLOSE_COM DATE,\n    CEIG_SELF_CER BLOB,\n    IS_MRT_ADDED VARCHAR2(2),\n\
+  \    RLS_ORD BLOB,\n    SAN_CPY BLOB,\n    NO_MTR_FLAG VARCHAR2(2),\n    SLR_TEST_REPORT\
+  \ BLOB,\n    DATE_OF_COMMENCEMENT DATE,\n    CSC_REG_NO_OLD VARCHAR2(30),\n    OLD_USCNO\
+  \ VARCHAR2(8),\n    ENABLE_NOR_NET_MTR VARCHAR2(2)\n);"
+columns:
+- name: CSC_REG_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Consumer service connection registration number.
+- name: USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Unique service connection number associated with the complaint.
+- name: CUSTOMER_NAME
+  type: VARCHAR2(128)
+  nullable: true
+  description: Name of the customer.
+- name: REG_DATE
+  type: DATE
+  nullable: true
+  description: Registration date of the complaint/application.
+- name: COM_DESC
+  type: VARCHAR2(64)
+  nullable: true
+  description: Description of the complaint.
+- name: SLASTAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: SLA status associated with the complaint.
+- name: SLADESC
+  type: VARCHAR2(64)
+  nullable: true
+  description: Description of the SLA status.
+- name: DEMAND_SAPWBSNO
+  type: VARCHAR2(64)
+  nullable: true
+  description: SAP WBS number associated with the demand.
+- name: DEMAND_DEVCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Development charges included in the demand.
+- name: DEMAND_SDCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service development charges included in the demand.
+- name: DEMAND_SLCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service line charges included in the demand.
+- name: DEMAND_DCWORKSESTCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Estimated distribution works charges included in the demand.
+- name: DEMAND_SPVCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Supervision charges included in the demand.
+- name: DEMAND_ADVCCCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance customer contribution charges included in the demand.
+- name: DEMAND_OTHERCHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other charges included in the demand.
+- name: DEMAND_TOTAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total demand amount.
+- name: COLL_CSPRNO
+  type: VARCHAR2(64)
+  nullable: true
+  description: Consumer service payment receipt number.
+- name: COLL_CSPRDT
+  type: DATE
+  nullable: true
+  description: Date of the consumer service payment receipt.
+- name: COLL_CSAPPFEE
+  type: NUMBER(15,2)
+  nullable: true
+  description: Consumer service application fee collected.
+- name: COLL_CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance customer contribution charges collected.
+- name: COLL_CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary connection charges collected.
+- name: COLL_CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other charges collected.
+- name: COLL_CSSD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Security deposit collected.
+- name: COLL_CSDEVCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Development charges collected.
+- name: COLL_CSSLCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service line charges collected.
+- name: COLL_CSTOTAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount collected.
+- name: COLL_CSSVCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service value charges collected.
+- name: SOLAR_PLANT_CAP
+  type: NUMBER(15,2)
+  nullable: true
+  description: Capacity of the solar plant.
+- name: SOLAR_AGR_REPORT
+  type: BLOB
+  nullable: true
+  description: Solar agreement/report document.
+- name: COM_STATUS_ID
+  type: NUMBER
+  nullable: true
+  description: Identifier of the complaint status.
+- name: USER_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: User ID associated with the complaint record.
+- name: USER_IP
+  type: VARCHAR2(30)
+  nullable: true
+  description: IP address of the user who created or updated the record.
+- name: INSERTION_TIME
+  type: DATE
+  nullable: true
+  description: Date and time when the complaint record was inserted.
+- name: DEE_FRW_MRT_DATE
+  type: DATE
+  nullable: true
+  description: Date when the complaint was forwarded by DEE to MRT.
+- name: ADN_REQ_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Additional request ID associated with the complaint.
+- name: IS_SMRT_ADDED
+  type: VARCHAR2(2)
+  nullable: true
+  description: Flag indicating whether SMRT was added.
+- name: MRT_FRW_MRT_DEE
+  type: DATE
+  nullable: true
+  description: Date associated with MRT forwarding/processing.
+- name: DEE_FRW_SAO_DATE
+  type: DATE
+  nullable: true
+  description: Date when the complaint was forwarded by DEE to SAO.
+- name: SAO_FRW_JAO_DATE
+  type: DATE
+  nullable: true
+  description: Date when the complaint was forwarded by SAO to JAO.
+- name: JAO_CLOSE_COM
+  type: DATE
+  nullable: true
+  description: Date when JAO closed the complaint.
+- name: CEIG_SELF_CER
+  type: BLOB
+  nullable: true
+  description: CEIG self-certification document.
+- name: IS_MRT_ADDED
+  type: VARCHAR2(2)
+  nullable: true
+  description: Flag indicating whether MRT was added.
+- name: RLS_ORD
+  type: BLOB
+  nullable: true
+  description: Release order document.
+- name: SAN_CPY
+  type: BLOB
+  nullable: true
+  description: Sanction copy document.
+- name: NO_MTR_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: Flag indicating whether a meter is not available.
+- name: SLR_TEST_REPORT
+  type: BLOB
+  nullable: true
+  description: Solar test report document.
+- name: DATE_OF_COMMENCEMENT
+  type: DATE
+  nullable: true
+  description: Date of commencement of the service.
+- name: CSC_REG_NO_OLD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Previous consumer service connection registration number.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old unique service connection number.
+- name: ENABLE_NOR_NET_MTR
+  type: VARCHAR2(2)
+  nullable: true
+  description: Flag indicating whether the normal/net meter is enabled.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

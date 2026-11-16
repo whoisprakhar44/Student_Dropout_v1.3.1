@@ -1,0 +1,36 @@
+database: BILLPDB (CPDCL)
+table: SBA_DOWNLOADCONFIG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SBA_DOWNLOADCONFIG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SBA_DOWNLOADCONFIG (\n    CIRCLEID VARCHAR2(3),\n\
+  \    ISDOWNLOAD_ALLOWED VARCHAR2(1),\n    FROMTIME DATE,\n    TOTIME DATE,\n   \
+  \ SOURCE VARCHAR2(5)\n);"
+columns:
+- name: CIRCLEID
+  type: VARCHAR2(3)
+  nullable: true
+  description: Circle ID
+- name: ISDOWNLOAD_ALLOWED
+  type: VARCHAR2(1)
+  nullable: true
+  description: Is download allowed
+- name: FROMTIME
+  type: DATE
+  nullable: true
+  description: From time
+- name: TOTIME
+  type: DATE
+  nullable: true
+  description: To time
+- name: SOURCE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Source
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

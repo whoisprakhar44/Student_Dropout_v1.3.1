@@ -1,0 +1,61 @@
+database: isgs
+table: discomunits
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table discomunits under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.discomunits (\n    id bigint,\n    dcomid varchar,\n \
+  \   dunitid varchar,\n    fromdt date,\n    todt date,\n    createdby varchar,\n\
+  \    createdts timestamp,\n    modifiedby varchar,\n    modifiedts timestamp,\n\
+  \    active varchar,\n    dorder integer\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: dcomid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the DISCOM (discommaster) this record relates to.
+- name: dunitid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the DISCOM unit (dunitsmaster) this record relates to.
+- name: fromdt
+  type: DATE
+  nullable: true
+  description: Start date of the validity/applicability period for this record.
+- name: todt
+  type: DATE
+  nullable: true
+  description: End date of the validity/applicability period for this record.
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created this record.
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was created.
+- name: modifiedby
+  type: VARCHAR
+  nullable: true
+  description: User who last modified this record.
+- name: modifiedts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was last modified.
+- name: active
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether this record is currently active.
+- name: dorder
+  type: INTEGER
+  nullable: true
+  description: Display/sort order used when listing records.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

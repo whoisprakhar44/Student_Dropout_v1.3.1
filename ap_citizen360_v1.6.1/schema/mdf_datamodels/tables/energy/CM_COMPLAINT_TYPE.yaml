@@ -1,0 +1,67 @@
+database: OTHPDB (OTHDB)
+table: CM_COMPLAINT_TYPE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CM_COMPLAINT_TYPE under OTHPDB (OTHDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB (OTHDB).CM_COMPLAINT_TYPE (\n    COMPLAINT_TYPE_CD NUMBER(10),\n\
+  \    COMPLAINT_TYPE_DESC VARCHAR2(254),\n    COMPLAINT_SUB_TYPE_CD NUMBER(10),\n\
+  \    COMPLAINT_SUB_TYPE_DESC VARCHAR2(254),\n    ETR NUMBER(10,2),\n    ESC1 NUMBER(10,2),\n\
+  \    ESC2 NUMBER(10,2),\n    SERVICE_LEVEL VARCHAR2(40),\n    ESC1_DESC VARCHAR2(30),\n\
+  \    ESC2_DESC VARCHAR2(30),\n    ESC_FLAG VARCHAR2(10),\n    AREATYPE VARCHAR2(10)\n\
+  );"
+columns:
+- name: COMPLAINT_TYPE_CD
+  type: NUMBER(10)
+  nullable: true
+  description: Unique code identifying the main complaint type
+- name: COMPLAINT_TYPE_DESC
+  type: VARCHAR2(254)
+  nullable: true
+  description: Description/name of the main complaint type
+- name: COMPLAINT_SUB_TYPE_CD
+  type: NUMBER(10)
+  nullable: true
+  description: Unique code identifying the complaint sub-type
+- name: COMPLAINT_SUB_TYPE_DESC
+  type: VARCHAR2(254)
+  nullable: true
+  description: Description/name of the complaint sub-type
+- name: ETR
+  type: NUMBER(10,2)
+  nullable: true
+  description: Estimated Time for Resolution for the complaint
+- name: ESC1
+  type: NUMBER(10,2)
+  nullable: true
+  description: First escalation time/threshold
+- name: ESC2
+  type: NUMBER(10,2)
+  nullable: true
+  description: Second escalation time/threshold
+- name: SERVICE_LEVEL
+  type: VARCHAR2(40)
+  nullable: true
+  description: Service level/category applicable to the complaint
+- name: ESC1_DESC
+  type: VARCHAR2(30)
+  nullable: true
+  description: Description of the first escalation level
+- name: ESC2_DESC
+  type: VARCHAR2(30)
+  nullable: true
+  description: Description of the second escalation level
+- name: ESC_FLAG
+  type: VARCHAR2(10)
+  nullable: true
+  description: Flag indicating whether escalation is applicable/triggered
+- name: AREATYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type/classification of the service or complaint area
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

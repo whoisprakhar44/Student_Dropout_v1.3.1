@@ -1,0 +1,306 @@
+database: BILLPDB (CPDCL)
+table: CCWHATSAPPBILLDESKPAY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CCWHATSAPPBILLDESKPAY under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CCWHATSAPPBILLDESKPAY (\n    USCNO VARCHAR2(225),\n\
+  \    CSPARTCD NUMBER(6),\n    CSAPPFEE NUMBER(10,2),\n    CSDEVCHG NUMBER(10,2),\n\
+  \    CSSD NUMBER(10,2),\n    CSSLCHG NUMBER(10,2),\n    CSTEMPCONCHGS NUMBER(15,2),\n\
+  \    CSADVCCCHGS NUMBER(15,2),\n    CSOTHERCHGS NUMBER(15,2),\n    CSTOTAMT NUMBER(10,2),\n\
+  \    CHECKSUM VARCHAR2(900),\n    TRANID VARCHAR2(900),\n    STATUS VARCHAR2(900),\n\
+  \    TRANDT DATE,\n    BANKID VARCHAR2(225),\n    BIN VARCHAR2(225),\n    TXNTYPE\
+  \ VARCHAR2(225),\n    CURRENCYNAME VARCHAR2(225),\n    TXNDATE VARCHAR2(180),\n\
+  \    AUTHSTATUS VARCHAR2(225),\n    ADDITIONALINFO1 VARCHAR2(360),\n    ADDITIONALINFO2\
+  \ VARCHAR2(360),\n    TXNREFNO VARCHAR2(225),\n    TXNAMOUNT VARCHAR2(225),\n  \
+  \  TXNCHECKSUM VARCHAR2(3600),\n    DICTRANSACTIONID VARCHAR2(180),\n    DICREQUESTURL\
+  \ VARCHAR2(2700),\n    CSCTRANID VARCHAR2(180),\n    SRCTYPE VARCHAR2(54),\n   \
+  \ TXNREQINFO VARCHAR2(4000),\n    SGST NUMBER(15,2),\n    CGST NUMBER(15,2),\n \
+  \   PTBLAMT NUMBER(20,2),\n    PTRECONCHG NUMBER(20,2),\n    PTMISAMT NUMBER(20,2),\n\
+  \    PTPARTCD VARCHAR2(180),\n    PTIHCSCNO VARCHAR2(180),\n    CMPAACD VARCHAR2(180),\n\
+  \    CMACCT_ID VARCHAR2(180),\n    BILLDATE DATE,\n    OBJECTID VARCHAR2(500),\n\
+  \    TRANSACTIONID VARCHAR2(200),\n    ORDERID VARCHAR2(200),\n    MERCID VARCHAR2(200),\n\
+  \    TRANSACTION_DATE VARCHAR2(100),\n    AMOUNT VARCHAR2(100),\n    SURCHARGE VARCHAR2(100),\n\
+  \    DISCOUNT VARCHAR2(100),\n    CHARGE_AMOUNT VARCHAR2(100),\n    CURRENCY VARCHAR2(100),\n\
+  \    TXN_PROCESS_TYPE VARCHAR2(100),\n    ITEMCODE VARCHAR2(100),\n    AUTH_STATUS\
+  \ VARCHAR2(100),\n    TRANSACTION_ERROR_CODE VARCHAR2(100),\n    TRANSACTION_ERROR_DESC\
+  \ VARCHAR2(2000),\n    TRANSACTION_ERROR_TYPE VARCHAR2(2000),\n    PAYMENT_METHOD_TYPE\
+  \ VARCHAR2(100),\n    INTENT VARCHAR2(2000),\n    PAYMENT_CATEGORY VARCHAR2(100),\n\
+  \    ADDITIONAL_INFO1 VARCHAR2(500),\n    ADDITIONAL_INFO2 VARCHAR2(500),\n    ADDITIONAL_INFO3\
+  \ VARCHAR2(500),\n    ADDITIONAL_INFO4 VARCHAR2(500),\n    ADDITIONAL_INFO5 VARCHAR2(500),\n\
+  \    ADDITIONAL_INFO6 VARCHAR2(500),\n    ADDITIONAL_INFO7 VARCHAR2(500)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(225)
+  nullable: true
+  description: Unique Service Connection Number identifying the consumer/service connection.
+- name: CSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CSAPPFEE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Application fee applicable to the service request.
+- name: CSDEVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development charges applicable to the service request.
+- name: CSSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit amount applicable to the service.
+- name: CSSLCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Service line charges applicable to the service connection.
+- name: CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary connection charges applicable to the service request.
+- name: CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance consumption charges applicable to the service request.
+- name: CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other applicable charges associated with the service request.
+- name: CSTOTAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total amount payable for the service request.
+- name: CHECKSUM
+  type: VARCHAR2(900)
+  nullable: true
+  description: Checksum value used to verify the integrity of transaction data.
+- name: TRANID
+  type: VARCHAR2(900)
+  nullable: true
+  description: Transaction identifier associated with the payment/service transaction.
+- name: STATUS
+  type: VARCHAR2(900)
+  nullable: true
+  description: Current status of the transaction or service request.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction was initiated or recorded.
+- name: BANKID
+  type: VARCHAR2(225)
+  nullable: true
+  description: Identifier of the bank involved in the transaction.
+- name: BIN
+  type: VARCHAR2(225)
+  nullable: true
+  description: Bank/payment-processing identification number associated with the transaction.
+- name: TXNTYPE
+  type: VARCHAR2(225)
+  nullable: true
+  description: Type or category of the payment transaction.
+- name: CURRENCYNAME
+  type: VARCHAR2(225)
+  nullable: true
+  description: Name or code of the currency used for the transaction.
+- name: TXNDATE
+  type: VARCHAR2(180)
+  nullable: true
+  description: Transaction date received from the payment gateway/external system.
+- name: AUTHSTATUS
+  type: VARCHAR2(225)
+  nullable: true
+  description: Authorization status of the payment transaction.
+- name: ADDITIONALINFO1
+  type: VARCHAR2(360)
+  nullable: true
+  description: Additional transaction information received from the external system.
+- name: ADDITIONALINFO2
+  type: VARCHAR2(360)
+  nullable: true
+  description: Additional transaction information received from the external system.
+- name: TXNREFNO
+  type: VARCHAR2(225)
+  nullable: true
+  description: Transaction reference number provided by the payment gateway/bank.
+- name: TXNAMOUNT
+  type: VARCHAR2(225)
+  nullable: true
+  description: Transaction amount received or reported by the payment gateway.
+- name: TXNCHECKSUM
+  type: VARCHAR2(3600)
+  nullable: true
+  description: Checksum/hash used to validate the integrity of transaction response
+    data.
+- name: DICTRANSACTIONID
+  type: VARCHAR2(180)
+  nullable: true
+  description: Digital interface transaction identifier associated with the service/payment
+    request.
+- name: DICREQUESTURL
+  type: VARCHAR2(2700)
+  nullable: true
+  description: Request URL used for communication with the digital interface/external
+    service.
+- name: CSCTRANID
+  type: VARCHAR2(180)
+  nullable: true
+  description: Transaction ID generated by the CSC/service channel.
+- name: SRCTYPE
+  type: VARCHAR2(54)
+  nullable: true
+  description: Source type identifying the originating system, application, or channel.
+- name: TXNREQINFO
+  type: VARCHAR2(4000)
+  nullable: true
+  description: Detailed transaction request information or request payload.
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount applicable to the transaction.
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount applicable to the transaction.
+- name: PTBLAMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: Bill amount associated with the payment transaction.
+- name: PTRECONCHG
+  type: NUMBER(20,2)
+  nullable: true
+  description: Reconnection charge included in the payment transaction.
+- name: PTMISAMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: Miscellaneous amount/charges included in the payment transaction.
+- name: PTPARTCD
+  type: VARCHAR2(180)
+  nullable: true
+  description: Section code.
+- name: PTIHCSCNO
+  type: VARCHAR2(180)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: CMPAACD
+  type: VARCHAR2(180)
+  nullable: true
+  description: PAA/administrative unit code associated with the consumer service.
+- name: CMACCT_ID
+  type: VARCHAR2(180)
+  nullable: true
+  description: Consumer account identifier.
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: Bill date associated with the payment or service transaction.
+- name: OBJECTID
+  type: VARCHAR2(500)
+  nullable: true
+  description: Unique object/reference identifier associated with the transaction
+    record.
+- name: TRANSACTIONID
+  type: VARCHAR2(200)
+  nullable: true
+  description: Unique transaction identifier generated by the payment system/gateway.
+- name: ORDERID
+  type: VARCHAR2(200)
+  nullable: true
+  description: Unique order identifier associated with the payment request.
+- name: MERCID
+  type: VARCHAR2(200)
+  nullable: true
+  description: Merchant ID identifying the merchant configured with the payment gateway.
+- name: TRANSACTION_DATE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Date of the payment transaction as received from the gateway.
+- name: AMOUNT
+  type: VARCHAR2(100)
+  nullable: true
+  description: Transaction amount processed by the payment gateway.
+- name: SURCHARGE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Surcharge amount applicable to the transaction.
+- name: DISCOUNT
+  type: VARCHAR2(100)
+  nullable: true
+  description: Discount amount applied to the transaction.
+- name: CHARGE_AMOUNT
+  type: VARCHAR2(100)
+  nullable: true
+  description: Charge amount applicable to the transaction.
+- name: CURRENCY
+  type: VARCHAR2(100)
+  nullable: true
+  description: Currency used for the payment transaction.
+- name: TXN_PROCESS_TYPE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Type of transaction processing performed by the payment system.
+- name: ITEMCODE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Code identifying the item, service, or charge being paid for.
+- name: AUTH_STATUS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Authorization status returned for the payment transaction.
+- name: TRANSACTION_ERROR_CODE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Error code returned when transaction processing fails.
+- name: TRANSACTION_ERROR_DESC
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Detailed description of the transaction processing error.
+- name: TRANSACTION_ERROR_TYPE
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Type/category of transaction processing error.
+- name: PAYMENT_METHOD_TYPE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Payment method/type used to complete the transaction.
+- name: INTENT
+  type: VARCHAR2(2000)
+  nullable: true
+  description: Payment intent or purpose associated with the transaction.
+- name: PAYMENT_CATEGORY
+  type: VARCHAR2(100)
+  nullable: true
+  description: Category/classification of the payment transaction.
+- name: ADDITIONAL_INFO1
+  type: VARCHAR2(500)
+  nullable: true
+  description: Additional transaction or payment information.
+- name: ADDITIONAL_INFO2
+  type: VARCHAR2(500)
+  nullable: true
+  description: Additional transaction or payment information.
+- name: ADDITIONAL_INFO3
+  type: VARCHAR2(500)
+  nullable: true
+  description: Additional transaction or payment information.
+- name: ADDITIONAL_INFO4
+  type: VARCHAR2(500)
+  nullable: true
+  description: Additional transaction or payment information.
+- name: ADDITIONAL_INFO5
+  type: VARCHAR2(500)
+  nullable: true
+  description: Additional transaction or payment information.
+- name: ADDITIONAL_INFO6
+  type: VARCHAR2(500)
+  nullable: true
+  description: Additional transaction or payment information.
+- name: ADDITIONAL_INFO7
+  type: VARCHAR2(500)
+  nullable: true
+  description: Additional transaction or payment information.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

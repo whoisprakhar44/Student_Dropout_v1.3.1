@@ -1,0 +1,95 @@
+database: aptransco
+table: payments
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table payments under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.payments (\n    id uuid,\n    application_id uuid,\n\
+  \    payment_ref varchar(100),\n    payment_date date,\n    payment_mode varchar(50),\n\
+  \    bank_name varchar(200),\n    transaction_id varchar(100),\n    amount numeric(14,2),\n\
+  \    status payment_status,\n    verified_by uuid,\n    verified_at timestamptz,\n\
+  \    rejection_reason text,\n    created_at timestamptz,\n    updated_at timestamptz,\n\
+  \    created_by uuid,\n    updated_by uuid,\n    is_deleted boolean,\n    version\
+  \ int\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: payment_ref
+  type: VARCHAR(100)
+  nullable: true
+  description: Payment reference number quoted by the applicant for the fee remittance.
+- name: payment_date
+  type: DATE
+  nullable: true
+  description: Date on which the payment was made by the applicant.
+- name: payment_mode
+  type: VARCHAR(50)
+  nullable: true
+  description: Mode of payment used (for example NEFT, RTGS or demand draft).
+- name: bank_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of the bank through which the payment was remitted.
+- name: transaction_id
+  type: VARCHAR(100)
+  nullable: true
+  description: Bank or payment-gateway transaction identifier for the remittance.
+- name: amount
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Amount paid towards the application processing fee, in Indian Rupees.
+- name: status
+  type: PAYMENT_STATUS
+  nullable: true
+  description: Verification status of the payment as recorded by the SAO / SLDC wing.
+- name: verified_by
+  type: UUID
+  nullable: true
+  description: Officer who verified the payment.
+- name: verified_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the payment was verified.
+- name: rejection_reason
+  type: TEXT
+  nullable: true
+  description: Reason recorded when a payment is rejected.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

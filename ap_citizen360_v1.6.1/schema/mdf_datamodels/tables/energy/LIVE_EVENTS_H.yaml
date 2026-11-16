@@ -1,0 +1,127 @@
+database: OMSPDB (OMSDB)
+table: LIVE_EVENTS_H
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LIVE_EVENTS_H under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).LIVE_EVENTS_H (\n    TRANS_ID VARCHAR2(100 BYTE),\n\
+  \    METER_ID VARCHAR2(50 BYTE),\n    EVENT_OCCUR TIMESTAMP(6),\n    REASON_ID VARCHAR2(30\
+  \ BYTE),\n    REASON_TYPE VARCHAR2(80 BYTE),\n    L1_ID VARCHAR2(10 BYTE),\n   \
+  \ RELAY_INDICATION VARCHAR2(80 BYTE),\n    L2_ID VARCHAR2(10 BYTE),\n    INTERRUPTION_TYPE\
+  \ VARCHAR2(80 BYTE),\n    L3_ID VARCHAR2(10 BYTE),\n    FAULT_CATEGORY VARCHAR2(80\
+  \ BYTE),\n    L4_ID VARCHAR2(10 BYTE),\n    FAULT_SUB_CATEGORY VARCHAR2(150 BYTE),\n\
+  \    UPDATED_DATE DATE,\n    USER_ID VARCHAR2(50 BYTE),\n    BD_TYPE VARCHAR2(80\
+  \ BYTE),\n    FLAG VARCHAR2(2 BYTE),\n    CREATED_DATE DATE,\n    REMARKS VARCHAR2(300\
+  \ BYTE),\n    CFLAG VARCHAR2(3 BYTE),\n    EVENT_RESTORE_TIME TIMESTAMP(6),\n  \
+  \  LMC_DATE TIMESTAMP(6),\n    CREATE_DATE TIMESTAMP(6),\n    RESTORE_TIME DATE\n\
+  );"
+columns:
+- name: TRANS_ID
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Unique transaction identifier code used to identify and track the interruption
+    record
+- name: METER_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the meter associated with the interruption
+    event
+- name: EVENT_OCCUR
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the interruption event occurred
+- name: REASON_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Unique identifier code of the interruption reason
+- name: REASON_TYPE
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Type or description of the reason associated with the interruption
+- name: L1_ID
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Unique identifier code of the Level 1 reason classification reason
+    id from OUTAGE_L1 table
+- name: RELAY_INDICATION
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Relay indication associated with the interruption event
+- name: L2_ID
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Unique identifier code of the Level 2 reason classification reason
+    id from OUTAGE_L2 table
+- name: INTERRUPTION_TYPE
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Type of power supply interruption
+- name: L3_ID
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Unique identifier code of the Level 3 reason classification reason
+    id from OUTAGE_L3_L4 table
+- name: FAULT_CATEGORY
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Category of fault associated with the interruption
+- name: L4_ID
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Unique identifier code of the Level 4 reason classification reason
+    id from OUTAGE_L3_L4 table
+- name: FAULT_SUB_CATEGORY
+  type: VARCHAR2(150 BYTE)
+  nullable: true
+  description: Sub category of fault associated with the interruption
+- name: UPDATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the interruption record was last updated
+- name: USER_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Login ID of the authorized user who entered or updated the interruption
+    details
+- name: BD_TYPE
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Type of breakdown associated with the interruption
+- name: FLAG
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: COLUMN NOT IN USE
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the interruption record was created
+- name: REMARKS
+  type: VARCHAR2(300 BYTE)
+  nullable: true
+  description: Additional remarks or observations related to the interruption event
+- name: CFLAG
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: COLUMN NOT IN USE
+- name: EVENT_RESTORE_TIME
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the interruption event was restored
+- name: LMC_DATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time associated with the LMC action or record entry
+- name: CREATE_DATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the record was created
+- name: RESTORE_TIME
+  type: DATE
+  nullable: true
+  description: Date and time at which the interruption was restored
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,53 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Pipeline Config (ap_citizen360_v1.5.4 - Production)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Directory containing per-table YAML schema files (recursive scan)
+yaml_dir: ./schema/curated_datamodels/tables
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging:
+  level: INFO
+
+# ── Embedding ─────────────────────────────────────────────────────────────────
+# Embedding provider: vLLM running nomic-embed-text-v1.5 on GPU Server 30 (:8001)
+# routed through Server 30 Port 8000 multiplexer router.
+embedding:
+  provider: vllm
+  model: nomic-embed-text-v1.5              # 768-dim, matches vector_db.milvus.dim below
+  base_url: http://10.96.172.30:8000/v1      # Routes to Server 30 port 8001 vLLM instance
+  batch_size: 64
+
+  # Alternative fallback (local Ollama on Server 103):
+  # provider: ollama
+  # model: nomic-embed-text
+  # batch_size: 32
+  # options:
+  #   num_ctx: 8192
+
+# ── Vector DB ─────────────────────────────────────────────────────────────────
+# Vector DB: Milvus Standalone on Server 30 via Port 8000 multiplexer proxy
+vector_db:
+  provider: milvus
+
+  chromadb:
+    mode: persistent               # "persistent" | "ephemeral"
+    path: ./chroma_db
+    collection: schema_chunks
+
+  milvus:
+    # Milvus Standalone on Server 30 routed through Port 8000 proxy
+    # (Can also be overridden dynamically by MILVUS_URI env variable)
+    uri: http://10.96.172.30:8000/milvus
+    collection: schema_chunks
+
+    # Must match embedding model output dimension:
+    #   nomic-embed-text          → 768
+    dim: 768
+
+    metric_type: COSINE            # COSINE | IP | L2
+
+# ── MDF / Schema-Layer Vector DB ──────────────────────────────────────────────
+mdf_vector_db:
+  collection_name: mdf_schema_chunks
+  partition_name: mdf_store

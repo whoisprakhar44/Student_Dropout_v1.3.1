@@ -1,0 +1,71 @@
+database: APSBTET
+table: CCIC_Attendance_Details
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "CCIC students attendance details Table CCIC_Attendance_Details in database APSBTET (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: CCIC
+table_type: Master
+incremental_column: "NO"
+raw_ddl: "CREATE TABLE [APSBTET].[dbo].[CCIC_Attendance_Details] (\n    registrationno varchar(200) NOT NULL,\n    examinationcenter varchar(64),\n    attendancemarktime varchar(100),\n    username varchar(64),\n    remarks varchar(max),\n    atttype varchar(50),\n    created_date datetime NOT NULL,\n    att_date date NOT NULL,\n    grade varchar(50),\n    batch varchar(50),\n    paper varchar(50),\n    scancodetype varchar(20)\n);"
+columns:
+- name: RegistrationNo
+  type: VARCHAR
+  primary_key: false
+  description: "Student registration number"
+  business_rule: "Must contain the valid registration number of the student."
+- name: ExaminationCenter
+  type: VARCHAR
+  primary_key: false
+  description: "Examination centre assigned to the student"
+  business_rule: "Must identify the examination centre assigned to the student."
+- name: AttendanceMarkTime
+  type: VARCHAR
+  primary_key: false
+  description: "Date/time when attendance was marked"
+  business_rule: "Should record the date and time at which attendance was marked."
+- name: UserName
+  type: VARCHAR
+  primary_key: false
+  description: "Username of the person/system recording attendance"
+  business_rule: "Should identify the user/system that recorded the attendance."
+- name: Remarks
+  type: VARCHAR
+  primary_key: false
+  description: "Attendance-related remarks"
+  business_rule: "Should contain remarks related to the student's attendance or attendance processing."
+- name: AttType
+  type: VARCHAR
+  primary_key: false
+  description: "Attendance type"
+  business_rule: "Should identify the type/status of attendance recorded."
+- name: Created_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the attendance record was created"
+  business_rule: "Should record the date and time when the attendance record was created."
+- name: Att_Date
+  type: DATE
+  primary_key: false
+  description: "Date of attendance"
+  business_rule: "Should contain the date on which attendance was recorded."
+- name: Grade
+  type: VARCHAR
+  primary_key: false
+  description: "Grade associated with the examination"
+  business_rule: "Should identify the grade associated with the attendance/examination record."
+- name: Batch
+  type: VARCHAR
+  primary_key: false
+  description: "Examination batch"
+  business_rule: "Should identify the examination batch associated with the attendance record."
+- name: Paper
+  type: VARCHAR
+  primary_key: false
+  description: "Examination paper"
+  business_rule: "Should identify the examination paper for which the attendance was recorded."
+- name: ScanCodeType
+  type: VARCHAR
+  primary_key: false
+  description: "Type/category of scanned code"
+  business_rule: "Must contain a valid scan-code category applicable to the transaction/examination process."

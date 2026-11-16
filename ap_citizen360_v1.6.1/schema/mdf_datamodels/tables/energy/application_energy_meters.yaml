@@ -1,0 +1,70 @@
+database: aptransco
+table: application_energy_meters
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table application_energy_meters under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.application_energy_meters (\n    id uuid,\n    application_id\
+  \ uuid,\n    entry_meter_id varchar(100),\n    exit_meter_ids text,\n    meter_make\
+  \ varchar(100),\n    meter_serial varchar(100),\n    created_at timestamptz,\n \
+  \   updated_at timestamptz,\n    created_by uuid,\n    updated_by uuid,\n    is_deleted\
+  \ boolean,\n    version int\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_id
+  type: UUID
+  nullable: true
+  description: Reference to the parent LTOA application this record belongs to.
+- name: entry_meter_id
+  type: VARCHAR(100)
+  nullable: true
+  description: Identifier of the energy meter installed at the entry point.
+- name: exit_meter_ids
+  type: TEXT
+  nullable: true
+  description: Comma-separated identifiers of the energy meters installed at the exit
+    points.
+- name: meter_make
+  type: VARCHAR(100)
+  nullable: true
+  description: Manufacturer / make of the energy meter.
+- name: meter_serial
+  type: VARCHAR(100)
+  nullable: true
+  description: Serial number of the energy meter.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

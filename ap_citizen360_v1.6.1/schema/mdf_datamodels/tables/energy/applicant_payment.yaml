@@ -1,0 +1,137 @@
+database: aptransco
+table: applicant_payment
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table applicant_payment under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.applicant_payment (\n    id bigint,\n    application_number\
+  \ character varying(100),\n    project_payment_mode character varying(100),\n  \
+  \  project_amount_paid numeric(14,2),\n    project_transaction_ref character varying(200),\n\
+  \    project_transaction_date character varying(50),\n    project_paying_bank character\
+  \ varying(200),\n    project_bank_branch character varying(200),\n    discom_payment_mode\
+  \ character varying(100),\n    discom_amount_paid numeric(14,2),\n    discom_transaction_ref\
+  \ character varying(200),\n    discom_transaction_date character varying(50),\n\
+  \    discom_paying_bank character varying(200),\n    discom_bank_branch character\
+  \ varying(200),\n    created_at timestamp with time zone,\n    application_id bigint,\n\
+  \    project_specific_remark text,\n    discom_specific_remark text,\n    selected_cost_type\
+  \ character varying(20),\n    accepted_terms boolean,\n    declaration_accepted_at\
+  \ timestamp with time zone,\n    is_draft boolean,\n    draft_saved_by_role character\
+  \ varying(100),\n    project_ifsc_code character varying(20),\n    project_bank_address\
+  \ text,\n    discom_ifsc_code character varying(20),\n    discom_bank_address text\n\
+  );"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: project_payment_mode
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Project payment mode captured for the Applicant Payment module.
+- name: project_amount_paid
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Demand/load/payment amount value for Project amount paid.
+- name: project_transaction_ref
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Project transaction ref captured for the Applicant Payment module.
+- name: project_transaction_date
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Project transaction date captured for the Applicant Payment module.
+- name: project_paying_bank
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Project paying bank captured for the Applicant Payment module.
+- name: project_bank_branch
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Project bank branch captured for the Applicant Payment module.
+- name: discom_payment_mode
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Discom payment mode captured for the Applicant Payment module.
+- name: discom_amount_paid
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Demand/load/payment amount value for Discom amount paid.
+- name: discom_transaction_ref
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Discom transaction ref captured for the Applicant Payment module.
+- name: discom_transaction_date
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Discom transaction date captured for the Applicant Payment module.
+- name: discom_paying_bank
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Discom paying bank captured for the Applicant Payment module.
+- name: discom_bank_branch
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Discom bank branch captured for the Applicant Payment module.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.
+- name: project_specific_remark
+  type: TEXT
+  nullable: true
+  description: Project specific remark captured for the Applicant Payment module.
+- name: discom_specific_remark
+  type: TEXT
+  nullable: true
+  description: Discom specific remark captured for the Applicant Payment module.
+- name: selected_cost_type
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Selected cost type captured for the Applicant Payment module.
+- name: accepted_terms
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Accepted terms.
+- name: declaration_accepted_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Declaration accepted at timestamp for record lifecycle tracking.
+- name: is_draft
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is draft.
+- name: draft_saved_by_role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Draft saved by role.
+- name: project_ifsc_code
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Project ifsc code captured for the Applicant Payment module.
+- name: project_bank_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Project bank address.'
+- name: discom_ifsc_code
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Discom ifsc code captured for the Applicant Payment module.
+- name: discom_bank_address
+  type: TEXT
+  nullable: true
+  description: 'Organizational, location or address information: Discom bank address.'
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

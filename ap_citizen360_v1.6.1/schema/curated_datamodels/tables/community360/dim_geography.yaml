@@ -1,0 +1,243 @@
+database: ap_community360
+table: dim_geography
+department: ap_community360
+description: Conformed geography spine shared between Citizen 360 and Community 360, representing administrative hierarchy
+  from State down to Village and Habitation.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_geography
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_geography`(\n    `geography_id` BIGINT,\n    `geo_level` STRING,\n \
+  \   `state_name` STRING,\n    `district_name` STRING,\n    `revenue_division` STRING,\n    `mandal_name` STRING,\n    `gram_panchayat`\
+  \ STRING,\n    `ward_name` STRING,\n    `village_habitation` STRING,\n    `ulb_name` STRING,\n    `ulb_type` STRING,\n \
+  \   `pincode` STRING,\n    `lgd_state_code` STRING,\n    `lgd_district_code` STRING,\n    `lgd_mandal_code` STRING,\n  \
+  \  `lgd_village_code` STRING,\n    `assembly_constituency` STRING,\n    `parliament_constituency` STRING,\n    `latitude`\
+  \ DOUBLE,\n    `longitude` DOUBLE,\n    `boundary_wkt` STRING,\n    `population` BIGINT,\n    `households` BIGINT,\n   \
+  \ `area_sqkm` DECIMAL(12,3),\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts`\
+  \ TIMESTAMP,\n    `record_status` STRING,\n    `geo_business_key` STRING\n  )"
+columns:
+- name: geography_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate SHARED conformed key across Citizen and Community
+  sample_values:
+  - 101001
+  - 101002
+- name: geo_level
+  type: STRING
+  nullable: true
+  description: 'Administrative level: STATE / DISTRICT / REVENUE_DIVISION / MANDAL / GP_WARD / VILLAGE / HABITATION'
+  sample_values:
+  - DISTRICT
+  - MANDAL
+  - VILLAGE
+- name: state_name
+  type: STRING
+  nullable: true
+  description: State name
+  sample_values:
+  - Andhra Pradesh
+- name: district_name
+  type: STRING
+  nullable: true
+  description: District name
+  sample_values:
+  - Visakhapatnam
+  - Krishna
+  - Guntur
+- name: revenue_division
+  type: STRING
+  nullable: true
+  description: Revenue division name
+  sample_values:
+  - Visakhapatnam
+  - Vijayawada
+- name: mandal_name
+  type: STRING
+  nullable: true
+  description: Mandal name
+  sample_values:
+  - Anandapuram
+  - Gajuwaka
+- name: gram_panchayat
+  type: STRING
+  nullable: true
+  description: Gram Panchayat name
+  sample_values:
+  - Anandapuram GP
+- name: ward_name
+  type: STRING
+  nullable: true
+  description: Urban ward name if applicable
+  sample_values:
+  - Ward 12
+- name: village_habitation
+  type: STRING
+  nullable: true
+  description: Village or habitation name
+  sample_values:
+  - Gambheeram
+- name: ulb_name
+  type: STRING
+  nullable: true
+  description: Urban local body name if urban
+  sample_values:
+  - GVMC
+  - VMC
+- name: ulb_type
+  type: STRING
+  nullable: true
+  description: MUNICIPAL_CORPORATION / MUNICIPALITY / NAGAR_PANCHAYAT / GRAM_PANCHAYAT
+  sample_values:
+  - MUNICIPAL_CORPORATION
+  - GRAM_PANCHAYAT
+- name: pincode
+  type: STRING
+  nullable: true
+  description: Postal pincode
+  sample_values:
+  - '530001'
+  - '520001'
+- name: lgd_state_code
+  type: STRING
+  nullable: true
+  description: LGD state code
+  sample_values:
+  - '28'
+- name: lgd_district_code
+  type: STRING
+  nullable: true
+  description: LGD district code
+  sample_values:
+  - '510'
+- name: lgd_mandal_code
+  type: STRING
+  nullable: true
+  description: LGD mandal code
+  sample_values:
+  - '4890'
+- name: lgd_village_code
+  type: STRING
+  nullable: true
+  description: LGD village code
+  sample_values:
+  - '586001'
+- name: assembly_constituency
+  type: STRING
+  nullable: true
+  description: Assembly constituency name
+  sample_values:
+  - Bheemili
+  - Gajuwaka
+- name: parliament_constituency
+  type: STRING
+  nullable: true
+  description: Parliament constituency name
+  sample_values:
+  - Visakhapatnam
+  - Anakapalli
+- name: latitude
+  type: DOUBLE
+  nullable: true
+  description: Geographic latitude coordinate
+  sample_values:
+  - 17.6868
+  - 16.5062
+- name: longitude
+  type: DOUBLE
+  nullable: true
+  description: Geographic longitude coordinate
+  sample_values:
+  - 83.2185
+  - 80.648
+- name: boundary_wkt
+  type: STRING
+  nullable: true
+  description: Polygon boundary in WKT format
+  sample_values:
+  - POLYGON((...))
+- name: population
+  type: BIGINT
+  nullable: true
+  description: Census or registered population
+  sample_values:
+  - 54200
+  - 120500
+- name: households
+  type: BIGINT
+  nullable: true
+  description: Count of households in geography
+  sample_values:
+  - 12500
+  - 28400
+- name: area_sqkm
+  type: DECIMAL(12,3)
+  nullable: true
+  description: Geographic area in square kilometers
+  sample_values:
+  - 45.25
+  - 112.4
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source registry system
+  sample_values:
+  - REVENUE_LGD
+  - PANCHAYAT_PORTAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Data pipeline batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Record load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Record update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+- name: geo_business_key
+  type: STRING
+  nullable: true
+  description: Natural business key for geography
+  sample_values:
+  - GEO_AP_510_4890
+primary_key:
+- geography_id
+relationships:
+- ap_community360.dim_geography geography_id bridges Community facilities to ap_citizen360.dim_village, dim_mandal, dim_district.
+- ap_community360.dim_geography is referenced by dim_facility and all community fact tables via geography_id.
+business_terms:
+- geography
+- district
+- mandal
+- village
+- lgd
+- conformed
+- bridge
+- dimension
+- Iceberg
+common_operations:
+- aggregate community facilities by district_name and mandal_name
+- bridge citizen residences in ap_citizen360.dim_person with community facilities via geography_id
+- filter geography by geo_level, ulb_type, or district_name

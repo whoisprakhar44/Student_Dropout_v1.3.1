@@ -1,0 +1,101 @@
+database: CPDPDB
+table: MATERIAL_INDENT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MATERIAL_INDENT under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.MATERIAL_INDENT (\n    PLANT VARCHAR2,\n    MATERIAL_NUMBER\
+  \ VARCHAR2,\n    MATERIAL_GROUP VARCHAR2,\n    MATERIAL_DESCRIPTION VARCHAR2,\n\
+  \    TOTAL_REQUIREMENT VARCHAR2,\n    NORMAL_PLAN_REQUIREMENT VARCHAR2,\n    AGRICULTURE_REQUIREMENT\
+  \ VARCHAR2,\n    TD_REQUIREMENT VARCHAR2,\n    SCHEMES_REQUIREMENT VARCHAR2,\n \
+  \   PM_ORDERS_REQUIREMENT VARCHAR2,\n    TRANDT DATE,\n    PLANT_NAME VARCHAR2,\n\
+  \    PROFIT_CENTER VARCHAR2,\n    PROFIT_CENTER_NAME VARCHAR2,\n    COST_CENTER\
+  \ VARCHAR2,\n    COST_CENTER_NAME VARCHAR2,\n    UNIT VARCHAR2,\n    ESTIMATE_TYPE\
+  \ VARCHAR2,\n    REQUIREMENT VARCHAR2,\n    NEW_PLANT VARCHAR2\n);"
+columns:
+- name: PLANT
+  type: VARCHAR2
+  nullable: true
+  description: Plant identifier where material is managed.
+- name: MATERIAL_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Unique material number.
+- name: MATERIAL_GROUP
+  type: VARCHAR2
+  nullable: true
+  description: Material group code.
+- name: MATERIAL_DESCRIPTION
+  type: VARCHAR2
+  nullable: true
+  description: Description of the material.
+- name: TOTAL_REQUIREMENT
+  type: VARCHAR2
+  nullable: true
+  description: Total material requirement.
+- name: NORMAL_PLAN_REQUIREMENT
+  type: VARCHAR2
+  nullable: true
+  description: Requirement for normal plans.
+- name: AGRICULTURE_REQUIREMENT
+  type: VARCHAR2
+  nullable: true
+  description: Material requirement for agricultural works.
+- name: TD_REQUIREMENT
+  type: VARCHAR2
+  nullable: true
+  description: Material requirement for TD-related works.
+- name: SCHEMES_REQUIREMENT
+  type: VARCHAR2
+  nullable: true
+  description: Material requirement for schemes.
+- name: PM_ORDERS_REQUIREMENT
+  type: VARCHAR2
+  nullable: true
+  description: Material requirement for PM orders.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: PLANT_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Plant name.
+- name: PROFIT_CENTER
+  type: VARCHAR2
+  nullable: true
+  description: Profit center code.
+- name: PROFIT_CENTER_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Profit center name.
+- name: COST_CENTER
+  type: VARCHAR2
+  nullable: true
+  description: Cost center code.
+- name: COST_CENTER_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Cost center name.
+- name: UNIT
+  type: VARCHAR2
+  nullable: true
+  description: Unit of measurement.
+- name: ESTIMATE_TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Type of estimate.
+- name: REQUIREMENT
+  type: VARCHAR2
+  nullable: true
+  description: Overall material requirement.
+- name: NEW_PLANT
+  type: VARCHAR2
+  nullable: true
+  description: New plant identifier/name.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,59 @@
+database: BILLPDB (CPDCL)
+table: DAILYKVAH
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DAILYKVAH under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).DAILYKVAH (\n    RDGDATE DATE,\n    FEEDERCODE\
+  \ VARCHAR2(36 BYTE),\n    OPRDG NUMBER(12,3),\n    CLRDG NUMBER(12,3),\n    MF NUMBER(12,3),\n\
+  \    INPUNITS NUMBER(15,3),\n    ENTRYDATE DATE,\n    ENTEREDBY VARCHAR2(30 BYTE),\n\
+  \    ENTEREDIP VARCHAR2(45 BYTE),\n    REMARKS VARCHAR2(150 BYTE)\n);"
+columns:
+- name: RDGDATE
+  type: DATE
+  nullable: true
+  description: Date on which the feeder meter reading was recorded
+- name: FEEDERCODE
+  type: VARCHAR2(36 BYTE)
+  nullable: true
+  description: Unique identifier code of feeder
+- name: OPRDG
+  type: NUMBER(12,3)
+  nullable: true
+  description: Initial KVAH Reading (for newly charged feeder) or Auto fetch from
+    the Previous day Closing Reading
+- name: CLRDG
+  type: NUMBER(12,3)
+  nullable: true
+  description: Closing meter KVAH reading entered by the ss operator for the specified
+    reading date(00:00 HRS Daily reading)
+- name: MF
+  type: NUMBER(12,3)
+  nullable: true
+  description: Meter multiplication factor used for calculating input energy units
+- name: INPUNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Input energy units calculated for the feeder
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time on which the feeder meter reading record was entered
+- name: ENTEREDBY
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Login ID of the user who entered the feeder meter reading details
+- name: ENTEREDIP
+  type: VARCHAR2(45 BYTE)
+  nullable: true
+  description: IP address from which the feeder meter reading details were entered
+- name: REMARKS
+  type: VARCHAR2(150 BYTE)
+  nullable: true
+  description: Additional remarks or observations related to the feeder meter reading
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

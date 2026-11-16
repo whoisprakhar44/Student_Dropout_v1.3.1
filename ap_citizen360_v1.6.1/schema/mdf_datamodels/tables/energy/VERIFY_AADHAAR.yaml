@@ -1,0 +1,45 @@
+database: BILLPDB (CPDCL)
+table: VERIFY_AADHAAR
+department: energy
+sub_department: APCPDCL
+description: Schema layer table VERIFY_AADHAAR under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).VERIFY_AADHAAR (\n    USCNO VARCHAR2(13 BYTE),\n\
+  \    AADHAAR VARCHAR2(15 BYTE),\n    NAME VARCHAR2(50 BYTE),\n    LINK VARCHAR2(20\
+  \ BYTE),\n    ADDRESS VARCHAR2(100 BYTE),\n    REMARKS VARCHAR2(100 BYTE),\n   \
+  \ TRANDT DATE\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Unique Service Connection Number
+- name: AADHAAR
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Aadhaar Number
+- name: NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Consumer Name
+- name: LINK
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Aadhaar Linking Status or Link Information
+- name: ADDRESS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Consumer Address
+- name: REMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Remarks or Additional Comments
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date and Time
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

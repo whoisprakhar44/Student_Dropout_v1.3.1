@@ -1,0 +1,31 @@
+database: LTBILL
+table: LDSTAT
+department: energy
+sub_department: APSPDCL
+description: Schema layer table LDSTAT under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.LDSTAT (\n    LDSPARTCD NUMBER(5),\n    LDSCLDATE DATE,\n\
+  \    LDSSCTYPE VARCHAR2(2),\n    LDSDEDATE DATE\n);"
+columns:
+- name: LDSPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: It refer the section code
+- name: LDSCLDATE
+  type: DATE
+  nullable: true
+  description: Ledger Closing Date
+- name: LDSSCTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Category type (SL,NS,AG) SL -Slob , NS - Non Slab  , AG - Agriculture
+- name: LDSDEDATE
+  type: DATE
+  nullable: true
+  description: Ledger entery Date
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

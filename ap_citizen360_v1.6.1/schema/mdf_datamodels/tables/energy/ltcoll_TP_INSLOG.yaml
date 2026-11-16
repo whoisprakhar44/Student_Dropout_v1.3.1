@@ -1,0 +1,36 @@
+database: LTCOLL
+table: TP_INSLOG
+department: energy
+sub_department: APSPDCL
+description: Schema layer table TP_INSLOG under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.TP_INSLOG (\n    COUNTER VARCHAR2(20),\n    TRANDT DATE,\n\
+  \    INPUT VARCHAR2(3000),\n    STATUS VARCHAR2(150),\n    OUTPUT VARCHAR2(3000)\n\
+  );"
+columns:
+- name: COUNTER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Counter Name
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Insertion date
+- name: INPUT
+  type: VARCHAR2(3000)
+  nullable: true
+  description: Input from  the payemnt gatway
+- name: STATUS
+  type: VARCHAR2(150)
+  nullable: true
+  description: Staus of Posting.
+- name: OUTPUT
+  type: VARCHAR2(3000)
+  nullable: true
+  description: Outpur response from input
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

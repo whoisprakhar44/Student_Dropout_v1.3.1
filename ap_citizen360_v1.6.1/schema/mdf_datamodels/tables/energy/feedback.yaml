@@ -1,0 +1,44 @@
+database: in22_apgencodb
+table: feedback
+department: energy
+sub_department: AP GENCO
+description: Schema layer table feedback under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.feedback (\n    id int,\n    name varchar,\n\
+  \    email varchar,\n    message varchar,\n    recievedDate datetime,\n    status\
+  \ enum,\n    resolution text\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: email
+  type: VARCHAR
+  nullable: true
+  description: Email address
+- name: message
+  type: VARCHAR
+  nullable: true
+  description: Feedback message content
+- name: recievedDate
+  type: DATETIME
+  nullable: true
+  description: Feedback received date
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: resolution
+  type: TEXT
+  nullable: true
+  description: Feedback resolution/response
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

@@ -1,0 +1,27 @@
+database: BILLPDB (CPDCL)
+table: MASTER_LTPURPOSE_NEW
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MASTER_LTPURPOSE_NEW under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).MASTER_LTPURPOSE_NEW (\n    CATEGORY_CD VARCHAR2(26),\n\
+  \    PURPOSE_DESCRIPTION VARCHAR2(128),\n    PURPOSE_CODE NUMBER(38)\n);"
+columns:
+- name: CATEGORY_CD
+  type: VARCHAR2(26)
+  nullable: true
+  description: Category code/identifier
+- name: PURPOSE_DESCRIPTION
+  type: VARCHAR2(128)
+  nullable: true
+  description: Purposes which comes under the category of Supply
+- name: PURPOSE_CODE
+  type: NUMBER(38)
+  nullable: true
+  description: Purpose represented in Code form
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

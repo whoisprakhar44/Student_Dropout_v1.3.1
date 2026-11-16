@@ -1,0 +1,80 @@
+database: cs_public_mdf_schema
+table: relationship
+department: civil_supplies_pdsrcms
+description: Schema layer table relationship under cs_public_mdf_schema (Consumer
+  Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.relationship (\n    rs_name_ll character\
+  \ varying,\n    rs_code numeric,\n    gender_type_gt_type_id smallint,\n    rs_active\
+  \ smallint,\n    rs_name_en character varying,\n    impds_relationship_code smallint\n\
+  );"
+columns:
+- name: rs_name_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: Rs name ll attribute.
+- name: rs_code
+  type: NUMERIC
+  nullable: true
+  description: Rs code attribute.
+  distinct:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+- name: gender_type_gt_type_id
+  type: SMALLINT
+  nullable: true
+  description: Gender type gt type id attribute.
+  distinct:
+  - 1
+  - 2
+  - 3
+- name: rs_active
+  type: SMALLINT
+  nullable: true
+  description: Rs active attribute.
+  distinct:
+  - 1
+  - 0
+- name: rs_name_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: Rs name en attribute.
+  distinct:
+  - Self / Head of Family
+  - Spouse / Wife
+  - Husband
+  - Son
+  - Daughter
+  - Mother
+  - Father
+  - Daughter-in-law
+  - Son-in-law
+  - Grandson
+  - Granddaughter
+  - Brother
+  - Sister
+- name: impds_relationship_code
+  type: SMALLINT
+  nullable: true
+  description: Impds relationship code attribute.
+  distinct:
+  - '01'
+  - '02'
+  - '03'
+  - '04'
+  - '05'
+  - '06'
+  - '07'
+  - 08
+  - 09
+  - '10'

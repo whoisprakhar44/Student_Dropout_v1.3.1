@@ -1,0 +1,224 @@
+database: HTPDB (HTCPDCL)
+table: HTASSEDCAL
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HTASSEDCAL under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HTASSEDCAL (\n    ACCASEID NUMBER,\n    ACSEQID\
+  \ NUMBER,\n    ACHTCAT NUMBER,\n    ACHTSUBCAT NUMBER,\n    ACHTIRRID NUMBER,\n\
+  \    ACHTSUBTYPE NUMBER,\n    ACSTARTDT DATE,\n    ACENDDT DATE,\n    ACINIT_READ\
+  \ NUMBER,\n    ACFINAL_READ NUMBER,\n    ACREC_UNITS NUMBER,\n    ACASSED_UNITS\
+  \ NUMBER,\n    ACLOST_UNITS NUMBER,\n    ACVOL_ERROR NUMBER,\n    ACMF NUMBER,\n\
+  \    ACBILLED_UNITS NUMBER,\n    ACBILL_MONTH VARCHAR2,\n    ACRECMD NUMBER,\n \
+  \   ACBILLMD NUMBER,\n    ACLOSTMD NUMBER,\n    ACNUM_OF_DAYS NUMBER,\n    ACPERCENT\
+  \ NUMBER,\n    ACSANTARIFF NUMBER,\n    ACMISTARIFF NUMBER,\n    ACCONLOADKVA NUMBER,\n\
+  \    ACCONLOADHP NUMBER,\n    ACCONLOADW NUMBER,\n    ACTOTCONLOAD NUMBER,\n   \
+  \ ACAVGHEAVOL NUMBER,\n    ACAVGDEFVOL NUMBER,\n    ACLF NUMBER,\n    ACHOURS NUMBER,\n\
+  \    ACMONTHS NUMBER,\n    ACPF NUMBER,\n    ACSUPCHRGS NUMBER,\n    ACAMOUNT NUMBER,\n\
+  \    ACTOTAMT NUMBER,\n    ACFLAG VARCHAR2,\n    ACNOTE VARCHAR2,\n    PERIOD VARCHAR2,\n\
+  \    ASS_UNITS NUMBER,\n    REC_UNITS NUMBER,\n    SHORTBILL_UNITS NUMBER,\n   \
+  \ VALUE_ENERGY NUMBER,\n    VALUE_DEM NUMBER,\n    RECON_CHRGS NUMBER,\n    NEW_FLAG\
+  \ VARCHAR2,\n    FILENAME VARCHAR2,\n    FILEEXTENSION VARCHAR2\n);"
+columns:
+- name: ACCASEID
+  type: NUMBER
+  nullable: true
+  description: Case ID
+- name: ACSEQID
+  type: NUMBER
+  nullable: true
+  description: Sequence number
+- name: ACHTCAT
+  type: NUMBER
+  nullable: true
+  description: HT category
+- name: ACHTSUBCAT
+  type: NUMBER
+  nullable: true
+  description: HT sub-category
+- name: ACHTIRRID
+  type: NUMBER
+  nullable: true
+  description: HT irregularity ID
+- name: ACHTSUBTYPE
+  type: NUMBER
+  nullable: true
+  description: Assessment start date
+- name: ACSTARTDT
+  type: DATE
+  nullable: true
+  description: Assessment start date
+- name: ACENDDT
+  type: DATE
+  nullable: true
+  description: Assessment end date
+- name: ACINIT_READ
+  type: NUMBER
+  nullable: true
+  description: Initial meter reading
+- name: ACFINAL_READ
+  type: NUMBER
+  nullable: true
+  description: Final meter reading
+- name: ACREC_UNITS
+  type: NUMBER
+  nullable: true
+  description: Recorded units
+- name: ACASSED_UNITS
+  type: NUMBER
+  nullable: true
+  description: Assessed units
+- name: ACLOST_UNITS
+  type: NUMBER
+  nullable: true
+  description: Lost units
+- name: ACVOL_ERROR
+  type: NUMBER
+  nullable: true
+  description: Voltage error percentage
+- name: ACMF
+  type: NUMBER
+  nullable: true
+  description: Meter multiplying factor
+- name: ACBILLED_UNITS
+  type: NUMBER
+  nullable: true
+  description: Billed units
+- name: ACBILL_MONTH
+  type: VARCHAR2
+  nullable: true
+  description: Billing month
+- name: ACRECMD
+  type: NUMBER
+  nullable: true
+  description: Recorded/assessed energy amount
+- name: ACBILLMD
+  type: NUMBER
+  nullable: true
+  description: Billed amount
+- name: ACLOSTMD
+  type: NUMBER
+  nullable: true
+  description: Lost energy amount
+- name: ACNUM_OF_DAYS
+  type: NUMBER
+  nullable: true
+  description: Number of assessment days
+- name: ACPERCENT
+  type: NUMBER
+  nullable: true
+  description: Assessment percentage
+- name: ACSANTARIFF
+  type: NUMBER
+  nullable: true
+  description: Sanctioned tariff
+- name: ACMISTARIFF
+  type: NUMBER
+  nullable: true
+  description: Mista/meter tariff
+- name: ACCONLOADKVA
+  type: NUMBER
+  nullable: true
+  description: Connected load in KVA
+- name: ACCONLOADHP
+  type: NUMBER
+  nullable: true
+  description: Connected load in HP
+- name: ACCONLOADW
+  type: NUMBER
+  nullable: true
+  description: Connected load in Watts
+- name: ACTOTCONLOAD
+  type: NUMBER
+  nullable: true
+  description: Total connected load
+- name: ACAVGHEAVOL
+  type: NUMBER
+  nullable: true
+  description: Average heavy-load voltage
+- name: ACAVGDEFVOL
+  type: NUMBER
+  nullable: true
+  description: Average default voltage
+- name: ACLF
+  type: NUMBER
+  nullable: true
+  description: Load factor
+- name: ACHOURS
+  type: NUMBER
+  nullable: true
+  description: Number of hours
+- name: ACMONTHS
+  type: NUMBER
+  nullable: true
+  description: Number of months
+- name: ACPF
+  type: NUMBER
+  nullable: true
+  description: Power factor
+- name: ACSUPCHRGS
+  type: NUMBER
+  nullable: true
+  description: Supplementary charges
+- name: ACAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Assessment amount
+- name: ACTOTAMT
+  type: NUMBER
+  nullable: true
+  description: Total amount
+- name: ACFLAG
+  type: VARCHAR2
+  nullable: true
+  description: Assessment flag
+- name: ACNOTE
+  type: VARCHAR2
+  nullable: true
+  description: Remarks
+- name: PERIOD
+  type: VARCHAR2
+  nullable: true
+  description: Assessment period
+- name: ASS_UNITS
+  type: NUMBER
+  nullable: true
+  description: Assessed units
+- name: REC_UNITS
+  type: NUMBER
+  nullable: true
+  description: Recorded units
+- name: SHORTBILL_UNITS
+  type: NUMBER
+  nullable: true
+  description: Short-billed units
+- name: VALUE_ENERGY
+  type: NUMBER
+  nullable: true
+  description: Energy value
+- name: VALUE_DEM
+  type: NUMBER
+  nullable: true
+  description: Demand value
+- name: RECON_CHRGS
+  type: NUMBER
+  nullable: true
+  description: Reconciliation charges
+- name: NEW_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: New record flag
+- name: FILENAME
+  type: VARCHAR2
+  nullable: true
+  description: Source file name
+- name: FILEEXTENSION
+  type: VARCHAR2
+  nullable: true
+  description: Source file extension
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

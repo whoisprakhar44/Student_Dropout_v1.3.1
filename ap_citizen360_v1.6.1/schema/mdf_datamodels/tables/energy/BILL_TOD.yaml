@@ -1,0 +1,285 @@
+database: BILLPDB (CPDCL)
+table: BILL_TOD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BILL_TOD under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).BILL_TOD (\n    BTUSCNO VARCHAR2(20),\n   \
+  \ BLDT DATE,\n    MTYPE VARCHAR2(40),\n    TOD1 NUMBER(38,2),\n    TOD2 NUMBER(38,2),\n\
+  \    TOD3 NUMBER(38,2),\n    TOD4 NUMBER(38,2),\n    TOD5 NUMBER(38,2),\n    TOD6\
+  \ NUMBER(38,2),\n    CSL VARCHAR2(400),\n    PEAK_CONSN NUMBER(38,2),\n    OFF_PEAK_CONSN\
+  \ NUMBER(38,2),\n    TOD_CHARGES NUMBER(38,2),\n    MNO VARCHAR2(40),\n    TRANDT\
+  \ DATE,\n    TOD_FLAG VARCHAR2(4),\n    IS_TOD_AVAIL VARCHAR2(4),\n    NET_OFFPEAK_UNITS\
+  \ VARCHAR2(10),\n    SOLAR_REGA_FLAG VARCHAR2(1),\n    SR10_2512_FLAG VARCHAR2(5),\n\
+  \    PEAK_EXPU NUMBER(7,2),\n    NORMAL_EXPU NUMBER(7,2),\n    OFF_PEAK_EXPU NUMBER(7,2),\n\
+  \    NORMAL_IMPU NUMBER(7,2),\n    PEAK_NETU NUMBER(7,2),\n    NORMAL_NETU NUMBER(7,2),\n\
+  \    EXP_T1_FR NUMBER(9,2),\n    EXP_T2_FR NUMBER(9,2),\n    EXP_T3_FR NUMBER(9,2),\n\
+  \    EXP_T4_FR NUMBER(9,2),\n    EXP_T5_FR NUMBER(9,2),\n    EXP_T6_FR NUMBER(9,2),\n\
+  \    BTUSCNO VARCHAR2,\n    BLDT DATE,\n    MTYPE VARCHAR2,\n    TOD1 NUMBER,\n\
+  \    TOD2 NUMBER,\n    TOD3 NUMBER,\n    TOD4 NUMBER,\n    TOD5 NUMBER,\n    TOD6\
+  \ NUMBER,\n    PEAK_CONSN NUMBER,\n    OFF_PEAK_CONSN NUMBER,\n    TOD_CHARGES NUMBER,\n\
+  \    MNO VARCHAR2,\n    TRANDT DATE,\n    TOD_FLAG VARCHAR2,\n    IS_TOD_AVAIL VARCHAR2,\n\
+  \    NET_OFFPEAK_UNITS VARCHAR2,\n    SOLAR_REGA_FLAG VARCHAR2,\n    SR10_2512_FLAG\
+  \ VARCHAR2,\n    PEAK_EXPU NUMBER,\n    NORMAL_EXPU NUMBER,\n    OFF_PEAK_EXPU NUMBER,\n\
+  \    NORMAL_IMPU NUMBER,\n    PEAK_NETU NUMBER,\n    NORMAL_NETU NUMBER,\n    EXP_T1_FR\
+  \ NUMBER,\n    EXP_T2_FR NUMBER,\n    EXP_T3_FR NUMBER,\n    EXP_T4_FR NUMBER,\n\
+  \    EXP_T5_FR NUMBER,\n    EXP_T6_FR NUMBER\n);"
+columns:
+- name: BTUSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: BLDT
+  type: DATE
+  nullable: true
+  description: Bill Date
+- name: MTYPE
+  type: VARCHAR2(40)
+  nullable: true
+  description: Meter Type
+- name: TOD1
+  type: NUMBER(38,2)
+  nullable: true
+  description: Time of Day (TOD) Slot 1 Units/Reading
+- name: TOD2
+  type: NUMBER(38,2)
+  nullable: true
+  description: Time of Day (TOD) Slot 2 Units/Reading
+- name: TOD3
+  type: NUMBER(38,2)
+  nullable: true
+  description: Time of Day (TOD) Slot 3 Units/Reading
+- name: TOD4
+  type: NUMBER(38,2)
+  nullable: true
+  description: Time of Day (TOD) Slot 4 Units/Reading
+- name: TOD5
+  type: NUMBER(38,2)
+  nullable: true
+  description: Time of Day (TOD) Slot 5 Units/Reading
+- name: TOD6
+  type: NUMBER(38,2)
+  nullable: true
+  description: Time of Day (TOD) Slot 6 Units/Reading
+- name: CSL
+  type: VARCHAR2(400)
+  nullable: true
+  description: Consumer/Connection Status or Details
+- name: PEAK_CONSN
+  type: NUMBER(38,2)
+  nullable: true
+  description: Peak Consumption Units
+- name: OFF_PEAK_CONSN
+  type: NUMBER(38,2)
+  nullable: true
+  description: Off-Peak Consumption Units
+- name: TOD_CHARGES
+  type: NUMBER(38,2)
+  nullable: true
+  description: Time of Day (TOD) Charges
+- name: MNO
+  type: VARCHAR2(40)
+  nullable: true
+  description: Meter Number
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: TOD_FLAG
+  type: VARCHAR2(4)
+  nullable: true
+  description: TOD Applicable/Processing Flag
+- name: IS_TOD_AVAIL
+  type: VARCHAR2(4)
+  nullable: true
+  description: TOD Availability Flag
+- name: NET_OFFPEAK_UNITS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Net Off-Peak Units
+- name: SOLAR_REGA_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Solar Registration Flag
+- name: SR10_2512_FLAG
+  type: VARCHAR2(5)
+  nullable: true
+  description: SR10/2512 Applicable Flag
+- name: PEAK_EXPU
+  type: NUMBER(7,2)
+  nullable: true
+  description: Peak Export Units
+- name: NORMAL_EXPU
+  type: NUMBER(7,2)
+  nullable: true
+  description: Normal Export Units
+- name: OFF_PEAK_EXPU
+  type: NUMBER(7,2)
+  nullable: true
+  description: Off-Peak Export Units
+- name: NORMAL_IMPU
+  type: NUMBER(7,2)
+  nullable: true
+  description: Normal Import Units
+- name: PEAK_NETU
+  type: NUMBER(7,2)
+  nullable: true
+  description: Peak Net Units
+- name: NORMAL_NETU
+  type: NUMBER(7,2)
+  nullable: true
+  description: Normal Net Units
+- name: EXP_T1_FR
+  type: NUMBER(9,2)
+  nullable: true
+  description: Export Reading - TOD Slot 1 (From Reading)
+- name: EXP_T2_FR
+  type: NUMBER(9,2)
+  nullable: true
+  description: Export Reading - TOD Slot 2 (From Reading)
+- name: EXP_T3_FR
+  type: NUMBER(9,2)
+  nullable: true
+  description: Export Reading - TOD Slot 3 (From Reading)
+- name: EXP_T4_FR
+  type: NUMBER(9,2)
+  nullable: true
+  description: Export Reading - TOD Slot 4 (From Reading)
+- name: EXP_T5_FR
+  type: NUMBER(9,2)
+  nullable: true
+  description: Export Reading - TOD Slot 5 (From Reading)
+- name: EXP_T6_FR
+  type: NUMBER(9,2)
+  nullable: true
+  description: Export Reading - TOD Slot 6 (From Reading)
+- name: BTUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: BLDT
+  type: DATE
+  nullable: true
+  description: Bill date(closing reading date)
+- name: MTYPE
+  type: VARCHAR2
+  nullable: true
+  description: meter type.
+- name: TOD1
+  type: NUMBER
+  nullable: true
+  description: Time of the demand 1.
+- name: TOD2
+  type: NUMBER
+  nullable: true
+  description: Time of the demand 2.
+- name: TOD3
+  type: NUMBER
+  nullable: true
+  description: Time of the demand 3.
+- name: TOD4
+  type: NUMBER
+  nullable: true
+  description: Time of the demand 4.
+- name: TOD5
+  type: NUMBER
+  nullable: true
+  description: Time of the demand 5.
+- name: TOD6
+  type: NUMBER
+  nullable: true
+  description: Time of the demand 6.
+- name: PEAK_CONSN
+  type: NUMBER
+  nullable: true
+  description: Peak time consumption.
+- name: OFF_PEAK_CONSN
+  type: NUMBER
+  nullable: true
+  description: Off peak time consumption.
+- name: TOD_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Tod_charges for the consumer in the month.
+- name: MNO
+  type: VARCHAR2
+  nullable: true
+  description: Meter number.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.
+- name: TOD_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: Is tod data can be retrived from the meter.
+- name: IS_TOD_AVAIL
+  type: VARCHAR2
+  nullable: true
+  description: Is tod data can be retrived from the meter by the operator.
+- name: NET_OFFPEAK_UNITS
+  type: VARCHAR2
+  nullable: true
+  description: Off peak units net units.
+- name: SOLAR_REGA_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: Indicates whether this consumer registered after feb - 2024?.
+- name: SR10_2512_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: Solar regulation 10 flag (is this consumer registered after dec25 ?)
+- name: PEAK_EXPU
+  type: NUMBER
+  nullable: true
+  description: Peak tods export units.
+- name: NORMAL_EXPU
+  type: NUMBER
+  nullable: true
+  description: Normal tods export units.
+- name: OFF_PEAK_EXPU
+  type: NUMBER
+  nullable: true
+  description: Off peak tods export units.
+- name: NORMAL_IMPU
+  type: NUMBER
+  nullable: true
+  description: Normal tods import units.
+- name: PEAK_NETU
+  type: NUMBER
+  nullable: true
+  description: Net units related to peak ctods.
+- name: NORMAL_NETU
+  type: NUMBER
+  nullable: true
+  description: Net units related to normal tods.
+- name: EXP_T1_FR
+  type: NUMBER
+  nullable: true
+  description: Export final readings of time of demand 1.
+- name: EXP_T2_FR
+  type: NUMBER
+  nullable: true
+  description: Export final readings of time of demand 2.
+- name: EXP_T3_FR
+  type: NUMBER
+  nullable: true
+  description: Export final readings of time of demand 3.
+- name: EXP_T4_FR
+  type: NUMBER
+  nullable: true
+  description: Export final readings of time of demand 4.
+- name: EXP_T5_FR
+  type: NUMBER
+  nullable: true
+  description: Export final readings of time of demand 5.
+- name: EXP_T6_FR
+  type: NUMBER
+  nullable: true
+  description: Export final readings of time of demand 6.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

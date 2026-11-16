@@ -1,0 +1,30 @@
+database: wdcw_mdf_schema
+table: sr_oct_weight_uw
+department: women_development_and_child_welfare
+description: Schema layer table sr_oct_weight_uw under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.sr_oct_weight_uw (\n    district_name varchar,\n\
+  \    district_code varchar,\n    stunting int,\n    stunting_percentage decimal,\n\
+  \    sachivalayam_code varchar\n);"
+columns:
+- name: district_name
+  type: VARCHAR
+  nullable: true
+  description: District name attribute.
+- name: district_code
+  type: VARCHAR
+  nullable: true
+  description: District code attribute.
+- name: stunting
+  type: INT
+  nullable: true
+  description: Stunting attribute.
+- name: stunting_percentage
+  type: DECIMAL
+  nullable: true
+  description: Stunting percentage attribute.
+- name: sachivalayam_code
+  type: VARCHAR
+  nullable: true
+  description: Sachivalayam code attribute.

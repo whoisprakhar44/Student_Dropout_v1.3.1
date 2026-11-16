@@ -1,0 +1,128 @@
+database: LTBILL
+table: SBIMASTER
+department: energy
+sub_department: APSPDCL
+description: Schema layer table SBIMASTER under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.SBIMASTER (\n    PG_MERCHANTID VARCHAR2(25),\n    STORE_NAME\
+  \ VARCHAR2(10),\n    MCC VARCHAR2(10),\n    ORDER_NO VARCHAR2(40),\n    TRANS_REFNO\
+  \ VARCHAR2(25),\n    CUSTOMER_REFNO VARCHAR2(25),\n    NPCI_RESPONSE_CODE VARCHAR2(15),\n\
+  \    TRANS_TYPE VARCHAR2(15),\n    TRANS_STATUS VARCHAR2(15),\n    TRANS_DATE DATE,\n\
+  \    TRANS_AMOUNT NUMBER(10,2),\n    PAYER_ACNO VARCHAR2(100),\n    PAYER_NAME VARCHAR2(100),\n\
+  \    PAYER_IFSC VARCHAR2(15),\n    PAYEE_ACNO VARCHAR2(100),\n    PAYEE_VIRTUAL_ADDRESS\
+  \ VARCHAR2(100),\n    USCNO VARCHAR2(13),\n    PAYEE_NAME VARCHAR2(100),\n    PAYEE_IFSC\
+  \ VARCHAR2(15),\n    PAY_TYPE VARCHAR2(10),\n    SETTLEMENT_STATUS VARCHAR2(25),\n\
+  \    SETTLEMENT_DATE DATE,\n    PAYOUT_STATUS VARCHAR2(25),\n    PRNO_MATCHED VARCHAR2(5),\n\
+  \    AMOUNT_MATCHED VARCHAR2(5),\n    CANCELID VARCHAR2(3)\n);"
+columns:
+- name: PG_MERCHANTID
+  type: VARCHAR2(25)
+  nullable: true
+  description: Payment Gateway merchant identifier
+- name: STORE_NAME
+  type: VARCHAR2(10)
+  nullable: true
+  description: Store or merchant name
+- name: MCC
+  type: VARCHAR2(10)
+  nullable: true
+  description: Merchant Category Code identifying the merchant's business category
+- name: ORDER_NO
+  type: VARCHAR2(40)
+  nullable: true
+  description: Unique order number generated for the payment transaction
+- name: TRANS_REFNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Unique transaction reference number
+- name: CUSTOMER_REFNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Customer reference number associated with the transaction
+- name: NPCI_RESPONSE_CODE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Response code received from NPCI for the transaction
+- name: TRANS_TYPE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Type of transaction, such as payment, refund, or reversal
+- name: TRANS_STATUS
+  type: VARCHAR2(15)
+  nullable: true
+  description: Current status of the transaction
+- name: TRANS_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction was processed
+- name: TRANS_AMOUNT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Amount involved in the transaction
+- name: PAYER_ACNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Account number of the payer/remitter
+- name: PAYER_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the payer/remitter
+- name: PAYER_IFSC
+  type: VARCHAR2(15)
+  nullable: true
+  description: IFSC code of the payer's bank
+- name: PAYEE_ACNO
+  type: VARCHAR2(100)
+  nullable: true
+  description: Account number of the payee/beneficiary
+- name: PAYEE_VIRTUAL_ADDRESS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Virtual Payment Address (VPA) of the payee
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number of the consumer
+- name: PAYEE_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Name of the payee/beneficiary
+- name: PAYEE_IFSC
+  type: VARCHAR2(15)
+  nullable: true
+  description: IFSC code of the payee's bank
+- name: PAY_TYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Payment type/method used for the transaction
+- name: SETTLEMENT_STATUS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Status of the settlement process
+- name: SETTLEMENT_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction was settled
+- name: PAYOUT_STATUS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Status of the payout process
+- name: PRNO_MATCHED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Indicates whether the transaction was matched with the corresponding
+    PR number
+- name: AMOUNT_MATCHED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Indicates whether the transaction amount was successfully matched
+- name: CANCELID
+  type: VARCHAR2(3)
+  nullable: true
+  description: Cancellation status/identifier of the transaction
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

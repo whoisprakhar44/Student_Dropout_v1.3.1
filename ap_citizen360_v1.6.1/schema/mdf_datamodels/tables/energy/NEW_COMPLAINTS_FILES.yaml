@@ -1,0 +1,74 @@
+database: LTCOLL
+table: NEW_COMPLAINTS_FILES
+department: energy
+sub_department: APSPDCL
+description: Schema layer table NEW_COMPLAINTS_FILES under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.NEW_COMPLAINTS_FILES (\n    REG_NO VARCHAR2(50 BYTE),\n\
+  \    REG_DATE DATE,\n    E_BILL BLOB,\n    ID_PROOF BLOB,\n    CASTE BLOB,\n   \
+  \ PHOTO BLOB,\n    WALTAFILE BLOB,\n    DRILLEDFILE BLOB,\n    SURVEYFILE BLOB,\n\
+  \    INCOMEFILE BLOB,\n    LEGALFILE BLOB,\n    WATERFILE BLOB,\n    METERFILE BLOB,\n\
+  \    BANK_PASSBOOK BLOB\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: It contains  SPDCL Registration number
+- name: REG_DATE
+  type: DATE
+  nullable: true
+  description: It contains Registration date of SPDCL Application number
+- name: E_BILL
+  type: BLOB
+  nullable: true
+  description: It stores Electricity/other proofs in BLOB
+- name: ID_PROOF
+  type: BLOB
+  nullable: true
+  description: It stores ID proof of consumer in BLOB
+- name: CASTE
+  type: BLOB
+  nullable: true
+  description: It stores caste certificate of consumer in BLOB
+- name: PHOTO
+  type: BLOB
+  nullable: true
+  description: It stores photo of consumer in BLOB
+- name: WALTAFILE
+  type: BLOB
+  nullable: true
+  description: It stores Walta certificate
+- name: DRILLEDFILE
+  type: BLOB
+  nullable: true
+  description: It stores Borewell drilled agency certificate
+- name: SURVEYFILE
+  type: BLOB
+  nullable: true
+  description: It stores surveyfile
+- name: INCOMEFILE
+  type: BLOB
+  nullable: true
+  description: It conatins Income file related to consumer
+- name: LEGALFILE
+  type: BLOB
+  nullable: true
+  description: It conatins legal heir/ any other services on the applicant name file
+- name: WATERFILE
+  type: BLOB
+  nullable: true
+  description: It contains water source copy related to crop with source
+- name: METERFILE
+  type: BLOB
+  nullable: true
+  description: No objection of fixing meter copy
+- name: BANK_PASSBOOK
+  type: BLOB
+  nullable: true
+  description: consumer first page of bank passbook copy
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

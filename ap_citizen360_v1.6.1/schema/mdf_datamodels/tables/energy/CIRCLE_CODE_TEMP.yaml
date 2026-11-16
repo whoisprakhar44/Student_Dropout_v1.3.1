@@ -1,0 +1,40 @@
+database: HTPDB (HTCPDCL)
+table: CIRCLE_CODE_TEMP
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CIRCLE_CODE_TEMP under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CIRCLE_CODE_TEMP (\n    CIRCD NUMBER(2,0),\n\
+  \    CIRCLE_CODE VARCHAR2(3),\n    CIRNAME VARCHAR2(15),\n    OLD_CIRCLE_CODE VARCHAR2(5),\n\
+  \    OLD_CIRCD NUMBER,\n    VAN_CODE VARCHAR2(5)\n);"
+columns:
+- name: CIRCD
+  type: NUMBER(2,0)
+  nullable: true
+  description: Circle Code ID
+- name: CIRCLE_CODE
+  type: VARCHAR2(3)
+  nullable: true
+  description: Circle Code
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle Name
+- name: OLD_CIRCLE_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Old Circle Code
+- name: OLD_CIRCD
+  type: NUMBER
+  nullable: true
+  description: Old Circle ID
+- name: VAN_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: VAN Code
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

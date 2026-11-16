@@ -1,0 +1,44 @@
+database: BILLPDB (CPDCL)
+table: COLL_URBAN_RURAL_DATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table COLL_URBAN_RURAL_DATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).COLL_URBAN_RURAL_DATA (\n    MON_YEAR VARCHAR2(7),\n\
+  \    BILLED_SCS NUMBER,\n    TOT_TRAN_SCS NUMBER,\n    TOT_TRAN_AMT NUMBER,\n  \
+  \  DIG_SCS NUMBER,\n    DIG_AMT NUMBER,\n    AREA CHAR(5)\n);"
+columns:
+- name: MON_YEAR
+  type: VARCHAR2(7)
+  nullable: true
+  description: Month and year for the collection data
+- name: BILLED_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections billed
+- name: TOT_TRAN_SCS
+  type: NUMBER
+  nullable: true
+  description: Total number of service connections with transactions
+- name: TOT_TRAN_AMT
+  type: NUMBER
+  nullable: true
+  description: Total transaction amount collected
+- name: DIG_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of service connections with digital transactions
+- name: DIG_AMT
+  type: NUMBER
+  nullable: true
+  description: Total amount collected through digital transactions
+- name: AREA
+  type: CHAR(5)
+  nullable: true
+  description: Area classification, such as urban or rural
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

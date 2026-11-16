@@ -1,0 +1,96 @@
+database: BILLPDB (CPDCL)
+table: ARRCOLL_SPLIT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ARRCOLL_SPLIT under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ARRCOLL_SPLIT (\n    FORMON DATE,\n    SECTION\
+  \ NUMBER(7),\n    CAT VARCHAR2(5),\n    SUBCAT VARCHAR2(5),\n    SCTYPE VARCHAR2(5),\n\
+  \    GOVT VARCHAR2(5),\n    SOCIALCAT VARCHAR2(10),\n    ARR_31MAR NUMBER(15,2),\n\
+  \    CUMM_DEM NUMBER(15,2),\n    CUR_DEM NUMBER(15,2),\n    CUMM_COLL NUMBER(15,2),\n\
+  \    CUR_COLL NUMBER(15,2),\n    ARR_COLL NUMBER(15,2),\n    CURARR_COLL NUMBER(15,2),\n\
+  \    DEM_COLL NUMBER(15,2),\n    CURDEM_COLL NUMBER(15,2),\n    TRANDT DATE,\n \
+  \   REMARKS VARCHAR2(50),\n    CIRCLE VARCHAR2(50)\n);"
+columns:
+- name: FORMON
+  type: DATE
+  nullable: true
+  description: Reporting/form month
+- name: SECTION
+  type: NUMBER(7)
+  nullable: true
+  description: Electricity section code
+- name: CAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer category
+- name: SUBCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer subcategory
+- name: SCTYPE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Service connection type
+- name: GOVT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Government consumer classification
+- name: SOCIALCAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer social category
+- name: ARR_31MAR
+  type: NUMBER(15,2)
+  nullable: true
+  description: Arrears outstanding as of 31 March
+- name: CUMM_DEM
+  type: NUMBER(15,2)
+  nullable: true
+  description: Cumulative demand
+- name: CUR_DEM
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current-period demand
+- name: CUMM_COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Cumulative collection
+- name: CUR_COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current-period collection
+- name: ARR_COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Collection against arrears
+- name: CURARR_COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Collection against current-period arrears/demand
+- name: DEM_COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Collection against total demand
+- name: CURDEM_COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Collection against current demand
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks
+- name: CIRCLE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Circle name
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

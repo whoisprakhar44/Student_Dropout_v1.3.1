@@ -1,0 +1,36 @@
+database: BILLPDB (CPDCL)
+table: LASTBILLED
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LASTBILLED under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LASTBILLED (\n    BLUSCNO VARCHAR2,\n    LASTBILLEDAMT\
+  \ VARCHAR2,\n    LASTBILLEDDATE DATE,\n    LASTDUEDATE DATE,\n    LASTDISCDATE DATE\n\
+  );"
+columns:
+- name: BLUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: LASTBILLEDAMT
+  type: VARCHAR2
+  nullable: true
+  description: Latest billed amount.
+- name: LASTBILLEDDATE
+  type: DATE
+  nullable: true
+  description: Latest billed date.
+- name: LASTDUEDATE
+  type: DATE
+  nullable: true
+  description: Due date of the last bill.
+- name: LASTDISCDATE
+  type: DATE
+  nullable: true
+  description: Disconnection date of last bill.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

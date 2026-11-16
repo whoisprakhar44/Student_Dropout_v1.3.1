@@ -1,0 +1,110 @@
+database: LTBILL
+table: FEEDERMAST
+department: energy
+sub_department: APSPDCL
+description: Schema layer table FEEDERMAST under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.FEEDERMAST (\n    FMDIV VARCHAR2(50 BYTE),\n    FMTYPE\
+  \ VARCHAR2(30 BYTE),\n    FMFNAME VARCHAR2(100 BYTE),\n    FMSSNAME VARCHAR2(100\
+  \ BYTE),\n    FMTIM VARCHAR2(100 BYTE),\n    FMREMARKS VARCHAR2(100 BYTE),\n   \
+  \ FMDIVCD VARCHAR2(5 BYTE),\n    FMSECCD VARCHAR2(5 BYTE),\n    FMSAPFCODE VARCHAR2(15\
+  \ BYTE),\n    FMSSCODE VARCHAR2(20 BYTE),\n    FMCIRCLE VARCHAR2(12 BYTE),\n   \
+  \ TRANDT DATE,\n    FMREMARKS1 VARCHAR2(10 BYTE),\n    CHARGEDT DATE,\n    STARTDT\
+  \ DATE,\n    BELONGSTO VARCHAR2(15 BYTE),\n    ZFEDMAKE VARCHAR2(30 BYTE),\n   \
+  \ ZFEDMSLNO VARCHAR2(30 BYTE),\n    ZVCBSTATUS VARCHAR2(30 BYTE),\n    INVNR VARCHAR2(25\
+  \ BYTE),\n    FMLAT VARCHAR2(15 BYTE),\n    FMLONG VARCHAR2(15 BYTE)\n);"
+columns:
+- name: FMDIV
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: DIVISION CODE
+- name: FMTYPE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: FEEDER TYPE
+- name: FMFNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: FEEDER NAME
+- name: FMSSNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: SUBSTATION NAME
+- name: FMTIM
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: UN-USED COLUMN
+- name: FMREMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: REMARKS IF ANY
+- name: FMDIVCD
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: DIVISION CODE
+- name: FMSECCD
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: SECTION CODE
+- name: FMSAPFCODE
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: SAP FEEDER CODE
+- name: FMSSCODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: SUBSTATION CODE
+- name: FMCIRCLE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: CIRCLE
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: TRANSACTION DATE
+- name: FMREMARKS1
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: REMARKS IF ANY
+- name: CHARGEDT
+  type: DATE
+  nullable: true
+  description: CHARGED ON DATE
+- name: STARTDT
+  type: DATE
+  nullable: true
+  description: START ON DATE
+- name: BELONGSTO
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: SECTION TO WHICH IT BELONGS
+- name: ZFEDMAKE
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: METER MAKE
+- name: ZFEDMSLNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: METER SERIAL NUMBER
+- name: ZVCBSTATUS
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: CIRCUIT BREAKER STATUS
+- name: INVNR
+  type: VARCHAR2(25 BYTE)
+  nullable: true
+  description: PROJECTS DESCRIPTION
+- name: FMLAT
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: LATITTUDE
+- name: FMLONG
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: LONGITUDE
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

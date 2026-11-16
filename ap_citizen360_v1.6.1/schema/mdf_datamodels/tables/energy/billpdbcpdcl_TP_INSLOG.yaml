@@ -1,0 +1,36 @@
+database: BILLPDB (CPDCL)
+table: TP_INSLOG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TP_INSLOG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TP_INSLOG (\n    COUNTER VARCHAR2(20),\n  \
+  \  TRANDT DATE,\n    INPUT VARCHAR2(3000),\n    STATUS VARCHAR2(150),\n    OUTPUT\
+  \ VARCHAR2(3000)\n);"
+columns:
+- name: COUNTER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Collection Counter / System Counter Identifier
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date and Time
+- name: INPUT
+  type: VARCHAR2(3000)
+  nullable: true
+  description: Input Request Data / Request Payload
+- name: STATUS
+  type: VARCHAR2(150)
+  nullable: true
+  description: Transaction Processing Status / Response Status
+- name: OUTPUT
+  type: VARCHAR2(3000)
+  nullable: true
+  description: Output Response Data / Response Payload
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

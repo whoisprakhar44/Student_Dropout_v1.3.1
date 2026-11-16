@@ -1,0 +1,100 @@
+database: BILLPDB (CPDCL)
+table: COLL_SPLIT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table COLL_SPLIT under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).COLL_SPLIT (\n    FORMON DATE,\n    CAT VARCHAR2(5),\n\
+  \    SUBCAT VARCHAR2(5),\n    SCTYPE VARCHAR2(3),\n    SOCIALCAT VARCHAR2(10),\n\
+  \    GOVT VARCHAR2(5),\n    SECTION VARCHAR2(7),\n    DISTRIBUTION VARCHAR2(10),\n\
+  \    MONTH_ARR_COLL NUMBER,\n    MONTH_PRES_COLL NUMBER,\n    MONTH_ACD NUMBER,\n\
+  \    MONTH_RC NUMBER,\n    MONTH_TOT_COLL NUMBER,\n    DAY_ARR_COLL NUMBER,\n  \
+  \  DAY_PRES_COLL NUMBER,\n    DAY_ACD NUMBER,\n    DAY_RC NUMBER,\n    DAY_TOT_COLL\
+  \ NUMBER,\n    TRANDT DATE,\n    REMARKS VARCHAR2(50)\n);"
+columns:
+- name: FORMON
+  type: DATE
+  nullable: true
+  description: Reporting/form month
+- name: CAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer category
+- name: SUBCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Consumer subcategory
+- name: SCTYPE
+  type: VARCHAR2(3)
+  nullable: true
+  description: Service connection type
+- name: SOCIALCAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer social category
+- name: GOVT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Government consumer classification
+- name: SECTION
+  type: VARCHAR2(7)
+  nullable: true
+  description: Electricity section code/name
+- name: DISTRIBUTION
+  type: VARCHAR2(10)
+  nullable: true
+  description: Distribution area/type
+- name: MONTH_ARR_COLL
+  type: NUMBER
+  nullable: true
+  description: Monthly arrears collection
+- name: MONTH_PRES_COLL
+  type: NUMBER
+  nullable: true
+  description: Monthly present/current bill collection
+- name: MONTH_ACD
+  type: NUMBER
+  nullable: true
+  description: Monthly ACD collection
+- name: MONTH_RC
+  type: NUMBER
+  nullable: true
+  description: Monthly RC-related collection
+- name: MONTH_TOT_COLL
+  type: NUMBER
+  nullable: true
+  description: Total monthly collection
+- name: DAY_ARR_COLL
+  type: NUMBER
+  nullable: true
+  description: Daily arrears collection
+- name: DAY_PRES_COLL
+  type: NUMBER
+  nullable: true
+  description: Daily present/current bill collection
+- name: DAY_ACD
+  type: NUMBER
+  nullable: true
+  description: Daily ACD collection
+- name: DAY_RC
+  type: NUMBER
+  nullable: true
+  description: Daily RC-related collection
+- name: DAY_TOT_COLL
+  type: NUMBER
+  nullable: true
+  description: Total daily collection
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

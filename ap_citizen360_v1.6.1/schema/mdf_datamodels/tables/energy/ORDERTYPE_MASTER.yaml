@@ -1,0 +1,27 @@
+database: APTOOORDERS
+table: ORDERTYPE_MASTER
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ORDERTYPE_MASTER under APTOOORDERS (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE APTOOORDERS.ORDERTYPE_MASTER (\n    ORDERID int,\n    ORDERNAME\
+  \ nvarchar,\n    STATUS nvarchar\n);"
+columns:
+- name: ORDERID
+  type: INT
+  nullable: true
+  description: Surrogate primary key.
+- name: ORDERNAME
+  type: NVARCHAR
+  nullable: true
+  description: Order type display name/code.
+- name: STATUS
+  type: NVARCHAR
+  nullable: true
+  description: Active/inactive flag (legacy).
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

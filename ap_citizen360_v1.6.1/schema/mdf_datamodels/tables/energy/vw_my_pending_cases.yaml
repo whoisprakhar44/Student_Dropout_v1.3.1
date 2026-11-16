@@ -1,0 +1,107 @@
+database: aptransco
+table: vw_my_pending_cases
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table vw_my_pending_cases under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.vw_my_pending_cases (\n    id uuid,\n    application_number\
+  \ varchar(30),\n    applicant_name varchar(250),\n    applicant_type applicant_type,\n\
+  \    status application_status,\n    current_stage workflow_stage,\n    pending_with_role\
+  \ user_role_type,\n    pending_with_user_id uuid,\n    pending_officer_level int,\n\
+  \    intra_wing_active boolean,\n    submitted_at timestamptz,\n    last_updated\
+  \ timestamptz,\n    fee_amount numeric(14,2),\n    payment_status payment_status,\n\
+  \    assigned_user_id uuid,\n    assigned_at timestamptz,\n    assigned_user_name\
+  \ varchar(200),\n    assigned_officer_level int,\n    iw_current_level int,\n  \
+  \  iw_status varchar(30)\n);"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: application_number
+  type: VARCHAR(30)
+  nullable: true
+  description: Number identifying application.
+- name: applicant_name
+  type: VARCHAR(250)
+  nullable: true
+  description: Name of applicant.
+- name: applicant_type
+  type: APPLICANT_TYPE
+  nullable: true
+  description: Applicant type - permitted values are defined by the applicant_type
+    enumerated type.
+- name: status
+  type: APPLICATION_STATUS
+  nullable: true
+  description: Current status of the record.
+- name: current_stage
+  type: WORKFLOW_STAGE
+  nullable: true
+  description: Current stage - permitted values are defined by the workflow_stage
+    enumerated type.
+- name: pending_with_role
+  type: USER_ROLE_TYPE
+  nullable: true
+  description: Pending with role - permitted values are defined by the user_role_type
+    enumerated type.
+- name: pending_with_user_id
+  type: UUID
+  nullable: true
+  description: Officer the application is currently pending with.
+- name: pending_officer_level
+  type: INT
+  nullable: true
+  description: Numeric value of pending officer level.
+- name: intra_wing_active
+  type: BOOLEAN
+  nullable: true
+  description: Flag indicating intra wing active.
+- name: submitted_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when submitted.
+- name: last_updated
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp for last updated.
+- name: fee_amount
+  type: NUMERIC(14,2)
+  nullable: true
+  description: Amount of fee amount, in Indian Rupees.
+- name: payment_status
+  type: PAYMENT_STATUS
+  nullable: true
+  description: Payment status - permitted values are defined by the payment_status
+    enumerated type.
+- name: assigned_user_id
+  type: UUID
+  nullable: true
+  description: Officer assigned to act on the record.
+- name: assigned_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when assigned.
+- name: assigned_user_name
+  type: VARCHAR(200)
+  nullable: true
+  description: Name of assigned user.
+- name: assigned_officer_level
+  type: INT
+  nullable: true
+  description: Numeric value of assigned officer level.
+- name: iw_current_level
+  type: INT
+  nullable: true
+  description: Numeric value of iw current level.
+- name: iw_status
+  type: VARCHAR(30)
+  nullable: true
+  description: Status of iw.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

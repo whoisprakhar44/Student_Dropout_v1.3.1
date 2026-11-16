@@ -1,0 +1,129 @@
+database: gis_db
+table: ss_bus
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ss_bus under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.ss_bus (\n    objectid bigint,\n    globalid text,\n\
+  \    sapid text,\n    scadaid text,\n    busvoltage integer,\n    busnumber text,\n\
+  \    conductortype text,\n    otherconductorpipedetails text,\n    noofconductorsperphase\
+  \ text,\n    conductormaterial text,\n    conductorname text,\n    scheme text,\n\
+  \    busbarprotectionscheme text,\n    buslength double precision,\n    operatingvoltage\
+  \ real,\n    operatingfrequency real,\n    ss_name text,\n    costofequipment double\
+  \ precision,\n    depreciation integer,\n    lifespan integer,\n    depreciationamount\
+  \ double precision,\n    created_user text,\n    created_date timestamp with time\
+  \ zone,\n    last_edited_user text,\n    last_edited_date timestamp with time zone,\n\
+  \    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each ss bus record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: sapid
+  type: TEXT
+  nullable: true
+  description: Sapid attribute of the ss bus record.
+- name: scadaid
+  type: TEXT
+  nullable: true
+  description: Scadaid attribute of the ss bus record.
+- name: busvoltage
+  type: INTEGER
+  nullable: true
+  description: Busvoltage attribute of the ss bus record.
+- name: busnumber
+  type: TEXT
+  nullable: true
+  description: Busnumber attribute of the ss bus record.
+- name: conductortype
+  type: TEXT
+  nullable: true
+  description: Conductortype attribute of the ss bus record.
+- name: otherconductorpipedetails
+  type: TEXT
+  nullable: true
+  description: Otherconductorpipedetails attribute of the ss bus record.
+- name: noofconductorsperphase
+  type: TEXT
+  nullable: true
+  description: Noofconductorsperphase attribute of the ss bus record.
+- name: conductormaterial
+  type: TEXT
+  nullable: true
+  description: Conductormaterial attribute of the ss bus record.
+- name: conductorname
+  type: TEXT
+  nullable: true
+  description: Conductorname attribute of the ss bus record.
+- name: scheme
+  type: TEXT
+  nullable: true
+  description: Scheme attribute of the ss bus record.
+- name: busbarprotectionscheme
+  type: TEXT
+  nullable: true
+  description: Busbarprotectionscheme attribute of the ss bus record.
+- name: buslength
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Buslength attribute of the ss bus record.
+- name: operatingvoltage
+  type: REAL
+  nullable: true
+  description: Operatingvoltage attribute of the ss bus record.
+- name: operatingfrequency
+  type: REAL
+  nullable: true
+  description: Operatingfrequency attribute of the ss bus record.
+- name: ss_name
+  type: TEXT
+  nullable: true
+  description: Name of the ss.
+- name: costofequipment
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Costofequipment attribute of the ss bus record.
+- name: depreciation
+  type: INTEGER
+  nullable: true
+  description: Depreciation attribute of the ss bus record.
+- name: lifespan
+  type: INTEGER
+  nullable: true
+  description: Lifespan attribute of the ss bus record.
+- name: depreciationamount
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Depreciationamount attribute of the ss bus record.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,64 @@
+database: appolyappl
+table: notin_candmst_photo
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "It contains photo and signature of the candidates stored in var binary Table notin_candmst_photo in database appolyappl (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Registration and results"
+table_type: Transaction
+incremental_column: upload_dt
+raw_ddl: "CREATE TABLE [appolyappl].[appolyappl].[notin_candmst_photo] (\n    tenth_ht_no varchar(14) NOT NULL,\n    tenth_ht_no varchar(14) NOT NULL,\n    tenth_year numeric(4,0) NOT NULL,\n    tenth_year numeric(4,0) NOT NULL,\n    tenth_board varchar(5) NOT NULL,\n    tenth_board varchar(5) NOT NULL,\n    cand_photo varbinary(max) NOT NULL,\n    cand_sign varbinary(max) NOT NULL,\n    upload_by varchar(22),\n    upload_dt smalldatetime NOT NULL,\n    upload_ip nvarchar(200) NOT NULL,\n    seq_number numeric(6,0) NOT NULL,\n    CONSTRAINT PK_appolyappl_notin_candmst_photo PRIMARY KEY (tenth_ht_no, tenth_year, tenth_board)\n);"
+columns:
+- name: tenth_ht_no
+  type: VARCHAR
+  primary_key: false
+  description: "Polycet Application number"
+  business_rule: "It contains mobile number, hall ticket number"
+- name: tenth_ht_no
+  type: VARCHAR
+  primary_key: false
+  description: "Polycet Application number"
+  business_rule: "It contains mobile number, hall ticket number"
+- name: tenth_year
+  type: NUMERIC
+  primary_key: false
+  description: "Polycet year"
+- name: tenth_year
+  type: NUMERIC
+  primary_key: false
+  description: "Polycet year"
+- name: tenth_board
+  type: VARCHAR
+  primary_key: false
+  description: "Board of the candidate"
+- name: tenth_board
+  type: VARCHAR
+  primary_key: false
+  description: "Board of the candidate"
+- name: cand_photo
+  type: VARBINARY
+  primary_key: false
+  description: "Candidate photo"
+  business_rule: "Stored in var binary"
+- name: cand_sign
+  type: VARBINARY
+  primary_key: false
+  description: "signature of the candidate"
+  business_rule: "Stored in var binary"
+- name: upload_by
+  type: VARCHAR
+  primary_key: false
+  description: "dummy value"
+- name: upload_dt
+  type: SMALLDATETIME
+  primary_key: false
+  description: "Uploaded date"
+- name: upload_ip
+  type: NVARCHAR
+  primary_key: false
+  description: "Ip address of the person uploaded"
+- name: seq_number
+  type: NUMERIC
+  primary_key: false
+  description: "sequence identity number"
+  business_rule: "It is unique value"

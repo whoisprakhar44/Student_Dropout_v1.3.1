@@ -1,0 +1,118 @@
+database: OMSPDB (OMSDB)
+table: CPDCL_PHONE_MASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CPDCL_PHONE_MASTER under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).CPDCL_PHONE_MASTER (\n    SNO NUMBER(38,0),\n\
+  \    APCPDCL_CMD VARCHAR2(26 BYTE),\n    CMD_PHONE_NUM VARCHAR2(26 BYTE),\n    APCPDCL_CGM\
+  \ VARCHAR2(26 BYTE),\n    CGM_PHONE_NUM VARCHAR2(26 BYTE),\n    APCPDCL_GMLMC VARCHAR2(26\
+  \ BYTE),\n    GMLMC_PHONE_NUM VARCHAR2(26 BYTE),\n    CIRCLE VARCHAR2(26 BYTE),\n\
+  \    CIRCLE_SE_PHONE_NUM VARCHAR2(26 BYTE),\n    DIVISION VARCHAR2(26 BYTE),\n \
+  \   DIV_DE_MOBILE_NUM VARCHAR2(26 BYTE),\n    SUB_DIVISION VARCHAR2(26 BYTE),\n\
+  \    SUB_DIV_ADE_MOBILE_NUM VARCHAR2(26 BYTE),\n    SECTION VARCHAR2(26 BYTE),\n\
+  \    SEC_AE_MOBILE_NUM VARCHAR2(26 BYTE),\n    SS_NAME VARCHAR2(200 BYTE),\n   \
+  \ SS_MOBILE_NO VARCHAR2(26 BYTE),\n    FEEDER_NAME VARCHAR2(200 BYTE),\n    FEEDER_ID\
+  \ VARCHAR2(26 BYTE)\n);"
+columns:
+- name: SNO
+  type: NUMBER(38,0)
+  nullable: true
+  description: Unique serial number identifying the record in the interruption SMS
+    escalation master.
+- name: APCPDCL_CMD
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Designation/identifier of the APCPDCL Chairman & Managing Director
+    (CMD) associated with the organizational hierarchy.
+- name: CMD_PHONE_NUM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number of the designated CMD for interruption-related
+    communication, where applicable.
+- name: APCPDCL_CGM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Designation/identifier of the Chief General Manager (CGM) associated
+    with the organizational hierarchy.
+- name: CGM_PHONE_NUM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number of the designated CGM for interruption-related
+    communication, where applicable.
+- name: APCPDCL_GMLMC
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Designation/identifier of the General Manager –Load Monitorin Cell
+    (LMC) responsible for the applicable organizational area.
+- name: GMLMC_PHONE_NUM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number of the designated GM-LMC for interruption-related
+    communication, where applicable.
+- name: CIRCLE
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Circle/operational area identifying the Superintending Engineer (SE)
+    jurisdiction associated with the interruption.
+- name: CIRCLE_SE_PHONE_NUM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number of the designated SE responsible for the respective
+    Circle.
+- name: DIVISION
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Division/operational area identifying the Divisional Engineer (DE)
+    jurisdiction associated with the interruption.
+- name: DIV_DE_MOBILE_NUM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number of the designated DE responsible for the respective
+    Division.
+- name: SUB_DIVISION
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Sub-Division/operational area identifying the Assistant Divisional
+    Engineer (ADE) jurisdiction associated with the interruption.
+- name: SUB_DIV_ADE_MOBILE_NUM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number of the designated ADE responsible for the respective
+    Sub-Division.
+- name: SECTION
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Section/operational area identifying the Assistant Engineer (AE) jurisdiction
+    associated with the interruption.
+- name: SEC_AE_MOBILE_NUM
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number of the designated AE responsible for the respective
+    Section.
+- name: SS_NAME
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Name of the electrical sub-station associated with the feeder from
+    which the interruption originates.
+- name: SS_MOBILE_NO
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Contact mobile number associated with the respective sub-station for
+    interruption-related communication.
+- name: FEEDER_NAME
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Name of the electrical feeder associated with the live interruption
+    event.
+- name: FEEDER_ID
+  type: VARCHAR2(26 BYTE)
+  nullable: true
+  description: Unique feeder code/identifier used to identify the feeder and map the
+    interruption event to the applicable operational hierarchy and SMS recipients.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

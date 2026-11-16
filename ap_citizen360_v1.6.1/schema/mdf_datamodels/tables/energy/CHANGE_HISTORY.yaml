@@ -1,0 +1,83 @@
+database: HTPDB (HTCPDCL)
+table: CHANGE_HISTORY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CHANGE_HISTORY under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CHANGE_HISTORY (\n    ACCT_ID VARCHAR2(10),\n\
+  \    USCNO VARCHAR2(20),\n    CHG_TYPE_CD VARCHAR2(10),\n    OLD_VAL VARCHAR2(250),\n\
+  \    NEW_VAL VARCHAR2(250),\n    CRE_DTTM DATE,\n    EFF_DT DATE,\n    REMARKS1\
+  \ VARCHAR2(50),\n    DEPT_ORDER_NO VARCHAR2(10),\n    DEPT_ORDER_DT DATE,\n    CHANGED_BY\
+  \ VARCHAR2(30),\n    CHANGED_IP VARCHAR2(30),\n    ESEVA_UPD VARCHAR2(1),\n    DLIST_UPD\
+  \ VARCHAR2(1),\n    MASTER_UPD VARCHAR2(1),\n    OLD_USCNO VARCHAR2(8)\n);"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer Account ID
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CHG_TYPE_CD
+  type: VARCHAR2(10)
+  nullable: true
+  description: Change Type Code
+- name: OLD_VAL
+  type: VARCHAR2(250)
+  nullable: true
+  description: Old Value
+- name: NEW_VAL
+  type: VARCHAR2(250)
+  nullable: true
+  description: New Value
+- name: CRE_DTTM
+  type: DATE
+  nullable: true
+  description: Creation Date/Time
+- name: EFF_DT
+  type: DATE
+  nullable: true
+  description: Effective Date
+- name: REMARKS1
+  type: VARCHAR2(50)
+  nullable: true
+  description: Remarks
+- name: DEPT_ORDER_NO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Department Order Number
+- name: DEPT_ORDER_DT
+  type: DATE
+  nullable: true
+  description: Department Order Date
+- name: CHANGED_BY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Changed By
+- name: CHANGED_IP
+  type: VARCHAR2(30)
+  nullable: true
+  description: Changed From IP
+- name: ESEVA_UPD
+  type: VARCHAR2(1)
+  nullable: true
+  description: eSeva Update Flag
+- name: DLIST_UPD
+  type: VARCHAR2(1)
+  nullable: true
+  description: DList Update Flag
+- name: MASTER_UPD
+  type: VARCHAR2(1)
+  nullable: true
+  description: Master Update Flag
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old Service Connection Number
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,26 @@
+database: gswsonline_mdf_schema
+table: gws_holiday_master_tab
+department: gsws
+description: Schema layer table gws_holiday_master_tab under gswsonline_mdf_schema
+  (GSWS).
+source_file: gswsonline_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE gswsonline_mdf_schema.gws_holiday_master_tab (\n    holiday_date\
+  \ date,\n    dept_id varchar2,\n    holiday_type varchar2,\n    is_active varchar2\n\
+  );"
+columns:
+- name: holiday_date
+  type: DATE
+  nullable: true
+  description: Holiday date attribute.
+- name: dept_id
+  type: VARCHAR2
+  nullable: true
+  description: Dept id attribute.
+- name: holiday_type
+  type: VARCHAR2
+  nullable: true
+  description: Holiday type attribute.
+- name: is_active
+  type: VARCHAR2
+  nullable: true
+  description: Is active attribute.

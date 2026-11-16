@@ -1,0 +1,78 @@
+database: CPDPDB
+table: FEEDER_LOSSES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FEEDER_LOSSES under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.FEEDER_LOSSES (\n    CIRCLE VARCHAR2,\n    DIVISION\
+  \ VARCHAR2,\n    SUBDIVISION VARCHAR2,\n    SECTION VARCHAR2,\n    SUBSTATION VARCHAR2,\n\
+  \    FEEDERNAME VARCHAR2,\n    FEEDERCODE NUMBER,\n    FEEDERTYPE VARCHAR2,\n  \
+  \  INPUT NUMBER,\n    SALES NUMBER,\n    LOSS NUMBER,\n    MONTH_YEAR VARCHAR2,\n\
+  \    YEAR VARCHAR2,\n    FINYEAR VARCHAR2,\n    TRANDT DATE\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution circle.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution division.
+- name: SUBDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution section.
+- name: SUBSTATION
+  type: VARCHAR2
+  nullable: true
+  description: Substation supplying the feeder.
+- name: FEEDERNAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the feeder.
+- name: FEEDERCODE
+  type: NUMBER
+  nullable: true
+  description: Unique feeder code.
+- name: FEEDERTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Classification/type of feeder.
+- name: INPUT
+  type: NUMBER
+  nullable: true
+  description: Energy input supplied to the feeder.
+- name: SALES
+  type: NUMBER
+  nullable: true
+  description: Energy sales recorded for the feeder.
+- name: LOSS
+  type: NUMBER
+  nullable: true
+  description: Energy loss calculated for the feeder.
+- name: MONTH_YEAR
+  type: VARCHAR2
+  nullable: true
+  description: Month and year of the loss data.
+- name: YEAR
+  type: VARCHAR2
+  nullable: true
+  description: Year of the loss data.
+- name: FINYEAR
+  type: VARCHAR2
+  nullable: true
+  description: Financial year of the loss data.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,175 @@
+database: ap_community360
+table: fact_facility_access_electricity_infra
+department: ap_community360
+description: Fact table capturing community-level electricity infrastructure access, distance and travel time to substations/transformers, population and household electrification coverage, and connection breakdowns (consumer, agricultural, institutional).
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_electricity_infra
+partitioned_by: months(computed_date)
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: DDL Community360.docx
+raw_ddl: |
+  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_electricity_infra`(
+    `facility_access_id` STRING,
+    `geography_id` BIGINT,
+    `canonical_facility_id` STRING,
+    `facility_type_id` INT,
+    `distance_km` DECIMAL(7,3),
+    `travel_time_min` DECIMAL(7,2),
+    `is_nearest_of_type` STRING,
+    `within_norm_distance` STRING,
+    `population_served` BIGINT,
+    `households_served` BIGINT,
+    `computed_date` DATE,
+    `total_household_count` BIGINT,
+    `electrified_household_count` BIGINT,
+    `unelectrified_household_count` BIGINT,
+    `consumer_connection_count` BIGINT,
+    `agricultural_connection_count` BIGINT,
+    `institutional_connection_count` BIGINT,
+    `three_phase_coverage_count` BIGINT,
+    `vulnerable_feeder_area_count` BIGINT,
+    `electricity_household_coverage_percentage` DECIMAL(10,2),
+    `nearest_transformer_distance_km` DECIMAL(7,3),
+    `network_covered_area_sq_km` DOUBLE,
+    `source_system` STRING,
+    `batch_id` STRING,
+    `load_ts` TIMESTAMP
+  )
+columns:
+- name: facility_access_id
+  type: STRING
+  nullable: false
+  description: Canonical unique identifier for the facility access metric record.
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the geographical area (habitation, village, or administrative unit). Joins to ap_citizen360 geography identifiers.
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: Foreign key referencing ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: Numerical identifier denoting the specific type of electrical facility.
+- name: distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Physical distance in kilometers from the community/habitation center to the nearest electricity facility.
+- name: travel_time_min
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Estimated travel time in minutes to reach the electricity facility.
+- name: is_nearest_of_type
+  type: STRING
+  nullable: true
+  description: 'Indicator of whether this facility is the nearest asset of its type to the community. [Value Examples: ''Y'', ''N'']'
+  distinct:
+  - 'Y'
+  - 'N'
+- name: within_norm_distance
+  type: STRING
+  nullable: true
+  description: 'Indicator of whether access is within the government mandated service norm distance. [Value Examples: ''Y'', ''N'']'
+  distinct:
+  - 'Y'
+  - 'N'
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Total population residing within the coverage radius of this facility.
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Total number of households served by this electricity facility.
+- name: computed_date
+  type: DATE
+  nullable: true
+  description: Snapshot computation date for this access and coverage record.
+- name: total_household_count
+  type: BIGINT
+  nullable: true
+  description: Total household count in the service geography.
+- name: electrified_household_count
+  type: BIGINT
+  nullable: true
+  description: Number of households that have active, connected domestic electricity connections.
+- name: unelectrified_household_count
+  type: BIGINT
+  nullable: true
+  description: Number of households in the area currently lacking electricity connections.
+- name: consumer_connection_count
+  type: BIGINT
+  nullable: true
+  description: Total number of active consumer (domestic/commercial) service connections.
+- name: agricultural_connection_count
+  type: BIGINT
+  nullable: true
+  description: Total number of dedicated agricultural / borewell / pump electricity connections.
+- name: institutional_connection_count
+  type: BIGINT
+  nullable: true
+  description: Total number of connections serving schools, health centers, and government institutions.
+- name: three_phase_coverage_count
+  type: BIGINT
+  nullable: true
+  description: Number of three-phase power supply delivery points or connections in the area.
+- name: vulnerable_feeder_area_count
+  type: BIGINT
+  nullable: true
+  description: Count of areas or habitations exposed to vulnerable or frequent tripping feeder lines.
+- name: electricity_household_coverage_percentage
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Percentage of households in the area that are electrified (electrified_household_count / total_household_count * 100).
+- name: nearest_transformer_distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance in kilometers to the nearest distribution transformer.
+- name: network_covered_area_sq_km
+  type: DOUBLE
+  nullable: true
+  description: Geographical area covered by the electricity distribution network in square kilometers.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source data system (e.g. EPDCL_BILLING, AP_ENERGY_PORTAL).
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Ingestion batch identifier.
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when the record was ingested into the data lake.
+primary_key:
+- facility_access_id
+relationships:
+- ap_community360.fact_facility_access_electricity_infra.canonical_facility_id is a foreign key to ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
+- ap_community360.fact_facility_access_electricity_infra.geography_id joins to ap_citizen360.dim_village.village_id.
+business_terms:
+- community360
+- electrification
+- coverage
+- households_served
+- unelectrified
+- distance_km
+- transformer
+- agricultural_connections
+- fact
+- Iceberg
+- ICEBERG
+common_operations:
+- aggregate total electrified and unelectrified households across facilities
+- calculate average electricity household coverage percentage
+- join fact_facility_access_electricity_infra with dim_facility_electricity_epdcl via canonical_facility_id
+- filter habitations where within_norm_distance = 'N' or unelectrified_household_count > 0
+- compare households_served with ap_citizen360.dim_household counts

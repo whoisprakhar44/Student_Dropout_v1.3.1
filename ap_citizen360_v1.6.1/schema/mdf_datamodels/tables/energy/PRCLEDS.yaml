@@ -1,0 +1,631 @@
+database: BILLPDB (CPDCL)
+table: PRCLEDS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PRCLEDS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).PRCLEDS (\n    PRCDT DATE,\n    PRCUSCNO VARCHAR2(39),\n\
+  \    PRCPARTCD NUMBER(6),\n    PRCIHCSCNO VARCHAR2(60),\n    PRCOBPSCMD NUMBER(15,2),\n\
+  \    PRCOBPSSGST NUMBER(15,2),\n    PRCOBPSCGST NUMBER(15,2),\n    PRCOBPSTOT NUMBER(15,2),\n\
+  \    PRCOBPTCMD NUMBER(15,2),\n    PRCOBPTSGST NUMBER(15,2),\n    PRCOBPTCGST NUMBER(15,2),\n\
+  \    PRCOBPTTOT NUMBER(15,2),\n    PRCOBTOT NUMBER(15,2),\n    PRCDRCURCMD NUMBER(15,2),\n\
+  \    PRCDRCURSGST NUMBER(15,2),\n    PRCDRCURCGST NUMBER(15,2),\n    PRCDRCURTOT\
+  \ NUMBER(15,2),\n    PRCDRRJCURCMD NUMBER(15,2),\n    PRCDRRJCURSGST NUMBER(15,2),\n\
+  \    PRCDRRJCURCGST NUMBER(15,2),\n    PRCDRRJCURTOT NUMBER(15,2),\n    PRCDRTOT\
+  \ NUMBER(15,2),\n    PRCCRCURCMD NUMBER(15,2),\n    PRCCRCURSGST NUMBER(15,2),\n\
+  \    PRCCRCURCGST NUMBER(15,2),\n    PRCCRCURTOT NUMBER(15,2),\n    PRCCRRJCURCMD\
+  \ NUMBER(15,2),\n    PRCCRRJCURSGST NUMBER(15,2),\n    PRCCRRJCURCGST NUMBER(15,2),\n\
+  \    PRCCRRJCURTOT NUMBER(15,2),\n    PRCCRTOT NUMBER(15,2),\n    PRCCBCURCMD NUMBER(15,2),\n\
+  \    PRCCBCURSGST NUMBER(15,2),\n    PRCCBCURCGST NUMBER(15,2),\n    PRCCBCURTOT\
+  \ NUMBER(15,2),\n    PRCCBTOT NUMBER(15,2),\n    PRCBILLEDDT DATE,\n    PRCBILLAMT\
+  \ NUMBER(15,2),\n    PRCPAIDDT DATE,\n    PRCPAIDAMT NUMBER(15,2),\n    LASTUPDATEDDT\
+  \ DATE,\n    PRCCIRNAME VARCHAR2(45),\n    PRCDIVNAME VARCHAR2(60),\n    PRCERONAME\
+  \ VARCHAR2(105),\n    PRCSUBNAME VARCHAR2(90),\n    PRCSECNAME VARCHAR2(75),\n \
+  \   PRCMANDALNAME VARCHAR2(90),\n    PRCDISTNAME VARCHAR2(50),\n    PRCDISTCODE\
+  \ VARCHAR2(7),\n    PRCVILNAME VARCHAR2(100),\n    PRCAREATYPE VARCHAR2(10),\n \
+  \   PRCAREATYPE2 VARCHAR2(10),\n    PRCDISTRICTNAME VARCHAR2(200),\n    PRCCMCNAME\
+  \ VARCHAR2(300),\n    PRCCAT VARCHAR2(9),\n    PRCSUBCAT VARCHAR2(6),\n    PRCSOCIALCAT\
+  \ VARCHAR2(15),\n    PRCGOVT VARCHAR2(9),\n    PRCSTATUS VARCHAR2(6),\n    PRCNAMEAGENCY\
+  \ VARCHAR2(50),\n    PRCHGDT DATE,\n    PRCABLECHG NUMBER(15,2),\n    PRCEFTCHG\
+  \ NUMBER(15,2),\n    PRCPOLES NUMBER(4),\n    PRCTYPE VARCHAR2(30),\n    PRCTRANDT\
+  \ DATE,\n    PRCHGS NUMBER(15,2),\n    PRCCGST NUMBER(15,2),\n    PRCSGST NUMBER(15,2),\n\
+  \    PRCPAACD VARCHAR2(20),\n    PRCDT DATE,\n    PRCUSCNO VARCHAR2,\n    PRCPARTCD\
+  \ NUMBER,\n    PRCIHCSCNO VARCHAR2,\n    PRCOBPSCMD NUMBER,\n    PRCOBPSSGST NUMBER,\n\
+  \    PRCOBPSCGST NUMBER,\n    PRCOBPSTOT NUMBER,\n    PRCOBPTCMD NUMBER,\n    PRCOBPTSGST\
+  \ NUMBER,\n    PRCOBPTCGST NUMBER,\n    PRCOBPTTOT NUMBER,\n    PRCOBTOT NUMBER,\n\
+  \    PRCDRCURCMD NUMBER,\n    PRCDRCURSGST NUMBER,\n    PRCDRCURCGST NUMBER,\n \
+  \   PRCDRCURTOT NUMBER,\n    PRCDRRJCURCMD NUMBER,\n    PRCDRRJCURSGST NUMBER,\n\
+  \    PRCDRRJCURCGST NUMBER,\n    PRCDRRJCURTOT NUMBER,\n    PRCDRTOT NUMBER,\n \
+  \   PRCCRCURCMD NUMBER,\n    PRCCRCURSGST NUMBER,\n    PRCCRCURCGST NUMBER,\n  \
+  \  PRCCRCURTOT NUMBER,\n    PRCCRRJCURCMD NUMBER,\n    PRCCRRJCURSGST NUMBER,\n\
+  \    PRCCRRJCURCGST NUMBER,\n    PRCCRRJCURTOT NUMBER,\n    PRCCRTOT NUMBER,\n \
+  \   PRCCBCURCMD NUMBER,\n    PRCCBCURSGST NUMBER,\n    PRCCBCURCGST NUMBER,\n  \
+  \  PRCCBCURTOT NUMBER,\n    PRCCBTOT NUMBER,\n    PRCBILLEDDT DATE,\n    PRCBILLAMT\
+  \ NUMBER,\n    PRCPAIDDT DATE,\n    PRCPAIDAMT NUMBER,\n    LASTUPDATEDDT DATE,\n\
+  \    PRCCIRNAME VARCHAR2,\n    PRCDIVNAME VARCHAR2,\n    PRCERONAME VARCHAR2,\n\
+  \    PRCSUBNAME VARCHAR2,\n    PRCSECNAME VARCHAR2,\n    PRCMANDALNAME VARCHAR2,\n\
+  \    PRCDISTNAME VARCHAR2,\n    PRCDISTCODE VARCHAR2,\n    PRCVILNAME VARCHAR2,\n\
+  \    PRCAREATYPE VARCHAR2,\n    PRCAREATYPE2 VARCHAR2,\n    PRCDISTRICTNAME VARCHAR2,\n\
+  \    PRCCMCNAME VARCHAR2,\n    PRCCAT VARCHAR2,\n    PRCSUBCAT VARCHAR2,\n    PRCSOCIALCAT\
+  \ VARCHAR2,\n    PRCGOVT VARCHAR2,\n    PRCSTATUS VARCHAR2,\n    PRCNAMEAGENCY VARCHAR2,\n\
+  \    PRCHGDT DATE,\n    PRCABLECHG NUMBER,\n    PRCEFTCHG NUMBER,\n    PRCPOLES\
+  \ NUMBER,\n    PRCTYPE VARCHAR2,\n    PRCTRANDT DATE,\n    PRCHGS NUMBER,\n    PRCCGST\
+  \ NUMBER,\n    PRCSGST NUMBER,\n    PRCPAACD VARCHAR2\n);"
+columns:
+- name: PRCDT
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Date
+- name: PRCUSCNO
+  type: VARCHAR2(39)
+  nullable: true
+  description: Service Connection Number (USCNO)
+- name: PRCPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: PRCIHCSCNO
+  type: VARCHAR2(60)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: PRCOBPSCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Period Pole Rental Charges
+- name: PRCOBPSSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Period SGST
+- name: PRCOBPSCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Period CGST
+- name: PRCOBPSTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Period Total
+- name: PRCOBPTCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Total Pole Rental Charges
+- name: PRCOBPTSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Total SGST
+- name: PRCOBPTCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Total CGST
+- name: PRCOBPTTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening Balance - Previous Total Amount
+- name: PRCOBTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Opening Balance
+- name: PRCDRCURCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Debit Pole Rental Charges
+- name: PRCDRCURSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Debit SGST
+- name: PRCDRCURCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Debit CGST
+- name: PRCDRCURTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Debit Total
+- name: PRCDRRJCURCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Debit Pole Rental Charges
+- name: PRCDRRJCURSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Debit SGST
+- name: PRCDRRJCURCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Debit CGST
+- name: PRCDRRJCURTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Debit Total
+- name: PRCDRTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Debit Amount
+- name: PRCCRCURCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Credit Pole Rental Charges
+- name: PRCCRCURSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Credit SGST
+- name: PRCCRCURCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Credit CGST
+- name: PRCCRCURTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Credit Total
+- name: PRCCRRJCURCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Credit Pole Rental Charges
+- name: PRCCRRJCURSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Credit SGST
+- name: PRCCRRJCURCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Credit CGST
+- name: PRCCRRJCURTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Rejected Credit Total
+- name: PRCCRTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Credit Amount
+- name: PRCCBCURCMD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Closing Balance Pole Rental Charges
+- name: PRCCBCURSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Closing Balance SGST
+- name: PRCCBCURCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Closing Balance CGST
+- name: PRCCBCURTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current Period Closing Balance Total
+- name: PRCCBTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total Closing Balance
+- name: PRCBILLEDDT
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Bill Date
+- name: PRCBILLAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Pole Rental Charges Bill Amount
+- name: PRCPAIDDT
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Payment Date
+- name: PRCPAIDAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Pole Rental Charges Paid Amount
+- name: LASTUPDATEDDT
+  type: DATE
+  nullable: true
+  description: Last Updated Date
+- name: PRCCIRNAME
+  type: VARCHAR2(45)
+  nullable: true
+  description: Circle Name
+- name: PRCDIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Division Name
+- name: PRCERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Electrical Revenue Office (ERO) Name
+- name: PRCSUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Sub-Division Name
+- name: PRCSECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Section Name
+- name: PRCMANDALNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Mandal Name
+- name: PRCDISTNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Distribution Name
+- name: PRCDISTCODE
+  type: VARCHAR2(7)
+  nullable: true
+  description: Distribution Code
+- name: PRCVILNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Village Name
+- name: PRCAREATYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Area Type
+- name: PRCAREATYPE2
+  type: VARCHAR2(10)
+  nullable: true
+  description: Secondary Area Type
+- name: PRCDISTRICTNAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: District Name
+- name: PRCCMCNAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: CMC/Municipal Corporation Name
+- name: PRCCAT
+  type: VARCHAR2(9)
+  nullable: true
+  description: Consumer Category
+- name: PRCSUBCAT
+  type: VARCHAR2(6)
+  nullable: true
+  description: Consumer Sub-Category
+- name: PRCSOCIALCAT
+  type: VARCHAR2(15)
+  nullable: true
+  description: Social Category
+- name: PRCGOVT
+  type: VARCHAR2(9)
+  nullable: true
+  description: Government Consumer Indicator/Type
+- name: PRCSTATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: Pole Rental Charges Status
+- name: PRCNAMEAGENCY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Agency Name
+- name: PRCHGDT
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Change/Applicable Date
+- name: PRCABLECHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Cable Charges
+- name: PRCEFTCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: EFT Charges
+- name: PRCPOLES
+  type: NUMBER(4)
+  nullable: true
+  description: Number of Poles
+- name: PRCTYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Pole Rental Charges Type
+- name: PRCTRANDT
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Transaction Date
+- name: PRCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Pole Rental Charges Amount
+- name: PRCCGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: CGST on Pole Rental Charges
+- name: PRCSGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: SGST on Pole Rental Charges
+- name: PRCPAACD
+  type: VARCHAR2(20)
+  nullable: true
+  description: PA Account/Code
+- name: PRCDT
+  type: DATE
+  nullable: true
+  description: Pole rental charges ledger date.
+- name: PRCUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: PRCPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code.
+- name: PRCIHCSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: PRCOBPSCMD
+  type: NUMBER
+  nullable: true
+  description: Previous financial year opening balance of pole rental demand.
+- name: PRCOBPSSGST
+  type: NUMBER
+  nullable: true
+  description: Previous financial year opening balance of pole rental sgst amount.
+- name: PRCOBPSCGST
+  type: NUMBER
+  nullable: true
+  description: Previous financial year opening balance of pole rental cgst amount.
+- name: PRCOBPSTOT
+  type: NUMBER
+  nullable: true
+  description: Previous financial year opening balance amount.
+- name: PRCOBPTCMD
+  type: NUMBER
+  nullable: true
+  description: Present financial year opening balance of pole rental demand.
+- name: PRCOBPTSGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year opening balance of pole rental sgst amount.
+- name: PRCOBPTCGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year opening balance of pole rental cgst amount.
+- name: PRCOBPTTOT
+  type: NUMBER
+  nullable: true
+  description: Present financial year opening balance amount.
+- name: PRCOBTOT
+  type: NUMBER
+  nullable: true
+  description: Total pole rental opening balance.
+- name: PRCDRCURCMD
+  type: NUMBER
+  nullable: true
+  description: Demand of pole rental demand.
+- name: PRCDRCURSGST
+  type: NUMBER
+  nullable: true
+  description: Demand of pole rental sgst amount.
+- name: PRCDRCURCGST
+  type: NUMBER
+  nullable: true
+  description: Demand of pole rental cgst amount.
+- name: PRCDRCURTOT
+  type: NUMBER
+  nullable: true
+  description: Demand amount.
+- name: PRCDRRJCURCMD
+  type: NUMBER
+  nullable: true
+  description: Present financial year debit rj amount related to current month pole
+    rental demand.
+- name: PRCDRRJCURSGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year debit rj amount related to current month pole
+    rental sgst.
+- name: PRCDRRJCURCGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year debit rj amount related to current month pole
+    rental cgst.
+- name: PRCDRRJCURTOT
+  type: NUMBER
+  nullable: true
+  description: Total present financial year debit rj amount related to current month
+    pole rental demand.
+- name: PRCDRTOT
+  type: NUMBER
+  nullable: true
+  description: Total pole rental debit rj total.
+- name: PRCCRCURCMD
+  type: NUMBER
+  nullable: true
+  description: Present financial year credit amount related to current month pole
+    rental demand.
+- name: PRCCRCURSGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year credit amount related to current month pole
+    rental sgst.
+- name: PRCCRCURCGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year credit amount related to current month pole
+    rental cgst.
+- name: PRCCRCURTOT
+  type: NUMBER
+  nullable: true
+  description: Total pole rental payments total.
+- name: PRCCRRJCURCMD
+  type: NUMBER
+  nullable: true
+  description: Present financial year credit rj amount related to current month pole
+    rental demand.
+- name: PRCCRRJCURSGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year credit rj amount related to current month pole
+    rental sgst.
+- name: PRCCRRJCURCGST
+  type: NUMBER
+  nullable: true
+  description: Present financial year credit rj amount related to current month pole
+    rental cgst.
+- name: PRCCRRJCURTOT
+  type: NUMBER
+  nullable: true
+  description: Total present financial year credit rj amount related to current month
+    pole rental demand.
+- name: PRCCRTOT
+  type: NUMBER
+  nullable: true
+  description: Total pole rental credit rj total.
+- name: PRCCBCURCMD
+  type: NUMBER
+  nullable: true
+  description: Closing balance of pole rental demand.
+- name: PRCCBCURSGST
+  type: NUMBER
+  nullable: true
+  description: Closing balance of pole rental sgst amount.
+- name: PRCCBCURCGST
+  type: NUMBER
+  nullable: true
+  description: Closing balance of pole rental cgst amount.
+- name: PRCCBCURTOT
+  type: NUMBER
+  nullable: true
+  description: Closing balance amount.
+- name: PRCCBTOT
+  type: NUMBER
+  nullable: true
+  description: Pole rental charges closing balance total.
+- name: PRCBILLEDDT
+  type: DATE
+  nullable: true
+  description: Pole rental charges bill date.
+- name: PRCBILLAMT
+  type: NUMBER
+  nullable: true
+  description: Pole rental charges bill amount.
+- name: PRCPAIDDT
+  type: DATE
+  nullable: true
+  description: Pole rental charges paid date.
+- name: PRCPAIDAMT
+  type: NUMBER
+  nullable: true
+  description: Pole rental charges paid amount.
+- name: LASTUPDATEDDT
+  type: DATE
+  nullable: true
+  description: Last updated date.
+- name: PRCCIRNAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: PRCDIVNAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: PRCERONAME
+  type: VARCHAR2
+  nullable: true
+  description: Ero name.
+- name: PRCSUBNAME
+  type: VARCHAR2
+  nullable: true
+  description: Sub division name.
+- name: PRCSECNAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: PRCMANDALNAME
+  type: VARCHAR2
+  nullable: true
+  description: Mandal name.
+- name: PRCDISTNAME
+  type: VARCHAR2
+  nullable: true
+  description: Distribution name.
+- name: PRCDISTCODE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution code.
+- name: PRCVILNAME
+  type: VARCHAR2
+  nullable: true
+  description: Village name.
+- name: PRCAREATYPE
+  type: VARCHAR2
+  nullable: true
+  description: Area type.
+- name: PRCAREATYPE2
+  type: VARCHAR2
+  nullable: true
+  description: Area type 2.
+- name: PRCDISTRICTNAME
+  type: VARCHAR2
+  nullable: true
+  description: District name.
+- name: PRCCMCNAME
+  type: VARCHAR2
+  nullable: true
+  description: Consumer name.
+- name: PRCCAT
+  type: VARCHAR2
+  nullable: true
+  description: Category.
+- name: PRCSUBCAT
+  type: VARCHAR2
+  nullable: true
+  description: Sub category.
+- name: PRCSOCIALCAT
+  type: VARCHAR2
+  nullable: true
+  description: Social category.
+- name: PRCGOVT
+  type: VARCHAR2
+  nullable: true
+  description: Govt_flag.
+- name: PRCSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Status of the consumer.
+- name: PRCNAMEAGENCY
+  type: VARCHAR2
+  nullable: true
+  description: Name of the agency.
+- name: PRCHGDT
+  type: DATE
+  nullable: true
+  description: Start date.
+- name: PRCABLECHG
+  type: NUMBER
+  nullable: true
+  description: Amount fixed per month.
+- name: PRCEFTCHG
+  type: NUMBER
+  nullable: true
+  description: Effective charges.
+- name: PRCPOLES
+  type: NUMBER
+  nullable: true
+  description: Number of poles.
+- name: PRCTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Location type (rural / urban)
+- name: PRCTRANDT
+  type: DATE
+  nullable: true
+  description: transaction date entered the details.
+- name: PRCHGS
+  type: NUMBER
+  nullable: true
+  description: Charges for the month.
+- name: PRCCGST
+  type: NUMBER
+  nullable: true
+  description: Prc central goods and services tax amount.
+- name: PRCSGST
+  type: NUMBER
+  nullable: true
+  description: Prc state goods and services tax amount.
+- name: PRCPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Paacd with service type.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

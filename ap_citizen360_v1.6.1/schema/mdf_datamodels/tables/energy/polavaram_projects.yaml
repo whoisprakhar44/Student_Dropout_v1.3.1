@@ -1,0 +1,48 @@
+database: in22_apgencodb
+table: polavaram_projects
+department: energy
+sub_department: AP GENCO
+description: Schema layer table polavaram_projects under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.polavaram_projects (\n    id int,\n    title\
+  \ varchar,\n    document1 varchar,\n    document2 varchar,\n    type varchar,\n\
+  \    status enum,\n    created_at datetime,\n    updated_at timestamp\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: title
+  type: VARCHAR
+  nullable: true
+  description: Title of notification/tender/event
+- name: document1
+  type: VARCHAR
+  nullable: true
+  description: Document file upload
+- name: document2
+  type: VARCHAR
+  nullable: true
+  description: Document file upload
+- name: type
+  type: VARCHAR
+  nullable: true
+  description: Content type/sub-type classification
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Last update timestamp
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

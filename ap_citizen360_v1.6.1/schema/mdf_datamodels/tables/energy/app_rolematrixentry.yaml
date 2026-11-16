@@ -1,0 +1,58 @@
+database: aptransco
+table: app_rolematrixentry
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table app_rolematrixentry under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.app_rolematrixentry (\n    id bigint,\n    role character\
+  \ varying(50),\n    tier character varying(50),\n    position_id character varying(50),\n\
+  \    label character varying(200),\n    is_dynamic boolean,\n    is_active boolean,\n\
+  \    note text,\n    created_at timestamp with time zone,\n    updated_at timestamp\
+  \ with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: role
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Workflow, role, status or classification value for Role.
+- name: tier
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Numeric value representing Tier.
+- name: position_id
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Reference identifier for the related Position.
+- name: label
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Label captured for the User & Role Management module.
+- name: is_dynamic
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is dynamic.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is active.
+- name: note
+  type: TEXT
+  nullable: true
+  description: Remarks, description or processing message associated with the record.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: updated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Updated at timestamp for record lifecycle tracking.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

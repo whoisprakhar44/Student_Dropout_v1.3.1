@@ -1,0 +1,75 @@
+database: isgs
+table: dsmmaster
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table dsmmaster under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.dsmmaster (\n    dsmid varchar,\n    dsmname text,\n \
+  \   retype varchar,\n    fromdt date,\n    todt date,\n    feeders text,\n    connectivity\
+  \ varchar,\n    active varchar,\n    createdby varchar,\n    createdts timestamp,\n\
+  \    modifiedby varchar,\n    modifiedts timestamp,\n    delind varchar,\n    remarks\
+  \ text\n);"
+columns:
+- name: dsmid
+  type: VARCHAR
+  nullable: true
+  description: Unique identifier code of the DSM entity (primary key).
+- name: dsmname
+  type: TEXT
+  nullable: true
+  description: Name of the DSM entity.
+- name: retype
+  type: VARCHAR
+  nullable: true
+  description: Type of RE (renewable energy) source.
+- name: fromdt
+  type: DATE
+  nullable: true
+  description: Start date of the validity/applicability period for this record.
+- name: todt
+  type: DATE
+  nullable: true
+  description: End date of the validity/applicability period for this record.
+- name: feeders
+  type: TEXT
+  nullable: true
+  description: Feeders associated with this DSM entity.
+- name: connectivity
+  type: VARCHAR
+  nullable: true
+  description: Connectivity information of the DSM
+- name: active
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether this record is currently active.
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created this record.
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was created.
+- name: modifiedby
+  type: VARCHAR
+  nullable: true
+  description: User who last modified this record.
+- name: modifiedts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was last modified.
+- name: delind
+  type: VARCHAR
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Remarks if any
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,45 @@
+database: OMSPDB (OMSDB)
+table: OUTAGE_L3_L4
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OUTAGE_L3_L4 under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).OUTAGE_L3_L4 (\n    L2_ID NUMBER,\n    INTERRUPTION_TYPE\
+  \ VARCHAR2,\n    L3_ID NUMBER,\n    FAULT_CATEGORY VARCHAR2,\n    L4_ID NUMBER,\n\
+  \    FAULT_SUB_CATEGORY VARCHAR2\n);"
+columns:
+- name: L2_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier assigned to each Interruption Type.
+- name: INTERRUPTION_TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Stores the name/description of the Interruption Type selected while
+    recording an interruption.
+- name: L3_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier assigned to each Fault Category mapped to an interruption
+    type.
+- name: FAULT_CATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: Stores the Fault Category associated with the selected Interruption
+    Type.
+- name: L4_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier assigned to each Fault Sub-Category mapped to a fault
+    category.
+- name: FAULT_SUB_CATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: Stores the Fault Sub-Category associated with the selected Fault Category
+    and provides the more specific classification of the interruption/fault.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,63 @@
+<!-- Tab 6: Live System Logs -->
+    <div class="tab-panel {% if active_page == "logs" %}active{% endif %}" id="tab-logs">
+      <div class="section-intro-card" style="margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 16px;">
+          <div class="section-intro-text" style="max-width: 650px;">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+                <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+              </svg>
+              Live System Logs & Execution Trace Stream
+            </h2>
+            <p>
+              Inspect backend engine runtime stdout, graph state transitions, cache evaluations, and execution diagnostics in real-time.
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #10b981;">
+              <span id="logStreamIndicator" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+              <span id="logStreamStatusText">Live Feed Active</span>
+            </div>
+
+            <button class="nav-btn" id="toggleLogsPauseBtn" title="Pause or Resume Stream">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <span id="pauseBtnLabel">Pause</span>
+            </button>
+
+            <button class="nav-btn" id="clearLogsBtn" title="Clear Console View">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Clear</span>
+            </button>
+
+            <button class="nav-btn" id="exportLogsBtn" title="Export Logs to Text File">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--card-radius); padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-right: 4px;">FILTER LEVEL:</span>
+          <button class="nav-btn log-level-filter-btn active" data-level="ALL" style="padding: 4px 10px; font-size: 11.5px;">ALL</button>
+          <button class="nav-btn log-level-filter-btn" data-level="INFO" style="padding: 4px 10px; font-size: 11.5px; color: #38bdf8;">INFO</button>
+          <button class="nav-btn log-level-filter-btn" data-level="WARNING" style="padding: 4px 10px; font-size: 11.5px; color: #f59e0b;">WARNING</button>
+          <button class="nav-btn log-level-filter-btn" data-level="ERROR" style="padding: 4px 10px; font-size: 11.5px; color: #ef4444;">ERROR</button>
+        </div>
+
+        <div style="display: flex; gap: 14px; align-items: center;">
+          <input type="text" id="logSearchInput" placeholder="Filter log text..." style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 12px; font-size: 12px; color: var(--text-color); width: 220px;">
+          <label style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;">
+            <input type="checkbox" id="logAutoScrollCheck" checked style="cursor: pointer;"> Auto-scroll
+          </label>
+        </div>
+      </div>
+
+      <!-- Console Output Window -->
+      <div class="logs-console-window" id="logsConsoleWindow">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>

@@ -1,0 +1,253 @@
+database: gswsonline_mdf_schema
+table: gsws_hh_volunteer_mapping
+department: gsws
+description: Schema layer table gsws_hh_volunteer_mapping under gswsonline_mdf_schema
+  (GSWS).
+source_file: gswsonline_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE gswsonline_mdf_schema.gsws_hh_volunteer_mapping (\n    relation_withhof\
+  \ number,\n    citizen_name varchar2,\n    updated_on timestamp(6),\n    father_aadhaar\
+  \ varchar2,\n    updated_by varchar2,\n    house_image_path varchar2,\n    resident_id\
+  \ number,\n    mandal_code number,\n    care_of_telugu nvarchar2,\n    gender varchar2,\n\
+  \    is_married number,\n    new_hh_id number,\n    inserted_on timestamp(6),\n\
+  \    mother_aadhaar varchar2,\n    hh_update_status number,\n    temp_id varchar2,\n\
+  \    unique_id varchar2,\n    cluster_name varchar2,\n    dob_dt date,\n    gsws_code\
+  \ number,\n    status number,\n    mobile_number number,\n    is_memberdeleted number,\n\
+  \    is_living_withfamily number,\n    uid_num number,\n    new_mobilenumber number,\n\
+  \    careof nvarchar2,\n    is_disabled number,\n    citizen_name_telugu nvarchar2,\n\
+  \    cluster_id number,\n    spouse_aadhaar varchar2,\n    inserted_by varchar2,\n\
+  \    permanent_gsws_code number,\n    remarks varchar2,\n    district_code number,\n\
+  \    door_no varchar2,\n    household_id varchar2,\n    hh_id varchar2,\n    is_memberadded\
+  \ number,\n    is_hofamily number,\n    permanent_cluster_id number\n);"
+columns:
+- name: relation_withhof
+  type: NUMBER
+  nullable: true
+  description: Relation withhof attribute.
+  distinct:
+  - Self
+  - Head of Family
+  - Spouse
+  - Wife
+  - Husband
+  - Son
+  - Daughter
+  - Mother
+  - Father
+  - Daughter-in-law
+  - Son-in-law
+  - Grandson
+  - Granddaughter
+- name: citizen_name
+  type: VARCHAR2
+  nullable: true
+  description: Citizen name attribute.
+- name: updated_on
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Updated on attribute.
+- name: father_aadhaar
+  type: VARCHAR2
+  nullable: true
+  description: Father aadhaar attribute.
+- name: updated_by
+  type: VARCHAR2
+  nullable: true
+  description: Updated by attribute.
+- name: house_image_path
+  type: VARCHAR2
+  nullable: true
+  description: House image path attribute.
+- name: resident_id
+  type: NUMBER
+  nullable: true
+  description: Resident id attribute.
+- name: mandal_code
+  type: NUMBER
+  nullable: true
+  description: Mandal code attribute.
+- name: care_of_telugu
+  type: NVARCHAR2
+  nullable: true
+  description: Care of telugu attribute.
+- name: gender
+  type: VARCHAR2
+  nullable: true
+  description: Gender attribute.
+  distinct:
+  - Male
+  - Female
+  - Transgender
+  - M
+  - F
+- name: is_married
+  type: NUMBER
+  nullable: true
+  description: Is married attribute.
+  distinct:
+  - 1
+  - 0
+- name: new_hh_id
+  type: NUMBER
+  nullable: true
+  description: New hh id attribute.
+- name: inserted_on
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Inserted on attribute.
+- name: mother_aadhaar
+  type: VARCHAR2
+  nullable: true
+  description: Mother aadhaar attribute.
+- name: hh_update_status
+  type: NUMBER
+  nullable: true
+  description: Hh update status attribute.
+- name: temp_id
+  type: VARCHAR2
+  nullable: true
+  description: Temp id attribute.
+- name: unique_id
+  type: VARCHAR2
+  nullable: true
+  description: Unique id attribute.
+- name: cluster_name
+  type: VARCHAR2
+  nullable: true
+  description: Cluster name attribute.
+- name: dob_dt
+  type: DATE
+  nullable: true
+  description: Dob dt attribute.
+- name: gsws_code
+  type: NUMBER
+  nullable: true
+  description: Gsws code attribute.
+- name: status
+  type: NUMBER
+  nullable: true
+  description: Status attribute.
+  distinct:
+  - 1
+  - 0
+- name: mobile_number
+  type: NUMBER
+  nullable: true
+  description: Mobile number attribute.
+- name: is_memberdeleted
+  type: NUMBER
+  nullable: true
+  description: Is memberdeleted attribute.
+  distinct:
+  - 1
+  - 0
+- name: is_living_withfamily
+  type: NUMBER
+  nullable: true
+  description: Is living withfamily attribute.
+  distinct:
+  - 1
+  - 0
+- name: uid_num
+  type: NUMBER
+  nullable: true
+  description: Uid num attribute.
+- name: new_mobilenumber
+  type: NUMBER
+  nullable: true
+  description: New mobilenumber attribute.
+- name: careof
+  type: NVARCHAR2
+  nullable: true
+  description: Careof attribute.
+- name: is_disabled
+  type: NUMBER
+  nullable: true
+  description: Is disabled attribute.
+  distinct:
+  - 1
+  - 0
+- name: citizen_name_telugu
+  type: NVARCHAR2
+  nullable: true
+  description: Citizen name telugu attribute.
+- name: cluster_id
+  type: NUMBER
+  nullable: true
+  description: Cluster id attribute.
+- name: spouse_aadhaar
+  type: VARCHAR2
+  nullable: true
+  description: Spouse aadhaar attribute.
+- name: inserted_by
+  type: VARCHAR2
+  nullable: true
+  description: Inserted by attribute.
+- name: permanent_gsws_code
+  type: NUMBER
+  nullable: true
+  description: Permanent gsws code attribute.
+- name: remarks
+  type: VARCHAR2
+  nullable: true
+  description: Remarks attribute.
+- name: district_code
+  type: NUMBER
+  nullable: true
+  description: District code attribute.
+  distinct:
+  - '502'
+  - '503'
+  - '504'
+  - '505'
+  - '506'
+  - '507'
+  - '508'
+  - '509'
+  - '510'
+  - '511'
+  - '512'
+  - '513'
+  - '514'
+  - '515'
+  - '516'
+  - '517'
+  - '518'
+  - '519'
+  - '520'
+  - '521'
+  - '522'
+  - '523'
+  - '524'
+  - '525'
+  - '526'
+  - '527'
+- name: door_no
+  type: VARCHAR2
+  nullable: true
+  description: Door no attribute.
+- name: household_id
+  type: VARCHAR2
+  nullable: true
+  description: Household id attribute.
+- name: hh_id
+  type: VARCHAR2
+  nullable: true
+  description: Hh id attribute.
+- name: is_memberadded
+  type: NUMBER
+  nullable: true
+  description: Is memberadded attribute.
+  distinct:
+  - 1
+  - 0
+- name: is_hofamily
+  type: NUMBER
+  nullable: true
+  description: Is hofamily attribute.
+  distinct:
+  - 1
+  - 0
+- name: permanent_cluster_id
+  type: NUMBER
+  nullable: true
+  description: Permanent cluster id attribute.

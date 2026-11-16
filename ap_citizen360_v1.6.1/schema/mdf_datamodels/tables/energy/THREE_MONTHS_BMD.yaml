@@ -1,0 +1,74 @@
+database: HTPDB (HTCPDCL)
+table: THREE_MONTHS_BMD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table THREE_MONTHS_BMD under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).THREE_MONTHS_BMD (\n    MONTH DATE,\n    USCNO\
+  \ VARCHAR2(7),\n    NAME VARCHAR2(150),\n    CATEGORY VARCHAR2(10),\n    CMD NUMBER,\n\
+  \    CIRCLE VARCHAR2(15),\n    DIVNAME VARCHAR2(30),\n    SUBNAME VARCHAR2(30),\n\
+  \    SECNAME VARCHAR2(30),\n    BMD_1 NUMBER,\n    BMD_2 NUMBER,\n    BMD_3 NUMBER,\n\
+  \    ACK_DATE DATE,\n    ACK_FILE BLOB\n);"
+columns:
+- name: MONTH
+  type: DATE
+  nullable: true
+  description: Month associated with the three-month BMD record.
+- name: USCNO
+  type: VARCHAR2(7)
+  nullable: true
+  description: Service connection number associated with the BMD record.
+- name: NAME
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer name.
+- name: CATEGORY
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer or tariff category.
+- name: CMD
+  type: NUMBER
+  nullable: true
+  description: Contracted maximum demand.
+- name: CIRCLE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name or code associated with the service.
+- name: DIVNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Division name.
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Sub-division name.
+- name: SECNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Section name.
+- name: BMD_1
+  type: NUMBER
+  nullable: true
+  description: Billed maximum demand for the first month.
+- name: BMD_2
+  type: NUMBER
+  nullable: true
+  description: Billed maximum demand for the second month.
+- name: BMD_3
+  type: NUMBER
+  nullable: true
+  description: Billed maximum demand for the third month.
+- name: ACK_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the acknowledgement was recorded.
+- name: ACK_FILE
+  type: BLOB
+  nullable: true
+  description: Acknowledgement file or document.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,79 @@
+database: BILLPDB (CPDCL)
+table: CONAMT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CONAMT under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CONAMT (\n    CMPARTCD NUMBER(5),\n    CMGOVT\
+  \ VARCHAR2(7),\n    CMGTDEPT VARCHAR2(7),\n    CMGTSUBDEPT VARCHAR2(7),\n    CMSOCIALCAT\
+  \ VARCHAR2(5),\n    CMREBATE NUMBER(3),\n    BLCAT VARCHAR2(3),\n    BLSUBCAT VARCHAR2(3),\n\
+  \    FORMON DATE,\n    CON_SCS NUMBER(5),\n    BLCONAMT NUMBER(15,2),\n    TRANDT\
+  \ DATE,\n    REMARKS VARCHAR2(50),\n    TOT_SCS NUMBER(5),\n    BLUNITS VARCHAR2(15)\n\
+  );"
+columns:
+- name: CMPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: CMGOVT
+  type: VARCHAR2(7)
+  nullable: true
+  description: Government consumer classification/code
+- name: CMGTDEPT
+  type: VARCHAR2(7)
+  nullable: true
+  description: Government department classification/code
+- name: CMGTSUBDEPT
+  type: VARCHAR2(7)
+  nullable: true
+  description: Government sub-department classification/code
+- name: CMSOCIALCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Social category/classification of consumer
+- name: CMREBATE
+  type: NUMBER(3)
+  nullable: true
+  description: Rebate/concession applicable to the consumer
+- name: BLCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Billing category
+- name: BLSUBCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Billing subcategory
+- name: FORMON
+  type: DATE
+  nullable: true
+  description: Reporting/form period date
+- name: CON_SCS
+  type: NUMBER(5)
+  nullable: true
+  description: Number of consumer/service connections considered
+- name: BLCONAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total billed consumer/billing amount
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks
+- name: TOT_SCS
+  type: NUMBER(5)
+  nullable: true
+  description: Total number of service connections
+- name: BLUNITS
+  type: VARCHAR2(15)
+  nullable: true
+  description: Total billed/consumed energy units
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

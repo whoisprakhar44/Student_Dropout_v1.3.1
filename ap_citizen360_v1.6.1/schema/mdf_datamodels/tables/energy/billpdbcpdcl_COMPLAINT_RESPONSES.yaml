@@ -1,0 +1,40 @@
+database: BILLPDB (CPDCL)
+table: COMPLAINT_RESPONSES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table COMPLAINT_RESPONSES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).COMPLAINT_RESPONSES (\n    REG_NO VARCHAR2(30),\n\
+  \    RESPONSE VARCHAR2(200),\n    RESPONSE_PERSON VARCHAR2(30),\n    PENDING_AT\
+  \ NUMBER(1),\n    RESPONSE_DATE DATE,\n    CSRPARTCD VARCHAR2(6)\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Unique registration/application number associated with the request
+- name: RESPONSE
+  type: VARCHAR2(200)
+  nullable: true
+  description: Response, remarks, or action taken against the registration/request
+- name: RESPONSE_PERSON
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name or identifier of the person who provided/recorded the response
+- name: PENDING_AT
+  type: NUMBER(1)
+  nullable: true
+  description: Indicates whether the request is pending at a particular stage/authority
+- name: RESPONSE_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the response was provided or recorded
+- name: CSRPARTCD
+  type: VARCHAR2(6)
+  nullable: true
+  description: APCPDCL Section code.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

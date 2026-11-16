@@ -1,0 +1,138 @@
+database: BILLPDB (CPDCL)
+table: PAYMENT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PAYMENT under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).PAYMENT (\n    CASENO VARCHAR2,\n    PRNUMBER\
+  \ VARCHAR2,\n    PRDATE DATE,\n    ASSESS_AMOUNT NUMBER,\n    RJNUMBER VARCHAR2,\n\
+  \    RJDATE DATE,\n    BCRCNO VARCHAR2,\n    TRNO VARCHAR2,\n    TRDATE DATE,\n\
+  \    DDNO VARCHAR2,\n    DDDATE DATE,\n    COLLECTEDBY VARCHAR2,\n    ERO_NAME VARCHAR2,\n\
+  \    SUP_AMOUNT NUMBER,\n    REC_AMOUNT NUMBER,\n    DATAENTRY_DT DATE,\n    DEVLOPMENT_CHGS\
+  \ NUMBER,\n    SEC_DEPOSIT NUMBER,\n    APPLICATION_FEE NUMBER,\n    BANK_NAME VARCHAR2,\n\
+  \    CASH_DD_CHEQUE VARCHAR2,\n    TOTAL_AMT NUMBER,\n    UPDATE_FLAG NUMBER,\n\
+  \    REMARKS VARCHAR2,\n    USCNO VARCHAR2,\n    PAYMODE VARCHAR2,\n    USER_IP\
+  \ VARCHAR2,\n    SGST NUMBER,\n    CGST NUMBER\n);"
+columns:
+- name: CASENO
+  type: VARCHAR2
+  nullable: true
+  description: Case number
+- name: PRNUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Payment receipt number
+- name: PRDATE
+  type: DATE
+  nullable: true
+  description: Date of payment receipt
+- name: ASSESS_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Assessment amount
+- name: RJNUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Revenue Journer (RJ) number
+- name: RJDATE
+  type: DATE
+  nullable: true
+  description: Revenue Journer (RJ) Date
+- name: BCRCNO
+  type: VARCHAR2
+  nullable: true
+  description: Bank collection receipt number
+- name: TRNO
+  type: VARCHAR2
+  nullable: true
+  description: Transaction number
+- name: TRDATE
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: DDNO
+  type: VARCHAR2
+  nullable: true
+  description: Demand draft number
+- name: DDDATE
+  type: DATE
+  nullable: true
+  description: Demand draft date
+- name: COLLECTEDBY
+  type: VARCHAR2
+  nullable: true
+  description: Name of the person who collected the payment
+- name: ERO_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the ERO
+- name: SUP_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Supervision charges amount
+- name: REC_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Reconnection charges amount
+- name: DATAENTRY_DT
+  type: DATE
+  nullable: true
+  description: Date on which payment data was entered
+- name: DEVLOPMENT_CHGS
+  type: NUMBER
+  nullable: true
+  description: Developmental charges
+- name: SEC_DEPOSIT
+  type: NUMBER
+  nullable: true
+  description: Security deposit amount
+- name: APPLICATION_FEE
+  type: NUMBER
+  nullable: true
+  description: Application fee
+- name: BANK_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the bank
+- name: CASH_DD_CHEQUE
+  type: VARCHAR2
+  nullable: true
+  description: Mode/type of payment such as cash, DD or cheque
+- name: TOTAL_AMT
+  type: NUMBER
+  nullable: true
+  description: Total amount collected
+- name: UPDATE_FLAG
+  type: NUMBER
+  nullable: true
+  description: Flag indicating whether the payment record has been updated
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks related to the payment
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service Connection Number
+- name: PAYMODE
+  type: VARCHAR2
+  nullable: true
+  description: Mode of payment
+- name: USER_IP
+  type: VARCHAR2
+  nullable: true
+  description: IP address
+- name: SGST
+  type: NUMBER
+  nullable: true
+  description: STATE GOODS AND SERVICE TAX
+- name: CGST
+  type: NUMBER
+  nullable: true
+  description: CENTRE GOODS AND SERVICE TAX
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

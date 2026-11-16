@@ -1,0 +1,134 @@
+database: OMSPDB (OMSDB)
+table: DAILY_IMP_EXP
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DAILY_IMP_EXP under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).DAILY_IMP_EXP (\n    IMP_EXP_DATE DATE,\n  \
+  \  FEEDER_ID VARCHAR2(15 BYTE),\n    FEEDER_NAME VARCHAR2(50 BYTE),\n    SSNAME\
+  \ VARCHAR2(40 BYTE),\n    SSID VARCHAR2(15 BYTE),\n    TYPE VARCHAR2(10 BYTE),\n\
+  \    REASON VARCHAR2(30 BYTE),\n    DTRS_TAGGED NUMBER(8,0),\n    DTR_CAPACITY NUMBER(4,0),\n\
+  \    IMP_FDRID VARCHAR2(15 BYTE),\n    IMP_FDRNAME VARCHAR2(40 BYTE),\n    IMP_SSNAME\
+  \ VARCHAR2(40 BYTE),\n    IMP_SSID VARCHAR2(15 BYTE),\n    IMP_CONSUMPTION NUMBER,\n\
+  \    USER_ID VARCHAR2(50 BYTE),\n    CREATED_DATE DATE,\n    TRANS_ID VARCHAR2(40\
+  \ BYTE),\n    FLAG1 VARCHAR2(15 BYTE),\n    FLAG2 VARCHAR2(15 BYTE),\n    CONSUMPTION\
+  \ NUMBER,\n    ADE_FLAG VARCHAR2(1 BYTE),\n    ADE_ID VARCHAR2(80 BYTE),\n    UPDATE_DATE\
+  \ DATE,\n    AGL_FLAG VARCHAR2(1 BYTE)\n);"
+columns:
+- name: IMP_EXP_DATE
+  type: DATE
+  nullable: true
+  description: Date entered/recorded for the alternate supply arrangement or transaction.
+- name: FEEDER_ID
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique code identifying the feeder for which alternate supply is being
+    provided or configured.
+- name: FEEDER_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Name of the feeder for which alternate supply is being provided or
+    configured.
+- name: SSNAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Name of the sub-station associated with the feeder requiring alternate
+    supply.
+- name: SSID
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique code identifying the sub-station associated with the feeder
+    requiring alternate supply.
+- name: TYPE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: Type or category of the feeder for which the alternate supply arrangement
+    is applicable.
+- name: REASON
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Reason for providing or configuring alternate supply to the feeder.
+- name: DTRS_TAGGED
+  type: NUMBER(8,0)
+  nullable: true
+  description: Number of Distribution Transformers (DTRs) tagged or associated with
+    the feeder.
+- name: DTR_CAPACITY
+  type: NUMBER(4,0)
+  nullable: true
+  description: Capacity of the Distribution Transformers (DTRs) associated with the
+    feeder.
+- name: IMP_FDRID
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique code identifying the source feeder from which alternate supply
+    is obtained.
+- name: IMP_FDRNAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Name of the source feeder from which alternate supply is obtained.
+- name: IMP_SSNAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Name of the sub-station from which the source feeder supplying alternate
+    supply originates.
+- name: IMP_SSID
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique code identifying the sub-station associated with the source
+    feeder.
+- name: IMP_CONSUMPTION
+  type: NUMBER
+  nullable: true
+  description: Consumption units associated with the alternate supply arrangement.
+- name: USER_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Login/User ID of the employee who entered or initiated the alternate
+    supply record.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the alternate supply record or request was created/entered
+    in the system.
+- name: TRANS_ID
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Unique transaction identifier used to identify and track the alternate
+    supply record or request. (concatenated string containing meter id - date - time)
+- name: FLAG1
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: COLUMN NOT IN USE
+- name: FLAG2
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: COLUMN NOT IN USE
+- name: CONSUMPTION
+  type: NUMBER
+  nullable: true
+  description: Consumption units associated with the feeder or alternate supply record.
+- name: ADE_FLAG
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: Flag indicating the applicable ADE-level processing or workflow status.
+- name: ADE_ID
+  type: VARCHAR2(80 BYTE)
+  nullable: true
+  description: Login/User ID of the ADE associated with the alternate supply record
+    or its processing.
+- name: UPDATE_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the alternate supply record was last updated in
+    the system.
+- name: AGL_FLAG
+  type: VARCHAR2(1 BYTE)
+  nullable: true
+  description: Flag indicating whether the feeder is an Agriculture (AGL) feeder.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

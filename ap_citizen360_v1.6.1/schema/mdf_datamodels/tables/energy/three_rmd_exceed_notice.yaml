@@ -1,0 +1,79 @@
+database: HTPDB (HTCPDCL)
+table: three_rmd_exceed_notice
+department: energy
+sub_department: APCPDCL
+description: Schema layer table three_rmd_exceed_notice under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).three_rmd_exceed_notice (\n    MONTH DATE,\n\
+  \    CIRCLE VARCHAR2(15),\n    DIVNAME VARCHAR2(30),\n    SUBNAME VARCHAR2(30),\n\
+  \    SECNAME VARCHAR2(30),\n    USCNO VARCHAR2(7),\n    CATEGORY VARCHAR2(7),\n\
+  \    VOLTAGE VARCHAR2(3),\n    CONSUMER_NAME VARCHAR2(150),\n    CMD NUMBER,\n \
+  \   BMD NUMBER,\n    PENAL_MD NUMBER,\n    PENAL_DEMAND_CHARGES NUMBER,\n    ACK_DATE\
+  \ DATE,\n    ACK_FILE BLOB\n);"
+columns:
+- name: MONTH
+  type: DATE
+  nullable: true
+  description: Month associated with the RMD exceed notice record.
+- name: CIRCLE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name or code.
+- name: DIVNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Division name.
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Sub-division name.
+- name: SECNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Section name.
+- name: USCNO
+  type: VARCHAR2(7)
+  nullable: true
+  description: Unique service connection number.
+- name: CATEGORY
+  type: VARCHAR2(7)
+  nullable: true
+  description: Consumer or tariff category.
+- name: VOLTAGE
+  type: VARCHAR2(3)
+  nullable: true
+  description: Supply voltage level.
+- name: CONSUMER_NAME
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer name.
+- name: CMD
+  type: NUMBER
+  nullable: true
+  description: Contracted maximum demand.
+- name: BMD
+  type: NUMBER
+  nullable: true
+  description: Billed maximum demand.
+- name: PENAL_MD
+  type: NUMBER
+  nullable: true
+  description: Penal maximum demand.
+- name: PENAL_DEMAND_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Penalty demand charges.
+- name: ACK_DATE
+  type: DATE
+  nullable: true
+  description: Acknowledgement date.
+- name: ACK_FILE
+  type: BLOB
+  nullable: true
+  description: Acknowledgement file.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

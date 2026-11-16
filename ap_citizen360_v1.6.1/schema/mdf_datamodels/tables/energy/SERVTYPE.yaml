@@ -1,0 +1,27 @@
+database: HTPDB (HTCPDCL)
+table: SERVTYPE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SERVTYPE under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).SERVTYPE (\n    STCODE NUMBER(3,0),\n    STDESC\
+  \ VARCHAR2(60),\n    SCAT VARCHAR2(3)\n);"
+columns:
+- name: STCODE
+  type: NUMBER(3,0)
+  nullable: true
+  description: Service type code.
+- name: STDESC
+  type: VARCHAR2(60)
+  nullable: true
+  description: Description of the service type.
+- name: SCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Sub-category associated with the service type.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

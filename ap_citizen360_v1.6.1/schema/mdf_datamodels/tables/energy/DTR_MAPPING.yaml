@@ -1,0 +1,42 @@
+database: BILLPDB (CPDCL)
+table: DTR_MAPPING
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DTR_MAPPING under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).DTR_MAPPING (\n    CMPARTCD VARCHAR2(5 BYTE),\n\
+  \    CMFDRCD VARCHAR2(15 BYTE),\n    CMDTRCD VARCHAR2(15 BYTE),\n    SCS NUMBER(9,0),\n\
+  \    DEDT DATE,\n    EROUSER VARCHAR2(10 BYTE)\n);"
+columns:
+- name: CMPARTCD
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: Unique identifier code of Section
+- name: CMFDRCD
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique identifier code of feeder
+- name: CMDTRCD
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique identifier code of Distribution Transformer DTR
+- name: SCS
+  type: NUMBER(9,0)
+  nullable: true
+  description: Number of consumer services associated with the feeder or Distribution
+    Transformer DTR
+- name: DEDT
+  type: DATE
+  nullable: true
+  description: Date associated with the recorded section, feeder, or DTR information
+- name: EROUSER
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: User ID of the Electricity Revenue Office ERO user associated with
+    the record
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

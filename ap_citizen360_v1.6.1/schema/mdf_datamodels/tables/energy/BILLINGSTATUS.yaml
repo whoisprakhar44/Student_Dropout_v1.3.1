@@ -1,0 +1,79 @@
+database: LTBILL
+table: BILLINGSTATUS
+department: energy
+sub_department: APSPDCL
+description: Schema layer table BILLINGSTATUS under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.BILLINGSTATUS (\n    BLCLRDT DATE,\n    BLPARTCD NUMBER(5,0),\n\
+  \    CIRCLE VARCHAR2(15),\n    DIVISION VARCHAR2(20),\n    ERO VARCHAR2(30),\n \
+  \   IRDA NUMBER(1,0),\n    NOOFSCS NUMBER(10,0),\n    READER VARCHAR2(10),\n   \
+  \ READERTYPE VARCHAR2(8),\n    SCTYPE VARCHAR2(5),\n    SECTION VARCHAR2(25),\n\
+  \    SUBDIV VARCHAR2(35),\n    TOTLIVESCS NUMBER(10,0),\n    TRANDT DATE,\n    VERSION\
+  \ VARCHAR2(10)\n);"
+columns:
+- name: BLCLRDT
+  type: DATE
+  nullable: true
+  description: Billing clearance date
+- name: BLPARTCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Billing part code
+- name: CIRCLE
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVISION
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: ERO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Electrical Revenue Office name
+- name: IRDA
+  type: NUMBER(1,0)
+  nullable: true
+  description: IRDA-related indicator/code
+- name: NOOFSCS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Number of service connections
+- name: READER
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter reader identifier/name
+- name: READERTYPE
+  type: VARCHAR2(8)
+  nullable: true
+  description: Type/category of meter reader
+- name: SCTYPE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Service connection type
+- name: SECTION
+  type: VARCHAR2(25)
+  nullable: true
+  description: Section name
+- name: SUBDIV
+  type: VARCHAR2(35)
+  nullable: true
+  description: Sub-division name
+- name: TOTLIVESCS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Total number of live service connections
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date and time
+- name: VERSION
+  type: VARCHAR2(10)
+  nullable: true
+  description: Application/data version
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

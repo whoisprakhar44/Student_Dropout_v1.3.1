@@ -1,0 +1,56 @@
+database: wdcw_mdf_schema
+table: sp_pw_lm_monthly_srv_tab_tmp
+department: women_development_and_child_welfare
+description: Schema layer table sp_pw_lm_monthly_srv_tab_tmp under wdcw_mdf_schema
+  (Women Children Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.sp_pw_lm_monthly_srv_tab_tmp (\n    service_date\
+  \ date,\n    no_of_ifa_tabs int,\n    created_date date,\n    created_by varchar,\n\
+  \    temporary_id varchar,\n    anganwadi_code varchar,\n    no_of_cal_tabs int,\n\
+  \    rejected_reason varchar,\n    ben_id varchar,\n    is_sync varchar,\n    ben_weight\
+  \ decimal\n);"
+columns:
+- name: service_date
+  type: DATE
+  nullable: true
+  description: Service date attribute.
+- name: no_of_ifa_tabs
+  type: INT
+  nullable: true
+  description: No of ifa tabs attribute.
+- name: created_date
+  type: DATE
+  nullable: true
+  description: Created date attribute.
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: Created by attribute.
+- name: temporary_id
+  type: VARCHAR
+  nullable: true
+  description: Temporary id attribute.
+- name: anganwadi_code
+  type: VARCHAR
+  nullable: true
+  description: Anganwadi code attribute.
+- name: no_of_cal_tabs
+  type: INT
+  nullable: true
+  description: No of cal tabs attribute.
+- name: rejected_reason
+  type: VARCHAR
+  nullable: true
+  description: Rejected reason attribute.
+- name: ben_id
+  type: VARCHAR
+  nullable: true
+  description: Ben id attribute.
+- name: is_sync
+  type: VARCHAR
+  nullable: true
+  description: Is sync attribute.
+- name: ben_weight
+  type: DECIMAL
+  nullable: true
+  description: Ben weight attribute.

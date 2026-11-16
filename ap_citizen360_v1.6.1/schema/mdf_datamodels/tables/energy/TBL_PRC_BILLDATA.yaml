@@ -1,0 +1,65 @@
+database: BILLPDB (CPDCL)
+table: TBL_PRC_BILLDATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_PRC_BILLDATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_PRC_BILLDATA (\n    PRUSCNO VARCHAR2,\n\
+  \    PRBILLDT DATE,\n    PRAGENCYNAME VARCHAR2,\n    PRGSTNO VARCHAR2,\n    PRNO_OF_POLES\
+  \ NUMBER,\n    PRCHARGES NUMBER,\n    PRGST NUMBER,\n    PRTRANDT DATE,\n    PRCTOTAL\
+  \ NUMBER,\n    SGST NUMBER,\n    CGST NUMBER,\n    PRC_OB_AMT NUMBER\n);"
+columns:
+- name: PRUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: PRBILLDT
+  type: DATE
+  nullable: true
+  description: Bill date.
+- name: PRAGENCYNAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the pole rental agency.
+- name: PRGSTNO
+  type: VARCHAR2
+  nullable: true
+  description: Gst number of the agency.
+- name: PRNO_OF_POLES
+  type: NUMBER
+  nullable: true
+  description: Number of poles used by the agency.
+- name: PRCHARGES
+  type: NUMBER
+  nullable: true
+  description: Area or location of the poles used (urban / rural)
+- name: PRGST
+  type: NUMBER
+  nullable: true
+  description: gst amount per month.
+- name: PRTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date of entry.
+- name: PRCTOTAL
+  type: NUMBER
+  nullable: true
+  description: Pole rental charges for the month.
+- name: SGST
+  type: NUMBER
+  nullable: true
+  description: State gst amount in the demand.
+- name: CGST
+  type: NUMBER
+  nullable: true
+  description: Central gst amount in the demand.
+- name: PRC_OB_AMT
+  type: NUMBER
+  nullable: true
+  description: Unpaid rental charges / pending bill amount of the pole rental agency.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

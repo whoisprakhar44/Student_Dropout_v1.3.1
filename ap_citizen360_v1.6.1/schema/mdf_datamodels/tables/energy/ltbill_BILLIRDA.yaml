@@ -1,0 +1,83 @@
+database: LTBILL
+table: BILLIRDA
+department: energy
+sub_department: APSPDCL
+description: Schema layer table BILLIRDA under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.BILLIRDA (\n    FORMON DATE,\n    CMPARTCD NUMBER(5,0),\n\
+  \    CMCAT VARCHAR2(4),\n    CMPHVLT NUMBER(1,0),\n    CMGRP VARCHAR2(2),\n    SCTYPE\
+  \ VARCHAR2(2),\n    TOT_LIVE_SCS NUMBER(10,0),\n    IRDA_MTRS NUMBER(10,0),\n  \
+  \  NON_IRDA_MTRS NUMBER(10,0),\n    TOT_BLD_SCS NUMBER(10,0),\n    IRDA_BLD NUMBER(10,0),\n\
+  \    IRDA_MAN_BLD NUMBER(10,0),\n    NONIRDA_BLD NUMBER(10,0),\n    TRANDT DATE,\n\
+  \    REMARKS VARCHAR2(100),\n    IMAGE_BLD NUMBER(6,0)\n);"
+columns:
+- name: FORMON
+  type: DATE
+  nullable: true
+  description: Reporting month for the record
+- name: CMPARTCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Consumer/monthly part code
+- name: CMCAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Consumer category
+- name: CMPHVLT
+  type: NUMBER(1,0)
+  nullable: true
+  description: Consumer phase/voltage type
+- name: CMGRP
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer group
+- name: SCTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service connection type
+- name: TOT_LIVE_SCS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Total number of live service connections
+- name: IRDA_MTRS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Number of IRDA meters
+- name: NON_IRDA_MTRS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Number of non-IRDA meters
+- name: TOT_BLD_SCS
+  type: NUMBER(10,0)
+  nullable: true
+  description: Total number of billed service connections
+- name: IRDA_BLD
+  type: NUMBER(10,0)
+  nullable: true
+  description: Number of IRDA-metered billed connections
+- name: IRDA_MAN_BLD
+  type: NUMBER(10,0)
+  nullable: true
+  description: Number of IRDA/manual billed connections
+- name: NONIRDA_BLD
+  type: NUMBER(10,0)
+  nullable: true
+  description: Number of non-IRDA billed connections
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date and time
+- name: REMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or comments related to the record
+- name: IMAGE_BLD
+  type: NUMBER(6,0)
+  nullable: true
+  description: Number or status of image-based billing records
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

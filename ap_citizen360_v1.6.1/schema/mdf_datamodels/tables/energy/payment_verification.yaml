@@ -1,0 +1,42 @@
+database: aptransco
+table: payment_verification
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table payment_verification under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.payment_verification (\n    id bigint,\n    application_number\
+  \ character varying(100),\n    created_at timestamp with time zone,\n    application_id\
+  \ bigint,\n    is_draft boolean,\n    draft_saved_by_role character varying(100)\n\
+  );"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: application_number
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: External application reference number used across workflow and related
+    records.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the main Bulk Load application.
+- name: is_draft
+  type: BOOLEAN
+  nullable: true
+  description: Boolean flag indicating Is draft.
+- name: draft_saved_by_role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Draft saved by role.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

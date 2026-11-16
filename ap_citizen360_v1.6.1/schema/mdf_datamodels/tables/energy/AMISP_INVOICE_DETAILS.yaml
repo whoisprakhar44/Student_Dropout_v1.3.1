@@ -1,0 +1,54 @@
+database: SMTPDB (SMTDB)
+table: AMISP_INVOICE_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AMISP_INVOICE_DETAILS under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).AMISP_INVOICE_DETAILS (\n    INVOICE_MONTH VARCHAR2(26),\n\
+  \    INVOICE_TYPE VARCHAR2(26),\n    INVOICE_NO NUMBER(38),\n    INVOICE_DT DATE,\n\
+  \    METER_TYPE VARCHAR2(128),\n    QTY VARCHAR2(26),\n    RATE VARCHAR2(26),\n\
+  \    INVOICE_AMT_EXCL_GST VARCHAR2(26),\n    INVOICE_AMT_INCL_GST NUMBER(38,2)\n\
+  );"
+columns:
+- name: INVOICE_MONTH
+  type: VARCHAR2(26)
+  nullable: true
+  description: Month corresponding to the invoice.
+- name: INVOICE_TYPE
+  type: VARCHAR2(26)
+  nullable: true
+  description: Type of invoice.
+- name: INVOICE_NO
+  type: NUMBER(38)
+  nullable: true
+  description: Invoice number.
+- name: INVOICE_DT
+  type: DATE
+  nullable: true
+  description: Date of the invoice.
+- name: METER_TYPE
+  type: VARCHAR2(128)
+  nullable: true
+  description: Type of meter associated with the invoice.
+- name: QTY
+  type: VARCHAR2(26)
+  nullable: true
+  description: Quantity mentioned in the invoice.
+- name: RATE
+  type: VARCHAR2(26)
+  nullable: true
+  description: Rate applicable to the invoice quantity.
+- name: INVOICE_AMT_EXCL_GST
+  type: VARCHAR2(26)
+  nullable: true
+  description: Invoice amount excluding GST.
+- name: INVOICE_AMT_INCL_GST
+  type: NUMBER(38,2)
+  nullable: true
+  description: Invoice amount including GST.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

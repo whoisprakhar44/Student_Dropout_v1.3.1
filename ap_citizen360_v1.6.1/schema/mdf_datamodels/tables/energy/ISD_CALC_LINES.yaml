@@ -1,0 +1,61 @@
+database: HTPDB (HTCPDCL)
+table: ISD_CALC_LINES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ISD_CALC_LINES under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).ISD_CALC_LINES (\n    ACCT_ID VARCHAR2(10),\n\
+  \    ISCNO VARCHAR2(7),\n    FROM_DT DATE,\n    TO_DT DATE,\n    SD_SEG_AMT NUMBER(15,2),\n\
+  \    ISD_SEG_AMT NUMBER(15,4),\n    ISD_RATE NUMBER(10,2),\n    NUM_OF_DAYS NUMBER(4,0),\n\
+  \    INSERTION_DATE DATE,\n    FLAG VARCHAR2(5),\n    OLD_ISCNO VARCHAR2(8)\n);"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Account identifier associated with the ISD calculation.
+- name: ISCNO
+  type: VARCHAR2(7)
+  nullable: true
+  description: Service connection number associated with the ISD calculation.
+- name: FROM_DT
+  type: DATE
+  nullable: true
+  description: Start date of the ISD calculation period.
+- name: TO_DT
+  type: DATE
+  nullable: true
+  description: End date of the ISD calculation period.
+- name: SD_SEG_AMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Security deposit segment amount used for the calculation.
+- name: ISD_SEG_AMT
+  type: NUMBER(15,4)
+  nullable: true
+  description: ISD segment amount calculated for the applicable period.
+- name: ISD_RATE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Rate used for the ISD calculation.
+- name: NUM_OF_DAYS
+  type: NUMBER(4,0)
+  nullable: true
+  description: Number of days considered for the ISD calculation.
+- name: INSERTION_DATE
+  type: DATE
+  nullable: true
+  description: Date when the ISD calculation record was inserted.
+- name: FLAG
+  type: VARCHAR2(5)
+  nullable: true
+  description: Flag indicating the applicable calculation status or condition.
+- name: OLD_ISCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

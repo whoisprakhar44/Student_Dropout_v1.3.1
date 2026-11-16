@@ -1,0 +1,66 @@
+database: SMTPDB (SMTDB)
+table: METER_NO_MISMATCH_4
+department: energy
+sub_department: APCPDCL
+description: Schema layer table METER_NO_MISMATCH_4 under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).METER_NO_MISMATCH_4 (\n    NCIRNAME VARCHAR2(600),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECNAME VARCHAR2(75),\n    SCNO VARCHAR2(20),\n    NAME VARCHAR2(300),\n  \
+  \  CATEGORY VARCHAR2(9),\n    INSTALLATION_DATE DATE,\n    CPDCLMETER VARCHAR2(60),\n\
+  \    ADANIMETER VARCHAR2(20),\n    FIRST_READ_RECEIVED_DT DATE\n);"
+columns:
+- name: NCIRNAME
+  type: VARCHAR2(600)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the electrical section
+- name: SCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service connection number
+- name: NAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: Name of the consumer
+- name: CATEGORY
+  type: VARCHAR2(9)
+  nullable: true
+  description: Consumer category
+- name: INSTALLATION_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the meter was installed
+- name: CPDCLMETER
+  type: VARCHAR2(60)
+  nullable: true
+  description: Meter number recorded in the CPDCL system
+- name: ADANIMETER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter number recorded in the Adani system
+- name: FIRST_READ_RECEIVED_DT
+  type: DATE
+  nullable: true
+  description: Date on which the first meter reading was received
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

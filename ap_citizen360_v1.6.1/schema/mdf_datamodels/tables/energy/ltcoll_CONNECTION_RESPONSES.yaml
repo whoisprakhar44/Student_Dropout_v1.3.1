@@ -1,0 +1,92 @@
+database: LTCOLL
+table: CONNECTION_RESPONSES
+department: energy
+sub_department: APSPDCL
+description: Schema layer table CONNECTION_RESPONSES under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.CONNECTION_RESPONSES (\n    REG_NO VARCHAR2(30 BYTE),\n\
+  \    RESPONSE VARCHAR2(200 BYTE),\n    RESPONSE_PERSON VARCHAR2(30 BYTE),\n    PENDING_AT\
+  \ NUMBER(2,0),\n    RESPONSE_DATE DATE,\n    CRPARTCD VARCHAR2(6 BYTE),\n    WORKINCNF\
+  \ DATE,\n    ESTSUBMIT DATE,\n    PAYMENTPEND DATE,\n    WORKCMPPARTYNOTREADY DATE,\n\
+  \    PAYDONE DATE,\n    WORKUNDERPROG DATE,\n    ESTSNINTP DATE,\n    CR_MIGCODE\
+  \ VARCHAR2(50 BYTE),\n    SERVICE_TYPE VARCHAR2(10 BYTE),\n    RESPONSE VARCHAR2(200\
+  \ BYTE),\n    PENDING_AT NUMBER(1,0),\n    CSRPARTCD VARCHAR2(6 BYTE)\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: registartion number
+- name: RESPONSE
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: response status
+- name: RESPONSE_PERSON
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: response person of application release/reject/deletion
+- name: PENDING_AT
+  type: NUMBER(2,0)
+  nullable: true
+  description: pending status
+- name: RESPONSE_DATE
+  type: DATE
+  nullable: true
+  description: application response date
+- name: CRPARTCD
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: section code
+- name: WORKINCNF
+  type: DATE
+  nullable: true
+  description: ''
+- name: ESTSUBMIT
+  type: DATE
+  nullable: true
+  description: ''
+- name: PAYMENTPEND
+  type: DATE
+  nullable: true
+  description: ''
+- name: WORKCMPPARTYNOTREADY
+  type: DATE
+  nullable: true
+  description: ''
+- name: PAYDONE
+  type: DATE
+  nullable: true
+  description: ''
+- name: WORKUNDERPROG
+  type: DATE
+  nullable: true
+  description: ''
+- name: ESTSNINTP
+  type: DATE
+  nullable: true
+  description: ''
+- name: CR_MIGCODE
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: ''
+- name: SERVICE_TYPE
+  type: VARCHAR2(10 BYTE)
+  nullable: true
+  description: slab/non slab service type
+- name: RESPONSE
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: application response status
+- name: PENDING_AT
+  type: NUMBER(1,0)
+  nullable: true
+  description: pending status
+- name: CSRPARTCD
+  type: VARCHAR2(6 BYTE)
+  nullable: true
+  description: section code
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

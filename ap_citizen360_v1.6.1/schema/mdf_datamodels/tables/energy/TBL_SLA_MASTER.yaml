@@ -1,0 +1,50 @@
+database: SMTPDB (SMTDB)
+table: TBL_SLA_MASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_SLA_MASTER under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).TBL_SLA_MASTER (\n    SLA_NO VARCHAR2(38),\n\
+  \    SLA_DESCRIPTION VARCHAR2(200),\n    DATA_TYPE VARCHAR2(200),\n    PERFORMANCE_REQUIREMENT\
+  \ VARCHAR2(256),\n    SLA_PERCENTAGE_TARGET VARCHAR2(38),\n    PERCENTAGE_OR_PART_TAKE_SLA\
+  \ VARCHAR2(128),\n    MAX_PENALTY VARCHAR2(38),\n    PERCENTAGE_TO_BE_DEDUCTED VARCHAR2(26)\n\
+  );"
+columns:
+- name: SLA_NO
+  type: VARCHAR2(38)
+  nullable: true
+  description: SLA number.
+- name: SLA_DESCRIPTION
+  type: VARCHAR2(200)
+  nullable: true
+  description: Description of the SLA.
+- name: DATA_TYPE
+  type: VARCHAR2(200)
+  nullable: true
+  description: Data type used for measuring the SLA.
+- name: PERFORMANCE_REQUIREMENT
+  type: VARCHAR2(256)
+  nullable: true
+  description: Performance requirement defined for the SLA.
+- name: SLA_PERCENTAGE_TARGET
+  type: VARCHAR2(38)
+  nullable: true
+  description: Target percentage defined for the SLA.
+- name: PERCENTAGE_OR_PART_TAKE_SLA
+  type: VARCHAR2(128)
+  nullable: true
+  description: Percentage or part considered for the SLA.
+- name: MAX_PENALTY
+  type: VARCHAR2(38)
+  nullable: true
+  description: Maximum penalty applicable for the SLA.
+- name: PERCENTAGE_TO_BE_DEDUCTED
+  type: VARCHAR2(26)
+  nullable: true
+  description: Percentage to be deducted for the SLA.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

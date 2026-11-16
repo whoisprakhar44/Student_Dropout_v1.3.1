@@ -1,0 +1,29 @@
+database: AP_PGCET_25_26
+table: bipc_admissionsreporting
+department: higher_education
+entity: APSCHE
+description: "Admission reporting details of allotted candidates Table bipc_admissionsreporting in database AP_PGCET_25_26 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "AP_EAP_AGR_CET_25_26 | AP_EAPCET_25_26"
+table_type: Transaction
+incremental_column: createdDate
+raw_ddl: "CREATE TABLE [AP_PGCET_25_26].[dbo].[bipc_admissionsreporting] (\n    hallticketno varchar(20) NOT NULL,\n    admitstatus varchar(30),\n    createddate datetime,\n    created_by varchar(50),\n    slidingstatus varchar(20),\n    registration_no varchar(50),\n    CONSTRAINT PK_AP_PGCET_25_26_bipc_admissionsreporting PRIMARY KEY (hallticketno)\n);"
+columns:
+- name: hallticketno
+  type: VARCHAR
+  primary_key: false
+- name: admitstatus
+  type: VARCHAR
+  primary_key: false
+- name: createddate
+  type: DATETIME
+  primary_key: false
+- name: created_by
+  type: VARCHAR
+  primary_key: false
+- name: slidingstatus
+  type: VARCHAR
+  primary_key: false
+- name: registration_no
+  type: VARCHAR
+  primary_key: false

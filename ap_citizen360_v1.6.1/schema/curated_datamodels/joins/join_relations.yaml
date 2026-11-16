@@ -1,0 +1,857 @@
+database: ap_citizen360
+description: Explicit join relations for the AP Citizen 360 schema.
+joins:
+- name: dim_district_to_dim_state
+  from_table: dim_district
+  from_column: state_id
+  to_table: dim_state
+  to_column: state_id
+  cardinality: many_to_one
+  usage: Join dim_district to dim_state via state_id to resolve entity attributes.
+- name: dim_mandal_to_dim_district
+  from_table: dim_mandal
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join dim_mandal to dim_district via district_id to resolve entity attributes.
+- name: dim_village_to_dim_mandal
+  from_table: dim_village
+  from_column: mandal_id
+  to_table: dim_mandal
+  to_column: mandal_id
+  cardinality: many_to_one
+  usage: Join dim_village to dim_mandal via mandal_id to resolve entity attributes.
+- name: dim_person_to_dim_district
+  from_table: dim_person
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join dim_person to dim_district via district_id to resolve entity attributes.
+- name: dim_person_to_dim_mandal
+  from_table: dim_person
+  from_column: mandal_id
+  to_table: dim_mandal
+  to_column: mandal_id
+  cardinality: many_to_one
+  usage: Join dim_person to dim_mandal via mandal_id to resolve entity attributes.
+- name: dim_person_to_dim_household
+  from_table: dim_person
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: Join dim_person to dim_household via household_id to resolve entity attributes.
+- name: dim_person_to_dim_person
+  from_table: dim_person
+  from_column: father_person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_person to dim_person via father_person_id to resolve entity attributes.
+- name: dim_person_to_dim_person
+  from_table: dim_person
+  from_column: mother_person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_person to dim_person via mother_person_id to resolve entity attributes.
+- name: dim_person_to_dim_person
+  from_table: dim_person
+  from_column: husband_person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_person to dim_person via husband_person_id to resolve entity attributes.
+- name: dim_household_to_dim_person
+  from_table: dim_household
+  from_column: head_person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_household to dim_person via head_person_id to resolve entity attributes.
+- name: dim_household_to_dim_mandal
+  from_table: dim_household
+  from_column: mandal_id
+  to_table: dim_mandal
+  to_column: mandal_id
+  cardinality: many_to_one
+  usage: Join dim_household to dim_mandal via mandal_id to resolve entity attributes.
+- name: dim_household_to_dim_district
+  from_table: dim_household
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join dim_household to dim_district via district_id to resolve entity attributes.
+- name: dim_family_member_to_dim_person
+  from_table: dim_family_member
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_family_member to dim_person via person_id to resolve entity attributes.
+- name: dim_family_member_to_dim_household
+  from_table: dim_family_member
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: Join dim_family_member to dim_household via household_id to resolve entity attributes.
+- name: dim_citizen_identifier_to_dim_person
+  from_table: dim_citizen_identifier
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_citizen_identifier to dim_person via person_id to resolve entity attributes.
+- name: dim_consent_to_dim_person
+  from_table: dim_consent
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_consent to dim_person via person_id to resolve entity attributes.
+- name: dim_tax_profile_to_dim_person
+  from_table: dim_tax_profile
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_tax_profile to dim_person via person_id to resolve entity attributes.
+- name: dim_occupation_to_dim_person
+  from_table: dim_occupation
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_occupation to dim_person via person_id to resolve entity attributes.
+- name: dim_student_to_dim_person
+  from_table: dim_student
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_student to dim_person via person_id to resolve entity attributes.
+- name: dim_vehicle_to_dim_person
+  from_table: dim_vehicle
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_vehicle to dim_person via person_id to resolve entity attributes.
+- name: dim_vehicle_to_dim_person
+  from_table: dim_vehicle
+  from_column: owner_name
+  to_table: dim_person
+  to_column: person_name
+  cardinality: many_to_one
+  usage: Join dim_vehicle to dim_person via owner_name using conformed attributes.
+- name: dim_vehicle_compliance_to_dim_person
+  from_table: dim_vehicle_compliance
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_vehicle_compliance to dim_person via person_id to resolve entity attributes.
+- name: dim_vehicle_compliance_to_dim_vehicle
+  from_table: dim_vehicle_compliance
+  from_column: reg_no
+  to_table: dim_vehicle
+  to_column: reg_no
+  cardinality: many_to_one
+  usage: Join dim_vehicle_compliance to dim_vehicle via reg_no for domain correlation.
+- name: dim_land_to_dim_person
+  from_table: dim_land
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_land to dim_person via person_id to resolve entity attributes.
+- name: dim_land_to_dim_district
+  from_table: dim_land
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join dim_land to dim_district via district_id to resolve entity attributes.
+- name: dim_land_to_dim_mandal
+  from_table: dim_land
+  from_column: mandal_id
+  to_table: dim_mandal
+  to_column: mandal_id
+  cardinality: many_to_one
+  usage: Join dim_land to dim_mandal via mandal_id to resolve entity attributes.
+- name: dim_property_to_dim_person
+  from_table: dim_property
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_property to dim_person via person_id to resolve entity attributes.
+- name: dim_property_to_dim_district
+  from_table: dim_property
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join dim_property to dim_district via district_id to resolve entity attributes.
+- name: dim_property_to_dim_property_tax
+  from_table: dim_property
+  from_column: ptin
+  to_table: dim_property_tax
+  to_column: ptin
+  cardinality: many_to_one
+  usage: Join dim_property to dim_property_tax via ptin for domain correlation.
+- name: dim_property_to_dim_person
+  from_table: dim_property
+  from_column: owner_name
+  to_table: dim_person
+  to_column: person_name
+  cardinality: many_to_one
+  usage: Join dim_property to dim_person via owner_name using conformed attributes.
+- name: dim_property_tax_to_dim_person
+  from_table: dim_property_tax
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_property_tax to dim_person via person_id to resolve entity attributes.
+- name: dim_property_tax_to_dim_property
+  from_table: dim_property_tax
+  from_column: ptin
+  to_table: dim_property
+  to_column: ptin
+  cardinality: many_to_one
+  usage: Join dim_property_tax to dim_property via ptin for domain correlation.
+- name: dim_property_tax_to_dim_department
+  from_table: dim_property_tax
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join dim_property_tax to dim_department via department_id to resolve entity attributes.
+- name: dim_health_profile_to_dim_person
+  from_table: dim_health_profile
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_health_profile to dim_person via person_id to resolve entity attributes.
+- name: dim_health_profile_to_dim_department
+  from_table: dim_health_profile
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join dim_health_profile to dim_department via department_id to resolve entity attributes.
+- name: dim_agriculture_profile_to_dim_person
+  from_table: dim_agriculture_profile
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_agriculture_profile to dim_person via person_id to resolve entity attributes.
+- name: dim_agriculture_profile_to_dim_department
+  from_table: dim_agriculture_profile
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join dim_agriculture_profile to dim_department via department_id to resolve entity attributes.
+- name: dim_crop_sale_to_dim_person
+  from_table: dim_crop_sale
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_crop_sale to dim_person via person_id to resolve entity attributes.
+- name: dim_social_welfare_to_dim_person
+  from_table: dim_social_welfare
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_social_welfare to dim_person via person_id to resolve entity attributes.
+- name: dim_social_welfare_to_dim_department
+  from_table: dim_social_welfare
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join dim_social_welfare to dim_department via department_id to resolve entity attributes.
+- name: dim_utility_connection_to_dim_person
+  from_table: dim_utility_connection
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_utility_connection to dim_person via person_id to resolve entity attributes.
+- name: dim_epfo_contribution_to_dim_person
+  from_table: dim_epfo_contribution
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_epfo_contribution to dim_person via person_id to resolve entity attributes.
+- name: dim_scheme_to_dim_department
+  from_table: dim_scheme
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join dim_scheme to dim_department via department_id to resolve entity attributes.
+- name: fact_entitlement_to_dim_person
+  from_table: fact_entitlement
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join fact_entitlement to dim_person via person_id to resolve entity attributes.
+- name: fact_entitlement_to_dim_household
+  from_table: fact_entitlement
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: Join fact_entitlement to dim_household via household_id to resolve entity attributes.
+- name: fact_entitlement_to_dim_scheme
+  from_table: fact_entitlement
+  from_column: scheme_id
+  to_table: dim_scheme
+  to_column: scheme_id
+  cardinality: many_to_one
+  usage: Join fact_entitlement to dim_scheme via scheme_id to resolve entity attributes.
+- name: fact_entitlement_to_dim_district
+  from_table: fact_entitlement
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join fact_entitlement to dim_district via district_id to resolve entity attributes.
+- name: fact_benefit_transaction_to_fact_entitlement
+  from_table: fact_benefit_transaction
+  from_column: entitlement_id
+  to_table: fact_entitlement
+  to_column: entitlement_id
+  cardinality: many_to_one
+  usage: Join fact_benefit_transaction to fact_entitlement via entitlement_id to resolve entity attributes.
+- name: fact_benefit_transaction_to_dim_person
+  from_table: fact_benefit_transaction
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join fact_benefit_transaction to dim_person via person_id to resolve entity attributes.
+- name: fact_benefit_transaction_to_dim_scheme
+  from_table: fact_benefit_transaction
+  from_column: scheme_id
+  to_table: dim_scheme
+  to_column: scheme_id
+  cardinality: many_to_one
+  usage: Join fact_benefit_transaction to dim_scheme via scheme_id to resolve entity attributes.
+- name: fact_benefit_transaction_to_dim_district
+  from_table: fact_benefit_transaction
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join fact_benefit_transaction to dim_district via district_id to resolve entity attributes.
+- name: fact_scheme_disbursement_to_dim_scheme
+  from_table: fact_scheme_disbursement
+  from_column: scheme_id
+  to_table: dim_scheme
+  to_column: scheme_id
+  cardinality: many_to_one
+  usage: Join fact_scheme_disbursement to dim_scheme via scheme_id to resolve entity attributes.
+- name: fact_scheme_disbursement_to_dim_department
+  from_table: fact_scheme_disbursement
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join fact_scheme_disbursement to dim_department via department_id to resolve entity attributes.
+- name: dim_driving_licence_to_dim_person
+  from_table: dim_driving_licence
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_driving_licence to dim_person via person_id to resolve citizen driving licence attributes.
+- name: dim_scheme_main_mapping_to_dim_scheme
+  from_table: dim_scheme_main_mapping
+  from_column: scheme_id
+  to_table: dim_scheme
+  to_column: scheme_id
+  cardinality: many_to_one
+  usage: Join dim_scheme_main_mapping to dim_scheme via scheme_id to resolve sub-scheme to parent scheme mappings.
+- name: dim_department_client_to_dim_department
+  from_table: dim_department_client
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join dim_department_client to dim_department via department_id to resolve department credentials.
+- name: fact_event_details_to_dim_person
+  from_table: fact_event_details
+  from_column: person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join fact_event_details to dim_person via person_id to resolve citizen attributes for lifecycle/anomaly events.
+- name: fact_event_details_to_dim_district
+  from_table: fact_event_details
+  from_column: district_id
+  to_table: dim_district
+  to_column: district_id
+  cardinality: many_to_one
+  usage: Join fact_event_details to dim_district via district_id to resolve geographic district details.
+- name: fact_event_details_to_dim_mandal
+  from_table: fact_event_details
+  from_column: mandal_id
+  to_table: dim_mandal
+  to_column: mandal_id
+  cardinality: many_to_one
+  usage: Join fact_event_details to dim_mandal via mandal_id to resolve geographic mandal details.
+- name: fact_event_details_to_dim_household
+  from_table: fact_event_details
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: Join fact_event_details to dim_household via household_id to resolve household anomaly context.
+- name: fact_event_details_to_dim_department
+  from_table: fact_event_details
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join fact_event_details to dim_department via department_id to resolve originating department.
+- name: fact_event_request_registry_to_dim_department
+  from_table: fact_event_request_registry
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join fact_event_request_registry to dim_department via department_id to resolve event requesting department.
+- name: fact_event_index_to_dim_department
+  from_table: fact_event_index
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join fact_event_index to dim_department via department_id to resolve event indexing department.
+- name: fact_event_acknowledgement_to_dim_department
+  from_table: fact_event_acknowledgement
+  from_column: department_id
+  to_table: dim_department
+  to_column: department_id
+  cardinality: many_to_one
+  usage: Join fact_event_acknowledgement to dim_department via department_id to resolve acknowledgement department.
+- name: fact_facility_access_electricity_infra_to_dim_facility_electricity_epdcl
+  from_table: fact_facility_access_electricity_infra
+  from_column: canonical_facility_id
+  to_table: dim_facility_electricity_epdcl
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_electricity_infra to dim_facility_electricity_epdcl via canonical_facility_id to resolve
+    feeder asset and administrative hierarchy details.
+- name: fact_facility_service_electricity_to_dim_facility_electricity_epdcl
+  from_table: fact_facility_service_electricity
+  from_column: canonical_facility_id
+  to_table: dim_facility_electricity_epdcl
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service_electricity to dim_facility_electricity_epdcl via canonical_facility_id to resolve feeder
+    technical characteristics and operational location.
+- name: dim_facility_electricity_epdcl_to_dim_district
+  from_table: dim_facility_electricity_epdcl
+  from_column: district_name
+  to_table: dim_district
+  to_column: district_name
+  cardinality: many_to_one
+  usage: Join ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_district via district_name to correlate electricity
+    infrastructure with district administrative profiles.
+- name: dim_facility_electricity_epdcl_to_dim_mandal
+  from_table: dim_facility_electricity_epdcl
+  from_column: mandal_name
+  to_table: dim_mandal
+  to_column: mandal_name
+  cardinality: many_to_one
+  usage: Join ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_mandal via mandal_name to analyze sub-district
+    electricity coverage.
+- name: fact_facility_access_electricity_infra_to_dim_village
+  from_table: fact_facility_access_electricity_infra
+  from_column: geography_id
+  to_table: dim_village
+  to_column: village_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_electricity_infra to ap_citizen360.dim_village via geography_id/village_id
+    to connect community electrification metrics with village demographics.
+- name: dim_facility_electricity_epdcl_to_dim_utility_connection
+  from_table: dim_facility_electricity_epdcl
+  from_column: discom_name
+  to_table: dim_utility_connection
+  to_column: discom_name
+  cardinality: one_to_many
+  usage: Relate ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_utility_connection via discom_name to trace
+    distribution company utility service connections to citizen meters.
+- name: dim_facility_to_dim_facility_type
+  from_table: dim_facility
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join dim_facility to dim_facility_type via facility_type_id to resolve facility taxonomy and service norms.
+- name: dim_facility_to_dim_geography
+  from_table: dim_facility
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join dim_facility to dim_geography via geography_id to resolve facility district, mandal, and village locations.
+- name: dim_facility_school_to_dim_facility
+  from_table: dim_facility_school
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_school 1:1 to dim_facility via canonical_facility_id to access school-specific attributes.
+- name: dim_facility_hospital_to_dim_facility
+  from_table: dim_facility_hospital
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_hospital 1:1 to dim_facility via canonical_facility_id to access healthcare and bed capacity attributes.
+- name: dim_facility_anganwadi_to_dim_facility
+  from_table: dim_facility_anganwadi
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_anganwadi 1:1 to dim_facility via canonical_facility_id to access Anganwadi centre attributes.
+- name: dim_facility_phc_to_dim_facility
+  from_table: dim_facility_phc
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_phc 1:1 to dim_facility via canonical_facility_id to access PHC service availability attributes.
+- name: dim_facility_park_to_dim_facility
+  from_table: dim_facility_park
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_park 1:1 to dim_facility via canonical_facility_id to access park and open space attributes.
+- name: dim_facility_community_center_to_dim_facility
+  from_table: dim_facility_community_center
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_community_center 1:1 to dim_facility via canonical_facility_id to access hall and seating attributes.
+- name: dim_facility_fps_to_dim_facility
+  from_table: dim_facility_fps
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_fps 1:1 to dim_facility via canonical_facility_id to access Fair Price Shop attributes.
+- name: dim_facility_blood_bank_to_dim_facility
+  from_table: dim_facility_blood_bank
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_blood_bank 1:1 to dim_facility via canonical_facility_id to access blood bank storage attributes.
+- name: dim_facility_community_hostel_to_dim_facility
+  from_table: dim_facility_community_hostel
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_community_hostel 1:1 to dim_facility via canonical_facility_id to access student hostel attributes.
+- name: dim_facility_worship_to_dim_facility
+  from_table: dim_facility_worship
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_worship 1:1 to dim_facility via canonical_facility_id to access temple and endowments attributes.
+- name: dim_facility_reservoir_to_dim_facility
+  from_table: dim_facility_reservoir
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join dim_facility_reservoir 1:1 to dim_facility via canonical_facility_id to access water source attributes.
+- name: fact_facility_service_to_dim_facility
+  from_table: fact_facility_service
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service to dim_facility via canonical_facility_id to resolve facility profile.
+- name: fact_facility_access_to_dim_facility
+  from_table: fact_facility_access
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access to dim_facility via canonical_facility_id to link access catchment to facility.
+- name: fact_facility_service_rbk_to_dim_facility
+  from_table: fact_facility_service_rbk
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service_rbk to dim_facility via canonical_facility_id to resolve RBK facility profile.
+- name: fact_facility_access_rbk_to_dim_facility
+  from_table: fact_facility_access_rbk
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_rbk to dim_facility via canonical_facility_id to analyze RBK catchment.
+- name: fact_facility_anganwadi_service_to_dim_facility
+  from_table: fact_facility_anganwadi_service
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_anganwadi_service to dim_facility via canonical_facility_id to resolve Anganwadi facility profile.
+- name: fact_facility_angwanwadi_access_to_dim_facility
+  from_table: fact_facility_angwanwadi_access
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_angwanwadi_access to dim_facility via canonical_facility_id to analyze Anganwadi catchment.
+- name: fact_facility_coverage_angwanwadi_to_dim_facility
+  from_table: fact_facility_coverage_angwanwadi
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_angwanwadi to dim_facility via canonical_facility_id to resolve Anganwadi coverage.
+- name: fact_facility_service_phc_to_dim_facility
+  from_table: fact_facility_service_phc
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service_phc to dim_facility via canonical_facility_id to resolve PHC capacity and clinical metrics.
+- name: fact_facility_access_phc_to_dim_facility
+  from_table: fact_facility_access_phc
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_phc to dim_facility via canonical_facility_id to analyze PHC accessibility.
+- name: fact_facility_coverage_phc_to_dim_facility
+  from_table: fact_facility_coverage_phc
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_phc to dim_facility via canonical_facility_id to analyze PHC catchment coverage.
+- name: fact_facility_access_fps_to_dim_facility
+  from_table: fact_facility_access_fps
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_fps to dim_facility via canonical_facility_id to analyze ration shop accessibility.
+- name: fact_facility_service_fps_to_dim_facility
+  from_table: fact_facility_service_fps
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service_fps to dim_facility via canonical_facility_id to analyze PDS commodity distribution.
+- name: fact_facility_coverage_fps_to_dim_facility
+  from_table: fact_facility_coverage_fps
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_fps to dim_facility via canonical_facility_id to analyze Fair Price Shop coverage.
+- name: fact_facility_access_blood_bank_to_dim_facility
+  from_table: fact_facility_access_blood_bank
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_blood_bank to dim_facility via canonical_facility_id to analyze blood bank emergency transit.
+- name: fact_facility_coverage_blood_bank_to_dim_facility
+  from_table: fact_facility_coverage_blood_bank
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_blood_bank to dim_facility via canonical_facility_id to analyze blood bank regional coverage.
+- name: fact_facility_service_to_dim_geography
+  from_table: fact_facility_service
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service to dim_geography via geography_id to aggregate service footfall geographically.
+- name: fact_facility_access_to_dim_geography
+  from_table: fact_facility_access
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access to dim_geography via geography_id to analyze habitation accessibility.
+- name: fact_facility_service_rbk_to_dim_geography
+  from_table: fact_facility_service_rbk
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service_rbk to dim_geography via geography_id to aggregate RBK agricultural metrics geographically.
+- name: fact_facility_access_rbk_to_dim_geography
+  from_table: fact_facility_access_rbk
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_rbk to dim_geography via geography_id to evaluate farmer distance to RBK.
+- name: fact_facility_angwanwadi_access_to_dim_geography
+  from_table: fact_facility_angwanwadi_access
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_angwanwadi_access to dim_geography via geography_id to evaluate village nutrition accessibility.
+- name: fact_facility_coverage_angwanwadi_to_dim_geography
+  from_table: fact_facility_coverage_angwanwadi
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_angwanwadi to dim_geography via geography_id to aggregate Anganwadi coverage geographically.
+- name: fact_facility_service_phc_to_dim_geography
+  from_table: fact_facility_service_phc
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_service_phc to dim_geography via geography_id to analyze doctor and bed distribution geographically.
+- name: fact_facility_access_phc_to_dim_geography
+  from_table: fact_facility_access_phc
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_phc to dim_geography via geography_id to evaluate healthcare transit distances.
+- name: fact_facility_coverage_phc_to_dim_geography
+  from_table: fact_facility_coverage_phc
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_phc to dim_geography via geography_id to aggregate PHC healthcare coverage.
+- name: fact_facility_access_fps_to_dim_geography
+  from_table: fact_facility_access_fps
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_fps to dim_geography via geography_id to evaluate ration shop transit distances.
+- name: fact_facility_coverage_fps_to_dim_geography
+  from_table: fact_facility_coverage_fps
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_fps to dim_geography via geography_id to aggregate ration coverage.
+- name: fact_facility_access_blood_bank_to_dim_geography
+  from_table: fact_facility_access_blood_bank
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_access_blood_bank to dim_geography via geography_id to evaluate blood bank transit.
+- name: fact_facility_coverage_blood_bank_to_dim_geography
+  from_table: fact_facility_coverage_blood_bank
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join fact_facility_coverage_blood_bank to dim_geography via geography_id to aggregate blood bank coverage.
+- name: dim_facility_worship_to_dim_geography
+  from_table: dim_facility_worship
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join dim_facility_worship to dim_geography via geography_id to resolve temple location.
+- name: dim_geography_to_dim_district
+  from_table: dim_geography
+  from_column: district_name
+  to_table: dim_district
+  to_column: district_name
+  cardinality: many_to_one
+  usage: Join ap_community360.dim_geography to ap_citizen360.dim_district via district_name to bridge community places to citizen
+    administrative districts.
+- name: dim_geography_to_dim_mandal
+  from_table: dim_geography
+  from_column: mandal_name
+  to_table: dim_mandal
+  to_column: mandal_name
+  cardinality: many_to_one
+  usage: Join ap_community360.dim_geography to ap_citizen360.dim_mandal via mandal_name to bridge community places to citizen
+    administrative mandals.
+- name: dim_geography_to_dim_village
+  from_table: dim_geography
+  from_column: geography_id
+  to_table: dim_village
+  to_column: village_id
+  cardinality: one_to_one
+  usage: Join ap_community360.dim_geography to ap_citizen360.dim_village via geography_id / village_id to establish the shared
+    conformed place bridge.
+- name: fact_facility_angwanwadi_access_to_dim_household
+  from_table: fact_facility_angwanwadi_access
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_angwanwadi_access to ap_citizen360.dim_household via household_id to connect citizen
+    families with their assigned Anganwadi centre.
+- name: fact_facility_access_fps_to_dim_household
+  from_table: fact_facility_access_fps
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_fps to ap_citizen360.dim_household via household_id to link citizen households
+    to their Fair Price Shop.
+- name: fact_facility_access_blood_bank_to_dim_household
+  from_table: fact_facility_access_blood_bank
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_blood_bank to ap_citizen360.dim_household via household_id to evaluate household
+    transit time to emergency blood banks.
+- name: fact_facility_service_fps_to_dim_person
+  from_table: fact_facility_service_fps
+  from_column: beneficiary_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_person via beneficiary_id / person_id to connect
+    PDS ration disbursements with citizen demographics.
+- name: fact_facility_service_fps_to_dim_scheme
+  from_table: fact_facility_service_fps
+  from_column: scheme_id
+  to_table: dim_scheme
+  to_column: scheme_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_scheme via scheme_id to resolve welfare scheme details
+    for subsidized commodities.

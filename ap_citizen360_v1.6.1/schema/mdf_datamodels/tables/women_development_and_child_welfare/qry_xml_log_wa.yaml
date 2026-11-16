@@ -1,0 +1,51 @@
+database: wdcw_mdf_schema
+table: qry_xml_log_wa
+department: women_development_and_child_welfare
+description: Schema layer table qry_xml_log_wa under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.qry_xml_log_wa (\n    log_user_name varchar,\n\
+  \    accuracy varchar,\n    awc_id varchar,\n    long varchar,\n    log_version\
+  \ varchar,\n    reg_xml xml,\n    log_session varchar,\n    times datetime,\n  \
+  \  xml_type varchar,\n    lat varchar\n);"
+columns:
+- name: log_user_name
+  type: VARCHAR
+  nullable: true
+  description: Log user name attribute.
+- name: accuracy
+  type: VARCHAR
+  nullable: true
+  description: Accuracy attribute.
+- name: awc_id
+  type: VARCHAR
+  nullable: true
+  description: Awc id attribute.
+- name: long
+  type: VARCHAR
+  nullable: true
+  description: Long attribute.
+- name: log_version
+  type: VARCHAR
+  nullable: true
+  description: Log version attribute.
+- name: reg_xml
+  type: XML
+  nullable: true
+  description: Reg xml attribute.
+- name: log_session
+  type: VARCHAR
+  nullable: true
+  description: Log session attribute.
+- name: times
+  type: DATETIME
+  nullable: true
+  description: Times attribute.
+- name: xml_type
+  type: VARCHAR
+  nullable: true
+  description: Xml type attribute.
+- name: lat
+  type: VARCHAR
+  nullable: true
+  description: Lat attribute.

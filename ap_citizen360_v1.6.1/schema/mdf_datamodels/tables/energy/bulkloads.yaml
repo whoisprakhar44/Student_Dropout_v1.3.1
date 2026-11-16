@@ -1,0 +1,110 @@
+database: gis_db
+table: bulkloads
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bulkloads under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.bulkloads (\n    objectid bigint,\n    sap_ss_id text,\n\
+  \    name text,\n    name_of_the_ss text,\n    circle text,\n    doc text,\n   \
+  \ voltage text,\n    lattitude double precision,\n    longitude double precision,\n\
+  \    ss_type text,\n    connected_ss text,\n    type_of_industry text,\n    cmd_in_kva\
+  \ double precision,\n    cmd_in_mva double precision,\n    ht_sc_no text,\n    discom_judiction\
+  \ text,\n    district text,\n    zone text,\n    division text,\n    metering_availability\
+  \ text,\n    no_of_ckts_connected text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each bulkloads record.
+- name: sap_ss_id
+  type: TEXT
+  nullable: true
+  description: Sap ss id attribute of the bulkloads record.
+- name: name
+  type: TEXT
+  nullable: true
+  description: Name of the bulkloads.
+- name: name_of_the_ss
+  type: TEXT
+  nullable: true
+  description: Name of the ss attribute of the bulkloads record.
+- name: circle
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational circle under which this record falls.
+- name: doc
+  type: TEXT
+  nullable: true
+  description: Doc attribute of the bulkloads record.
+- name: voltage
+  type: TEXT
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: lattitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Latitude coordinate of the feature location.
+- name: longitude
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Longitude coordinate of the feature location.
+- name: ss_type
+  type: TEXT
+  nullable: true
+  description: Ss type attribute of the bulkloads record.
+- name: connected_ss
+  type: TEXT
+  nullable: true
+  description: Connected ss attribute of the bulkloads record.
+- name: type_of_industry
+  type: TEXT
+  nullable: true
+  description: Type of industry attribute of the bulkloads record.
+- name: cmd_in_kva
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Cmd in kva attribute of the bulkloads record.
+- name: cmd_in_mva
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Cmd in mva attribute of the bulkloads record.
+- name: ht_sc_no
+  type: TEXT
+  nullable: true
+  description: Ht sc no attribute of the bulkloads record.
+- name: discom_judiction
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational discom judiction under which this record
+    falls.
+- name: district
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational district under which this record falls.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: division
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational division under which this record falls.
+- name: metering_availability
+  type: TEXT
+  nullable: true
+  description: Metering availability attribute of the bulkloads record.
+- name: no_of_ckts_connected
+  type: TEXT
+  nullable: true
+  description: No of ckts connected attribute of the bulkloads record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,53 @@
+database: aptransco_vbts
+table: vendors
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table vendors under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.vendors (\n    vendor_code varchar,\n    vendor_name\
+  \ varchar,\n    address text,\n    id integer,\n    city varchar,\n    password\
+  \ varchar,\n    mobile varchar,\n    email varchar,\n    sap_mobile varchar\n);"
+columns:
+- name: vendor_code
+  type: VARCHAR
+  nullable: true
+  description: SAP vendor code. The business key.
+- name: vendor_name
+  type: VARCHAR
+  nullable: true
+  description: Registered vendor name.
+- name: address
+  type: TEXT
+  nullable: true
+  description: Vendor address.
+- name: id
+  type: INTEGER
+  nullable: true
+  description: System-generated primary key.
+- name: city
+  type: VARCHAR
+  nullable: true
+  description: Vendor city.
+- name: password
+  type: VARCHAR
+  nullable: true
+  description: Vendor login password, bcrypt hashed. Never stored or transmitted in
+    plain text.
+- name: mobile
+  type: VARCHAR
+  nullable: true
+  description: Mobile number used for login recovery and SMS notifications.
+- name: email
+  type: VARCHAR
+  nullable: true
+  description: E-mail address used for notifications.
+- name: sap_mobile
+  type: VARCHAR
+  nullable: true
+  description: Mobile number as held in SAP, used when the vendor has not set one.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

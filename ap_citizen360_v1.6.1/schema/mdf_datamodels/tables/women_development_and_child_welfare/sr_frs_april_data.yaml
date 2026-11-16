@@ -1,0 +1,34 @@
+database: wdcw_mdf_schema
+table: sr_frs_april_data
+department: women_development_and_child_welfare
+description: Schema layer table sr_frs_april_data under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.sr_frs_april_data (\n    which_phase varchar,\n\
+  \    item_des nvarchar,\n    awc_code varchar,\n    received_quantity float,\n \
+  \   beneficiary_code varchar,\n    item_name nvarchar\n);"
+columns:
+- name: which_phase
+  type: VARCHAR
+  nullable: true
+  description: Which phase attribute.
+- name: item_des
+  type: NVARCHAR
+  nullable: true
+  description: Item des attribute.
+- name: awc_code
+  type: VARCHAR
+  nullable: true
+  description: Awc code attribute.
+- name: received_quantity
+  type: FLOAT
+  nullable: true
+  description: Received quantity attribute.
+- name: beneficiary_code
+  type: VARCHAR
+  nullable: true
+  description: Beneficiary code attribute.
+- name: item_name
+  type: NVARCHAR
+  nullable: true
+  description: Item name attribute.

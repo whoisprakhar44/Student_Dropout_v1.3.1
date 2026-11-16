@@ -1,0 +1,66 @@
+database: OTHPDB (OTHDB)
+table: NICSMSINFO
+department: energy
+sub_department: APCPDCL
+description: Schema layer table NICSMSINFO under OTHPDB (OTHDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB (OTHDB).NICSMSINFO (\n    FROMDEPT VARCHAR2(25),\n \
+  \   MESSAGE VARCHAR2(4000),\n    RECEPIENTS VARCHAR2(15),\n    FROMIP VARCHAR2(15),\n\
+  \    SENDERID VARCHAR2(10),\n    RESPONCE VARCHAR2(200),\n    REQUEST_ID VARCHAR2(50),\n\
+  \    STATUS_CODE VARCHAR2(50),\n    INFO VARCHAR2(50),\n    RESP_TIME VARCHAR2(50),\n\
+  \    STATUS_DISCRIPTION VARCHAR2(50),\n    TRANDT DATE\n);"
+columns:
+- name: FROMDEPT
+  type: VARCHAR2(25)
+  nullable: true
+  description: Department or system from which the message/request originated
+- name: MESSAGE
+  type: VARCHAR2(4000)
+  nullable: true
+  description: Message content or request payload sent to the recipient
+- name: RECEPIENTS
+  type: VARCHAR2(15)
+  nullable: true
+  description: Recipient identifier, mobile number, user ID, or destination address
+- name: FROMIP
+  type: VARCHAR2(15)
+  nullable: true
+  description: IP address of the system/client from which the request originated
+- name: SENDERID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Sender identification or sender code
+- name: RESPONCE
+  type: VARCHAR2(200)
+  nullable: true
+  description: Response received after processing the request
+- name: REQUEST_ID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Unique identifier for the request/transaction
+- name: STATUS_CODE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Status code indicating the result of request processing
+- name: INFO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional information or processing details
+- name: RESP_TIME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Response/processing time associated with the request
+- name: STATUS_DISCRIPTION
+  type: VARCHAR2(50)
+  nullable: true
+  description: Description of the request processing status
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction/request was recorded
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,78 @@
+database: vahan_ap_mdf_schema
+table: vh_renewal
+department: transport
+description: Schema layer table vh_renewal under vahan_ap_mdf_schema (Transport).
+source_file: Transport_DDL.txt
+raw_ddl: "CREATE TABLE vahan4.vh_renewal\n(\n    state_cd character varying(2),\n\
+  \    off_cd numeric,\n    appl_no character varying(16),\n    regn_no character\
+  \ varying(10),\n    old_fit_dt timestamp without time zone,\n    new_fit_dt timestamp\
+  \ without time zone,\n    inspected_by character varying(35),\n    inspected_dt\
+  \ timestamp without time zone,\n    op_dt timestamp without time zone,\n    moved_on\
+  \ timestamp without time zone,\n    moved_by character varying(10),\n    ins_result\
+  \ character varying(1),\n    remark character varying(100)\n);"
+columns:
+- name: state_cd
+  type: VARCHAR
+  nullable: true
+  description: State cd attribute.
+  distinct: []
+- name: off_cd
+  type: NUMERIC
+  nullable: true
+  description: Off cd attribute.
+  distinct: []
+- name: appl_no
+  type: VARCHAR
+  nullable: true
+  description: Appl no attribute.
+  distinct: []
+- name: regn_no
+  type: VARCHAR
+  nullable: true
+  description: Regn no attribute.
+  distinct: []
+- name: old_fit_dt
+  type: TIMESTAMP
+  nullable: true
+  description: Old fit dt attribute.
+  distinct: []
+- name: new_fit_dt
+  type: TIMESTAMP
+  nullable: true
+  description: New fit dt attribute.
+  distinct: []
+- name: inspected_by
+  type: VARCHAR
+  nullable: true
+  description: Inspected by attribute.
+  distinct: []
+- name: inspected_dt
+  type: TIMESTAMP
+  nullable: true
+  description: Inspected dt attribute.
+  distinct: []
+- name: op_dt
+  type: TIMESTAMP
+  nullable: true
+  description: Op dt attribute.
+  distinct: []
+- name: moved_on
+  type: TIMESTAMP
+  nullable: true
+  description: Moved on attribute.
+  distinct: []
+- name: moved_by
+  type: VARCHAR
+  nullable: true
+  description: Moved by attribute.
+  distinct: []
+- name: ins_result
+  type: VARCHAR
+  nullable: true
+  description: Ins result attribute.
+  distinct: []
+- name: remark
+  type: VARCHAR
+  nullable: true
+  description: Remark attribute.
+  distinct: []

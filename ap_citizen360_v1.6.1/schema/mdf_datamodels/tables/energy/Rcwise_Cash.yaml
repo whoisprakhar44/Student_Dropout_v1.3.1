@@ -1,0 +1,61 @@
+database: BILLPDB (CPDCL)
+table: Rcwise_Cash
+department: energy
+sub_department: APCPDCL
+description: Schema layer table Rcwise_Cash under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).Rcwise_Cash (\n    PTPARTCD NUMBER(5),\n  \
+  \  PTPRDT DATE,\n    PTRCCD VARCHAR2(50),\n    SCS NUMBER(5),\n    BLAMT NUMBER(15,2),\n\
+  \    RC NUMBER(10,2),\n    MISAMT NUMBER(15,2),\n    RCOFFICE VARCHAR2(50),\n  \
+  \  REMARKS VARCHAR2(50),\n    TRANDT DATE,\n    CSCAMT NUMBER(15,2)\n);"
+columns:
+- name: PTPARTCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code.
+- name: PTPRDT
+  type: DATE
+  nullable: true
+  description: Payment or receipt transaction date
+- name: PTRCCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Receipt or transaction classification code
+- name: SCS
+  type: NUMBER(5)
+  nullable: true
+  description: Service connection count or identifier
+- name: BLAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Bill amount
+- name: RC
+  type: NUMBER(10,2)
+  nullable: true
+  description: Reconnection or related charge amount
+- name: MISAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Miscellaneous amount collected
+- name: RCOFFICE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Revenue collection office
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Remarks related to the transaction
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: CSCAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: CSC-related amount collected
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

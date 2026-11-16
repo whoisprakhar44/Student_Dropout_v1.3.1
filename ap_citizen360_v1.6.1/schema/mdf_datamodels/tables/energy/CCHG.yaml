@@ -1,0 +1,273 @@
+database: BILLPDB (CPDCL)
+table: CCHG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CCHG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CCHG (\n    CCACCT_ID VARCHAR2,\n    CCAUTHORITY\
+  \ VARCHAR2,\n    CCDEDT DATE,\n    CCDT DATE,\n    CCIHCNO VARCHAR2,\n    CCNEWVAL\
+  \ VARCHAR2,\n    CCOLDVAL VARCHAR2,\n    CCORDERDT DATE,\n    CCORDERNO VARCHAR2,\n\
+  \    CCPAACD VARCHAR2,\n    CCPARTCD NUMBER,\n    CCRDG NUMBER,\n    CCRDGDT DATE,\n\
+  \    CCREGNO VARCHAR2,\n    CCREMARKS VARCHAR2,\n    CCTEMPDT DATE,\n    CCTEMPNUM\
+  \ NUMBER,\n    CCTEMPVAR VARCHAR2,\n    CCTYPE VARCHAR2,\n    CCUSCNO VARCHAR2,\n\
+  \    CCUSCNO VARCHAR2(13),\n    CCPARTCD NUMBER(6),\n    CCIHCNO VARCHAR2(20),\n\
+  \    CCTYPE VARCHAR2(3),\n    CCOLDVAL VARCHAR2(150),\n    CCNEWVAL VARCHAR2(150),\n\
+  \    CCORDERNO VARCHAR2(15),\n    CCORDERDT DATE,\n    CCAUTHORITY VARCHAR2(50),\n\
+  \    CCDEDT DATE,\n    CCREMARKS VARCHAR2(300),\n    CCRDGDT DATE,\n    CCRDG NUMBER(15,3),\n\
+  \    CCPAACD VARCHAR2(12),\n    CCTEMPVAR VARCHAR2(50),\n    CCTEMPDT DATE,\n  \
+  \  CCTEMPNUM NUMBER(10),\n    CCDT DATE,\n    CCREGNO VARCHAR2(30),\n    CCACCT_ID\
+  \ VARCHAR2(12),\n    CCUSCNO VARCHAR2(13 BYTE),\n    CCPARTCD NUMBER(6,0),\n   \
+  \ CCIHCNO VARCHAR2(20 BYTE),\n    CCTYPE VARCHAR2(3 BYTE),\n    CCOLDVAL VARCHAR2(150\
+  \ BYTE),\n    CCNEWVAL VARCHAR2(150 BYTE),\n    CCORDERNO VARCHAR2(15 BYTE),\n \
+  \   CCORDERDT DATE,\n    CCAUTHORITY VARCHAR2(50 BYTE),\n    CCDEDT DATE,\n    CCREMARKS\
+  \ VARCHAR2(300 BYTE),\n    CCRDGDT DATE,\n    CCRDG NUMBER(15,3),\n    CCPAACD VARCHAR2(12\
+  \ BYTE),\n    CCTEMPVAR VARCHAR2(50 BYTE),\n    CCTEMPDT DATE,\n    CCTEMPNUM NUMBER(10,0),\n\
+  \    CCDT DATE,\n    CCREGNO VARCHAR2(30 BYTE),\n    CCACCT_ID VARCHAR2(12 BYTE)\n\
+  );"
+columns:
+- name: CCACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer account Id
+- name: CCAUTHORITY
+  type: VARCHAR2
+  nullable: true
+  description: Change authority
+- name: CCDEDT
+  type: DATE
+  nullable: true
+  description: Change entry date
+- name: CCDT
+  type: DATE
+  nullable: true
+  description: change for month
+- name: CCIHCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: CCNEWVAL
+  type: VARCHAR2
+  nullable: true
+  description: New value
+- name: CCOLDVAL
+  type: VARCHAR2
+  nullable: true
+  description: Old value
+- name: CCORDERDT
+  type: DATE
+  nullable: true
+  description: Change order date
+- name: CCORDERNO
+  type: VARCHAR2
+  nullable: true
+  description: Change Order number
+- name: CCPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private Accounting Agency code
+- name: CCPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code
+- name: CCRDG
+  type: NUMBER
+  nullable: true
+  description: NEW METER KWH READING
+- name: CCRDGDT
+  type: DATE
+  nullable: true
+  description: NEW METER READING DATE
+- name: CCREGNO
+  type: VARCHAR2
+  nullable: true
+  description: Registration number (Case number)
+- name: CCREMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Change remarks
+- name: CCTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary date
+- name: CCTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Temporary number
+- name: CCTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Temporary Varchar
+- name: CCTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Change Type
+- name: CCUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number
+- name: CCUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: CCPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CCIHCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: IHCS/Consumer Number
+- name: CCTYPE
+  type: VARCHAR2(3)
+  nullable: true
+  description: Change/Correction Type
+- name: CCOLDVAL
+  type: VARCHAR2(150)
+  nullable: true
+  description: Previous/Old Value
+- name: CCNEWVAL
+  type: VARCHAR2(150)
+  nullable: true
+  description: New/Updated Value
+- name: CCORDERNO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Order Number
+- name: CCORDERDT
+  type: DATE
+  nullable: true
+  description: Order Date
+- name: CCAUTHORITY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Approving Authority
+- name: CCDEDT
+  type: DATE
+  nullable: true
+  description: Effective/Decision Date
+- name: CCREMARKS
+  type: VARCHAR2(300)
+  nullable: true
+  description: Remarks or Additional Information
+- name: CCRDGDT
+  type: DATE
+  nullable: true
+  description: Meter Reading Date
+- name: CCRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Meter Reading
+- name: CCPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PA Account/Code
+- name: CCTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary Variable/Details
+- name: CCTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: CCTEMPNUM
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary Numeric Value
+- name: CCDT
+  type: DATE
+  nullable: true
+  description: Change/Correction Date
+- name: CCREGNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Registration Number
+- name: CCACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: CCUSCNO
+  type: VARCHAR2(13 BYTE)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CCPARTCD
+  type: NUMBER(6,0)
+  nullable: true
+  description: Section code.
+- name: CCIHCNO
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Initial or Previous HCSC Number
+- name: CCTYPE
+  type: VARCHAR2(3 BYTE)
+  nullable: true
+  description: Change Type
+- name: CCOLDVAL
+  type: VARCHAR2(150 BYTE)
+  nullable: true
+  description: Previous Value
+- name: CCNEWVAL
+  type: VARCHAR2(150 BYTE)
+  nullable: true
+  description: New Value
+- name: CCORDERNO
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Order Number
+- name: CCORDERDT
+  type: DATE
+  nullable: true
+  description: Order Date
+- name: CCAUTHORITY
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Authority or Authorizing Person
+- name: CCDEDT
+  type: DATE
+  nullable: true
+  description: Change Effective Date
+- name: CCREMARKS
+  type: VARCHAR2(300 BYTE)
+  nullable: true
+  description: Remarks or Additional Comments
+- name: CCRDGDT
+  type: DATE
+  nullable: true
+  description: Reading Date
+- name: CCRDG
+  type: NUMBER(15,3)
+  nullable: true
+  description: Meter Reading
+- name: CCPAACD
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: PAA Code
+- name: CCTEMPVAR
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Temporary Variable
+- name: CCTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: CCTEMPNUM
+  type: NUMBER(10,0)
+  nullable: true
+  description: Temporary Number
+- name: CCDT
+  type: DATE
+  nullable: true
+  description: Transaction or Change Date
+- name: CCREGNO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Registration Number
+- name: CCACCT_ID
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Account ID
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

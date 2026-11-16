@@ -1,0 +1,101 @@
+database: BILLPDB (CPDCL)
+table: TBL_SOLAR_BANK_DETALIS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_SOLAR_BANK_DETALIS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_SOLAR_BANK_DETALIS (\n    NCIRNAME VARCHAR2(600),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECCD VARCHAR2(15),\n    SECNAME VARCHAR2(75),\n    CMUSCNO VARCHAR2(39) NOT\
+  \ NULL,\n    CMCNAME VARCHAR2(300),\n    CMPHVLT NUMBER(1) NOT NULL,\n    CMCTRLOAD\
+  \ NUMBER(10,3) NOT NULL,\n    CMCAT VARCHAR2(9) NOT NULL,\n    CMSUBCAT VARCHAR2(6),\n\
+  \    CMBILLTYPE VARCHAR2(30),\n    CMSOCIALCAT VARCHAR2(15),\n    CMSTATUS VARCHAR2(6)\
+  \ NOT NULL,\n    BANK_NAME VARCHAR2(150),\n    ACCOUNTNUMBER VARCHAR2(40),\n   \
+  \ IFSC_CODE VARCHAR2(60),\n    SYNCHRONIZEDDT DATE,\n    SCNO VARCHAR2(60)\n);"
+columns:
+- name: NCIRNAME
+  type: VARCHAR2(600)
+  nullable: true
+  description: New/revised Circle name
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Division name
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: ERO name
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Subdivision name
+- name: SECCD
+  type: VARCHAR2(15)
+  nullable: true
+  description: Section code
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Section name
+- name: CMUSCNO
+  type: VARCHAR2(39) NOT NULL
+  nullable: true
+  description: Unique Service Connection Number
+- name: CMCNAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: Consumer/customer name
+- name: CMPHVLT
+  type: NUMBER(1) NOT NULL
+  nullable: true
+  description: Consumer phase/voltage classification
+- name: CMCTRLOAD
+  type: NUMBER(10,3) NOT NULL
+  nullable: true
+  description: Contracted/sanctioned consumer load
+- name: CMCAT
+  type: VARCHAR2(9) NOT NULL
+  nullable: true
+  description: Consumer category
+- name: CMSUBCAT
+  type: VARCHAR2(6)
+  nullable: true
+  description: Consumer subcategory
+- name: CMBILLTYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Consumer billing type
+- name: CMSOCIALCAT
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer social category
+- name: CMSTATUS
+  type: VARCHAR2(6) NOT NULL
+  nullable: true
+  description: Consumer/service status
+- name: BANK_NAME
+  type: VARCHAR2(150)
+  nullable: true
+  description: Consumer's bank name
+- name: ACCOUNTNUMBER
+  type: VARCHAR2(40)
+  nullable: true
+  description: Consumer bank account number
+- name: IFSC_CODE
+  type: VARCHAR2(60)
+  nullable: true
+  description: Bank IFSC code
+- name: SYNCHRONIZEDDT
+  type: DATE
+  nullable: true
+  description: Date on which consumer/bank information was synchronized
+- name: SCNO
+  type: VARCHAR2(60)
+  nullable: true
+  description: Service connection number/reference
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

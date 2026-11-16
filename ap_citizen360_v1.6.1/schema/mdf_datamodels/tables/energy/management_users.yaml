@@ -1,0 +1,44 @@
+database: aptransco_vbts
+table: management_users
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table management_users under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.management_users (\n    position_id varchar,\n\
+  \    created_at timestamp,\n    allow_management boolean,\n    allow_employee boolean,\n\
+  \    all_zones boolean,\n    zones text,\n    circles text\n);"
+columns:
+- name: position_id
+  type: VARCHAR
+  nullable: true
+  description: SAP position id of the officer.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: allow_management
+  type: BOOLEAN
+  nullable: true
+  description: Whether the user may open the Management workspace.
+- name: allow_employee
+  type: BOOLEAN
+  nullable: true
+  description: Whether the user may also act as an employee.
+- name: all_zones
+  type: BOOLEAN
+  nullable: true
+  description: Whether the user may see every zone.
+- name: zones
+  type: TEXT
+  nullable: true
+  description: Zones the user may see, where not all.
+- name: circles
+  type: TEXT
+  nullable: true
+  description: Circles the user may see, where not all.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

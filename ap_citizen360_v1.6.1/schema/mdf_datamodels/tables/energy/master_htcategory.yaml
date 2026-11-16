@@ -1,0 +1,36 @@
+database: LTCOLL
+table: master_htcategory
+department: energy
+sub_department: APSPDCL
+description: Schema layer table master_htcategory under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.master_htcategory (\n    CATEGORY_CODE NUMBER(2,0),\n\
+  \    CATEGORY_DESCRIPTION VARCHAR2(100 BYTE),\n    CAT VARCHAR2(20 BYTE),\n    CATEGORY_TYPE\
+  \ VARCHAR2(12 BYTE),\n    SUBCATEGORY_CODE VARCHAR2(2 BYTE)\n);"
+columns:
+- name: CATEGORY_CODE
+  type: NUMBER(2,0)
+  nullable: true
+  description: HT category code
+- name: CATEGORY_DESCRIPTION
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: HT Category description
+- name: CAT
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: HT Category
+- name: CATEGORY_TYPE
+  type: VARCHAR2(12 BYTE)
+  nullable: true
+  description: Category type
+- name: SUBCATEGORY_CODE
+  type: VARCHAR2(2 BYTE)
+  nullable: true
+  description: sub category code
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

@@ -1,0 +1,62 @@
+database: HTPDB (HTCPDCL)
+table: USER_MASTER_NEW
+department: energy
+sub_department: APCPDCL
+description: Schema layer table USER_MASTER_NEW under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).USER_MASTER_NEW (\n    USERNAME VARCHAR2(50),\n\
+  \    CIRCLE_ID NUMBER,\n    ROLE VARCHAR2(20),\n    CREATED_DATE DATE,\n    LAST_LOGINTIME\
+  \ DATE,\n    PRIVILEGE_CODE VARCHAR2(10),\n    EMAIL VARCHAR2(40),\n    MOBILE NUMBER(10,0),\n\
+  \    NEW_CIRCLE_ID NUMBER,\n    NEW_CIRCLE_CODE VARCHAR2(5),\n    WRK_AT VARCHAR2(64)\n\
+  );"
+columns:
+- name: USERNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Username.
+- name: CIRCLE_ID
+  type: NUMBER
+  nullable: true
+  description: Circle identifier.
+- name: ROLE
+  type: VARCHAR2(20)
+  nullable: true
+  description: User role.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: User record creation date.
+- name: LAST_LOGINTIME
+  type: DATE
+  nullable: true
+  description: Last login date and time.
+- name: PRIVILEGE_CODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Privilege code assigned to the user.
+- name: EMAIL
+  type: VARCHAR2(40)
+  nullable: true
+  description: User email address.
+- name: MOBILE
+  type: NUMBER(10,0)
+  nullable: true
+  description: User mobile number.
+- name: NEW_CIRCLE_ID
+  type: NUMBER
+  nullable: true
+  description: New circle identifier.
+- name: NEW_CIRCLE_CODE
+  type: VARCHAR2(5)
+  nullable: true
+  description: New circle code.
+- name: WRK_AT
+  type: VARCHAR2(64)
+  nullable: true
+  description: Work location or place of work.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

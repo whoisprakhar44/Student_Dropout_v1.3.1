@@ -1,0 +1,45 @@
+database: aptransco
+table: app_fieldsubstationentry
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table app_fieldsubstationentry under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.app_fieldsubstationentry (\n    id bigint,\n    substation_name\
+  \ character varying(200),\n    voltage_available character varying(10),\n    space_available\
+  \ character varying(10),\n    land_available character varying(10),\n    distance_km\
+  \ character varying(50),\n    report_id bigint\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: substation_name
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Substation name captured for the Field Feasibility module.
+- name: voltage_available
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Voltage available captured for the Field Feasibility module.
+- name: space_available
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Space available captured for the Field Feasibility module.
+- name: land_available
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Land available captured for the Field Feasibility module.
+- name: distance_km
+  type: CHARACTER VARYING(50)
+  nullable: true
+  description: Distance km captured for the Field Feasibility module.
+- name: report_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key reference to the parent report/transaction record.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

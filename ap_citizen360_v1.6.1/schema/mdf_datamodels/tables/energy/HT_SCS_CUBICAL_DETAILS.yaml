@@ -1,0 +1,162 @@
+database: HTPDB (HTCPDCL)
+table: HT_SCS_CUBICAL_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_SCS_CUBICAL_DETAILS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_SCS_CUBICAL_DETAILS (\n    CACCT_ID VARCHAR2(15),\n\
+  \    CSC_REG_NO VARCHAR2(20),\n    USCNO VARCHAR2(20),\n    EQUIPMENT_ID VARCHAR2(15),\n\
+  \    CUBICLE_SR_NO VARCHAR2(128),\n    C_VOLTAGE NUMBER(5,0),\n    CT_RATIO VARCHAR2(32),\n\
+  \    CT_CLASS VARCHAR2(32),\n    PT_RATIO VARCHAR2(32),\n    PT_CLASS VARCHAR2(32),\n\
+  \    CUBICAL_TYPE VARCHAR2(32),\n    CUBICAL_MAKE VARCHAR2(128),\n    DATE_OF_SUPPLY\
+  \ DATE,\n    LOAD_IN_AMPS NUMBER(14,4),\n    CT_SL_NO VARCHAR2(128),\n    PT_SL_NO\
+  \ VARCHAR2(128),\n    CT_ACCURACY VARCHAR2(128),\n    PT_ACCURACY VARCHAR2(128),\n\
+  \    PT_MAKE VARCHAR2(128),\n    READING_TAKEN_BY VARCHAR2(30),\n    MON_YEAR_MAN\
+  \ VARCHAR2(30),\n    CUB_OWNER VARCHAR2(30),\n    PONO VARCHAR2(128),\n    CREATED_BY\
+  \ VARCHAR2(30),\n    CREATION_DATE DATE,\n    CREATED_IP VARCHAR2(20),\n    STATUS\
+  \ VARCHAR2(20),\n    UPDATE_DATE DATE,\n    LTHTFLAG VARCHAR2(3),\n    REMARK VARCHAR2(256),\n\
+  \    BURDEN VARCHAR2(20),\n    LOCATION VARCHAR2(20),\n    TEST_REPORT BLOB,\n \
+  \   OLD_USCNO VARCHAR2(8)\n);"
+columns:
+- name: CACCT_ID
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer account ID associated with the cubicle details.
+- name: CSC_REG_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer service connection registration number.
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique service connection number.
+- name: EQUIPMENT_ID
+  type: VARCHAR2(15)
+  nullable: true
+  description: Unique identifier of the equipment associated with the cubicle.
+- name: CUBICLE_SR_NO
+  type: VARCHAR2(128)
+  nullable: true
+  description: Serial number of the cubicle.
+- name: C_VOLTAGE
+  type: NUMBER(5,0)
+  nullable: true
+  description: Cubicle voltage rating.
+- name: CT_RATIO
+  type: VARCHAR2(32)
+  nullable: true
+  description: Current transformer ratio.
+- name: CT_CLASS
+  type: VARCHAR2(32)
+  nullable: true
+  description: Current transformer accuracy/class rating.
+- name: PT_RATIO
+  type: VARCHAR2(32)
+  nullable: true
+  description: Potential transformer ratio.
+- name: PT_CLASS
+  type: VARCHAR2(32)
+  nullable: true
+  description: Potential transformer accuracy/class rating.
+- name: CUBICAL_TYPE
+  type: VARCHAR2(32)
+  nullable: true
+  description: Type or category of the cubicle.
+- name: CUBICAL_MAKE
+  type: VARCHAR2(128)
+  nullable: true
+  description: Manufacturer or make of the cubicle.
+- name: DATE_OF_SUPPLY
+  type: DATE
+  nullable: true
+  description: Date on which the electrical supply was provided.
+- name: LOAD_IN_AMPS
+  type: NUMBER(14,4)
+  nullable: true
+  description: Connected or sanctioned load measured in amperes.
+- name: CT_SL_NO
+  type: VARCHAR2(128)
+  nullable: true
+  description: Serial number of the current transformer.
+- name: PT_SL_NO
+  type: VARCHAR2(128)
+  nullable: true
+  description: Serial number of the potential transformer.
+- name: CT_ACCURACY
+  type: VARCHAR2(128)
+  nullable: true
+  description: Accuracy specification of the current transformer.
+- name: PT_ACCURACY
+  type: VARCHAR2(128)
+  nullable: true
+  description: Accuracy specification of the potential transformer.
+- name: PT_MAKE
+  type: VARCHAR2(128)
+  nullable: true
+  description: Manufacturer or make of the potential transformer.
+- name: READING_TAKEN_BY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Person or user who took the meter/cubicle reading.
+- name: MON_YEAR_MAN
+  type: VARCHAR2(30)
+  nullable: true
+  description: Month and year associated with the manual reading or entry.
+- name: CUB_OWNER
+  type: VARCHAR2(30)
+  nullable: true
+  description: Owner of the cubicle.
+- name: PONO
+  type: VARCHAR2(128)
+  nullable: true
+  description: Purchase order number associated with the cubicle/equipment.
+- name: CREATED_BY
+  type: VARCHAR2(30)
+  nullable: true
+  description: User who created the record.
+- name: CREATION_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the record was created.
+- name: CREATED_IP
+  type: VARCHAR2(20)
+  nullable: true
+  description: IP address from which the record was created.
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the cubicle details record.
+- name: UPDATE_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the record was last updated.
+- name: LTHTFLAG
+  type: VARCHAR2(3)
+  nullable: true
+  description: Flag indicating LT/HT classification.
+- name: REMARK
+  type: VARCHAR2(256)
+  nullable: true
+  description: Remarks or additional comments related to the cubicle.
+- name: BURDEN
+  type: VARCHAR2(20)
+  nullable: true
+  description: Burden specification of the transformer/cubicle equipment.
+- name: LOCATION
+  type: VARCHAR2(20)
+  nullable: true
+  description: Location where the cubicle or equipment is installed.
+- name: TEST_REPORT
+  type: BLOB
+  nullable: true
+  description: Test report document associated with the cubicle/equipment.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old unique service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,165 @@
+database: sims_schattd_mdf_schema
+table: sims_holiday_master
+department: school_education
+description: Schema layer table sims_holiday_master under sims_schattd_mdf_schema
+  (Human Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.sims_holiday_master (\n    holiday_date\
+  \ date,\n    created_date datetime,\n    leave_type varchar,\n    leave_period varchar,\n\
+  \    occasion varchar,\n    holiday_type varchar\n);"
+columns:
+- name: holiday_date
+  type: DATE
+  nullable: true
+  description: Holiday date attribute.
+- name: created_date
+  type: DATETIME
+  nullable: true
+  description: Created date attribute.
+- name: leave_type
+  type: VARCHAR
+  nullable: true
+  description: 'Leave type attribute. [Value Examples: ''S'', ''PH'', ''OH'', ''SS'']'
+  distinct:
+  - S
+  - PH
+  - OH
+  - SS
+- name: leave_period
+  type: VARCHAR
+  nullable: true
+  description: 'Leave period attribute. [Value Examples: ''FULL'']'
+  distinct:
+  - FULL
+- name: occasion
+  type: VARCHAR
+  nullable: true
+  description: 'Occasion attribute. [Value Examples: ''Weekend'', ''Dasara'', ''BOXING
+    DAY'', ''VINAYAKA CHAVITHI'', ''REPUBLIC DAY'', ''HOLI'']'
+  distinct:
+  - Weekend
+  - Dasara
+  - BOXING DAY
+  - VINAYAKA CHAVITHI
+  - REPUBLIC DAY
+  - HOLI
+  - UGADI
+  - INDEPENDENCE DAY
+  - GOOD FRIDAY
+  - KANUMA
+  - SHAB-E-BARATH
+  - RATHA YATRA
+  - Sankranthi
+  - CHRISTMAS
+  - DEEPAVALI
+  - BHOGI
+  - BUDDHA PURNIMA
+  - MAHATMA GANDHI JAYANTHI
+  - MOHARRUM
+  - SHAB-E-QADAR
+  - MAKARA SANKRANTHI
+  - CHRISTMAS EVE
+  - YAZ DAHUM SHAREEF
+  - BASAVA JAYANTHI
+  - MAHA SIVARATRI
+  - DURGASHTAMI
+  - BABU JAGJIVAN RAMs BIRTHDAY
+  - JAMATUL VEDA
+  - EID-E-GHADEER
+  - DURGASTAMI
+  - MILAD-UN-NABI (SAWS) 1447 Hijhri
+  - VIJAYA DASAMI
+  - SRIRAMA NAVAMI
+  - SRI KRISHNAASHTAMI
+  - VIJAYADASAMI
+  - MAHALAYA AMAVASYA
+  - SHAB-E-MERAJ
+  - EID-UL-FITR (RAMZAN)
+  - EID-E-GADEER
+  - NEW YEAR
+  - VARALAKSHMI VRATHAM
+  - BAKRID(EID-UL-ZUHA)
+  - MAHAVEER JAYANTHI
+  - GURU NANAK JAYANTHI
+  - DR B R AMBEDKAR BIRTH DAY
+  - SHAHADAT HAZRAT ALI (R.A)
+  - VIJAYADASAMI(TIDHI DWAYAM)
+  - MAKARA SANKRANTI
+  - MAHASIVARATRI
+  - 9TH MOHARRAM
+  - ARBAEEN (CHAHALLUM)
+  - 9TH MUHARRAM(1441 HIJRA)
+  - BIRTHDAY OF HAZRATH ALI (R.A.)
+  - SHAHADAT HAZRAT  ALI
+  - JUMATUL WADA
+  - MOHARRUM (Shahadat Imam Hussian RA, 1447 Hijri)
+  - EID MILAD-UN-NABI
+  - Dr. B.R.AMBEDKARS BIRTHDAY
+  - EID MILADUN NABI(BIRTHDAY OF PROPHET MOHAMMAD)
+  - MAHATMA GANDHI JAYANTHI & VIJAYADASAMI
+  - JUMMAT-UL-VIDA / SHAB-E-QADAR
+  - PARSI NEW YEARS DAY
+  - MAHASHIVRATHRI/SHAB-E-MIRAJ
+  - HAZRAT SYED MOHAMMED JUVANPUR MEHDIâ€™S BIRTHDAY
+  - Eid-ul-Adha (BAKRID)
+  - MOHARRAM (1947 Hijhri)
+  - SRIRAMANAVAMI
+  - Diwali
+  - BAKRID (Eid-Ul-Zuha)
+  - 9TH MUHARRAM (1441 HIJRA)
+  - MOHARRAM
+  - BUDDHA PURNAMI
+  - ARBAEEN
+  - KARTHIKA PURNIMA/ GURU NANAK JAYANTHI
+  - SRI KRISHNASTAMI
+  - PARSI NEW YEARs DAY
+  - KARTIKA PURNIMA/ GURUNANAK JAYANTHI
+  - RAMZAN (Eid-ul-Fitr)
+  - HAZART SYED MOHAMMED JUVANPUR MEHDIs BIRTHDAY
+  - EID- E- GADEER
+  - Maha Shivarathri
+  - HAZRATH SYED MOHAMMED JUVANPURI MEHIDS BIRTHDAT
+  - SHAHADAT HAZARAT ALI(R.A)
+  - Dr.B.R.AMBEDKARS BIRTHDAY
+  - SHAB-E-BARAT
+  - SHAB-E QADAR
+  - YAZ-DAHUM-SHAREEF
+  - ARBAEEN(CHAHALLUM)
+  - Dr. B.R.AMBEDKARs BIRTHDAY
+  - VARALAXMI VRATAM
+  - RAMZAN(EID-UL_FITR)
+  - SHAD-E-QADAR
+  - SRIKRISHNA ASTAMI
+  - NEW YEAR DAY
+  - ARBAYEEN (CHAHALLUM 1447 HIJRI)
+  - SHAHADAT OF HAZRATH ALI (R.A.)
+  - DR. B.R. AMBEDKARS BIRTHDAY / MAHAVEER JAYANTHI
+  - HAZRATH SYED MOHAMMED JUVANPURI MEHDIS BIRTHDAY
+  - SRI KRISHNAASTAMI
+  - BABU JAGIVAN RAMS BIRTHDAY
+  - MAHAVIR JAYANTHI
+  - BIRTHDAY OF HAZRATH ALI
+  - EID-UL-FITR(RAMZAN)
+  - KARTHIKA PURNIMA/GURU NANAK JAYANTHI
+  - SHAHADAT HAZRAT ALI (R.A.)
+  - VARALAKSHMI VRATAM
+  - VARA LAKSHMI VRATHAM
+  - MILAD-UN-NABI (SAWS)1447 Hijhri
+  - BIRTHDAY OF HAZARATH ALI
+  - KARTHIKA PURNIMA / GURUNANAK JAYANTHI
+  - NEW YEARS DAY
+  - SREERAMA NAVAMI
+  - CHRISTMAS DAY
+  - MOHARRAM(1447 Hijhri)
+  - RATHAYATRA
+- name: holiday_type
+  type: VARCHAR
+  nullable: true
+  description: 'Holiday type attribute. [Value Examples: ''Sunday'', ''Public Holiday'',
+    ''Optional Holiday'', ''Second Saturday'', ''Saturday'']'
+  distinct:
+  - Sunday
+  - Public Holiday
+  - Optional Holiday
+  - Second Saturday
+  - Saturday

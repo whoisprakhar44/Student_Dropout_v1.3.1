@@ -1,0 +1,32 @@
+database: BILLPDB (CPDCL)
+table: TBL_APFLS_FDR_MASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_APFLS_FDR_MASTER under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_APFLS_FDR_MASTER (\n    SUBSTATION_CODE\
+  \ VARCHAR2(50),\n    FEEDER_ID VARCHAR2(50),\n    FEEDER_NAME VARCHAR2(200),\n \
+  \   FEEDER_TYPE VARCHAR2(100)\n);"
+columns:
+- name: SUBSTATION_CODE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Code identifying the substation to which the feeder is connected
+- name: FEEDER_ID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Unique identifier of the feeder
+- name: FEEDER_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the feeder
+- name: FEEDER_TYPE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Type of the feeder
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

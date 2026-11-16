@@ -1,0 +1,55 @@
+database: sims_schattd_mdf_schema
+table: mdm_daily_menu
+department: school_education
+description: Schema layer table mdm_daily_menu under sims_schattd_mdf_schema (Human
+  Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.mdm_daily_menu (\n    modified_date\
+  \ datetime,\n    chikki varchar,\n    ragi_java varchar,\n    eggs varchar,\n  \
+  \  meals varchar,\n    week_day varchar\n);"
+columns:
+- name: modified_date
+  type: DATETIME
+  nullable: true
+  description: Modified date attribute.
+- name: chikki
+  type: VARCHAR
+  nullable: true
+  description: 'Chikki attribute. [Value Examples: ''N'', ''Y'']'
+  distinct:
+  - N
+  - Y
+- name: ragi_java
+  type: VARCHAR
+  nullable: true
+  description: 'Ragi java attribute. [Value Examples: ''N'', ''Y'']'
+  distinct:
+  - N
+  - Y
+- name: eggs
+  type: VARCHAR
+  nullable: true
+  description: 'Eggs attribute. [Value Examples: ''Y'', ''N'']'
+  distinct:
+  - Y
+  - N
+- name: meals
+  type: VARCHAR
+  nullable: true
+  description: 'Meals attribute. [Value Examples: ''Y'', ''N'']'
+  distinct:
+  - Y
+  - N
+- name: week_day
+  type: VARCHAR
+  nullable: true
+  description: 'Week day attribute. [Value Examples: ''TUESDAY'', ''SUNDAY'', ''FRIDAY'',
+    ''SATURDAY'', ''THURSDAY'', ''MONDAY'']'
+  distinct:
+  - TUESDAY
+  - SUNDAY
+  - FRIDAY
+  - SATURDAY
+  - THURSDAY
+  - MONDAY
+  - WEDNESDAY

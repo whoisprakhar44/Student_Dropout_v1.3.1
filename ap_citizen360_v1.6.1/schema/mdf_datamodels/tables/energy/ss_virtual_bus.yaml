@@ -1,0 +1,51 @@
+database: gis_db
+table: ss_virtual_bus
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ss_virtual_bus under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.ss_virtual_bus (\n    objectid bigint,\n    subtypes\
+  \ integer,\n    created_user text,\n    created_date timestamp with time zone,\n\
+  \    last_edited_user text,\n    last_edited_date timestamp with time zone,\n  \
+  \  globalid text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each ss virtual bus record.
+- name: subtypes
+  type: INTEGER
+  nullable: true
+  description: Subtypes attribute of the ss virtual bus record.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

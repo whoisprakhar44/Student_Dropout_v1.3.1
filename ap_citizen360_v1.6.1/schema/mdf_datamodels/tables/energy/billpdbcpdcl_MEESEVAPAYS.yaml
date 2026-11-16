@@ -1,0 +1,143 @@
+database: BILLPDB (CPDCL)
+table: MEESEVAPAYS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MEESEVAPAYS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).MEESEVAPAYS (\n    PTUSCNO VARCHAR2(13),\n\
+  \    PTPARTCD NUMBER(6),\n    PTIHCSCNO VARCHAR2(20),\n    PTRDGDT DATE,\n    PTBCRCNO\
+  \ NUMBER(10),\n    PTPRNO VARCHAR2(50),\n    PTPRDT DATE,\n    PTBLAMT NUMBER(10,2),\n\
+  \    PTRECONCHG NUMBER(6,2),\n    PTMISAMT NUMBER(10,2),\n    PTCOUNTER VARCHAR2(50),\n\
+  \    PTRCNAME VARCHAR2(75),\n    PTRCCD VARCHAR2(30),\n    PTMIS VARCHAR2(10),\n\
+  \    PTREMARKS VARCHAR2(100),\n    PTCANCELID VARCHAR2(1),\n    PTCANCELDT DATE,\n\
+  \    PTCANCELATH VARCHAR2(25),\n    PTTRANDT DATE,\n    PTPAYMETH CHAR(1),\n   \
+  \ PTCHKNO NUMBER(7),\n    PTCHKDT DATE,\n    PTBNKCD VARCHAR2(50),\n    PTCLPT VARCHAR2(10),\n\
+  \    PTSLNO NUMBER(10),\n    PTTEMPDT DATE,\n    PTTEMPVAR VARCHAR2(50),\n    PTTEMPNUM\
+  \ NUMBER(17,2),\n    PTCLTYPE VARCHAR2(2),\n    PTPAACD VARCHAR2(12)\n);"
+columns:
+- name: PTUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO) of the consumer.
+- name: PTPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: PTIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: PTRDGDT
+  type: DATE
+  nullable: true
+  description: Meter reading date associated with the payment/billing record.
+- name: PTBCRCNO
+  type: NUMBER(10)
+  nullable: true
+  description: BCRC/collection receipt number identifying the collection transaction.
+- name: PTPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/receipt number generated for the transaction.
+- name: PTPRDT
+  type: DATE
+  nullable: true
+  description: Payment/receipt date.
+- name: PTBLAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Bill amount associated with the payment.
+- name: PTRECONCHG
+  type: NUMBER(6,2)
+  nullable: true
+  description: Reconnection charges collected from the consumer.
+- name: PTMISAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Miscellaneous amount/charges collected as part of the transaction.
+- name: PTCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter or collection point through which the payment was received.
+- name: PTRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Revenue/collection centre name.
+- name: PTRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Revenue/collection centre code.
+- name: PTMIS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Miscellaneous payment/charge indicator or related code.
+- name: PTREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or comments related to the payment transaction.
+- name: PTCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Payment cancellation indicator.
+- name: PTCANCELDT
+  type: DATE
+  nullable: true
+  description: Date on which the payment/receipt was cancelled.
+- name: PTCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: User/authority who authorized the cancellation.
+- name: PTTRANDT
+  type: DATE
+  nullable: true
+  description: Date and time of the payment transaction.
+- name: PTPAYMETH
+  type: CHAR(1)
+  nullable: true
+  description: Payment method code, such as cash, cheque, or other configured method.
+- name: PTCHKNO
+  type: NUMBER(7)
+  nullable: true
+  description: Cheque number when payment is made through cheque.
+- name: PTCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date.
+- name: PTBNKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank code or bank identifier associated with the payment.
+- name: PTCLPT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Collection/payment type or collection point classification.
+- name: PTSLNO
+  type: NUMBER(10)
+  nullable: true
+  description: Serial number associated with the payment/collection record.
+- name: PTTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary/reference date used for additional processing.
+- name: PTTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary or application-specific variable.
+- name: PTTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Temporary numeric value used for additional processing.
+- name: PTCLTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Collection type code/classification.
+- name: PTPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PAA unit/code associated with the payment transaction.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

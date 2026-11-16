@@ -1,0 +1,61 @@
+database: CPDPDB
+table: CCC_YEARWISE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CCC_YEARWISE under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.CCC_YEARWISE (\n    CIRCLE VARCHAR2,\n    DIVISION VARCHAR2,\n\
+  \    SUB_DIVISON VARCHAR2,\n    SECTION VARCHAR2,\n    CCC_YEAR NUMBER,\n    RECIEVED\
+  \ NUMBER,\n    RESOLVED NUMBER,\n    WRTRESOLVED NUMBER,\n    BRTRESOLVED NUMBER,\n\
+  \    RESOLVEDPERCENT FLOAT,\n    TRANDT DATE\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution circle.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution division.
+- name: SUB_DIVISON
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution section.
+- name: CCC_YEAR
+  type: NUMBER
+  nullable: true
+  description: Year of CCC complaint data.
+- name: RECIEVED
+  type: NUMBER
+  nullable: true
+  description: Number of complaints received.
+- name: RESOLVED
+  type: NUMBER
+  nullable: true
+  description: Number of complaints resolved.
+- name: WRTRESOLVED
+  type: NUMBER
+  nullable: true
+  description: Number of WRT complaints resolved.
+- name: BRTRESOLVED
+  type: NUMBER
+  nullable: true
+  description: Number of BRT complaints resolved.
+- name: RESOLVEDPERCENT
+  type: FLOAT
+  nullable: true
+  description: Percentage of complaints resolved.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

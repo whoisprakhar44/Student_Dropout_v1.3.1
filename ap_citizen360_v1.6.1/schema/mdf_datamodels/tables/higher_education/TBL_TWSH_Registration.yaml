@@ -1,0 +1,277 @@
+database: APSBTET
+table: TBL_TWSH_Registration
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Registration table for Type writing and short hand Table TBL_TWSH_Registration in database APSBTET (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: "TYPEWRITING & SHORTHAND"
+table_type: Transaction
+incremental_column: "YES(Column name: Created_Data)"
+raw_ddl: "CREATE TABLE [APSBTET].[dbo].[TBL_TWSH_Registration] (\n    regno varchar(50) NOT NULL,\n    aadhar varchar(12) NOT NULL,\n    name varchar(250) NOT NULL,\n    fathername varchar(250),\n    dob date NOT NULL,\n    gender varchar(50) NOT NULL,\n    caste varchar(25) NOT NULL,\n    blind varchar(20) NOT NULL,\n    blindfile varchar(50) NOT NULL,\n    institution varchar(250) NOT NULL,\n    examination varchar(50) NOT NULL,\n    language varchar(20) NOT NULL,\n    grade varchar(200) NOT NULL,\n    examinationdistrict varchar(50) NOT NULL,\n    examinationcenter varchar(50) NOT NULL,\n    examinationbatch varchar(50) NOT NULL,\n    houseno varchar(250) NOT NULL,\n    locality varchar(250) NOT NULL,\n    village varchar(100) NOT NULL,\n    state varchar(50) NOT NULL,\n    district varchar(100) NOT NULL,\n    mandal varchar(100) NOT NULL,\n    pincode varchar(10) NOT NULL,\n    mobile varchar(10) NOT NULL,\n    email varchar(100) NOT NULL,\n    photo varchar(50) NOT NULL,\n    systemip varchar(20) NOT NULL,\n    created_date datetime NOT NULL,\n    updated_by varchar(250),\n    signature varchar(50) NOT NULL,\n    upload1 varchar(50) NOT NULL,\n    upload2 varchar(50) NOT NULL,\n    upload3 varchar(50) NOT NULL,\n    upload4 varchar(50) NOT NULL,\n    oldregistrationno varchar(100),\n    hallticketfile varchar(50),\n    sadaremno varchar(25),\n    modifiedby varchar(50),\n    modifieddate datetime,\n    updated_date datetime,\n    sschallticket varchar(20),\n    sscflag varchar(10),\n    interhallticket varchar(20),\n    intermonth varchar(20),\n    interyear varchar(20),\n    interflag varchar(10),\n    blindflag varchar(10),\n    examinationdate varchar(50),\n    lowergradehallticket varchar(25),\n    lowergradeflag varchar(10),\n    edit_servicename varchar(500),\n    photo_b64 nvarchar(max),\n    signature_b64 nvarchar(max)\n);"
+columns:
+- name: RegNo
+  type: VARCHAR
+  primary_key: true
+  description: "Registration number of the student"
+  business_rule: "Must contain a valid registration number associated with the applicant/student."
+- name: Aadhar
+  type: VARCHAR
+  primary_key: false
+  description: "Aadhaar number of the applicant"
+  business_rule: "Should contain the applicant's Aadhaar number where required and must follow applicable validation and data-protection rules."
+- name: Name
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the applicant"
+  business_rule: "Should contain the applicant's name as recorded in the official/application record."
+- name: FatherName
+  type: VARCHAR
+  primary_key: false
+  description: "Father's name of the applicant"
+  business_rule: "Should contain the father's name as recorded in the official/application record."
+- name: Dob
+  type: DATE
+  primary_key: false
+  description: "Date of birth of the applicant"
+  business_rule: "Should contain a valid date of birth and must satisfy applicable age/eligibility requirements."
+- name: gender
+  type: VARCHAR
+  primary_key: false
+  description: "Gender of the applicant"
+  flag: "male = M , Female = F"
+  business_rule: "Should contain the applicant's registered gender."
+- name: Caste
+  type: VARCHAR
+  primary_key: false
+  description: "Caste category of the applicant"
+  business_rule: "Must contain a valid caste/category value applicable to the applicant."
+- name: Blind
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether the applicant is visually impaired"
+  business_rule: "Should indicate whether the applicant has declared visual impairment, according to the applicable eligibility/documentation rules."
+- name: BlindFile
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded document related to visual impairment"
+  business_rule: "Should contain the supporting document for visual impairment when Blind status requires documentary proof."
+- name: Institution
+  type: VARCHAR
+  primary_key: false
+  description: "Name or code of the institution"
+  business_rule: "Must contain a valid institution associated with the applicant/examination."
+- name: Examination
+  type: VARCHAR
+  primary_key: false
+  description: "Examination name or type"
+  business_rule: "Must identify the examination for which the applicant is registered."
+- name: language
+  type: VARCHAR
+  primary_key: false
+  description: "Language selected for the examination"
+  business_rule: "Should contain the language selected/approved for the examination, where applicable."
+- name: grade
+  type: VARCHAR
+  primary_key: false
+  description: "Grade associated with the examination"
+  business_rule: "Must contain the applicable grade/examination grade associated with the application."
+- name: ExaminationDistrict
+  type: VARCHAR
+  primary_key: false
+  description: "District of the examination"
+  business_rule: "Must contain a valid district in which the examination is being conducted."
+- name: ExaminationCenter
+  type: VARCHAR
+  primary_key: false
+  description: "Examination center"
+  business_rule: "Must contain a valid examination centre assigned to the applicant."
+- name: ExaminationBatch
+  type: VARCHAR
+  primary_key: false
+  description: "Examination batch"
+  business_rule: "Must contain the valid examination batch assigned to the applicant."
+- name: houseno
+  type: VARCHAR
+  primary_key: false
+  description: "House or door number"
+  business_rule: "Should contain the applicant's house/door number where applicable."
+- name: locality
+  type: VARCHAR
+  primary_key: false
+  description: "Locality of the applicant"
+  business_rule: "Should contain the locality/address area of the applicant."
+- name: Village
+  type: VARCHAR
+  primary_key: false
+  description: "Village name"
+  business_rule: "Should contain the applicant's village name where applicable."
+- name: state
+  type: VARCHAR
+  primary_key: false
+  description: "State name"
+  business_rule: "Must contain a valid state corresponding to the applicant's address."
+- name: District
+  type: VARCHAR
+  primary_key: false
+  description: "District name"
+  business_rule: "Must contain a valid district corresponding to the applicant's address."
+- name: Mandal
+  type: VARCHAR
+  primary_key: false
+  description: "Mandal name"
+  business_rule: "Should contain a valid mandal corresponding to the selected district."
+- name: pincode
+  type: VARCHAR
+  primary_key: false
+  description: "Pincode of the applicant"
+  business_rule: "Should contain a valid postal pincode corresponding to the applicant's address."
+- name: mobile
+  type: VARCHAR
+  primary_key: false
+  description: "Mobile number of the applicant"
+  business_rule: "Should contain a valid mobile number in the configured format."
+- name: email
+  type: VARCHAR
+  primary_key: false
+  description: "Email address of the applicant"
+  business_rule: "Should contain a valid email address where applicable."
+- name: photo
+  type: VARCHAR
+  primary_key: false
+  description: "Photograph of the applicant"
+  business_rule: "Should contain the applicant's photograph in the prescribed format/specifications."
+- name: SystemIP
+  type: VARCHAR
+  primary_key: false
+  description: "IP address of the system"
+  business_rule: "Should store the IP address from which the record was created or processed."
+- name: Created_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was created"
+  business_rule: "Should record the date and time when the record was created."
+- name: Updated_by
+  type: VARCHAR
+  primary_key: false
+  description: "User who last updated the record"
+  business_rule: "Should identify the user who last updated the record."
+- name: signature
+  type: VARCHAR
+  primary_key: false
+  description: "Signature of the applicant"
+  business_rule: "Should contain the applicant's signature in the prescribed format/specifications."
+- name: upload1
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded supporting document 1"
+  business_rule: "Should contain the first supporting document uploaded by the applicant where applicable."
+- name: upload2
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded supporting document 2"
+  business_rule: "Should contain the second supporting document uploaded by the applicant where applicable."
+- name: upload3
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded supporting document 3"
+  business_rule: "Should contain the third supporting document uploaded by the applicant where applicable."
+- name: upload4
+  type: VARCHAR
+  primary_key: false
+  description: "Uploaded supporting document 4"
+  business_rule: "Should contain the fourth supporting document uploaded by the applicant where applicable."
+- name: OldRegistrationNO
+  type: VARCHAR
+  primary_key: false
+  description: "Previous registration number"
+  business_rule: "Should contain the applicant's previous registration number where an earlier registration exists."
+- name: Hallticketfile
+  type: VARCHAR
+  primary_key: false
+  description: "Hall ticket file"
+  business_rule: "Should contain the generated/uploaded hall ticket file where applicable."
+- name: sadaremno
+  type: VARCHAR
+  primary_key: false
+  description: "SADAREM number"
+  business_rule: "Should contain the applicant's SADAREM number where applicable and verified."
+- name: ModifiedBy
+  type: VARCHAR
+  primary_key: false
+  description: "User who modified the record"
+  business_rule: "Should identify the user who modified the record."
+- name: ModifiedDate
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was modified"
+  business_rule: "Should record the date and time when the record was modified."
+- name: updated_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was last updated"
+  business_rule: "Should record the date and time when the record was last updated."
+- name: sschallticket
+  type: VARCHAR
+  primary_key: false
+  description: "SSC hall ticket number"
+  business_rule: "Should contain the applicant's SSC hall ticket number where SSC qualification is applicable."
+- name: sscflag
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether SSC details are available or verified"
+  business_rule: "Should indicate whether SSC details are available/submitted/verified according to the configured flag values."
+- name: interhallticket
+  type: VARCHAR
+  primary_key: false
+  description: "Intermediate hall ticket number"
+  business_rule: "Should contain the Intermediate hall ticket number where Intermediate qualification is applicable."
+- name: intermonth
+  type: VARCHAR
+  primary_key: false
+  description: "Month of Intermediate completion"
+  business_rule: "Should contain the month of Intermediate completion where applicable."
+- name: interyear
+  type: VARCHAR
+  primary_key: false
+  description: "Year of Intermediate completion"
+  business_rule: "Should contain the year of Intermediate completion where applicable."
+- name: interflag
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether Intermediate details are available or verified"
+  business_rule: "Should indicate whether Intermediate details are available/submitted/verified according to the configured flag values."
+- name: blindflag
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether visual impairment status is applicable"
+  business_rule: "Should indicate whether visual impairment status is applicable to the applicant according to the relevant application rules."
+- name: ExaminationDate
+  type: VARCHAR
+  primary_key: false
+  description: "Date of the examination"
+  business_rule: "Must contain the scheduled examination date assigned to the applicant."
+- name: lowergradehallticket
+  type: VARCHAR
+  primary_key: false
+  description: "Hall ticket number for the lower grade examination"
+  business_rule: "Should contain the hall ticket number associated with the lower-grade examination where applicable."
+- name: lowergradeflag
+  type: VARCHAR
+  primary_key: false
+  description: "Indicates whether lower grade qualification details are available or verified"
+  business_rule: "Should indicate whether lower-grade qualification details are available/submitted/verified according to the configured flag values."
+- name: Edit_Servicename
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the service being edited"
+  business_rule: "Should identify the service/application type being edited."
+- name: PHOTO_B64
+  type: NVARCHAR
+  primary_key: false
+  description: "Applicant photograph in Base64 format"
+  business_rule: "Should contain the applicant's photograph encoded in Base64 format when Base64 storage is used."
+- name: SIGNATURE_B64
+  type: NVARCHAR
+  primary_key: false
+  description: "Applicant signature in Base64 format"
+  business_rule: "Should contain the applicant's signature encoded in Base64 format when Base64 storage is used."

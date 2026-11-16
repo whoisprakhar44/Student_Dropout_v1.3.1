@@ -1,0 +1,45 @@
+database: isgs
+table: retransactions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table retransactions under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.retransactions (\n    transid bigint,\n    dsmid varchar,\n\
+  \    shddt date,\n    revno int,\n    revts timestamp,\n    blockfrm bigint,\n \
+  \   uptype varchar\n);"
+columns:
+- name: transid
+  type: BIGINT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: dsmid
+  type: VARCHAR
+  nullable: true
+  description: Reference to the DSM entity (dsmmaster) this record relates to.
+- name: shddt
+  type: DATE
+  nullable: true
+  description: Schedule date this record relates to.
+- name: revno
+  type: INT
+  nullable: true
+  description: Primary key - system-generated identifier for the record.
+- name: revts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp of this revision.
+- name: blockfrm
+  type: BIGINT
+  nullable: true
+  description: Time block number from which this transaction applies (day divided
+    into fixed time blocks).
+- name: uptype
+  type: VARCHAR
+  nullable: true
+  description: Type of the upload file or api
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

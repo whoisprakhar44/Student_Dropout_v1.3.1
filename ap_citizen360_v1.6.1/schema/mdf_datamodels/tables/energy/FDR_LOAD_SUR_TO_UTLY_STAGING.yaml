@@ -1,0 +1,92 @@
+database: SMTPDB (SMTDB)
+table: FDR_LOAD_SUR_TO_UTLY_STAGING
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FDR_LOAD_SUR_TO_UTLY_STAGING under SMTPDB (SMTDB)
+  (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).FDR_LOAD_SUR_TO_UTLY_STAGING (\n    REQUEST_ID\
+  \ VARCHAR2,\n    METER_ID VARCHAR2,\n    METER_READING_TIMESTAMP TIMESTAMP,\n  \
+  \  I_R FLOAT,\n    I_Y FLOAT,\n    I_B FLOAT,\n    V_RN FLOAT,\n    V_YN FLOAT,\n\
+  \    V_BN FLOAT,\n    KWH FLOAT,\n    KVARH_LAG FLOAT,\n    KVARH_LEAD FLOAT,\n\
+  \    KVAH FLOAT,\n    AVGPF FLOAT,\n    V_AVG FLOAT,\n    I_AVG FLOAT,\n    MDM_TIMESTAMP\
+  \ DATE,\n    TRANDT DATE\n);"
+columns:
+- name: REQUEST_ID
+  type: VARCHAR2
+  nullable: true
+  description: Request ID
+- name: METER_ID
+  type: VARCHAR2
+  nullable: true
+  description: Meter ID
+- name: METER_READING_TIMESTAMP
+  type: TIMESTAMP
+  nullable: true
+  description: Meter reading date and time
+- name: I_R
+  type: FLOAT
+  nullable: true
+  description: R-phase current
+- name: I_Y
+  type: FLOAT
+  nullable: true
+  description: Y-phase current
+- name: I_B
+  type: FLOAT
+  nullable: true
+  description: B-phase current
+- name: V_RN
+  type: FLOAT
+  nullable: true
+  description: R-phase voltage
+- name: V_YN
+  type: FLOAT
+  nullable: true
+  description: Y-phase voltage
+- name: V_BN
+  type: FLOAT
+  nullable: true
+  description: B-phase voltage
+- name: KWH
+  type: FLOAT
+  nullable: true
+  description: KWH reading
+- name: KVARH_LAG
+  type: FLOAT
+  nullable: true
+  description: Lagging KVARH reading
+- name: KVARH_LEAD
+  type: FLOAT
+  nullable: true
+  description: Leading KVARH reading
+- name: KVAH
+  type: FLOAT
+  nullable: true
+  description: KVAH reading
+- name: AVGPF
+  type: FLOAT
+  nullable: true
+  description: Average power factor
+- name: V_AVG
+  type: FLOAT
+  nullable: true
+  description: Average voltage
+- name: I_AVG
+  type: FLOAT
+  nullable: true
+  description: Average current
+- name: MDM_TIMESTAMP
+  type: DATE
+  nullable: true
+  description: MDM date and time
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

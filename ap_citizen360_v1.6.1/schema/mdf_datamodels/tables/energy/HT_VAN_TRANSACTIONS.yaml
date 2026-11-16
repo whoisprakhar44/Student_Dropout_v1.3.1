@@ -1,0 +1,132 @@
+database: HTPDB (HTCPDCL)
+table: HT_VAN_TRANSACTIONS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_VAN_TRANSACTIONS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_VAN_TRANSACTIONS (\n    AMOUNT FLOAT,\n\
+  \    CREATED_AT TIMESTAMP(6),\n    TXN_ID NUMBER(19,0),\n    TXN_TIMESTAMP TIMESTAMP(6),\n\
+  \    UPDATED_AT TIMESTAMP(6),\n    CURRENCY VARCHAR2(255),\n    PAYER_ACCOUNT_NO\
+  \ VARCHAR2(255),\n    PAYER_NAME VARCHAR2(255),\n    REFERENCE_ID VARCHAR2(255),\n\
+  \    REMARKS VARCHAR2(255),\n    REQUEST_ID VARCHAR2(255),\n    TXN_STATUS VARCHAR2(255),\n\
+  \    TXN_TYPE VARCHAR2(255),\n    UTR_NUMBER VARCHAR2(255),\n    VAN VARCHAR2(255),\n\
+  \    DEMAND_AMOUNT NUMBER(12,2),\n    ACD_AMOUNT NUMBER(12,2),\n    RC_AMOUNT NUMBER(12,2),\n\
+  \    BALANCE_AMOUNT NUMBER(12,2),\n    SETTLED_AT TIMESTAMP(6),\n    ACCOUNT_NUMBER\
+  \ VARCHAR2(255),\n    BANK_NAME VARCHAR2(255),\n    CHEQUE_NO VARCHAR2(255),\n \
+  \   PAYER_BANK VARCHAR2(255),\n    PAYER_IFSC VARCHAR2(255),\n    TXN_MODE VARCHAR2(255),\n\
+  \    VALUE_DATE DATE\n);"
+columns:
+- name: AMOUNT
+  type: FLOAT
+  nullable: true
+  description: Transaction amount.
+- name: CREATED_AT
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the transaction record was created.
+- name: TXN_ID
+  type: NUMBER(19,0)
+  nullable: true
+  description: Unique identifier for the transaction.
+- name: TXN_TIMESTAMP
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the transaction occurred.
+- name: UPDATED_AT
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the transaction record was last updated.
+- name: CURRENCY
+  type: VARCHAR2(255)
+  nullable: true
+  description: Currency in which the transaction amount is denominated.
+- name: PAYER_ACCOUNT_NO
+  type: VARCHAR2(255)
+  nullable: true
+  description: Account number of the payer.
+- name: PAYER_NAME
+  type: VARCHAR2(255)
+  nullable: true
+  description: Name of the payer.
+- name: REFERENCE_ID
+  type: VARCHAR2(255)
+  nullable: true
+  description: Reference identifier associated with the transaction.
+- name: REMARKS
+  type: VARCHAR2(255)
+  nullable: true
+  description: Additional remarks or comments related to the transaction.
+- name: REQUEST_ID
+  type: VARCHAR2(255)
+  nullable: true
+  description: Identifier of the request associated with the transaction.
+- name: TXN_STATUS
+  type: VARCHAR2(255)
+  nullable: true
+  description: Current status of the transaction.
+- name: TXN_TYPE
+  type: VARCHAR2(255)
+  nullable: true
+  description: Type of transaction.
+- name: UTR_NUMBER
+  type: VARCHAR2(255)
+  nullable: true
+  description: Unique Transaction Reference number.
+- name: VAN
+  type: VARCHAR2(255)
+  nullable: true
+  description: Virtual Account Number associated with the transaction.
+- name: DEMAND_AMOUNT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Demand amount applicable to the transaction.
+- name: ACD_AMOUNT
+  type: NUMBER(12,2)
+  nullable: true
+  description: ACD amount applicable to the transaction.
+- name: RC_AMOUNT
+  type: NUMBER(12,2)
+  nullable: true
+  description: RC amount applicable to the transaction.
+- name: BALANCE_AMOUNT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Balance amount associated with the transaction.
+- name: SETTLED_AT
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the transaction was settled.
+- name: ACCOUNT_NUMBER
+  type: VARCHAR2(255)
+  nullable: true
+  description: Bank account number associated with the transaction.
+- name: BANK_NAME
+  type: VARCHAR2(255)
+  nullable: true
+  description: Name of the bank associated with the transaction.
+- name: CHEQUE_NO
+  type: VARCHAR2(255)
+  nullable: true
+  description: Cheque number associated with the transaction, if applicable.
+- name: PAYER_BANK
+  type: VARCHAR2(255)
+  nullable: true
+  description: Name of the payer's bank.
+- name: PAYER_IFSC
+  type: VARCHAR2(255)
+  nullable: true
+  description: IFSC code of the payer's bank branch.
+- name: TXN_MODE
+  type: VARCHAR2(255)
+  nullable: true
+  description: Mode or channel through which the transaction was processed.
+- name: VALUE_DATE
+  type: DATE
+  nullable: true
+  description: Value date of the transaction.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

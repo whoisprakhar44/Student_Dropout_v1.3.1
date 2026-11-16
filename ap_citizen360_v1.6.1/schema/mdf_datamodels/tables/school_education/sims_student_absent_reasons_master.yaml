@@ -1,0 +1,43 @@
+database: sims_schattd_mdf_schema
+table: sims_student_absent_reasons_master
+department: school_education
+description: Schema layer table sims_student_absent_reasons_master under sims_schattd_mdf_schema
+  (Human Resources (School Education)).
+source_file: sims_schattd_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE sims_schattd_mdf_schema.sims_student_absent_reasons_master\
+  \ (\n    reason nvarchar,\n    modifieddt datetime,\n    reasonid int,\n    isactive\
+  \ varchar,\n    createddt datetime\n);"
+columns:
+- name: reason
+  type: NVARCHAR
+  nullable: true
+  description: 'Reason attribute. [Value Examples: ''Not feeling well'', ''Left the
+    school'', ''School changed'', ''Duplicate Student'']'
+  distinct:
+  - Not feeling well
+  - Left the school
+  - School changed
+  - Duplicate Student
+- name: modifieddt
+  type: DATETIME
+  nullable: true
+  description: Modifieddt attribute.
+- name: reasonid
+  type: INT
+  nullable: true
+  description: 'Reasonid attribute. [Value Examples: ''2'', ''1'', ''3'', ''4'']'
+  distinct:
+  - 2
+  - 1
+  - 3
+  - 4
+- name: isactive
+  type: VARCHAR
+  nullable: true
+  description: 'Isactive attribute. [Value Examples: ''YES'']'
+  distinct:
+  - 'YES'
+- name: createddt
+  type: DATETIME
+  nullable: true
+  description: Createddt attribute.

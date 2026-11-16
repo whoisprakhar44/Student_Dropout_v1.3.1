@@ -1,0 +1,53 @@
+database: SMTPDB (SMTDB)
+table: SMBILLNOTRECEIVEDREQ
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SMBILLNOTRECEIVEDREQ under SMTPDB (SMTDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE SMTPDB (SMTDB).SMBILLNOTRECEIVEDREQ (\n    COMPLAINT_DATE DATE,\n\
+  \    TRANSACTION_ID VARCHAR2(200),\n    UKSCNO VARCHAR2(50),\n    STATUS VARCHAR2(100),\n\
+  \    DESCRIPTION VARCHAR2(500),\n    REQUEST_ID VARCHAR2(50),\n    JSONREQ VARCHAR2(2000),\n\
+  \    JSONRES VARCHAR2(2000),\n    TRANDT DATE\n);"
+columns:
+- name: COMPLAINT_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the complaint was registered
+- name: TRANSACTION_ID
+  type: VARCHAR2(200)
+  nullable: true
+  description: Unique transaction identifier for the complaint request
+- name: UKSCNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Unique service connection number
+- name: STATUS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Current status of the complaint request
+- name: DESCRIPTION
+  type: VARCHAR2(500)
+  nullable: true
+  description: Description of the complaint or request
+- name: REQUEST_ID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Unique request identifier
+- name: JSONREQ
+  type: VARCHAR2(2000)
+  nullable: true
+  description: JSON-formatted request data
+- name: JSONRES
+  type: VARCHAR2(2000)
+  nullable: true
+  description: JSON-formatted response data
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

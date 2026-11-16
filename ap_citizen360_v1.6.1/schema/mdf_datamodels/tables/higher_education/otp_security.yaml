@@ -1,0 +1,52 @@
+database: appolycet
+table: otp_security
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Table otp_security in database appolycet (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Counselling and reports"
+raw_ddl: "CREATE TABLE [appolycet].[appolycet].[otp_security] (\n    id int NOT NULL,\n    mob_or_roll_no nvarchar(13),\n    otp nvarchar(6),\n    expirytime datetime,\n    isverified bit,\n    otpfor nvarchar(max),\n    sessionid nvarchar(max),\n    clientip nvarchar(max),\n    loggedinstatus nvarchar(max),\n    loggedintime datetime,\n    loggedoutstatus nvarchar(max),\n    loggedouttime datetime,\n    createdat datetime,\n    modifiedat datetime,\n    CONSTRAINT PK_appolycet_otp_security PRIMARY KEY (id)\n);"
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: mob_or_roll_no
+  type: "nvarchar(13)"
+  nullable: true
+- name: otp
+  type: "nvarchar(6)"
+  nullable: true
+- name: expirytime
+  type: datetime
+  nullable: true
+- name: isverified
+  type: bit
+  nullable: true
+- name: otpfor
+  type: "nvarchar(max)"
+  nullable: true
+- name: sessionid
+  type: "nvarchar(max)"
+  nullable: true
+- name: clientip
+  type: "nvarchar(max)"
+  nullable: true
+- name: loggedinstatus
+  type: "nvarchar(max)"
+  nullable: true
+- name: loggedintime
+  type: datetime
+  nullable: true
+- name: loggedoutstatus
+  type: "nvarchar(max)"
+  nullable: true
+- name: loggedouttime
+  type: datetime
+  nullable: true
+- name: createdat
+  type: datetime
+  nullable: true
+- name: modifiedat
+  type: datetime
+  nullable: true

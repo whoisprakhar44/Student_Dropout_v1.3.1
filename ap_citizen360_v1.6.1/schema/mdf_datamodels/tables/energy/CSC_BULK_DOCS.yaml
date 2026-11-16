@@ -1,0 +1,44 @@
+database: HTPDB (HTCPDCL)
+table: CSC_BULK_DOCS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSC_BULK_DOCS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).CSC_BULK_DOCS (\n    ID NUMBER,\n    TRNC_REQ_ID\
+  \ VARCHAR2(50),\n    DOC_NAME VARCHAR2(200),\n    FILE_NAME VARCHAR2(200),\n   \
+  \ FILE_DATA BLOB,\n    UPLOAD_BY VARCHAR2(20),\n    CREATED_DATE DATE\n);"
+columns:
+- name: ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier for the bulk document record.
+- name: TRNC_REQ_ID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Transaction request ID associated with the bulk document.
+- name: DOC_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name or description of the document.
+- name: FILE_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Original name of the uploaded file.
+- name: FILE_DATA
+  type: BLOB
+  nullable: true
+  description: Binary content of the uploaded document file.
+- name: UPLOAD_BY
+  type: VARCHAR2(20)
+  nullable: true
+  description: User who uploaded the document.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the document record was created.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

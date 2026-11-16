@@ -1,0 +1,85 @@
+database: OMSPDB (OMSDB)
+table: MAX_LOAD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MAX_LOAD under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).MAX_LOAD (\n    CIRCLE_NAME VARCHAR2(90 BYTE),\n\
+  \    CIRCLE_ID VARCHAR2(50 BYTE),\n    DIVISION_NAME VARCHAR2(90 BYTE),\n    DIVISION_ID\
+  \ VARCHAR2(50 BYTE),\n    SUB_DIVISION_NAME VARCHAR2(90 BYTE),\n    SUB_DIVISION_ID\
+  \ VARCHAR2(50 BYTE),\n    SECTION_NAME VARCHAR2(90 BYTE),\n    SECTION_ID VARCHAR2(50\
+  \ BYTE),\n    SUB_STATION_NAME VARCHAR2(40 BYTE),\n    SUB_STATION_ID VARCHAR2(15\
+  \ BYTE),\n    FEEDER_NAME VARCHAR2(50 BYTE),\n    FEEDER_ID VARCHAR2(30 BYTE),\n\
+  \    METER_NUMBER VARCHAR2(20 BYTE),\n    REALTIMECLOCK TIMESTAMP(6),\n    I_MAX\
+  \ NUMBER,\n    FEEDER_TYPE_M VARCHAR2(50 BYTE)\n);"
+columns:
+- name: CIRCLE_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Circle associated with the feeder
+- name: CIRCLE_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Circle
+- name: DIVISION_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Division associated with the feeder
+- name: DIVISION_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Division
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Sub Division associated with the feeder
+- name: SUB_DIVISION_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Sub Division
+- name: SECTION_NAME
+  type: VARCHAR2(90 BYTE)
+  nullable: true
+  description: Name of the Section associated with the feeder
+- name: SECTION_ID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the Section
+- name: SUB_STATION_NAME
+  type: VARCHAR2(40 BYTE)
+  nullable: true
+  description: Name of the Sub Station associated with the feeder
+- name: SUB_STATION_ID
+  type: VARCHAR2(15 BYTE)
+  nullable: true
+  description: Unique identifier code of the Sub Station
+- name: FEEDER_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Name of the feeder
+- name: FEEDER_ID
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: Unique identifier code of the feeder
+- name: METER_NUMBER
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Meter number associated with the feeder
+- name: REALTIMECLOCK
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time associated with the recorded feeder load information
+- name: I_MAX
+  type: NUMBER
+  nullable: true
+  description: Maximum load current recorded for the feeder
+- name: FEEDER_TYPE_M
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Type or category of the feeder
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

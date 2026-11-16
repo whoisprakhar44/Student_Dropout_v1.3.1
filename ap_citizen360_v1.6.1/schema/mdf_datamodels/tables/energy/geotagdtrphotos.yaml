@@ -1,0 +1,82 @@
+database: DTRAPP
+table: geotagdtrphotos
+department: energy
+sub_department: APSPDCL
+description: Schema layer table geotagdtrphotos under DTRAPP (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE DTRAPP.geotagdtrphotos (\n    CCCNO varchar(10),\n    SECNAME\
+  \ varchar(200),\n    FDTR longblob,\n    HDTR longblob,\n    VEHICLE longblob,\n\
+  \    FLONG varchar(50),\n    FLAT varchar(50),\n    HLONG varchar(50),\n    HLAT\
+  \ varchar(50),\n    VLONG varchar(50),\n    VLAT varchar(50),\n    TRANDT datetime,\n\
+  \    GEOPARTCD varchar(5),\n    HOST varchar(20)\n);"
+columns:
+- name: CCCNO
+  type: VARCHAR(10)
+  nullable: true
+  description: Call Center Complaint Number or Complaint reference number linking
+    to main complaint record
+- name: SECNAME
+  type: VARCHAR(200)
+  nullable: true
+  description: Section name identifying the geographic sector/division
+- name: FDTR
+  type: LONGBLOB
+  nullable: true
+  description: Binary Large Object - Stores image/document file of Field Distribution
+    Transformer or site photograph
+- name: HDTR
+  type: LONGBLOB
+  nullable: true
+  description: Binary Large Object - Stores image/document file of Historic/Historical
+    Distribution Transformer or reference photo
+- name: VEHICLE
+  type: LONGBLOB
+  nullable: true
+  description: Binary Large Object - Stores image/document of vehicle used for complaint
+    resolution (for proof/tracking)
+- name: FLONG
+  type: VARCHAR(50)
+  nullable: true
+  description: Field location longitude coordinate (GPS coordinate for complaint site)
+- name: FLAT
+  type: VARCHAR(50)
+  nullable: true
+  description: Field location latitude coordinate (GPS coordinate for complaint site)
+- name: HLONG
+  type: VARCHAR(50)
+  nullable: true
+  description: Historic/Historical location longitude coordinate (backup/reference
+    GPS coordinate)
+- name: HLAT
+  type: VARCHAR(50)
+  nullable: true
+  description: Historic/Historical location latitude coordinate (backup/reference
+    GPS coordinate)
+- name: VLONG
+  type: VARCHAR(50)
+  nullable: true
+  description: Vehicle location longitude coordinate (GPS tracking of service vehicle)
+- name: VLAT
+  type: VARCHAR(50)
+  nullable: true
+  description: Vehicle location latitude coordinate (GPS tracking of service vehicle)
+- name: TRANDT
+  type: DATETIME
+  nullable: true
+  description: Transaction date and time when record was created or last modified
+- name: GEOPARTCD
+  type: VARCHAR(5)
+  nullable: true
+  description: Geographic partition code for data partitioning/sharding by geographic
+    zones
+- name: HOST
+  type: VARCHAR(20)
+  nullable: true
+  description: Host/Server identifier indicating which application server processed/stored
+    this record
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

@@ -1,0 +1,73 @@
+database: gswsonline_mdf_schema
+table: gsws_sec_emp_attendance
+department: gsws
+description: Schema layer table gsws_sec_emp_attendance under gswsonline_mdf_schema
+  (GSWS).
+source_file: gswsonline_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE gswsonline_mdf_schema.gsws_sec_emp_attendance (\n    login_noon_time\
+  \ timestamp(6),\n    logout_out_time timestamp(6),\n    inserted_date varchar2,\n\
+  \    login_long varchar2,\n    login_lat varchar2,\n    login_date date,\n    logout_long\
+  \ varchar2,\n    emp_id number,\n    logout_sec_id number,\n    login_in_time timestamp(6),\n\
+  \    login_sec_id number,\n    attendance_type varchar2,\n    is_source_login varchar2,\n\
+  \    is_source_logout varchar2,\n    logout_lat varchar2\n);"
+columns:
+- name: login_noon_time
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Login noon time attribute.
+- name: logout_out_time
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Logout out time attribute.
+- name: inserted_date
+  type: VARCHAR2
+  nullable: true
+  description: Inserted date attribute.
+- name: login_long
+  type: VARCHAR2
+  nullable: true
+  description: Login long attribute.
+- name: login_lat
+  type: VARCHAR2
+  nullable: true
+  description: Login lat attribute.
+- name: login_date
+  type: DATE
+  nullable: true
+  description: Login date attribute.
+- name: logout_long
+  type: VARCHAR2
+  nullable: true
+  description: Logout long attribute.
+- name: emp_id
+  type: NUMBER
+  nullable: true
+  description: Emp id attribute.
+- name: logout_sec_id
+  type: NUMBER
+  nullable: true
+  description: Logout sec id attribute.
+- name: login_in_time
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Login in time attribute.
+- name: login_sec_id
+  type: NUMBER
+  nullable: true
+  description: Login sec id attribute.
+- name: attendance_type
+  type: VARCHAR2
+  nullable: true
+  description: Attendance type attribute.
+- name: is_source_login
+  type: VARCHAR2
+  nullable: true
+  description: Is source login attribute.
+- name: is_source_logout
+  type: VARCHAR2
+  nullable: true
+  description: Is source logout attribute.
+- name: logout_lat
+  type: VARCHAR2
+  nullable: true
+  description: Logout lat attribute.

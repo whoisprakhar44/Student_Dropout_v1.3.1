@@ -1,0 +1,55 @@
+database: apspcldatabase
+table: ecategories
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table ecategories under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.ecategories (\n    __v Integer,\n    _id ObjectId,\n\
+  \    categoryId Integer,\n    createdAt Date,\n    slug String,\n    status Integer,\n\
+  \    title String,\n    updatedAt Date\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: categoryId
+  type: INTEGER
+  nullable: true
+  description: Identifier of the parent/main category used to uniquely associate the
+    category record with related content.
+- name: createdAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was created.
+- name: slug
+  type: STRING
+  nullable: true
+  description: URL-friendly unique text identifier used to construct readable website
+    routes and identify the content item in URLs.
+- name: status
+  type: INTEGER
+  nullable: true
+  description: Publication/availability status of the main content category in the
+    CMS.
+- name: title
+  type: STRING
+  nullable: true
+  description: Display title or heading of the CMS content item, document, news item,
+    report, award, gallery or downloadable resource.
+- name: updatedAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was last updated.
+business_terms:
+- energy
+- electricity
+- AP Solar Power Corporation
+- solar
+- renewable_energy

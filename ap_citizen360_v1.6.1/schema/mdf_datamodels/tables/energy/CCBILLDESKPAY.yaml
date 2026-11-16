@@ -1,0 +1,192 @@
+database: BILLPDB (CPDCL)
+table: CCBILLDESKPAY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CCBILLDESKPAY under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CCBILLDESKPAY (\n    USCNO VARCHAR2(75),\n\
+  \    CSPARTCD NUMBER(6),\n    CSAPPFEE NUMBER(10,2),\n    CSDEVCHG NUMBER(10,2),\n\
+  \    CSSD NUMBER(10,2),\n    CSSLCHG NUMBER(10,2),\n    CSTEMPCONCHGS NUMBER(15,2),\n\
+  \    CSADVCCCHGS NUMBER(15,2),\n    CSOTHERCHGS NUMBER(15,2),\n    CSTOTAMT NUMBER(10,2),\n\
+  \    CHECKSUM VARCHAR2(300),\n    TRANID VARCHAR2(300),\n    STATUS VARCHAR2(300),\n\
+  \    TRANDT DATE,\n    BANKID VARCHAR2(75),\n    BIN VARCHAR2(75),\n    TXNTYPE\
+  \ VARCHAR2(75),\n    CURRENCYNAME VARCHAR2(75),\n    TXNDATE VARCHAR2(60),\n   \
+  \ AUTHSTATUS VARCHAR2(75),\n    ADDITIONALINFO1 VARCHAR2(120),\n    ADDITIONALINFO2\
+  \ VARCHAR2(120),\n    TXNREFNO VARCHAR2(75),\n    TXNAMOUNT VARCHAR2(75),\n    TXNCHECKSUM\
+  \ VARCHAR2(1200),\n    DICTRANSACTIONID VARCHAR2(60),\n    DICREQUESTURL VARCHAR2(900),\n\
+  \    CSCTRANID VARCHAR2(60),\n    SRCTYPE VARCHAR2(18),\n    TXNREQINFO VARCHAR2(1500),\n\
+  \    SGST NUMBER(15,2),\n    CGST NUMBER(15,2),\n    PTBLAMT NUMBER(20,2),\n   \
+  \ PTRECONCHG NUMBER(20,2),\n    PTMISAMT NUMBER(20,2),\n    PTPARTCD VARCHAR2(60),\n\
+  \    PTIHCSCNO VARCHAR2(60),\n    CMPAACD VARCHAR2(60),\n    CMACCT_ID VARCHAR2(60),\n\
+  \    BILLDATE DATE,\n    OLDUSCNO VARCHAR2(20)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(75)
+  nullable: true
+  description: Unique Service Connection Number
+- name: CSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CSAPPFEE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Application Fee
+- name: CSDEVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development Charges
+- name: CSSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security Deposit
+- name: CSSLCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Service Line Charges
+- name: CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary Connection Charges
+- name: CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance Consumption Charges
+- name: CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other Applicable Charges
+- name: CSTOTAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total Amount Payable
+- name: CHECKSUM
+  type: VARCHAR2(300)
+  nullable: true
+  description: Checksum Value for Data Integrity Verification
+- name: TRANID
+  type: VARCHAR2(300)
+  nullable: true
+  description: Transaction Identifier
+- name: STATUS
+  type: VARCHAR2(300)
+  nullable: true
+  description: Transaction Processing Status
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date and Time
+- name: BANKID
+  type: VARCHAR2(75)
+  nullable: true
+  description: Bank Identifier
+- name: BIN
+  type: VARCHAR2(75)
+  nullable: true
+  description: Bank Identification Number / Billing Identification Number
+- name: TXNTYPE
+  type: VARCHAR2(75)
+  nullable: true
+  description: Transaction Type
+- name: CURRENCYNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Currency Name
+- name: TXNDATE
+  type: VARCHAR2(60)
+  nullable: true
+  description: Transaction Date
+- name: AUTHSTATUS
+  type: VARCHAR2(75)
+  nullable: true
+  description: Transaction Authorization Status
+- name: ADDITIONALINFO1
+  type: VARCHAR2(120)
+  nullable: true
+  description: Additional Transaction Information 1
+- name: ADDITIONALINFO2
+  type: VARCHAR2(120)
+  nullable: true
+  description: Additional Transaction Information 2
+- name: TXNREFNO
+  type: VARCHAR2(75)
+  nullable: true
+  description: Transaction Reference Number
+- name: TXNAMOUNT
+  type: VARCHAR2(75)
+  nullable: true
+  description: Transaction Amount
+- name: TXNCHECKSUM
+  type: VARCHAR2(1200)
+  nullable: true
+  description: Transaction Checksum for Data Integrity Verification
+- name: DICTRANSACTIONID
+  type: VARCHAR2(60)
+  nullable: true
+  description: Digital/External Transaction Identifier
+- name: DICREQUESTURL
+  type: VARCHAR2(900)
+  nullable: true
+  description: Digital/External Interface Request URL
+- name: CSCTRANID
+  type: VARCHAR2(60)
+  nullable: true
+  description: CSC Transaction ID
+- name: SRCTYPE
+  type: VARCHAR2(18)
+  nullable: true
+  description: Transaction Source Type
+- name: TXNREQINFO
+  type: VARCHAR2(1500)
+  nullable: true
+  description: Transaction Request Information/Payload
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax Amount
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax Amount
+- name: PTBLAMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: Payment/Bill Amount
+- name: PTRECONCHG
+  type: NUMBER(20,2)
+  nullable: true
+  description: Reconnection Charges
+- name: PTMISAMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: Miscellaneous Payment/Charge Amount
+- name: PTPARTCD
+  type: VARCHAR2(60)
+  nullable: true
+  description: Section code.
+- name: PTIHCSCNO
+  type: VARCHAR2(60)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: CMPAACD
+  type: VARCHAR2(60)
+  nullable: true
+  description: PAA Unit Code
+- name: CMACCT_ID
+  type: VARCHAR2(60)
+  nullable: true
+  description: Consumer Account Identifier
+- name: BILLDATE
+  type: DATE
+  nullable: true
+  description: Bill Date
+- name: OLDUSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Previous/Old Unique Service Connection Number
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

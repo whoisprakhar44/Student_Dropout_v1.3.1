@@ -1,0 +1,82 @@
+database: vahan_ap_mdf_schema
+table: vt_noc
+department: transport
+description: Schema layer table vt_noc under vahan_ap_mdf_schema (Transport).
+source_file: Transport_DDL.txt
+raw_ddl: "CREATE TABLE vahan4.vt_noc\n(\n    state_cd character varying(2),\n    off_cd\
+  \ numeric,\n    appl_no character varying(16),\n    regn_no character varying(10),\n\
+  \    state_to character varying(2),\n    off_to numeric,\n    rto_to character varying(25),\n\
+  \    ncrb_ref character varying(20),\n    dispatch_no character varying(15),\n \
+  \   noc_no character varying(30),\n    noc_dt date,\n    reason_cd numeric,\n  \
+  \  new_owner character varying(35),\n    op_dt timestamp without time zone\n);"
+columns:
+- name: state_cd
+  type: VARCHAR
+  nullable: true
+  description: State cd attribute.
+  distinct: []
+- name: off_cd
+  type: NUMERIC
+  nullable: true
+  description: Off cd attribute.
+  distinct: []
+- name: appl_no
+  type: VARCHAR
+  nullable: true
+  description: Appl no attribute.
+  distinct: []
+- name: regn_no
+  type: VARCHAR
+  nullable: true
+  description: Regn no attribute.
+  distinct: []
+- name: state_to
+  type: VARCHAR
+  nullable: true
+  description: State to attribute.
+  distinct: []
+- name: off_to
+  type: NUMERIC
+  nullable: true
+  description: Off to attribute.
+  distinct: []
+- name: rto_to
+  type: VARCHAR
+  nullable: true
+  description: Rto to attribute.
+  distinct: []
+- name: ncrb_ref
+  type: VARCHAR
+  nullable: true
+  description: Ncrb ref attribute.
+  distinct: []
+- name: dispatch_no
+  type: VARCHAR
+  nullable: true
+  description: Dispatch no attribute.
+  distinct: []
+- name: noc_no
+  type: VARCHAR
+  nullable: true
+  description: Noc no attribute.
+  distinct: []
+- name: noc_dt
+  type: DATE
+  nullable: true
+  description: Noc dt attribute.
+  distinct: []
+- name: reason_cd
+  type: NUMERIC
+  nullable: true
+  description: Reason cd attribute.
+  distinct: []
+- name: new_owner
+  type: VARCHAR
+  nullable: true
+  description: New owner attribute.
+  distinct: []
+- name: op_dt
+  type: TIMESTAMP
+  nullable: true
+  description: Op dt attribute.
+  distinct: []

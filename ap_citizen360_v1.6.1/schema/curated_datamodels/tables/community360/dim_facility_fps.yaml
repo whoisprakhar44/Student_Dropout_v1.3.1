@@ -1,0 +1,207 @@
+database: ap_community360
+table: dim_facility_fps
+department: ap_community360
+description: Subtype dimension (1:1 with dim_facility) representing Fair Price Shops (Ration Shops) distributing PDS commodities
+  across Andhra Pradesh.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_fps
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_fps`(\n    `canonical_facility_id` STRING,\n    `fps_id` BIGINT,\n\
+  \    `shop_no` STRING,\n    `shop_type` STRING,\n    `fps_type` STRING,\n    `trade_license_no` STRING,\n    `owner_name`\
+  \ STRING,\n    `ownership` STRING,\n    `depot_id` STRING,\n    `reservation_category` STRING,\n    `license_valid_from`\
+  \ DATE,\n    `license_valid_upto` DATE,\n    `operating_since` DATE,\n    `fps_status` STRING,\n    `is_registered` BOOLEAN,\n\
+  \    `is_license_active` BOOLEAN,\n    `is_operational` BOOLEAN,\n    `electronic_pos_available` BOOLEAN,\n    `biometric_authentication_available`\
+  \ BOOLEAN,\n    `mobile_fps_indicator` BOOLEAN,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n\
+  \    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-FPS-001
+- name: fps_id
+  type: BIGINT
+  nullable: true
+  description: Natural FPS numeric ID
+  sample_values:
+  - 108001
+  - 108002
+- name: shop_no
+  type: STRING
+  nullable: true
+  description: PDS Fair Price Shop registration number
+  sample_values:
+  - FPS-VSP-101
+- name: shop_type
+  type: STRING
+  nullable: true
+  description: REGULAR / MOBILE_FPS / TEMPORARY
+  sample_values:
+  - REGULAR
+  - MOBILE_FPS
+- name: fps_type
+  type: STRING
+  nullable: true
+  description: FPS classification type
+  sample_values:
+  - RURAL_FPS
+  - URBAN_FPS
+- name: trade_license_no
+  type: STRING
+  nullable: true
+  description: Civil supplies trade license number
+  sample_values:
+  - LIC-2024-881
+- name: owner_name
+  type: STRING
+  nullable: true
+  description: FPS dealer or operating group name
+  sample_values:
+  - K. Venkata Rao
+- name: ownership
+  type: STRING
+  nullable: true
+  description: INDIVIDUAL / SHG / PACS / GCC
+  sample_values:
+  - SHG
+  - INDIVIDUAL
+- name: depot_id
+  type: STRING
+  nullable: true
+  description: Associated MLS / Civil Supplies depot code
+  sample_values:
+  - MLS-VSP-01
+- name: reservation_category
+  type: STRING
+  nullable: true
+  description: Dealer reservation category (OPEN / BC / SC / ST / WOMEN)
+  sample_values:
+  - WOMEN_SHG
+  - OPEN
+- name: license_valid_from
+  type: DATE
+  nullable: true
+  description: License validity start date
+  sample_values:
+  - '2022-04-01'
+- name: license_valid_upto
+  type: DATE
+  nullable: true
+  description: License expiration date
+  sample_values:
+  - '2027-03-31'
+- name: operating_since
+  type: DATE
+  nullable: true
+  description: Date FPS started operating
+  sample_values:
+  - '2015-06-01'
+- name: fps_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / SUSPENDED / CANCELLED
+  sample_values:
+  - ACTIVE
+- name: is_registered
+  type: BOOLEAN
+  nullable: true
+  description: Registered in civil supplies portal flag
+  sample_values:
+  - true
+  - false
+- name: is_license_active
+  type: BOOLEAN
+  nullable: true
+  description: License currently valid flag
+  sample_values:
+  - true
+  - false
+- name: is_operational
+  type: BOOLEAN
+  nullable: true
+  description: Shop open and functioning flag
+  sample_values:
+  - true
+  - false
+- name: electronic_pos_available
+  type: BOOLEAN
+  nullable: true
+  description: e-PoS device available flag
+  sample_values:
+  - true
+  - false
+- name: biometric_authentication_available
+  type: BOOLEAN
+  nullable: true
+  description: Aadhaar biometric scanner functional flag
+  sample_values:
+  - true
+  - false
+- name: mobile_fps_indicator
+  type: BOOLEAN
+  nullable: true
+  description: Mobile dispensing vehicle (MDV) flag
+  sample_values:
+  - true
+  - false
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - EPOS_AP_CIVIL_SUPPLIES
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- ap_community360.dim_facility_fps canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_fps connects to fact_facility_service_fps via canonical_facility_id.
+- ap_community360.dim_facility_fps connects to fact_facility_access_fps via canonical_facility_id.
+- ap_community360.dim_facility_fps connects to ap_citizen360.dim_household via ration distribution.
+business_terms:
+- fps
+- fair_price_shop
+- ration_shop
+- pds
+- epos
+- civil_supplies
+- dealer
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_fps with dim_facility on canonical_facility_id
+- join dim_facility_fps with fact_facility_service_fps on canonical_facility_id
+- filter operational FPS with electronic_pos_available = True

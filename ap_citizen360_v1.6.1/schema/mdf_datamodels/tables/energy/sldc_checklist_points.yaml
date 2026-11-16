@@ -1,0 +1,80 @@
+database: aptransco
+table: sldc_checklist_points
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table sldc_checklist_points under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.sldc_checklist_points (\n    id uuid,\n    point_key\
+  \ varchar(100),\n    label varchar(300),\n    application_category varchar(20),\n\
+  \    description text,\n    sort_order int,\n    is_active boolean,\n    created_at\
+  \ timestamptz,\n    updated_at timestamptz,\n    created_by uuid,\n    updated_by\
+  \ uuid,\n    is_deleted boolean,\n    version int,\n    applicant_type_filter varchar(20)\n\
+  );"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: Surrogate primary key - system generated UUID uniquely identifying
+    the record.
+- name: point_key
+  type: VARCHAR(100)
+  nullable: true
+  description: Unique key identifying the SLDC checklist point.
+- name: label
+  type: VARCHAR(300)
+  nullable: true
+  description: Display label of the SLDC checklist point shown to the officer.
+- name: application_category
+  type: VARCHAR(20)
+  nullable: true
+  description: Application category (LTOA, GNA or Amendment) the record applies to.
+- name: description
+  type: TEXT
+  nullable: true
+  description: Descriptive text explaining the purpose of the record.
+- name: sort_order
+  type: INT
+  nullable: true
+  description: Sequence number controlling the display order of the records.
+- name: is_active
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the record is currently active and available for
+    use.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp when the record was last modified.
+- name: created_by
+  type: UUID
+  nullable: true
+  description: User who created the record.
+- name: updated_by
+  type: UUID
+  nullable: true
+  description: User who last modified the record.
+- name: is_deleted
+  type: BOOLEAN
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: version
+  type: INT
+  nullable: true
+  description: Optimistic-locking row version, incremented on every update to detect
+    concurrent edits.
+- name: applicant_type_filter
+  type: VARCHAR(20)
+  nullable: true
+  description: Restricts the checklist point to specific applicant types (Generator,
+    Seller or Trader).
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

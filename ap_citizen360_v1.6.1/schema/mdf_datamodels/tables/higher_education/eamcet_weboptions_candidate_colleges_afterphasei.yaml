@@ -1,0 +1,49 @@
+database: AP_EAPCET_25_26
+table: eamcet_weboptions_candidate_colleges_afterphasei
+department: higher_education
+entity: APSCHE
+description: "College web options/preferences selected by EAPCET candidates Phase -1 Table eamcet_weboptions_candidate_colleges_afterphasei in database AP_EAPCET_25_26 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+table_type: Transaction
+incremental_column: created_date
+raw_ddl: "CREATE TABLE [AP_EAPCET_25_26].[dbo].[eamcet_weboptions_candidate_colleges_afterphasei] (\n    applicationid varchar(50) NOT NULL,\n    aadhaar varchar(12) NOT NULL,\n    courseid int,\n    subjectgroup varchar(10),\n    collegecode varchar(40) NOT NULL,\n    college_name varchar(300) NOT NULL,\n    deciplain_code nvarchar(30) NOT NULL,\n    pref_no int NOT NULL,\n    created_by varchar(50),\n    created_date datetime NOT NULL,\n    phase int NOT NULL,\n    ip_address varchar(50),\n    freezed bit NOT NULL\n);"
+columns:
+- name: applicationid
+  type: VARCHAR
+  primary_key: false
+- name: aadhaar
+  type: VARCHAR
+  primary_key: false
+- name: courseid
+  type: INT
+  primary_key: false
+- name: subjectgroup
+  type: VARCHAR
+  primary_key: false
+- name: collegecode
+  type: VARCHAR
+  primary_key: false
+- name: college_name
+  type: VARCHAR
+  primary_key: false
+- name: deciplain_code
+  type: NVARCHAR
+  primary_key: false
+- name: pref_no
+  type: INT
+  primary_key: false
+- name: created_by
+  type: VARCHAR
+  primary_key: false
+- name: created_date
+  type: DATETIME
+  primary_key: false
+- name: phase
+  type: INT
+  primary_key: false
+- name: ip_address
+  type: VARCHAR
+  primary_key: false
+- name: freezed
+  type: BIT
+  primary_key: false

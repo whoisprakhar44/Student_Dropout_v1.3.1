@@ -1,0 +1,46 @@
+database: nredcap
+table: EVAdmin
+department: energy
+sub_department: NREDCAP
+description: Schema layer table EVAdmin under nredcap (NREDCAP).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE nredcap.EVAdmin (\n    sno bigint,\n    username nvarchar,\n\
+  \    password nvarchar,\n    DistrictID nvarchar,\n    Districtname nvarchar\n);"
+columns:
+- name: sno
+  type: BIGINT
+  nullable: true
+  description: 'Stores the system-generated identifier for the EVAdmin record. It
+    provides a stable row-level reference for uniquely identifying and tracing the
+    record. The value follows the rule that unique system-generated identifier for
+    each application/record. Database constraint/behavior: Primary Key, Identity.
+    Stored as bigint data.'
+- name: username
+  type: NVARCHAR
+  nullable: true
+  description: Stores admin username for the EVAdmin record and makes the value available
+    for business processing and reporting. This supports the rule that the admin username.
+    Stored as nvarchar data.
+- name: password
+  type: NVARCHAR
+  nullable: true
+  description: Stores admin password for the EVAdmin record and makes the value available
+    for business processing and reporting. This supports the rule that the admin password.
+    Stored as nvarchar data.
+- name: DistrictID
+  type: NVARCHAR
+  nullable: true
+  description: Stores project district for the EVAdmin record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    project district. Stored as nvarchar data.
+- name: Districtname
+  type: NVARCHAR
+  nullable: true
+  description: Stores project district for the EVAdmin record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    project district. Stored as nvarchar data.
+business_terms:
+- energy
+- electricity
+- NREDCAP
+- renewable_energy

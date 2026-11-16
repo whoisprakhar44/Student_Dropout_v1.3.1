@@ -1,0 +1,39 @@
+database: cs_public_mdf_schema
+table: history_table
+department: civil_supplies_pdsrcms
+description: Schema layer table history_table under cs_public_mdf_schema (Consumer
+  Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.history_table (\n    rationcard_change_type_mst_id\
+  \ integer,\n    last_modify_date timestamp without time zone,\n    id integer,\n\
+  \    digi_token_no character varying,\n    serv_application_id character varying,\n\
+  \    rice_card_no character varying,\n    uc_user_id integer\n);"
+columns:
+- name: rationcard_change_type_mst_id
+  type: INTEGER
+  nullable: true
+  description: Rationcard change type mst id attribute.
+- name: last_modify_date
+  type: TIMESTAMP WITHOUT TIME ZONE
+  nullable: true
+  description: Last modify date attribute.
+- name: id
+  type: INTEGER
+  nullable: true
+  description: Id attribute.
+- name: digi_token_no
+  type: CHARACTER VARYING
+  nullable: true
+  description: Digi token no attribute.
+- name: serv_application_id
+  type: CHARACTER VARYING
+  nullable: true
+  description: Serv application id attribute.
+- name: rice_card_no
+  type: CHARACTER VARYING
+  nullable: true
+  description: Rice card no attribute.
+- name: uc_user_id
+  type: INTEGER
+  nullable: true
+  description: Uc user id attribute.

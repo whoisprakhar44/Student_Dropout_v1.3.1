@@ -1,0 +1,188 @@
+database: ap_community360
+table: dim_facility_park
+department: ap_community360
+description: Subtype dimension (1:1 with dim_facility) representing public parks, botanical gardens, and recreational open
+  spaces in urban and rural habitations.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_park
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_park`(\n    `canonical_facility_id` STRING,\n    `park_type`\
+  \ STRING,\n    `area_acres` DECIMAL(10,2),\n    `maintained_by` STRING,\n    `has_walking_track` BOOLEAN,\n    `has_childrens_play_area`\
+  \ BOOLEAN,\n    `has_open_gym` BOOLEAN,\n    `has_seating` BOOLEAN,\n    `has_lighting` BOOLEAN,\n    `has_toilets` BOOLEAN,\n\
+  \    `has_drinking_water` BOOLEAN,\n    `has_parking` BOOLEAN,\n    `has_water_body` BOOLEAN,\n    `tree_count` INT,\n \
+  \   `is_free_entry` BOOLEAN,\n    `entry_fee` DECIMAL(8,2),\n    `opening_hours` STRING,\n    `source_system` STRING,\n\
+  \    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-PRK-001
+- name: park_type
+  type: STRING
+  nullable: true
+  description: NEIGHBORHOOD_PARK / URBAN_PARK / BOTANICAL_GARDEN / PLAYGROUND
+  sample_values:
+  - URBAN_PARK
+  - NEIGHBORHOOD_PARK
+- name: area_acres
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Park area in acres
+  sample_values:
+  - 4.5
+  - 12.8
+- name: maintained_by
+  type: STRING
+  nullable: true
+  description: ULB / Forest Dept / VMRDA / Panchayat
+  sample_values:
+  - GVMC
+  - VMRDA
+- name: has_walking_track
+  type: BOOLEAN
+  nullable: true
+  description: Walking track available flag
+  sample_values:
+  - true
+  - false
+- name: has_childrens_play_area
+  type: BOOLEAN
+  nullable: true
+  description: Children play equipment present flag
+  sample_values:
+  - true
+  - false
+- name: has_open_gym
+  type: BOOLEAN
+  nullable: true
+  description: Outdoor fitness gym present flag
+  sample_values:
+  - true
+  - false
+- name: has_seating
+  type: BOOLEAN
+  nullable: true
+  description: Benches/seating present flag
+  sample_values:
+  - true
+  - false
+- name: has_lighting
+  type: BOOLEAN
+  nullable: true
+  description: Night lighting installed flag
+  sample_values:
+  - true
+  - false
+- name: has_toilets
+  type: BOOLEAN
+  nullable: true
+  description: Public toilets available flag
+  sample_values:
+  - true
+  - false
+- name: has_drinking_water
+  type: BOOLEAN
+  nullable: true
+  description: Drinking water RO/tap available flag
+  sample_values:
+  - true
+  - false
+- name: has_parking
+  type: BOOLEAN
+  nullable: true
+  description: Parking area available flag
+  sample_values:
+  - true
+  - false
+- name: has_water_body
+  type: BOOLEAN
+  nullable: true
+  description: Pond, lake, or fountain present flag
+  sample_values:
+  - true
+  - false
+- name: tree_count
+  type: INT
+  nullable: true
+  description: Count of mature trees
+  sample_values:
+  - 150
+  - 480
+- name: is_free_entry
+  type: BOOLEAN
+  nullable: true
+  description: Free public entry flag
+  sample_values:
+  - true
+  - false
+- name: entry_fee
+  type: DECIMAL(8,2)
+  nullable: true
+  description: Entry fee per person in INR
+  sample_values:
+  - 0.0
+  - 20.0
+- name: opening_hours
+  type: STRING
+  nullable: true
+  description: Timings (e.g. 5:00 AM - 9:00 PM)
+  sample_values:
+  - 5:00 AM - 9:00 PM
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - MAUD_GREEN_PORTAL
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- ap_community360.dim_facility_park canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_park joins with dim_facility and dim_geography to calculate recreational green cover.
+business_terms:
+- park
+- recreation
+- greenery
+- open_gym
+- walking_track
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_park with dim_facility on canonical_facility_id
+- calculate total green park area in acres grouped by district or mandal
+- find parks with has_open_gym = True and is_free_entry = True

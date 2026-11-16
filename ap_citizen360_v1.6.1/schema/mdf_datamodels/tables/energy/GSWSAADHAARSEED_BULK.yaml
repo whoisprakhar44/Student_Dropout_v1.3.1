@@ -1,0 +1,118 @@
+database: BILLPDB (CPDCL)
+table: GSWSAADHAARSEED_BULK
+department: energy
+sub_department: APCPDCL
+description: Schema layer table GSWSAADHAARSEED_BULK under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).GSWSAADHAARSEED_BULK (\n    SERVICENUMBER VARCHAR2,\n\
+  \    AADHARNUMBER VARCHAR2,\n    AADHARNAME VARCHAR2,\n    AADHARPHOTO BLOB,\n \
+  \   TYPE VARCHAR2,\n    TRANDT DATE,\n    CPDCLCONSUMER VARCHAR2,\n    MATCHED_FLAG\
+  \ VARCHAR2,\n    MATCHED_PERCENT VARCHAR2,\n    APPROVALSTATUS VARCHAR2,\n    RELATIONSHIP\
+  \ VARCHAR2,\n    GSWSMOBILENO VARCHAR2,\n    ERO_DATE DATE,\n    LAT VARCHAR2,\n\
+  \    LON VARCHAR2,\n    APP_USER VARCHAR2,\n    ERO_USER VARCHAR2,\n    MODE VARCHAR2,\n\
+  \    CMAADHAAR VARCHAR2,\n    LEV VARCHAR2,\n    JAC VARCHAR2,\n    COS VARCHAR2,\n\
+  \    AVG VARCHAR2,\n    REJECT_REASON VARCHAR2\n);"
+columns:
+- name: SERVICENUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: AADHARNUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Provided aadhaar number.
+- name: AADHARNAME
+  type: VARCHAR2
+  nullable: true
+  description: Aadhaar name.
+- name: AADHARPHOTO
+  type: BLOB
+  nullable: true
+  description: Photo of the aadhaar card.
+- name: TYPE
+  type: VARCHAR2
+  nullable: true
+  description: Auto verified, aao approved.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.
+- name: CPDCLCONSUMER
+  type: VARCHAR2
+  nullable: true
+  description: Consumer name based on cpdcl record.
+- name: MATCHED_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: Is the names matched.
+- name: MATCHED_PERCENT
+  type: VARCHAR2
+  nullable: true
+  description: Matched percentage.
+- name: APPROVALSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Indicates whether this entry approved (auto approved through matching
+    percent or approved / rejected by aao).
+- name: RELATIONSHIP
+  type: VARCHAR2
+  nullable: true
+  description: Relationship of the consumer name to the aadhaar number (self, son,daughter…)
+- name: GSWSMOBILENO
+  type: VARCHAR2
+  nullable: true
+  description: mobile number as per gsws.
+- name: ERO_DATE
+  type: DATE
+  nullable: true
+  description: Tr date at aao office.
+- name: LAT
+  type: VARCHAR2
+  nullable: true
+  description: Latitude from where the data is collected.
+- name: LON
+  type: VARCHAR2
+  nullable: true
+  description: Longitude from where the data was collected.
+- name: APP_USER
+  type: VARCHAR2
+  nullable: true
+  description: Application user code.
+- name: ERO_USER
+  type: VARCHAR2
+  nullable: true
+  description: Ero user who approved / rejected the entry.
+- name: MODE
+  type: VARCHAR2
+  nullable: true
+  description: Mode of submission of date.
+- name: CMAADHAAR
+  type: VARCHAR2
+  nullable: true
+  description: Present consumer master aadhaar.
+- name: LEV
+  type: VARCHAR2
+  nullable: true
+  description: Lev.
+- name: JAC
+  type: VARCHAR2
+  nullable: true
+  description: Jac.
+- name: COS
+  type: VARCHAR2
+  nullable: true
+  description: Cos.
+- name: AVG
+  type: VARCHAR2
+  nullable: true
+  description: Avg.
+- name: REJECT_REASON
+  type: VARCHAR2
+  nullable: true
+  description: Reject reason / remarks.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

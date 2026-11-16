@@ -1,0 +1,66 @@
+database: BILLPDB (CPDCL)
+table: INVERTER_MASTER_DATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table INVERTER_MASTER_DATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).INVERTER_MASTER_DATA (\n    USCNO VARCHAR2(13),\n\
+  \    LATLON VARCHAR2(24),\n    IMIE VARCHAR2(15),\n    INVERTER_ID VARCHAR2(15),\n\
+  \    DATA_LOGGER_ID VARCHAR2(20),\n    VENDOR_NAME VARCHAR2(50),\n    INVERTER_MAKE\
+  \ VARCHAR2(25),\n    INVERTER_PHASE NUMBER(1),\n    EQUIPMENT_TYPE VARCHAR2(1),\n\
+  \    INST_DT DATE,\n    EQ_CHG_DT DATE,\n    TRDT DATE\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Consumer USC number.
+- name: LATLON
+  type: VARCHAR2(24)
+  nullable: true
+  description: Latitude and longitude of the installation location.
+- name: IMIE
+  type: VARCHAR2(15)
+  nullable: true
+  description: IMEI number of the inverter device.
+- name: INVERTER_ID
+  type: VARCHAR2(15)
+  nullable: true
+  description: Unique identifier of the inverter.
+- name: DATA_LOGGER_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Identifier of the data logger connected to the inverter.
+- name: VENDOR_NAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Name of the inverter vendor.
+- name: INVERTER_MAKE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Make of the inverter.
+- name: INVERTER_PHASE
+  type: NUMBER(1)
+  nullable: true
+  description: Number of phases supported by the inverter.
+- name: EQUIPMENT_TYPE
+  type: VARCHAR2(1)
+  nullable: true
+  description: Type of equipment.
+- name: INST_DT
+  type: DATE
+  nullable: true
+  description: Date of inverter installation.
+- name: EQ_CHG_DT
+  type: DATE
+  nullable: true
+  description: Date of equipment change.
+- name: TRDT
+  type: DATE
+  nullable: true
+  description: Date of the transaction.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

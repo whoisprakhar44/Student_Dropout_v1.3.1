@@ -1,0 +1,30 @@
+database: cs_public_mdf_schema
+table: caste_category
+department: civil_supplies_pdsrcms
+description: Schema layer table caste_category under cs_public_mdf_schema (Consumer
+  Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.caste_category (\n    ccat_shortname character\
+  \ varying,\n    category_name_en character varying,\n    active smallint,\n    category_name_ll\
+  \ character varying,\n    category_code integer\n);"
+columns:
+- name: ccat_shortname
+  type: CHARACTER VARYING
+  nullable: true
+  description: Ccat shortname attribute.
+- name: category_name_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: Category name en attribute.
+- name: active
+  type: SMALLINT
+  nullable: true
+  description: Active attribute.
+- name: category_name_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: Category name ll attribute.
+- name: category_code
+  type: INTEGER
+  nullable: true
+  description: Category code attribute.

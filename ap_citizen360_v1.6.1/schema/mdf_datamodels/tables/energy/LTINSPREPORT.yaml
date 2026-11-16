@@ -1,0 +1,489 @@
+database: BILLPDB (CPDCL)
+table: LTINSPREPORT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LTINSPREPORT under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LTINSPREPORT (\n    INSP_REP_SLNO VARCHAR2,\n\
+  \    DT_LT_REP DATE,\n    INSP_OFF_NAME VARCHAR2,\n    DESG VARCHAR2,\n    SERV_CONN_NO\
+  \ VARCHAR2,\n    CATEGORY VARCHAR2,\n    SEC_NAME VARCHAR2,\n    SUB_DIV_NAME VARCHAR2,\n\
+  \    DT_INSP DATE,\n    TIME_INSP VARCHAR2,\n    CON_NAME VARCHAR2,\n    CON_ADDRESS\
+  \ VARCHAR2,\n    NATURE_PREMISIS VARCHAR2,\n    AREA_PREMISIS VARCHAR2,\n    FAOAMOUNT\
+  \ NUMBER,\n    OBSER_AT_INSPEC VARCHAR2,\n    CONCLUSION_PTS VARCHAR2,\n    OBSER_SHOWN\
+  \ VARCHAR2,\n    ACTION_TAKEN VARCHAR2,\n    CONS_STMT VARCHAR2,\n    SECTION VARCHAR2,\n\
+  \    SUBDIVISION VARCHAR2,\n    DIVISION VARCHAR2,\n    CIRCLE VARCHAR2,\n    ASMT_FROM\
+  \ DATE,\n    ASMT_TO DATE,\n    AVGUNITS NUMBER,\n    EFF_DAYS NUMBER,\n    REC_UNITS\
+  \ NUMBER,\n    ASS_UNITS NUMBER,\n    PIL_UNITS NUMBER,\n    ENRGY_PIL NUMBER,\n\
+  \    SPL_CHRS NUMBER,\n    TOTAL_AMT NUMBER,\n    OTHER_UTILLOAD NUMBER,\n    OTHER_UTILCAT\
+  \ VARCHAR2,\n    TYPE_IRREGULARITY VARCHAR2,\n    TOT_CONN_LOAD NUMBER,\n    STATUS\
+  \ VARCHAR2,\n    CASENO VARCHAR2,\n    DISCONNREADING NUMBER,\n    DETECTREADING\
+  \ NUMBER,\n    ERO VARCHAR2,\n    INSP_OFFICER_CIRCLE VARCHAR2,\n    INSP_OFFICER_DIVISION\
+  \ VARCHAR2,\n    RECONN_CHARGES NUMBER,\n    CALCULATIONTYPE VARCHAR2,\n    DISCPREMISISLOAD\
+  \ NUMBER,\n    METERTESTREPORT VARCHAR2,\n    DISTRIBUTION VARCHAR2,\n    SER_CONN_STATUS\
+  \ VARCHAR2,\n    DISCONN_DATE DATE,\n    USERID VARCHAR2,\n    CREATEDDATE DATE,\n\
+  \    APPEALAMOUNT NUMBER,\n    SERHOLDER VARCHAR2,\n    SURNAMESCH VARCHAR2,\n \
+  \   FNAMACC VARCHAR2,\n    CASTE VARCHAR2,\n    ED_CHARGES NUMBER,\n    APPL_CHARGES\
+  \ NUMBER,\n    NEWSERVICE VARCHAR2,\n    ACTTOT_AMT NUMBER,\n    CASESTATUS VARCHAR2,\n\
+  \    AMT_RECEIVED NUMBER,\n    OTHERNATURE_PREMISIS VARCHAR2,\n    DEVELOPMENTAL_CHGS\
+  \ NUMBER,\n    SECURITY_DEPOSIT NUMBER,\n    USCNO VARCHAR2,\n    CONS_ACKNOWLEDGE_DATE\
+  \ DATE,\n    SHOWCAUSE VARCHAR2,\n    THEFTCOMPLAINT VARCHAR2,\n    IP_ADDRESS VARCHAR2,\n\
+  \    CONTRACTEDLOAD NUMBER,\n    SUBDIVCD NUMBER,\n    FXD_CHGS NUMBER,\n    SERV_LINE_CHGS\
+  \ NUMBER,\n    UPDMPCAT NUMBER,\n    REMARKS VARCHAR2,\n    MANUAL_CALC VARCHAR2,\n\
+  \    METRED_FROM NUMBER,\n    METRED_TO NUMBER,\n    CALCSHEET1 VARCHAR2,\n    CALCSHEET2\
+  \ VARCHAR2,\n    SGST NUMBER,\n    CGST NUMBER,\n    SCN_AMOUNT NUMBER,\n    ROFFENCEFLAG\
+  \ VARCHAR2,\n    MISLEADINGCHARGES VARCHAR2,\n    ASSESSMENTSELECTIONTYPE VARCHAR2,\n\
+  \    ASSESSMENTIPADDRESS VARCHAR2,\n    ASSESSMENTUSER VARCHAR2,\n    ASSESSMENTDATE\
+  \ DATE,\n    CON_ACK_TRN_DT DATE,\n    CON_ACK_FILE BLOB,\n    SECCD VARCHAR2,\n\
+  \    CMSTATUS VARCHAR2,\n    TODPEAKFROM VARCHAR2,\n    TOPEAKTO VARCHAR2,\n   \
+  \ OFFPEAK_FROM VARCHAR2,\n    OFFPEAK_TO VARCHAR2,\n    TODPEAK_TOTAL VARCHAR2,\n\
+  \    OFFPEAK_TOTAL VARCHAR2,\n    TODUNITTOT VARCHAR2,\n    TODAMT VARCHAR2,\n \
+  \   BILLTYPE VARCHAR2,\n    OCASENO VARCHAR2,\n    DTR_AVL VARCHAR2,\n    INSP_OFC_PHNO\
+  \ VARCHAR2,\n    PAY_FLAG VARCHAR2\n);"
+columns:
+- name: INSP_REP_SLNO
+  type: VARCHAR2
+  nullable: true
+  description: Inspection report serial number
+- name: DT_LT_REP
+  type: DATE
+  nullable: true
+  description: Date when the case was entered in MATS
+- name: INSP_OFF_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Inspection officer name
+- name: DESG
+  type: VARCHAR2
+  nullable: true
+  description: Designation
+- name: SERV_CONN_NO
+  type: VARCHAR2
+  nullable: true
+  description: Service connection number
+- name: CATEGORY
+  type: VARCHAR2
+  nullable: true
+  description: type of electricity supply, such as agriculture, industrial
+- name: SEC_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name
+- name: SUB_DIV_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Sub-division name
+- name: DT_INSP
+  type: DATE
+  nullable: true
+  description: Inspection date
+- name: TIME_INSP
+  type: VARCHAR2
+  nullable: true
+  description: Inspection time
+- name: CON_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Consumer name
+- name: CON_ADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: Consumer address
+- name: NATURE_PREMISIS
+  type: VARCHAR2
+  nullable: true
+  description: Nature of the establishment where the electricity supply is being used.
+- name: AREA_PREMISIS
+  type: VARCHAR2
+  nullable: true
+  description: Specifies whether the consumer premises is located in an urban or rural
+    area.
+- name: FAOAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Final Assessment Oeder (FAO) amount
+- name: OBSER_AT_INSPEC
+  type: VARCHAR2
+  nullable: true
+  description: Observations recorded points during inspection
+- name: CONCLUSION_PTS
+  type: VARCHAR2
+  nullable: true
+  description: Conclusion points
+- name: OBSER_SHOWN
+  type: VARCHAR2
+  nullable: true
+  description: is Observations shown or not
+- name: ACTION_TAKEN
+  type: VARCHAR2
+  nullable: true
+  description: action taken by the concerned officials based on the inspection findings
+- name: CONS_STMT
+  type: VARCHAR2
+  nullable: true
+  description: Consumer statement
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: SECTIONNAME
+- name: SUBDIVISION
+  type: VARCHAR2
+  nullable: true
+  description: SUB DIVISION NAME
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: DIVISION NAME
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: CIRCLE NAME
+- name: ASMT_FROM
+  type: DATE
+  nullable: true
+  description: Assessment start date
+- name: ASMT_TO
+  type: DATE
+  nullable: true
+  description: Assessment end date
+- name: AVGUNITS
+  type: NUMBER
+  nullable: true
+  description: Average units
+- name: EFF_DAYS
+  type: NUMBER
+  nullable: true
+  description: effective days
+- name: REC_UNITS
+  type: NUMBER
+  nullable: true
+  description: Recorded units
+- name: ASS_UNITS
+  type: NUMBER
+  nullable: true
+  description: Assessed units
+- name: PIL_UNITS
+  type: NUMBER
+  nullable: true
+  description: Pilferage units
+- name: ENRGY_PIL
+  type: NUMBER
+  nullable: true
+  description: Energy pilferage units
+- name: SPL_CHRS
+  type: NUMBER
+  nullable: true
+  description: Special charges
+- name: TOTAL_AMT
+  type: NUMBER
+  nullable: true
+  description: Assessment amount
+- name: OTHER_UTILLOAD
+  type: NUMBER
+  nullable: true
+  description: other utility load
+- name: OTHER_UTILCAT
+  type: VARCHAR2
+  nullable: true
+  description: other utility category
+- name: TYPE_IRREGULARITY
+  type: VARCHAR2
+  nullable: true
+  description: Type of irregularity
+- name: TOT_CONN_LOAD
+  type: NUMBER
+  nullable: true
+  description: Total connected load
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: to know the status of the caseno
+- name: CASENO
+  type: VARCHAR2
+  nullable: true
+  description: Case number
+- name: DISCONNREADING
+  type: NUMBER
+  nullable: true
+  description: Disconnection reading
+- name: DETECTREADING
+  type: NUMBER
+  nullable: true
+  description: defect reading
+- name: ERO
+  type: VARCHAR2
+  nullable: true
+  description: ELECTRICAL REVENUE OFFICE
+- name: INSP_OFFICER_CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Inspection officer circle
+- name: INSP_OFFICER_DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Inspection officer division
+- name: RECONN_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Reconnection charges
+- name: CALCULATIONTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Calculation type
+- name: DISCPREMISISLOAD
+  type: NUMBER
+  nullable: true
+  description: disc premisis load
+- name: METERTESTREPORT
+  type: VARCHAR2
+  nullable: true
+  description: meter test report
+- name: DISTRIBUTION
+  type: VARCHAR2
+  nullable: true
+  description: DISTRIBUTIO OF THE LOCATION  INSPECTED
+- name: SER_CONN_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: status of the Theft Case Raised
+- name: DISCONN_DATE
+  type: DATE
+  nullable: true
+  description: Disconnection date
+- name: USERID
+  type: VARCHAR2
+  nullable: true
+  description: User ID
+- name: CREATEDDATE
+  type: DATE
+  nullable: true
+  description: Record creation date
+- name: APPEALAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Appeal amount
+- name: SERHOLDER
+  type: VARCHAR2
+  nullable: true
+  description: Service holder name
+- name: SURNAMESCH
+  type: VARCHAR2
+  nullable: true
+  description: Surname
+- name: FNAMACC
+  type: VARCHAR2
+  nullable: true
+  description: First name/account name
+- name: CASTE
+  type: VARCHAR2
+  nullable: true
+  description: Caste
+- name: ED_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Electricity Duty Charges
+- name: APPL_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Applicable charges
+- name: NEWSERVICE
+  type: VARCHAR2
+  nullable: true
+  description: New service indicator
+- name: ACTTOT_AMT
+  type: NUMBER
+  nullable: true
+  description: Actual total amount
+- name: CASESTATUS
+  type: VARCHAR2
+  nullable: true
+  description: Case status
+- name: AMT_RECEIVED
+  type: NUMBER
+  nullable: true
+  description: Amount received
+- name: OTHERNATURE_PREMISIS
+  type: VARCHAR2
+  nullable: true
+  description: Other nature of premises
+- name: DEVELOPMENTAL_CHGS
+  type: NUMBER
+  nullable: true
+  description: Developmental charges
+- name: SECURITY_DEPOSIT
+  type: NUMBER
+  nullable: true
+  description: Security deposit
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: SERVICE NUMBER IN LEDGER
+- name: CONS_ACKNOWLEDGE_DATE
+  type: DATE
+  nullable: true
+  description: Consumer acknowledgement date
+- name: SHOWCAUSE
+  type: VARCHAR2
+  nullable: true
+  description: Show cause notice
+- name: THEFTCOMPLAINT
+  type: VARCHAR2
+  nullable: true
+  description: Theft Complaint Registered or not
+- name: IP_ADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: IP address
+- name: CONTRACTEDLOAD
+  type: NUMBER
+  nullable: true
+  description: Contracted load
+- name: SUBDIVCD
+  type: NUMBER
+  nullable: true
+  description: Sub-division code
+- name: FXD_CHGS
+  type: NUMBER
+  nullable: true
+  description: Fixed charges
+- name: SERV_LINE_CHGS
+  type: NUMBER
+  nullable: true
+  description: service line charges
+- name: UPDMPCAT
+  type: NUMBER
+  nullable: true
+  description: malpractictice Category
+- name: REMARKS
+  type: VARCHAR2
+  nullable: true
+  description: MATS Inspection Remarks
+- name: MANUAL_CALC
+  type: VARCHAR2
+  nullable: true
+  description: Manual calculation details
+- name: METRED_FROM
+  type: NUMBER
+  nullable: true
+  description: Meter reading from
+- name: METRED_TO
+  type: NUMBER
+  nullable: true
+  description: Meter reading to
+- name: CALCSHEET1
+  type: VARCHAR2
+  nullable: true
+  description: Calculation sheet 1
+- name: CALCSHEET2
+  type: VARCHAR2
+  nullable: true
+  description: Calculation sheet 2
+- name: SGST
+  type: NUMBER
+  nullable: true
+  description: STATE GOODS AND SERVICE TAX
+- name: CGST
+  type: NUMBER
+  nullable: true
+  description: CENTRA GOODS AND SERVICE TAX
+- name: SCN_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: showcause amount
+- name: ROFFENCEFLAG
+  type: VARCHAR2
+  nullable: true
+  description: r offence flag
+- name: MISLEADINGCHARGES
+  type: VARCHAR2
+  nullable: true
+  description: Misleading charges
+- name: ASSESSMENTSELECTIONTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Assessment Selection type
+- name: ASSESSMENTIPADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: Assessment IP address
+- name: ASSESSMENTUSER
+  type: VARCHAR2
+  nullable: true
+  description: Assessment user
+- name: ASSESSMENTDATE
+  type: DATE
+  nullable: true
+  description: Assessment date
+- name: CON_ACK_TRN_DT
+  type: DATE
+  nullable: true
+  description: Consumer acknowledgement transaction date
+- name: CON_ACK_FILE
+  type: BLOB
+  nullable: true
+  description: Consumer acknowledgement file
+- name: SECCD
+  type: VARCHAR2
+  nullable: true
+  description: Section code
+- name: CMSTATUS
+  type: VARCHAR2
+  nullable: true
+  description: consumer status
+- name: TODPEAKFROM
+  type: VARCHAR2
+  nullable: true
+  description: TOD peak period start
+- name: TOPEAKTO
+  type: VARCHAR2
+  nullable: true
+  description: TOD peak period end
+- name: OFFPEAK_FROM
+  type: VARCHAR2
+  nullable: true
+  description: Off-peak period start
+- name: OFFPEAK_TO
+  type: VARCHAR2
+  nullable: true
+  description: Off-peak period end
+- name: TODPEAK_TOTAL
+  type: VARCHAR2
+  nullable: true
+  description: Total TOD peak value
+- name: OFFPEAK_TOTAL
+  type: VARCHAR2
+  nullable: true
+  description: Total off-peak value
+- name: TODUNITTOT
+  type: VARCHAR2
+  nullable: true
+  description: Total TOD units
+- name: TODAMT
+  type: VARCHAR2
+  nullable: true
+  description: TOD amount
+- name: BILLTYPE
+  type: VARCHAR2
+  nullable: true
+  description: type  electricity consumption(KWH /KVAH).
+- name: OCASENO
+  type: VARCHAR2
+  nullable: true
+  description: old case number
+- name: DTR_AVL
+  type: VARCHAR2
+  nullable: true
+  description: Distribution Transformer is available
+- name: INSP_OFC_PHNO
+  type: VARCHAR2
+  nullable: true
+  description: Inspection officer phone number
+- name: PAY_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: payment status of the case such as completed/notcompleted.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

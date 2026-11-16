@@ -1,0 +1,36 @@
+database: OMS
+table: METER_STATUS
+department: energy
+sub_department: APSPDCL
+description: Schema layer table METER_STATUS under OMS (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMS.METER_STATUS (\n    TRANS_ID VARCHAR2(54),\n    METER_ID\
+  \ NUMBER,\n    TIME_STAMP TIMESTAMP(6),\n    STATUS NUMBER,\n    CAUSE VARCHAR2(400)\n\
+  );"
+columns:
+- name: TRANS_ID
+  type: VARCHAR2(54)
+  nullable: true
+  description: unique transactional id for meter_id
+- name: METER_ID
+  type: NUMBER
+  nullable: true
+  description: unique meter_id of the feeder
+- name: TIME_STAMP
+  type: TIMESTAMP(6)
+  nullable: true
+  description: last communication time occurred for feeder
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: meter_id status
+- name: CAUSE
+  type: VARCHAR2(400)
+  nullable: true
+  description: cause of communication
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

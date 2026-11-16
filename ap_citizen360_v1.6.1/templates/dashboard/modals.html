@@ -1,0 +1,203 @@
+<!-- Modals -->
+
+  <!-- 1. Create Role Modal -->
+  <div class="modal-overlay" id="createRoleModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create New Role</h3>
+        <button class="modal-close" onclick="closeModal('createRoleModal')">&times;</button>
+      </div>
+      <form id="createRoleForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="newRoleName">Role Name</label>
+            <input type="text" id="newRoleName" placeholder="e.g. Statistical Analyst" required>
+          </div>
+          <div class="form-group">
+            <label for="newRoleDesc">Description</label>
+            <textarea id="newRoleDesc" rows="2" placeholder="Describe the purpose and access scope of this role..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Privileges Assignment</label>
+            <div class="privilege-check-grid" id="newRolePrivGrid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('createRoleModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Create Role</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Edit Role Modal -->
+  <div class="modal-overlay" id="editRoleModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Role & Privileges</h3>
+        <button class="modal-close" onclick="closeModal('editRoleModal')">&times;</button>
+      </div>
+      <form id="editRoleForm">
+        <input type="hidden" id="editRoleId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editRoleName">Role Name</label>
+            <input type="text" id="editRoleName" required>
+          </div>
+          <div class="form-group">
+            <label for="editRoleDesc">Description</label>
+            <textarea id="editRoleDesc" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="editRoleActive">Role Status</label>
+            <select id="editRoleActive">
+              <option value="1">Active</option>
+              <option value="0">Temporarily Disabled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Granted Privileges</label>
+            <div class="privilege-check-grid" id="editRolePrivGrid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('editRoleModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Add User Modal -->
+  <div class="modal-overlay" id="addUserModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add & Assign User</h3>
+        <button class="modal-close" onclick="closeModal('addUserModal')">&times;</button>
+      </div>
+      <form id="addUserForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="newUsername">Username</label>
+            <input type="text" id="newUsername" placeholder="e.g. collector_guntur" required>
+          </div>
+          <div class="form-group">
+            <label for="newDisplayName">Display Name</label>
+            <input type="text" id="newDisplayName" placeholder="e.g. District Collector Guntur">
+          </div>
+          <div class="form-group">
+            <label for="newEmail">Official Email</label>
+            <input type="email" id="newEmail" placeholder="officer@ap.gov.in">
+          </div>
+          <div class="form-group">
+            <label for="newUserRole">Assign Role</label>
+            <select id="newUserRole" required>
+              <!-- Populated via JS -->
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('addUserModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Change Password Modal -->
+  <div class="modal-overlay" id="changePasswordModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Change Admin Password</h3>
+        <button class="modal-close" onclick="closeModal('changePasswordModal')">&times;</button>
+      </div>
+      <form id="changePasswordForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="oldPassword">Current Password</label>
+            <input type="password" id="oldPassword" required>
+          </div>
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" required minlength="4">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('changePasswordModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. User SSO Claims Modal -->
+  <div class="modal-overlay" id="userClaimsModal">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="claimsModalTitle" style="color: var(--text-color);">SSO Token Properties</h3>
+          <p id="claimsModalSubtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">Decoded JWT token payload & user properties</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('userClaimsModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-size: 12.5px; color: var(--text-muted);">Decoded claims saved in RBAC user directory:</span>
+          <button class="nav-btn" style="padding: 4px 10px; font-size: 11.5px;" onclick="copyClaimsJson()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+            <span id="copyClaimsBtnText">Copy Raw JSON</span>
+          </button>
+        </div>
+        <div id="claimsModalTableWrap" style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; margin-bottom: 14px;">
+          <!-- Key-value table rendered via JS -->
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 6px; display: block;">Raw Decoded JSON Payload</label>
+          <pre id="claimsModalRawJson" style="background: var(--background-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-size: 12px; color: #a5b4fc; max-height: 180px; overflow: auto; font-family: monospace; white-space: pre-wrap; word-break: break-all;"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="nav-btn" onclick="closeModal('userClaimsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. User Privileges & Overrides Modal -->
+  <div class="modal-overlay" id="userPrivilegesModal">
+    <div class="modal-card" style="max-width: 780px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="userPrivModalTitle" style="color: var(--text-color);">User Privileges & Governance</h3>
+          <p id="userPrivModalSubtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+            Configure per-user privilege overrides for @<span id="userPrivModalUsername"></span>
+          </p>
+        </div>
+        <button class="modal-close" onclick="closeModal('userPrivilegesModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.3); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: var(--text-color);">
+          <strong>3-Tier Governance Hierarchy:</strong> 
+          1. Universal Kill-Switch always enforces global lock. 
+          2. Explicit User Override overrides Role. 
+          3. Default inherits from assigned role (<span id="userPrivModalRoleName" style="color: var(--ap-gold-accent); font-weight: 600;"></span>).
+        </div>
+        <div id="userPrivTableWrap" style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+          <!-- Privilege table with selectors rendered via JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="nav-btn" onclick="closeModal('userPrivilegesModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Interactive Scripts -->

@@ -1,0 +1,66 @@
+database: HTPDB (HTCPDCL)
+table: HT_GRID_SUPPORT_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_GRID_SUPPORT_DETAILS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_GRID_SUPPORT_DETAILS (\n    SCNO VARCHAR2(8),\n\
+  \    GEN_TYPE_ID NUMBER,\n    CLFC_GEN_DESC VARCHAR2(90),\n    CONTRACT_CAPACITY\
+  \ NUMBER,\n    INSTALLED_CAPACITY NUMBER,\n    FIN_YEAR VARCHAR2(10),\n    CREATION_DATE\
+  \ DATE,\n    STATUS NUMBER,\n    REMARK VARCHAR2(64),\n    SUB_GRID_TYPE_ID VARCHAR2(20),\n\
+  \    MRG_STATUS NUMBER,\n    OLD_SCNO VARCHAR2(8)\n);"
+columns:
+- name: SCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Service connection number associated with the grid support details.
+- name: GEN_TYPE_ID
+  type: NUMBER
+  nullable: true
+  description: Identifier of the generation type.
+- name: CLFC_GEN_DESC
+  type: VARCHAR2(90)
+  nullable: true
+  description: Description of the CLFC generation type.
+- name: CONTRACT_CAPACITY
+  type: NUMBER
+  nullable: true
+  description: Contracted generation capacity.
+- name: INSTALLED_CAPACITY
+  type: NUMBER
+  nullable: true
+  description: Installed generation capacity.
+- name: FIN_YEAR
+  type: VARCHAR2(10)
+  nullable: true
+  description: Financial year associated with the grid support details.
+- name: CREATION_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the grid support record was created.
+- name: STATUS
+  type: NUMBER
+  nullable: true
+  description: Current status of the grid support record.
+- name: REMARK
+  type: VARCHAR2(64)
+  nullable: true
+  description: Remarks related to the grid support details.
+- name: SUB_GRID_TYPE_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Identifier of the sub-grid type.
+- name: MRG_STATUS
+  type: NUMBER
+  nullable: true
+  description: Merger status of the grid support record.
+- name: OLD_SCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

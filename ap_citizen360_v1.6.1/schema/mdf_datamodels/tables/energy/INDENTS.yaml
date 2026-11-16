@@ -1,0 +1,48 @@
+database: CPDPDB
+table: INDENTS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table INDENTS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.INDENTS (\n    MATERIAL_CODE VARCHAR2,\n    MATERIAL_DES\
+  \ VARCHAR2,\n    MATL_GROUP VARCHAR2,\n    UNIT VARCHAR2,\n    CONSUMPTION NUMBER,\n\
+  \    STOCK NUMBER,\n    INDENT NUMBER,\n    TRANDT DATE\n);"
+columns:
+- name: MATERIAL_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Material code.
+- name: MATERIAL_DES
+  type: VARCHAR2
+  nullable: true
+  description: Material description.
+- name: MATL_GROUP
+  type: VARCHAR2
+  nullable: true
+  description: Material group.
+- name: UNIT
+  type: VARCHAR2
+  nullable: true
+  description: Unit of measurement.
+- name: CONSUMPTION
+  type: NUMBER
+  nullable: true
+  description: Material quantity consumed.
+- name: STOCK
+  type: NUMBER
+  nullable: true
+  description: Available stock quantity.
+- name: INDENT
+  type: NUMBER
+  nullable: true
+  description: Indent/reference number.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

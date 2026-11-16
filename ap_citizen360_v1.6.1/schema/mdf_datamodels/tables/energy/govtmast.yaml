@@ -1,0 +1,55 @@
+database: LTCOLL
+table: govtmast
+department: energy
+sub_department: APSPDCL
+description: Schema layer table govtmast under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.govtmast (\n    GMTYPECODE VARCHAR2(5 BYTE),\n    GMTYPE\
+  \ VARCHAR2(50 BYTE),\n    GMDEPTCODE VARCHAR2(5 BYTE),\n    GMDEPTNAME VARCHAR2(100\
+  \ BYTE),\n    GMSUBDEPTCODE VARCHAR2(5 BYTE),\n    GMSUBDEPTNAME VARCHAR2(100 BYTE),\n\
+  \    GMREMARKS VARCHAR2(100 BYTE),\n    DASHMAP VARCHAR2(100 BYTE),\n    DASHMAP1\
+  \ VARCHAR2(50 BYTE)\n);"
+columns:
+- name: GMTYPECODE
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: contains infomration related to master data codes either SG/PVT/CG/BS
+- name: GMTYPE
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: contains infomration related to master data  either Private/Central
+    Government etc.,
+- name: GMDEPTCODE
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: It conations department code information
+- name: GMDEPTNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: department names information
+- name: GMSUBDEPTCODE
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: sub department codes
+- name: GMSUBDEPTNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: sub department names
+- name: GMREMARKS
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: remarks
+- name: DASHMAP
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: MINORITIES WELFARE/ MUNICIPAL ADMINISTRATION - OFFICES etc., information
+- name: DASHMAP1
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: MINORITIES WELFARE/ MUNICIPAL ADMINISTRATION - OFFICES etc., information
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

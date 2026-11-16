@@ -1,0 +1,262 @@
+database: cs_public_mdf_schema
+table: ration_card_member_detail_master
+department: civil_supplies_pdsrcms
+description: Schema layer table ration_card_member_detail_master under cs_public_mdf_schema
+  (Consumer Affairs Food and Civil Supplies).
+source_file: cs_public_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE cs_public_mdf_schema.ration_card_member_detail_master (\n \
+  \   branch_code character varying,\n    member_age smallint,\n    annual_income\
+  \ integer,\n    rice_card_no character varying,\n    eid_uid_name character varying,\n\
+  \    active smallint,\n    mapping_id bigint,\n    bank_code character varying,\n\
+  \    mother_name_en character varying,\n    nationality character varying,\n   \
+  \ member_id character varying,\n    member_name_ll character varying,\n    mother_name_ll\
+  \ character varying,\n    uid_no text,\n    hyd_mem_reason character varying,\n\
+  \    cidr_reason character varying,\n    fp_matching_weiver smallint,\n    mobile_no\
+  \ character varying,\n    ration_card_id integer,\n    serv_application_id character\
+  \ varying,\n    member_dob date,\n    spouse_ll character varying,\n    father_name_ll\
+  \ character varying,\n    epic_no character varying,\n    occupation_code integer,\n\
+  \    is_verified boolean,\n    rice_card_member_id character varying,\n    account_number\
+  \ character varying,\n    mtemp character varying,\n    district_code double precision,\n\
+  \    member_name_en character varying,\n    dob_age_flag smallint,\n    father_name_en\
+  \ character varying,\n    nfsa_rs_code numeric,\n    authorized smallint,\n    relationship_rs_code\
+  \ numeric,\n    spouse_en character varying,\n    gender_type_gt_type_id smallint,\n\
+  \    individual_photo oid,\n    nfsa_rs character varying,\n    seeding_date date,\n\
+  \    status character varying\n);"
+columns:
+- name: branch_code
+  type: CHARACTER VARYING
+  nullable: true
+  description: Branch code attribute.
+- name: member_age
+  type: SMALLINT
+  nullable: true
+  description: Member age attribute.
+- name: annual_income
+  type: INTEGER
+  nullable: true
+  description: Annual income attribute.
+- name: rice_card_no
+  type: CHARACTER VARYING
+  nullable: true
+  description: Rice card no attribute.
+- name: eid_uid_name
+  type: CHARACTER VARYING
+  nullable: true
+  description: Eid uid name attribute.
+- name: active
+  type: SMALLINT
+  nullable: true
+  description: Active attribute.
+  distinct:
+  - 1
+  - 0
+- name: mapping_id
+  type: BIGINT
+  nullable: true
+  description: Mapping id attribute.
+- name: bank_code
+  type: CHARACTER VARYING
+  nullable: true
+  description: Bank code attribute.
+- name: mother_name_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: Mother name en attribute.
+- name: nationality
+  type: CHARACTER VARYING
+  nullable: true
+  description: Nationality attribute.
+  distinct:
+  - INDIAN
+  - Indian
+- name: member_id
+  type: CHARACTER VARYING
+  nullable: true
+  description: Member id attribute.
+- name: member_name_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: Member name ll attribute.
+- name: mother_name_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: Mother name ll attribute.
+- name: uid_no
+  type: TEXT
+  nullable: true
+  description: Uid no attribute.
+- name: hyd_mem_reason
+  type: CHARACTER VARYING
+  nullable: true
+  description: Hyd mem reason attribute.
+- name: cidr_reason
+  type: CHARACTER VARYING
+  nullable: true
+  description: Cidr reason attribute.
+- name: fp_matching_weiver
+  type: SMALLINT
+  nullable: true
+  description: Fp matching weiver attribute.
+- name: mobile_no
+  type: CHARACTER VARYING
+  nullable: true
+  description: Mobile no attribute.
+- name: ration_card_id
+  type: INTEGER
+  nullable: true
+  description: Ration card id attribute.
+- name: serv_application_id
+  type: CHARACTER VARYING
+  nullable: true
+  description: Serv application id attribute.
+- name: member_dob
+  type: DATE
+  nullable: true
+  description: Member dob attribute.
+- name: spouse_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: Spouse ll attribute.
+- name: father_name_ll
+  type: CHARACTER VARYING
+  nullable: true
+  description: Father name ll attribute.
+- name: epic_no
+  type: CHARACTER VARYING
+  nullable: true
+  description: Epic no attribute.
+- name: occupation_code
+  type: INTEGER
+  nullable: true
+  description: Occupation code attribute.
+- name: is_verified
+  type: BOOLEAN
+  nullable: true
+  description: Is verified attribute.
+  distinct:
+  - Y
+  - N
+  - 'True'
+  - 'False'
+- name: rice_card_member_id
+  type: CHARACTER VARYING
+  nullable: true
+  description: Rice card member id attribute.
+- name: account_number
+  type: CHARACTER VARYING
+  nullable: true
+  description: Account number attribute.
+- name: mtemp
+  type: CHARACTER VARYING
+  nullable: true
+  description: Mtemp attribute.
+- name: district_code
+  type: DOUBLE PRECISION
+  nullable: true
+  description: District code attribute.
+  distinct:
+  - '502'
+  - '503'
+  - '504'
+  - '505'
+  - '506'
+  - '507'
+  - '508'
+  - '509'
+  - '510'
+  - '511'
+  - '512'
+  - '513'
+  - '514'
+  - '515'
+  - '516'
+  - '517'
+  - '518'
+  - '519'
+  - '520'
+  - '521'
+  - '522'
+  - '523'
+  - '524'
+  - '525'
+  - '526'
+  - '527'
+- name: member_name_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: Member name en attribute.
+- name: dob_age_flag
+  type: SMALLINT
+  nullable: true
+  description: Dob age flag attribute.
+  distinct:
+  - D
+  - A
+  - Y
+  - N
+- name: father_name_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: Father name en attribute.
+- name: nfsa_rs_code
+  type: NUMERIC
+  nullable: true
+  description: Nfsa rs code attribute.
+- name: authorized
+  type: SMALLINT
+  nullable: true
+  description: Authorized attribute.
+  distinct:
+  - 1
+  - 0
+- name: relationship_rs_code
+  type: NUMERIC
+  nullable: true
+  description: Relationship rs code attribute.
+  distinct:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+- name: spouse_en
+  type: CHARACTER VARYING
+  nullable: true
+  description: Spouse en attribute.
+- name: gender_type_gt_type_id
+  type: SMALLINT
+  nullable: true
+  description: Gender type gt type id attribute.
+  distinct:
+  - 1
+  - 2
+  - 3
+- name: individual_photo
+  type: OID
+  nullable: true
+  description: Individual photo attribute.
+- name: nfsa_rs
+  type: CHARACTER VARYING
+  nullable: true
+  description: Nfsa rs attribute.
+  distinct:
+  - NFSA
+  - NON-NFSA
+- name: seeding_date
+  type: DATE
+  nullable: true
+  description: Seeding date attribute.
+- name: status
+  type: CHARACTER VARYING
+  nullable: true
+  description: Status attribute.
+  distinct:
+  - A
+  - I
+  - Active
+  - Inactive

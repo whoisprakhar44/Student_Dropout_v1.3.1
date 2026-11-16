@@ -1,0 +1,31 @@
+database: HTPDB (HTCPDCL)
+table: voltage_ht
+department: energy
+sub_department: APCPDCL
+description: Schema layer table voltage_ht under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).voltage_ht (\n    VKV NUMBER(3,0),\n    VINDFEEDER\
+  \ VARCHAR2(4),\n    VMINCMD NUMBER(6,0),\n    VMAXCMD NUMBER(6,0)\n);"
+columns:
+- name: VKV
+  type: NUMBER(3,0)
+  nullable: true
+  description: Voltage level in kV.
+- name: VINDFEEDER
+  type: VARCHAR2(4)
+  nullable: true
+  description: Individual feeder indicator.
+- name: VMINCMD
+  type: NUMBER(6,0)
+  nullable: true
+  description: Minimum contracted maximum demand.
+- name: VMAXCMD
+  type: NUMBER(6,0)
+  nullable: true
+  description: Maximum contracted maximum demand.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

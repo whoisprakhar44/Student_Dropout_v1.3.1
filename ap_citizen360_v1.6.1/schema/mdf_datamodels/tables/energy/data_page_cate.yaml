@@ -1,0 +1,31 @@
+database: in22_apgencodb
+table: data_page_cate
+department: energy
+sub_department: AP GENCO
+description: Schema layer table data_page_cate under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.data_page_cate (\n    id int,\n    cate varchar,\n\
+  \    cate_info text,\n    status enum\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: cate
+  type: VARCHAR
+  nullable: true
+  description: Category name/info
+- name: cate_info
+  type: TEXT
+  nullable: true
+  description: Category name/info
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

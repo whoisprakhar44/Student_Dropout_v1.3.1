@@ -1,0 +1,34 @@
+database: wdcw_mdf_schema
+table: rch_mapping_status
+department: women_development_and_child_welfare
+description: Schema layer table rch_mapping_status under wdcw_mdf_schema (Women Children
+  Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.rch_mapping_status (\n    district_name varchar,\n\
+  \    pr_matched int,\n    not_matched int,\n    today_updated int,\n    pending\
+  \ int,\n    project_name varchar\n);"
+columns:
+- name: district_name
+  type: VARCHAR
+  nullable: true
+  description: District name attribute.
+- name: pr_matched
+  type: INT
+  nullable: true
+  description: Pr matched attribute.
+- name: not_matched
+  type: INT
+  nullable: true
+  description: Not matched attribute.
+- name: today_updated
+  type: INT
+  nullable: true
+  description: Today updated attribute.
+- name: pending
+  type: INT
+  nullable: true
+  description: Pending attribute.
+- name: project_name
+  type: VARCHAR
+  nullable: true
+  description: Project name attribute.

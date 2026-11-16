@@ -1,0 +1,82 @@
+database: BILLPDB (CPDCL)
+table: PGLOG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PGLOG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).PGLOG (\n    USCNO VARCHAR2(20),\n    ORDERID\
+  \ VARCHAR2(50),\n    DEMAND NUMBER(15,2),\n    RC NUMBER(15,2),\n    ACD NUMBER(15,2),\n\
+  \    TOTAL NUMBER(15,2),\n    GATEWAY VARCHAR2(50),\n    RESPONSE VARCHAR2(1000),\n\
+  \    STATUS VARCHAR2(20),\n    SOURCE VARCHAR2(50),\n    REQUEST_TRANDT DATE,\n\
+  \    RESPONSE_TRANDT DATE,\n    TX_TOKEN VARCHAR2(100),\n    STATUS_DESCRIPTION\
+  \ VARCHAR2(300),\n    OLDUSCNO VARCHAR2(13)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique Service Connection Number identifying the consumer/service connection.
+- name: ORDERID
+  type: VARCHAR2(50)
+  nullable: true
+  description: Unique order or transaction identifier associated with the request.
+- name: DEMAND
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current bill/demand amount payable for the service connection.
+- name: RC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Reconnection charge applicable to the service connection.
+- name: ACD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Additional Current Demand / applicable additional charge amount.
+- name: TOTAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount payable, generally calculated from demand and applicable
+    charges.
+- name: GATEWAY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment gateway or transaction gateway used for processing the request.
+- name: RESPONSE
+  type: VARCHAR2(1000)
+  nullable: true
+  description: Response data received from the payment gateway or external system.
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Overall status of the transaction/request.
+- name: SOURCE
+  type: VARCHAR2(50)
+  nullable: true
+  description: Source system, application, channel, or interface from which the request
+    originated.
+- name: REQUEST_TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction/request was initiated.
+- name: RESPONSE_TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the response was received or processed.
+- name: TX_TOKEN
+  type: VARCHAR2(100)
+  nullable: true
+  description: Transaction token used to identify or authenticate the payment transaction.
+- name: STATUS_DESCRIPTION
+  type: VARCHAR2(300)
+  nullable: true
+  description: Detailed description or message corresponding to the transaction status.
+- name: OLDUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Previous/old Unique Service Connection Number, maintained when the
+    service number has changed.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

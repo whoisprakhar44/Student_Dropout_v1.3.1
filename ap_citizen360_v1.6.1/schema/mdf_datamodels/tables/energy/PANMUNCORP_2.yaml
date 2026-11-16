@@ -1,0 +1,177 @@
+database: LTBILL
+table: PANMUNCORP
+department: energy
+sub_department: APSPDCL
+description: Schema layer table PANMUNCORP under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.PANMUNCORP (\n    MONTH VARCHAR2(2),\n    YEAR VARCHAR2(4),\n\
+  \    CIRNAME VARCHAR2(15),\n    DIVNAME VARCHAR2(20),\n    ERONAME VARCHAR2(35),\n\
+  \    SUBNAME VARCHAR2(30),\n    SECNAME VARCHAR2(25),\n    CAT VARCHAR2(3),\n  \
+  \  SUBCAT VARCHAR2(2),\n    PHASE NUMBER(1,0),\n    SCS VARCHAR2(15),\n    CMCNAME\
+  \ VARCHAR2(100),\n    CMSTATUS VARCHAR2(2),\n    UNITS NUMBER,\n    OB NUMBER,\n\
+  \    DEMAND NUMBER,\n    DRJE NUMBER,\n    COLLECTION NUMBER,\n    CRJE NUMBER,\n\
+  \    CB NUMBER,\n    LOAD NUMBER,\n    TYPE VARCHAR2(25),\n    TYPE1 VARCHAR2(25),\n\
+  \    MANDAL VARCHAR2(75),\n    PANCHAYAT VARCHAR2(75),\n    TYPE2 VARCHAR2(25),\n\
+  \    RJ6AMT NUMBER,\n    DATES DATE,\n    SECCD NUMBER(5,0),\n    SHORTFALL NUMBER(12,3),\n\
+  \    SUR NUMBER(15,2),\n    MTNUMBER VARCHAR2(20),\n    DEM_WO_SUR NUMBER(15,2),\n\
+  \    LGDCODE VARCHAR2(10),\n    DDO VARCHAR2(20),\n    VENDORCD VARCHAR2(15),\n\
+  \    DOS DATE,\n    LTDESC VARCHAR2(75)\n);"
+columns:
+- name: MONTH
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing month
+- name: YEAR
+  type: VARCHAR2(4)
+  nullable: true
+  description: Billing year
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: Electrical Revenue Office name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Sub-division name
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Section name
+- name: CAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer category
+- name: SUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer sub-category
+- name: PHASE
+  type: NUMBER(1,0)
+  nullable: true
+  description: Electrical phase type
+- name: SCS
+  type: VARCHAR2(15)
+  nullable: true
+  description: Number of service connections
+- name: CMCNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer name
+- name: CMSTATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: Current consumer status
+- name: UNITS
+  type: NUMBER
+  nullable: true
+  description: Energy consumption units
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance
+- name: DEMAND
+  type: NUMBER
+  nullable: true
+  description: Current demand amount
+- name: DRJE
+  type: NUMBER
+  nullable: true
+  description: Demand revision energy amount
+- name: COLLECTION
+  type: NUMBER
+  nullable: true
+  description: Collection amount
+- name: CRJE
+  type: NUMBER
+  nullable: true
+  description: Collection revision energy amount
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: Closing balance
+- name: LOAD
+  type: NUMBER
+  nullable: true
+  description: Connected load
+- name: TYPE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer/type classification
+- name: TYPE1
+  type: VARCHAR2(25)
+  nullable: true
+  description: Primary type classification
+- name: MANDAL
+  type: VARCHAR2(75)
+  nullable: true
+  description: Mandal name
+- name: PANCHAYAT
+  type: VARCHAR2(75)
+  nullable: true
+  description: Panchayat name
+- name: TYPE2
+  type: VARCHAR2(25)
+  nullable: true
+  description: Secondary type classification
+- name: RJ6AMT
+  type: NUMBER
+  nullable: true
+  description: Revision/journal amount for the specified period
+- name: DATES
+  type: DATE
+  nullable: true
+  description: Relevant date
+- name: SECCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Section code
+- name: SHORTFALL
+  type: NUMBER(12,3)
+  nullable: true
+  description: Shortfall amount
+- name: SUR
+  type: NUMBER(15,2)
+  nullable: true
+  description: Surcharge amount
+- name: MTNUMBER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter number
+- name: DEM_WO_SUR
+  type: NUMBER(15,2)
+  nullable: true
+  description: Demand amount excluding surcharge
+- name: LGDCODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Local government/administrative code
+- name: DDO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Drawing and Disbursing Officer code
+- name: VENDORCD
+  type: VARCHAR2(15)
+  nullable: true
+  description: Vendor code
+- name: DOS
+  type: DATE
+  nullable: true
+  description: Date of service/operation
+- name: LTDESC
+  type: VARCHAR2(75)
+  nullable: true
+  description: Description of the listed type/code
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

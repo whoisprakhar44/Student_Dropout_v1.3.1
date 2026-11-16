@@ -1,0 +1,55 @@
+database: apspcldatabase
+table: awards
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table awards under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.awards (\n    __v Integer,\n    _id ObjectId,\n\
+  \    createdAt Date,\n    date Date,\n    description String,\n    filePath String,\n\
+  \    organization String,\n    title String\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: createdAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was created.
+- name: date
+  type: DATE
+  nullable: true
+  description: Date associated with the business/content event represented by the
+    record, such as an award date or document date.
+- name: description
+  type: STRING
+  nullable: true
+  description: Detailed explanatory text or summary describing the associated CMS
+    content, document, news item, report or resource.
+- name: filePath
+  type: STRING
+  nullable: true
+  description: Server/storage path or file reference pointing to the uploaded document
+    associated with the record.
+- name: organization
+  type: STRING
+  nullable: true
+  description: Name of the organization/institution that granted or is associated
+    with the award or recognition.
+- name: title
+  type: STRING
+  nullable: true
+  description: Title/name of the award or recognition displayed on the website.
+business_terms:
+- energy
+- electricity
+- AP Solar Power Corporation
+- solar
+- renewable_energy

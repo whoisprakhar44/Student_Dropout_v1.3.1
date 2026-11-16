@@ -1,0 +1,42 @@
+database: appolyappl
+table: center_mst
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Having centre retalated details Table center_mst in database appolyappl (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (AP Online).xlsx"
+module: "Registration and results"
+table_type: Master
+raw_ddl: "CREATE TABLE [appolyappl].[appolyappl].[center_mst] (\n    ecentre_code numeric(3,0) NOT NULL,\n    ecentre_type char(1) NOT NULL,\n    ecentre_name varchar(500) NOT NULL,\n    town_code numeric(3,0) NOT NULL,\n    starting_num numeric(4,0) NOT NULL,\n    capacity numeric(4,0) NOT NULL,\n    tobe_used_num numeric(4,0) NOT NULL,\n    CONSTRAINT PK_appolyappl_center_mst PRIMARY KEY (ecentre_code)\n);"
+columns:
+- name: ecentre_code
+  type: NUMERIC
+  primary_key: false
+  description: "Exam Centre code"
+- name: ecentre_type
+  type: CHAR
+  primary_key: false
+  description: "Exam Centre type"
+  flag: "A and U"
+  business_rule: "Codes not using in application handled department"
+- name: ecentre_name
+  type: VARCHAR
+  primary_key: false
+  description: "Exam Centre name"
+- name: town_code
+  type: NUMERIC
+  primary_key: false
+  description: "Town code of centre"
+  business_rule: "Available in town_mst table"
+- name: starting_num
+  type: NUMERIC
+  primary_key: false
+  description: "Starting number of the exam hall"
+- name: capacity
+  type: NUMERIC
+  primary_key: false
+  description: "Capacity of centre"
+- name: tobe_used_num
+  type: NUMERIC
+  primary_key: false
+  description: "maximum number"
+  business_rule: "Max number which not exceeds start_num + capacity (it is used while generating hallticket generation)"

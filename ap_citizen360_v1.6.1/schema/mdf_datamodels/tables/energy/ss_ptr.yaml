@@ -1,0 +1,284 @@
+database: gis_db
+table: ss_ptr
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table ss_ptr under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.ss_ptr (\n    objectid bigint,\n    globalid text,\n\
+  \    sapid text,\n    scadaid text,\n    scadahvmvar double precision,\n    scadalvmvar\
+  \ double precision,\n    scadalvmw double precision,\n    scadahvmw double precision,\n\
+  \    ssname text,\n    ptrnumber text,\n    ptrrating text,\n    ptrcapacity double\
+  \ precision,\n    voltageratio text,\n    othervoltageratiodetails text,\n    make\
+  \ text,\n    serialnumber text,\n    yearofmfg integer,\n    age double precision,\n\
+  \    dateofcommg timestamp with time zone,\n    ptrcondition text,\n    typeofcooling\
+  \ text,\n    noofcoolingfans integer,\n    ratedhvamps text,\n    ratedivamps text,\n\
+  \    ratedlvamps text,\n    vectorgroup text,\n    othervectorgroup text,\n    impedancenormaltap\
+  \ double precision,\n    nooftaps integer,\n    normaltapnumber integer,\n    maxtapno\
+  \ text,\n    mintapno text,\n    stepvtg real,\n    oltcmake text,\n    oltcsno\
+  \ text,\n    oltcworking text,\n    oilquantity double precision,\n    weightofptr\
+  \ double precision,\n    corewdgweight real,\n    ponoordino text,\n    briefhistory\
+  \ text,\n    zone text,\n    circle text,\n    division text,\n    subdivision text,\n\
+  \    costofequipment double precision,\n    depreciation integer,\n    lifespan\
+  \ integer,\n    depreciationamount double precision,\n    created_user text,\n \
+  \   created_date timestamp with time zone,\n    last_edited_user text,\n    last_edited_date\
+  \ timestamp with time zone,\n    switchbay_name text,\n    hv_voltage text,\n  \
+  \  lv_voltage text,\n    is_under_augumentation text,\n    relased_capacity double\
+  \ precision,\n    proposed_capacity double precision,\n    status text,\n    too_details\
+  \ text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each ss ptr record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: sapid
+  type: TEXT
+  nullable: true
+  description: Sapid attribute of the ss ptr record.
+- name: scadaid
+  type: TEXT
+  nullable: true
+  description: Scadaid attribute of the ss ptr record.
+- name: scadahvmvar
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Scadahvmvar attribute of the ss ptr record.
+- name: scadalvmvar
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Scadalvmvar attribute of the ss ptr record.
+- name: scadalvmw
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Scadalvmw attribute of the ss ptr record.
+- name: scadahvmw
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Scadahvmw attribute of the ss ptr record.
+- name: ssname
+  type: TEXT
+  nullable: true
+  description: Ssname attribute of the ss ptr record.
+- name: ptrnumber
+  type: TEXT
+  nullable: true
+  description: Ptrnumber attribute of the ss ptr record.
+- name: ptrrating
+  type: TEXT
+  nullable: true
+  description: Ptrrating attribute of the ss ptr record.
+- name: ptrcapacity
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Ptrcapacity attribute of the ss ptr record.
+- name: voltageratio
+  type: TEXT
+  nullable: true
+  description: Voltageratio attribute of the ss ptr record.
+- name: othervoltageratiodetails
+  type: TEXT
+  nullable: true
+  description: Othervoltageratiodetails attribute of the ss ptr record.
+- name: make
+  type: TEXT
+  nullable: true
+  description: Make attribute of the ss ptr record.
+- name: serialnumber
+  type: TEXT
+  nullable: true
+  description: Serialnumber attribute of the ss ptr record.
+- name: yearofmfg
+  type: INTEGER
+  nullable: true
+  description: Yearofmfg attribute of the ss ptr record.
+- name: age
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Age attribute of the ss ptr record.
+- name: dateofcommg
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Date value for dateofcommg.
+- name: ptrcondition
+  type: TEXT
+  nullable: true
+  description: Ptrcondition attribute of the ss ptr record.
+- name: typeofcooling
+  type: TEXT
+  nullable: true
+  description: Typeofcooling attribute of the ss ptr record.
+- name: noofcoolingfans
+  type: INTEGER
+  nullable: true
+  description: Noofcoolingfans attribute of the ss ptr record.
+- name: ratedhvamps
+  type: TEXT
+  nullable: true
+  description: Ratedhvamps attribute of the ss ptr record.
+- name: ratedivamps
+  type: TEXT
+  nullable: true
+  description: Ratedivamps attribute of the ss ptr record.
+- name: ratedlvamps
+  type: TEXT
+  nullable: true
+  description: Ratedlvamps attribute of the ss ptr record.
+- name: vectorgroup
+  type: TEXT
+  nullable: true
+  description: Vectorgroup attribute of the ss ptr record.
+- name: othervectorgroup
+  type: TEXT
+  nullable: true
+  description: Othervectorgroup attribute of the ss ptr record.
+- name: impedancenormaltap
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Impedancenormaltap attribute of the ss ptr record.
+- name: nooftaps
+  type: INTEGER
+  nullable: true
+  description: Nooftaps attribute of the ss ptr record.
+- name: normaltapnumber
+  type: INTEGER
+  nullable: true
+  description: Normaltapnumber attribute of the ss ptr record.
+- name: maxtapno
+  type: TEXT
+  nullable: true
+  description: Maxtapno attribute of the ss ptr record.
+- name: mintapno
+  type: TEXT
+  nullable: true
+  description: Mintapno attribute of the ss ptr record.
+- name: stepvtg
+  type: REAL
+  nullable: true
+  description: Stepvtg attribute of the ss ptr record.
+- name: oltcmake
+  type: TEXT
+  nullable: true
+  description: Oltcmake attribute of the ss ptr record.
+- name: oltcsno
+  type: TEXT
+  nullable: true
+  description: Oltcsno attribute of the ss ptr record.
+- name: oltcworking
+  type: TEXT
+  nullable: true
+  description: Oltcworking attribute of the ss ptr record.
+- name: oilquantity
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Oilquantity attribute of the ss ptr record.
+- name: weightofptr
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Weightofptr attribute of the ss ptr record.
+- name: corewdgweight
+  type: REAL
+  nullable: true
+  description: Corewdgweight attribute of the ss ptr record.
+- name: ponoordino
+  type: TEXT
+  nullable: true
+  description: Ponoordino attribute of the ss ptr record.
+- name: briefhistory
+  type: TEXT
+  nullable: true
+  description: Briefhistory attribute of the ss ptr record.
+- name: zone
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational zone under which this record falls.
+- name: circle
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational circle under which this record falls.
+- name: division
+  type: TEXT
+  nullable: true
+  description: Administrative/organisational division under which this record falls.
+- name: subdivision
+  type: TEXT
+  nullable: true
+  description: Subdivision attribute of the ss ptr record.
+- name: costofequipment
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Costofequipment attribute of the ss ptr record.
+- name: depreciation
+  type: INTEGER
+  nullable: true
+  description: Depreciation attribute of the ss ptr record.
+- name: lifespan
+  type: INTEGER
+  nullable: true
+  description: Lifespan attribute of the ss ptr record.
+- name: depreciationamount
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Depreciationamount attribute of the ss ptr record.
+- name: created_user
+  type: TEXT
+  nullable: true
+  description: Created user name recorded by the GIS editor tracking (audit) fields.
+- name: created_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created timestamp recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_user
+  type: TEXT
+  nullable: true
+  description: Last edited user name recorded by the GIS editor tracking (audit) fields.
+- name: last_edited_date
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Last edited timestamp recorded by the GIS editor tracking (audit) fields.
+- name: switchbay_name
+  type: TEXT
+  nullable: true
+  description: Name of the switchbay.
+- name: hv_voltage
+  type: TEXT
+  nullable: true
+  description: Hv voltage attribute of the ss ptr record.
+- name: lv_voltage
+  type: TEXT
+  nullable: true
+  description: Lv voltage attribute of the ss ptr record.
+- name: is_under_augumentation
+  type: TEXT
+  nullable: true
+  description: Is under augumentation attribute of the ss ptr record.
+- name: relased_capacity
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Relased capacity attribute of the ss ptr record.
+- name: proposed_capacity
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Proposed capacity attribute of the ss ptr record.
+- name: status
+  type: TEXT
+  nullable: true
+  description: Status attribute of the ss ptr record.
+- name: too_details
+  type: TEXT
+  nullable: true
+  description: Too details attribute of the ss ptr record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

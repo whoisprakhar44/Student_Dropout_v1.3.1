@@ -1,0 +1,160 @@
+database: BILLPDB (CPDCL)
+table: ISD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ISD under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ISD (\n    ISDACCT_ID VARCHAR2,\n    ISDAMT\
+  \ NUMBER,\n    ISDCALDT DATE,\n    ISDCAT VARCHAR2,\n    ISDIHCSCNO VARCHAR2,\n\
+  \    ISDPAACD VARCHAR2,\n    ISDPAN VARCHAR2,\n    ISDPARTCD NUMBER,\n    ISDREMARKS\
+  \ VARCHAR2,\n    ISDSDTOT NUMBER,\n    ISDSUBCAT VARCHAR2,\n    ISDTDS NUMBER,\n\
+  \    ISDTEMPDT DATE,\n    ISDTEMPNUM NUMBER,\n    ISDTEMPVAR VARCHAR2,\n    ISDTRANDT\
+  \ DATE,\n    ISDUSCNO VARCHAR2,\n    ISDUSCNO VARCHAR2(13),\n    ISDPARTCD NUMBER(6),\n\
+  \    ISDIHCSCNO VARCHAR2(20),\n    ISDCAT VARCHAR2(4),\n    ISDSUBCAT VARCHAR2(4),\n\
+  \    ISDAMT NUMBER(10),\n    ISDSDTOT NUMBER(10),\n    ISDCALDT DATE,\n    ISDTRANDT\
+  \ DATE,\n    ISDPAACD VARCHAR2(12),\n    ISDTEMPVAR VARCHAR2(50),\n    ISDTEMPNUM\
+  \ NUMBER(10),\n    ISDTEMPDT DATE,\n    ISDREMARKS VARCHAR2(100),\n    ISDPAN VARCHAR2(12),\n\
+  \    ISDTDS NUMBER(10),\n    ISDACCT_ID VARCHAR2(12)\n);"
+columns:
+- name: ISDACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Consumer account Id
+- name: ISDAMT
+  type: NUMBER
+  nullable: true
+  description: Interest on security deposite
+- name: ISDCALDT
+  type: DATE
+  nullable: true
+  description: ISD calculated date
+- name: ISDCAT
+  type: VARCHAR2
+  nullable: true
+  description: Category
+- name: ISDIHCSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: ISDPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Private Accounting Agency code
+- name: ISDPAN
+  type: VARCHAR2
+  nullable: true
+  description: PAN number
+- name: ISDPARTCD
+  type: NUMBER
+  nullable: true
+  description: Section code
+- name: ISDREMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks if any
+- name: ISDSDTOT
+  type: NUMBER
+  nullable: true
+  description: Security Deposit avaialble
+- name: ISDSUBCAT
+  type: VARCHAR2
+  nullable: true
+  description: Sub category
+- name: ISDTDS
+  type: NUMBER
+  nullable: true
+  description: TDS  amount
+- name: ISDTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary date
+- name: ISDTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Temporary number
+- name: ISDTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Temporary Varchar
+- name: ISDTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: ISDUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number
+- name: ISDUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: ISDPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: ISDIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: ISDCAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Consumer Category
+- name: ISDSUBCAT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Consumer Sub-Category
+- name: ISDAMT
+  type: NUMBER(10)
+  nullable: true
+  description: ISD Amount
+- name: ISDSDTOT
+  type: NUMBER(10)
+  nullable: true
+  description: Total ISD/Security Deposit Amount
+- name: ISDCALDT
+  type: DATE
+  nullable: true
+  description: Calculation Date
+- name: ISDTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: ISDPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PA Account/Code
+- name: ISDTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary Variable/Details
+- name: ISDTEMPNUM
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary Numeric Value
+- name: ISDTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: ISDREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or Additional Information
+- name: ISDPAN
+  type: VARCHAR2(12)
+  nullable: true
+  description: PAN Number
+- name: ISDTDS
+  type: NUMBER(10)
+  nullable: true
+  description: TDS Amount
+- name: ISDACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

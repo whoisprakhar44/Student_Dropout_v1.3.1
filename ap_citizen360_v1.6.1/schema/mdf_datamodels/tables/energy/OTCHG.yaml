@@ -1,0 +1,44 @@
+database: BILLPDB (CPDCL)
+table: OTCHG
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OTCHG under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).OTCHG (\n    OUSCNO VARCHAR2,\n    OPARTCD\
+  \ VARCHAR2,\n    OCHGDT DATE,\n    OCABLECHG NUMBER,\n    OTHEFTCHG NUMBER,\n  \
+  \  OPOLES NUMBER,\n    OTYPE VARCHAR2\n);"
+columns:
+- name: OUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: OPARTCD
+  type: VARCHAR2
+  nullable: true
+  description: Section code of the consumer.
+- name: OCHGDT
+  type: DATE
+  nullable: true
+  description: Start date from when the user using the poles.
+- name: OCABLECHG
+  type: NUMBER
+  nullable: true
+  description: Cable charges per month.
+- name: OTHEFTCHG
+  type: NUMBER
+  nullable: true
+  description: Theft charges if any.
+- name: OPOLES
+  type: NUMBER
+  nullable: true
+  description: Number of poles used by this agency.
+- name: OTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Where the consumer is present n(rural / urban / corporatation…)
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,290 @@
+database: BILLPDB (CPDCL)
+table: PRCPAY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PRCPAY under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).PRCPAY (\n    PRCUSCNO VARCHAR2(20),\n    PRCPARTCD\
+  \ VARCHAR2(20),\n    PRCBILLDATE DATE,\n    PRCPRNO VARCHAR2(20),\n    PRCPRDT DATE,\n\
+  \    PRCAGENCYNAME VARCHAR2(50),\n    PRCGSTNO VARCHAR2(20),\n    PRCNOPOLES VARCHAR2(20),\n\
+  \    PRCAMOUNT NUMBER(10,2),\n    PRCCGST NUMBER(10,2),\n    PRCSGST NUMBER(10,2),\n\
+  \    PRCTOTAL NUMBER(10,2),\n    PRCCANCELID VARCHAR2(20),\n    PRCANCLEDATE DATE,\n\
+  \    PRPAYMETH VARCHAR2(20),\n    PRCCOUNTER VARCHAR2(20),\n    COUNTERNAME VARCHAR2(30),\n\
+  \    PRCTRANDT DATE,\n    PRCCHKNO NUMBER(10),\n    PRCCHKDT DATE,\n    PRCBNKCD\
+  \ VARCHAR2(50),\n    PRCCLPT VARCHAR2(10),\n    PRCSLNO NUMBER(10),\n    PRCTEMPDT\
+  \ DATE,\n    PRCTEMPVAR VARCHAR2(50),\n    PRCTEMPNUM NUMBER(17,2),\n    PRCCLTYPE\
+  \ VARCHAR2(2),\n    PRCPAACD VARCHAR2(12),\n    PRCACCT_ID VARCHAR2(12),\n    PRCRCNAME\
+  \ VARCHAR2(75),\n    PRCRCCD VARCHAR2(90),\n    PRCBCRCNO NUMBER(10),\n    PRCUSCNO\
+  \ VARCHAR2,\n    PRCPARTCD VARCHAR2,\n    PRCBILLDATE DATE,\n    PRCPRNO VARCHAR2,\n\
+  \    PRCPRDT DATE,\n    PRCAGENCYNAME VARCHAR2,\n    PRCGSTNO VARCHAR2,\n    PRCNOPOLES\
+  \ VARCHAR2,\n    PRCAMOUNT NUMBER,\n    PRCCGST NUMBER,\n    PRCSGST NUMBER,\n \
+  \   PRCTOTAL NUMBER,\n    PRCCANCELID VARCHAR2,\n    PRCANCLEDATE DATE,\n    PRPAYMETH\
+  \ VARCHAR2,\n    PRCCOUNTER VARCHAR2,\n    COUNTERNAME VARCHAR2,\n    PRCTRANDT\
+  \ DATE,\n    PRCCHKNO NUMBER,\n    PRCCHKDT DATE,\n    PRCBNKCD VARCHAR2,\n    PRCCLPT\
+  \ VARCHAR2,\n    PRCSLNO NUMBER,\n    PRCTEMPDT DATE,\n    PRCTEMPVAR VARCHAR2,\n\
+  \    PRCTEMPNUM NUMBER,\n    PRCCLTYPE VARCHAR2,\n    PRCPAACD VARCHAR2,\n    PRCACCT_ID\
+  \ VARCHAR2,\n    PRCRCNAME VARCHAR2,\n    PRCRCCD VARCHAR2,\n    PRCBCRCNO NUMBER\n\
+  );"
+columns:
+- name: PRCUSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service Connection Number (USCNO)
+- name: PRCPARTCD
+  type: VARCHAR2(20)
+  nullable: true
+  description: Section code.
+- name: PRCBILLDATE
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Bill Date
+- name: PRCPRNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Pole Rental Charges Payment/Receipt Number
+- name: PRCPRDT
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Payment/Receipt Date
+- name: PRCAGENCYNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Agency Name
+- name: PRCGSTNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Agency GST Number
+- name: PRCNOPOLES
+  type: VARCHAR2(20)
+  nullable: true
+  description: Number of Poles
+- name: PRCAMOUNT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Pole Rental Charges Amount
+- name: PRCCGST
+  type: NUMBER(10,2)
+  nullable: true
+  description: CGST Amount on Pole Rental Charges
+- name: PRCSGST
+  type: NUMBER(10,2)
+  nullable: true
+  description: SGST Amount on Pole Rental Charges
+- name: PRCTOTAL
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total Pole Rental Charges Amount
+- name: PRCCANCELID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Pole Rental Charges Cancellation ID/Flag
+- name: PRCANCLEDATE
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Cancellation Date
+- name: PRPAYMETH
+  type: VARCHAR2(20)
+  nullable: true
+  description: Payment Method for Pole Rental Charges
+- name: PRCCOUNTER
+  type: VARCHAR2(20)
+  nullable: true
+  description: Collection Counter Code
+- name: COUNTERNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Collection Counter Name
+- name: PRCTRANDT
+  type: DATE
+  nullable: true
+  description: Pole Rental Charges Transaction Date
+- name: PRCCHKNO
+  type: NUMBER(10)
+  nullable: true
+  description: Cheque Number
+- name: PRCCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque Date
+- name: PRCBNKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank Code/Bank Details
+- name: PRCCLPT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Collection/Payment Type
+- name: PRCSLNO
+  type: NUMBER(10)
+  nullable: true
+  description: Serial Number
+- name: PRCTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary Date
+- name: PRCTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary Variable/Details
+- name: PRCTEMPNUM
+  type: NUMBER(17,2)
+  nullable: true
+  description: Temporary Numeric Value
+- name: PRCCLTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Collection Type
+- name: PRCPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PA Account/Code
+- name: PRCACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account ID
+- name: PRCRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Receipt/Collection Name
+- name: PRCRCCD
+  type: VARCHAR2(90)
+  nullable: true
+  description: Receipt/Collection Code
+- name: PRCBCRCNO
+  type: NUMBER(10)
+  nullable: true
+  description: Bill/Collection Receipt Control Number
+- name: PRCUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Service number.
+- name: PRCPARTCD
+  type: VARCHAR2
+  nullable: true
+  description: Section code.
+- name: PRCBILLDATE
+  type: DATE
+  nullable: true
+  description: Bill date.
+- name: PRCPRNO
+  type: VARCHAR2
+  nullable: true
+  description: Payment receipt number.
+- name: PRCPRDT
+  type: DATE
+  nullable: true
+  description: Payment receipt date.
+- name: PRCAGENCYNAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the the pole rental agency.
+- name: PRCGSTNO
+  type: VARCHAR2
+  nullable: true
+  description: Gst number of the agency.
+- name: PRCNOPOLES
+  type: VARCHAR2
+  nullable: true
+  description: Number of poles.
+- name: PRCAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Payment amount.
+- name: PRCCGST
+  type: NUMBER
+  nullable: true
+  description: Cgst amount.
+- name: PRCSGST
+  type: NUMBER
+  nullable: true
+  description: Cgst amount.
+- name: PRCTOTAL
+  type: NUMBER
+  nullable: true
+  description: Total amount paid.
+- name: PRCCANCELID
+  type: VARCHAR2
+  nullable: true
+  description: Is this transaction cancelled ('c' if ancelled)
+- name: PRCANCLEDATE
+  type: DATE
+  nullable: true
+  description: cancellation date.
+- name: PRPAYMETH
+  type: VARCHAR2
+  nullable: true
+  description: Payment method.
+- name: PRCCOUNTER
+  type: VARCHAR2
+  nullable: true
+  description: Payment counter.
+- name: COUNTERNAME
+  type: VARCHAR2
+  nullable: true
+  description: Counter name.
+- name: PRCTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date.
+- name: PRCCHKNO
+  type: NUMBER
+  nullable: true
+  description: Check number if paid through cheque.
+- name: PRCCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date if present.
+- name: PRCBNKCD
+  type: VARCHAR2
+  nullable: true
+  description: Bank code.
+- name: PRCCLPT
+  type: VARCHAR2
+  nullable: true
+  description: Dummy / same as pay.
+- name: PRCSLNO
+  type: NUMBER
+  nullable: true
+  description: Dummy / same as pay.
+- name: PRCTEMPDT
+  type: DATE
+  nullable: true
+  description: Dummy / same as pay.
+- name: PRCTEMPVAR
+  type: VARCHAR2
+  nullable: true
+  description: Dummy / same as pay.
+- name: PRCTEMPNUM
+  type: NUMBER
+  nullable: true
+  description: Dummy / same as pay.
+- name: PRCCLTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Dummy / same as pay.
+- name: PRCPAACD
+  type: VARCHAR2
+  nullable: true
+  description: Paa code with service type.
+- name: PRCACCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Service account number.
+- name: PRCRCNAME
+  type: VARCHAR2
+  nullable: true
+  description: Revenue collector (rc) name if its collected by rc.
+- name: PRCRCCD
+  type: VARCHAR2
+  nullable: true
+  description: Revenue collector code.
+- name: PRCBCRCNO
+  type: NUMBER
+  nullable: true
+  description: Bcrc number of this payment transaction.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

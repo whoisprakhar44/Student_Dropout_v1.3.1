@@ -1,0 +1,88 @@
+database: BILLPDB (CPDCL)
+table: ECSCMASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ECSCMASTER under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ECSCMASTER (\n    PAY_TXN VARCHAR2,\n    MERCHANT_ID\
+  \ VARCHAR2,\n    MERCHANT_NAME VARCHAR2,\n    MERCHANT_TXN VARCHAR2,\n    CSC_ID\
+  \ VARCHAR2,\n    PRODUCT_ID VARCHAR2,\n    PRODUCT_NAME VARCHAR2,\n    CSC_TXN VARCHAR2,\n\
+  \    TXN_AMOUNT NUMBER,\n    PAY_AMOUNT NUMBER,\n    PARTNER_AMOUNT NUMBER,\n  \
+  \  PAY_DATE VARCHAR2,\n    TXN_DATE VARCHAR2,\n    SERVICE_NUMBER VARCHAR2,\n  \
+  \  VENDOR_TXN VARCHAR2,\n    CIRCLE_NAME VARCHAR2,\n    REFNO_MATCHED VARCHAR2\n\
+  );"
+columns:
+- name: PAY_TXN
+  type: VARCHAR2
+  nullable: true
+  description: Payment transaction number
+- name: MERCHANT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Merchant ID
+- name: MERCHANT_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Merchant name
+- name: MERCHANT_TXN
+  type: VARCHAR2
+  nullable: true
+  description: Merchant transaction number
+- name: CSC_ID
+  type: VARCHAR2
+  nullable: true
+  description: CSC ID
+- name: PRODUCT_ID
+  type: VARCHAR2
+  nullable: true
+  description: Product ID
+- name: PRODUCT_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Product name
+- name: CSC_TXN
+  type: VARCHAR2
+  nullable: true
+  description: CSC transaction number
+- name: TXN_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Transaction amount
+- name: PAY_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Payment amount
+- name: PARTNER_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Partner amount
+- name: PAY_DATE
+  type: VARCHAR2
+  nullable: true
+  description: Payment date
+- name: TXN_DATE
+  type: VARCHAR2
+  nullable: true
+  description: Transaction date
+- name: SERVICE_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Service number
+- name: VENDOR_TXN
+  type: VARCHAR2
+  nullable: true
+  description: Vendor transaction number
+- name: CIRCLE_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name
+- name: REFNO_MATCHED
+  type: VARCHAR2
+  nullable: true
+  description: Reference number match status
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

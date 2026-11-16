@@ -1,0 +1,58 @@
+database: HTPDB (HTCPDCL)
+table: OA_SCHEDULE_UPLOAD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OA_SCHEDULE_UPLOAD under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).OA_SCHEDULE_UPLOAD (\n    ID NUMBER,\n    SCHEDULE_TYPE\
+  \ VARCHAR2(30),\n    SCHEDULE_DATE DATE,\n    DESCRIPTION VARCHAR2(500),\n    FILE_NAME\
+  \ VARCHAR2(200),\n    FILE_PATH VARCHAR2(500),\n    FILE_SIZE NUMBER,\n    STATUS\
+  \ VARCHAR2(20),\n    UPLOADED_BY VARCHAR2(50),\n    CREATED_DATE TIMESTAMP(6)\n\
+  );"
+columns:
+- name: ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier for the open access schedule upload record.
+- name: SCHEDULE_TYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Type of schedule uploaded.
+- name: SCHEDULE_DATE
+  type: DATE
+  nullable: true
+  description: Date for which the uploaded schedule is applicable.
+- name: DESCRIPTION
+  type: VARCHAR2(500)
+  nullable: true
+  description: Description of the uploaded schedule.
+- name: FILE_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the uploaded schedule file.
+- name: FILE_PATH
+  type: VARCHAR2(500)
+  nullable: true
+  description: File path or storage location of the uploaded file.
+- name: FILE_SIZE
+  type: NUMBER
+  nullable: true
+  description: Size of the uploaded file.
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the schedule upload record.
+- name: UPLOADED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Username of the person who uploaded the schedule file.
+- name: CREATED_DATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the upload record was created.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,98 @@
+database: OMSPDB (OMSDB)
+table: METERS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table METERS under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).METERS (\n    METER_ID NUMBER,\n    METER_NUMBER\
+  \ VARCHAR2(20 CHAR),\n    PTR VARCHAR2(20 CHAR),\n    CTR VARCHAR2(20 CHAR),\n \
+  \   EXTERNAL_PTR VARCHAR2(20 CHAR),\n    EXTERNAL_CTR VARCHAR2(20 CHAR),\n    MF\
+  \ NUMBER,\n    CLASS VARCHAR2(20 CHAR),\n    TYPE VARCHAR2(20 CHAR),\n    MAKE VARCHAR2(20\
+  \ CHAR),\n    MODEL_NUMBER VARCHAR2(20 CHAR),\n    DUAL_SOURCE NUMBER,\n    PARENT_METER_I\
+  \ D NUMBER,\n    SERVICE_NUMBE R VARCHAR2(20 CHAR),\n    INSTALL_DATE TIMESTAMP(6),\n\
+  \    DELETION_DATE TIMESTAMP(6),\n    GPS_LATITUDE NUMBER(10,5),\n    GPS_LONGITUDE\
+  \ NUMBER(10,5),\n    IN_SERVICE NUMBER\n);"
+columns:
+- name: METER_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier code of the meter
+- name: METER_NUMBER
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Meter number
+- name: PTR
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Potential Transformer PT ratio of the meter
+- name: CTR
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Current Transformer CT ratio of the meter
+- name: EXTERNAL_PTR
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: External Potential Transformer PT ratio associated with the meter
+- name: EXTERNAL_CTR
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: External Current Transformer CT ratio associated with the meter
+- name: MF
+  type: NUMBER
+  nullable: true
+  description: Multiplication factor of the meter
+- name: CLASS
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Accuracy class of the meter
+- name: TYPE
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Type of the meter
+- name: MAKE
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Manufacturer or make of the meter
+- name: MODEL_NUMBER
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Model number of the meter
+- name: DUAL_SOURCE
+  type: NUMBER
+  nullable: true
+  description: Indicator identifying whether the meter is configured for dual source
+    operation
+- name: PARENT_METER_I D
+  type: NUMBER
+  nullable: true
+  description: Unique identifier code of the parent meter associated with the meter
+- name: SERVICE_NUMBE R
+  type: VARCHAR2(20 CHAR)
+  nullable: true
+  description: Service number associated with the meter
+- name: INSTALL_DATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the meter was installed
+- name: DELETION_DATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the meter was removed or deleted from service
+- name: GPS_LATITUDE
+  type: NUMBER(10,5)
+  nullable: true
+  description: Latitude coordinate of the meter location
+- name: GPS_LONGITUDE
+  type: NUMBER(10,5)
+  nullable: true
+  description: Longitude coordinate of the meter location
+- name: IN_SERVICE
+  type: NUMBER
+  nullable: true
+  description: Indicator showing whether the meter is currently in service
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

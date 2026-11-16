@@ -1,0 +1,105 @@
+database: BILLPDB (CPDCL)
+table: AXISMASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AXISMASTER under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).AXISMASTER (\n    SERVICENUMBER VARCHAR2,\n\
+  \    SERVICETYPE VARCHAR2,\n    DEMAND NUMBER,\n    ARREAR NUMBER,\n    RC NUMBER,\n\
+  \    ACD NUMBER,\n    TOTALAMOUNT NUMBER,\n    PGREFNO VARCHAR2,\n    ERONAME VARCHAR2,\n\
+  \    EROCODE NUMBER,\n    CIRCLE VARCHAR2,\n    PAYMODE VARCHAR2,\n    TRANSACTIONDATE\
+  \ VARCHAR2,\n    REMITTEDDATE VARCHAR2,\n    CONVENIENCEFEESCHARGED NUMBER,\n  \
+  \  SERVICETAXDEDUCTED NUMBER,\n    SETTLEMENTAMOUNT NUMBER,\n    TOTALCIRCLEAMOUNT\
+  \ NUMBER,\n    PGREFNOMATCHED VARCHAR2,\n    TXNAMTMATCHED VARCHAR2,\n    PAY_VERIFY\
+  \ VARCHAR2\n);"
+columns:
+- name: SERVICENUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Service number
+- name: SERVICETYPE
+  type: VARCHAR2
+  nullable: true
+  description: Service type
+- name: DEMAND
+  type: NUMBER
+  nullable: true
+  description: Demand amount
+- name: ARREAR
+  type: NUMBER
+  nullable: true
+  description: Pending amount
+- name: RC
+  type: NUMBER
+  nullable: true
+  description: RC amount
+- name: ACD
+  type: NUMBER
+  nullable: true
+  description: ACD amount
+- name: TOTALAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Total amount
+- name: PGREFNO
+  type: VARCHAR2
+  nullable: true
+  description: Payment reference number
+- name: ERONAME
+  type: VARCHAR2
+  nullable: true
+  description: ERO name
+- name: EROCODE
+  type: NUMBER
+  nullable: true
+  description: ERO code
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Circle name
+- name: PAYMODE
+  type: VARCHAR2
+  nullable: true
+  description: Payment mode
+- name: TRANSACTIONDATE
+  type: VARCHAR2
+  nullable: true
+  description: Transaction date
+- name: REMITTEDDATE
+  type: VARCHAR2
+  nullable: true
+  description: Remitted date
+- name: CONVENIENCEFEESCHARGED
+  type: NUMBER
+  nullable: true
+  description: Convenience fee
+- name: SERVICETAXDEDUCTED
+  type: NUMBER
+  nullable: true
+  description: Service tax
+- name: SETTLEMENTAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Settlement amount
+- name: TOTALCIRCLEAMOUNT
+  type: NUMBER
+  nullable: true
+  description: Total circle amount
+- name: PGREFNOMATCHED
+  type: VARCHAR2
+  nullable: true
+  description: Matched payment reference
+- name: TXNAMTMATCHED
+  type: VARCHAR2
+  nullable: true
+  description: Matched transaction amount
+- name: PAY_VERIFY
+  type: VARCHAR2
+  nullable: true
+  description: Payment verification
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

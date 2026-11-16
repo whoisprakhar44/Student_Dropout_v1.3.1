@@ -1,0 +1,27 @@
+database: LTCOLL
+table: COMPLAINT_RESPONSES
+department: energy
+sub_department: APSPDCL
+description: Schema layer table COMPLAINT_RESPONSES under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.COMPLAINT_RESPONSES (\n    REG_NO VARCHAR2(30 BYTE),\n\
+  \    RESPONSE_PERSON VARCHAR2(30 BYTE),\n    RESPONSE_DATE DATE\n);"
+columns:
+- name: REG_NO
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: registration number
+- name: RESPONSE_PERSON
+  type: VARCHAR2(30 BYTE)
+  nullable: true
+  description: application response person
+- name: RESPONSE_DATE
+  type: DATE
+  nullable: true
+  description: application response date
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

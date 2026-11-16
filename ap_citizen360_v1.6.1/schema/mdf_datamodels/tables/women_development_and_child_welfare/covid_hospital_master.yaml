@@ -1,0 +1,65 @@
+database: wdcw_mdf_schema
+table: covid_hospital_master
+department: women_development_and_child_welfare
+description: Schema layer table covid_hospital_master under wdcw_mdf_schema (Women
+  Children Disabled and Senior Citizens).
+source_file: wdcw_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE wdcw_mdf_schema.covid_hospital_master (\n    icu_beds int,\n\
+  \    hospital_type varchar,\n    modified_date datetime,\n    hospital_name varchar,\n\
+  \    hospital_categoery varchar,\n    total_beds int,\n    is_active varchar,\n\
+  \    non_icu_o2_beds int,\n    created_date datetime,\n    created_by varchar,\n\
+  \    hospital_code varchar,\n    non_icu_non_o2_beds int,\n    modified_by varchar\n\
+  );"
+columns:
+- name: icu_beds
+  type: INT
+  nullable: true
+  description: Icu beds attribute.
+- name: hospital_type
+  type: VARCHAR
+  nullable: true
+  description: Hospital type attribute.
+- name: modified_date
+  type: DATETIME
+  nullable: true
+  description: Modified date attribute.
+- name: hospital_name
+  type: VARCHAR
+  nullable: true
+  description: Hospital name attribute.
+- name: hospital_categoery
+  type: VARCHAR
+  nullable: true
+  description: Hospital categoery attribute.
+- name: total_beds
+  type: INT
+  nullable: true
+  description: Total beds attribute.
+- name: is_active
+  type: VARCHAR
+  nullable: true
+  description: Is active attribute.
+- name: non_icu_o2_beds
+  type: INT
+  nullable: true
+  description: Non icu o2 beds attribute.
+- name: created_date
+  type: DATETIME
+  nullable: true
+  description: Created date attribute.
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: Created by attribute.
+- name: hospital_code
+  type: VARCHAR
+  nullable: true
+  description: Hospital code attribute.
+- name: non_icu_non_o2_beds
+  type: INT
+  nullable: true
+  description: Non icu non o2 beds attribute.
+- name: modified_by
+  type: VARCHAR
+  nullable: true
+  description: Modified by attribute.

@@ -1,0 +1,78 @@
+database: nredcap
+table: REProducts
+department: energy
+sub_department: NREDCAP
+description: Schema layer table REProducts under nredcap (NREDCAP).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE nredcap.REProducts (\n    sno bigint,\n    ProductName nvarchar,\n\
+  \    Qty bigint,\n    amount nvarchar,\n    name nvarchar,\n    Address nvarchar,\n\
+  \    phoneno nvarchar,\n    email nvarchar,\n    referenceno nvarchar,\n    paymentDate\
+  \ datetime\n);"
+columns:
+- name: sno
+  type: BIGINT
+  nullable: true
+  description: 'Stores the system-generated identifier for the REProducts record.
+    It provides a stable row-level reference for uniquely identifying and tracing
+    the record. The value follows the rule that unique system-generated identifier
+    for each application/record. Database constraint/behavior: Primary Key, Identity.
+    Stored as bigint data.'
+- name: ProductName
+  type: NVARCHAR
+  nullable: true
+  description: Stores rE product name for the REProducts record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    re product name. Stored as nvarchar data.
+- name: Qty
+  type: BIGINT
+  nullable: true
+  description: Stores quantity for the REProducts record and makes the value available
+    for business processing and reporting. This supports the rule that the quantity.
+    Stored as bigint data.
+- name: amount
+  type: NVARCHAR
+  nullable: true
+  description: Stores amount (Rs) for the REProducts record and makes the value available
+    for business processing and reporting. This supports the rule that the amount
+    (rs). Stored as nvarchar data.
+- name: name
+  type: NVARCHAR
+  nullable: true
+  description: Stores buyer/applicant name for the REProducts record and makes the
+    value available for business processing and reporting. This supports the rule
+    that the buyer/applicant name. Stored as nvarchar data.
+- name: Address
+  type: NVARCHAR
+  nullable: true
+  description: Stores address for the REProducts record and makes the value available
+    for business processing and reporting. This supports the rule that the address.
+    Stored as nvarchar data.
+- name: phoneno
+  type: NVARCHAR
+  nullable: true
+  description: Stores phone number for the REProducts record and makes the value available
+    for business processing and reporting. This supports the rule that the phone number.
+    Stored as nvarchar data.
+- name: email
+  type: NVARCHAR
+  nullable: true
+  description: Stores email for the REProducts record and makes the value available
+    for business processing and reporting. This supports the rule that the email.
+    Stored as nvarchar data.
+- name: referenceno
+  type: NVARCHAR
+  nullable: true
+  description: Stores reference number for the REProducts record and makes the value
+    available for business processing and reporting. This supports the rule that the
+    reference number. Stored as nvarchar data.
+- name: paymentDate
+  type: DATETIME
+  nullable: true
+  description: Stores payment date for the REProducts record and makes the value available
+    for business processing and reporting. This supports the rule that the payment
+    date. Stored as datetime data.
+business_terms:
+- energy
+- electricity
+- NREDCAP
+- renewable_energy

@@ -1,0 +1,96 @@
+database: CPDPDB
+table: LOAS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LOAS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.LOAS (\n    LOA_NUMBER NUMBER,\n    LOA_YEAR NUMBER,\n\
+  \    DOCUMENT_NO NUMBER,\n    YEAR NUMBER,\n    PLNT NUMBER,\n    BUS_AREA NUMBER,\n\
+  \    NAME_OF_UNIT VARCHAR2,\n    CREATED_BY VARCHAR2,\n    VENDOR NUMBER,\n    VENDOR_NAME\
+  \ VARCHAR2,\n    PSTNG_DATE DATE,\n    AMOUNT NUMBER,\n    PAYMT_TERM VARCHAR2,\n\
+  \    PAYMT_TERM_DESCRIPTION VARCHAR2,\n    MATERIAL VARCHAR2,\n    MATERIAL_DESCRIPTION\
+  \ VARCHAR2,\n    APPLIED_DATE DATE,\n    LOA_STATUS VARCHAR2,\n    TRANDT DATE\n\
+  );"
+columns:
+- name: LOA_NUMBER
+  type: NUMBER
+  nullable: true
+  description: Letter of Acceptance number.
+- name: LOA_YEAR
+  type: NUMBER
+  nullable: true
+  description: Year of LOA.
+- name: DOCUMENT_NO
+  type: NUMBER
+  nullable: true
+  description: Associated document number.
+- name: YEAR
+  type: NUMBER
+  nullable: true
+  description: Financial/calendar year of the record.
+- name: PLNT
+  type: NUMBER
+  nullable: true
+  description: Plant code.
+- name: BUS_AREA
+  type: NUMBER
+  nullable: true
+  description: Business area code.
+- name: NAME_OF_UNIT
+  type: VARCHAR2
+  nullable: true
+  description: Name of the organizational unit.
+- name: CREATED_BY
+  type: VARCHAR2
+  nullable: true
+  description: User who created the LOA.
+- name: VENDOR
+  type: NUMBER
+  nullable: true
+  description: Vendor code.
+- name: VENDOR_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Vendor name.
+- name: PSTNG_DATE
+  type: DATE
+  nullable: true
+  description: Posting date.
+- name: AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Transaction amount.
+- name: PAYMT_TERM
+  type: VARCHAR2
+  nullable: true
+  description: Payment terms code.
+- name: PAYMT_TERM_DESCRIPTION
+  type: VARCHAR2
+  nullable: true
+  description: Payment terms description.
+- name: MATERIAL
+  type: VARCHAR2
+  nullable: true
+  description: Material number/code.
+- name: MATERIAL_DESCRIPTION
+  type: VARCHAR2
+  nullable: true
+  description: Description of the material.
+- name: APPLIED_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the transaction/payment was applied.
+- name: LOA_STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Current status of the LOA.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

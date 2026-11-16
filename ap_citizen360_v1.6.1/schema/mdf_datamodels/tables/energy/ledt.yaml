@@ -1,0 +1,165 @@
+database: BILLPDB (CPDCL)
+table: ledt
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ledt under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ledt (\n    LTDT DATE,\n    LTUSCNO VARCHAR2(20),\n\
+  \    LTPARTCD NUMBER(6),\n    LTSECNAME VARCHAR2(40),\n    LTDISTNAME VARCHAR2(40),\n\
+  \    LTIHCSCNO VARCHAR2(20),\n    LTOBPREV NUMBER(10,2),\n    LTOBPRES NUMBER(10,2),\n\
+  \    LTOBTOT NUMBER(10,2),\n    LTDRTOT NUMBER(10,2),\n    LTCRTOT NUMBER(10,2),\n\
+  \    LTCRJTOT NUMBER(10,2),\n    LTDRJTOT NUMBER(10,2),\n    LTCBPREV NUMBER(10,2),\n\
+  \    LTCBPRES NUMBER(10,2),\n    LTCBTOT NUMBER(10,2),\n    LTACDDR NUMBER(10,2),\n\
+  \    LTSDOB NUMBER(10,2),\n    LTACDCR NUMBER(10,2),\n    LTACDRJ NUMBER(10,2),\n\
+  \    LTPENACD NUMBER(10,2),\n    LTLPDT DATE,\n    LTTEMPDT DATE,\n    LTTEMPVAR\
+  \ VARCHAR2(50),\n    LTTEMPNUM NUMBER(10,2),\n    LTPAACD VARCHAR2(12),\n    LTDISCDT\
+  \ DATE,\n    LTSTAT VARCHAR2(3),\n    LTADVBLAMT NUMBER(15,2),\n    LTADVCB NUMBER(15,2),\n\
+  \    LTADVDISCDT DATE,\n    LTADVSTAT VARCHAR2(3),\n    LTGRP VARCHAR2(3),\n   \
+  \ LTADVGRP VARCHAR2(3),\n    LTACCT_ID VARCHAR2(12)\n);"
+columns:
+- name: LTDT
+  type: DATE
+  nullable: true
+  description: Transaction/record date for the load or billing summary.
+- name: LTUSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique Service Connection Number (USCNO) identifying the consumer/service.
+- name: LTPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: LTSECNAME
+  type: VARCHAR2(40)
+  nullable: true
+  description: Section name associated with the service.
+- name: LTDISTNAME
+  type: VARCHAR2(40)
+  nullable: true
+  description: Distribution name associated with the service.
+- name: LTIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service number used before change to current unqie service number
+- name: LTOBPREV
+  type: NUMBER(10,2)
+  nullable: true
+  description: Previous opening balance component.
+- name: LTOBPRES
+  type: NUMBER(10,2)
+  nullable: true
+  description: Present/current opening balance component.
+- name: LTOBTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total opening balance.
+- name: LTDRTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total debit amount during the period.
+- name: LTCRTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total credit amount during the period.
+- name: LTCRJTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total credit/rejection adjustment amount.
+- name: LTDRJTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total debit/rejection adjustment amount.
+- name: LTCBPREV
+  type: NUMBER(10,2)
+  nullable: true
+  description: Previous closing balance component.
+- name: LTCBPRES
+  type: NUMBER(10,2)
+  nullable: true
+  description: Present/current closing balance component.
+- name: LTCBTOT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total closing balance.
+- name: LTACDDR
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD debit amount.
+- name: LTSDOB
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit opening balance.
+- name: LTACDCR
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD credit amount.
+- name: LTACDRJ
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD rejected/adjustment amount.
+- name: LTPENACD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Pending/penalty ACD amount.
+- name: LTLPDT
+  type: DATE
+  nullable: true
+  description: Last payment/processing date associated with the record.
+- name: LTTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary date field for additional processing information.
+- name: LTTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary/additional variable field.
+- name: LTTEMPNUM
+  type: NUMBER(10,2)
+  nullable: true
+  description: Temporary numeric field for additional information.
+- name: LTPAACD
+  type: VARCHAR2(12)
+  nullable: true
+  description: PAA/unit code associated with the service.
+- name: LTDISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection date.
+- name: LTSTAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Load/service status code.
+- name: LTADVBLAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance billing amount.
+- name: LTADVCB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance billing closing balance.
+- name: LTADVDISCDT
+  type: DATE
+  nullable: true
+  description: Advance billing disconnection/expiry date.
+- name: LTADVSTAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Advance billing status code.
+- name: LTGRP
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer/service group code.
+- name: LTADVGRP
+  type: VARCHAR2(3)
+  nullable: true
+  description: Advance billing group code.
+- name: LTACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Consumer account ID.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

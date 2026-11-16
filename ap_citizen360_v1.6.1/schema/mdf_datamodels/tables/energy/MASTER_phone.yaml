@@ -1,0 +1,40 @@
+database: BILLPDB (CPDCL)
+table: MASTER_phone
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MASTER_phone under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).MASTER_phone (\n    UNITCODE VARCHAR2(6),\n\
+  \    UNITNAME VARCHAR2(50),\n    CIRNAME VARCHAR2(20),\n    MOBILE VARCHAR2(12),\n\
+  \    REMARKS VARCHAR2(25),\n    USERTYPE VARCHAR2(10)\n);"
+columns:
+- name: UNITCODE
+  type: VARCHAR2(6)
+  nullable: true
+  description: Unique code identifying the organizational or operational unit.
+- name: UNITNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Name of the organizational or operational unit.
+- name: CIRNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Circle name associated with the unit.
+- name: MOBILE
+  type: VARCHAR2(12)
+  nullable: true
+  description: Mobile contact number associated with the unit/user.
+- name: REMARKS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Additional remarks or comments related to the unit.
+- name: USERTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: User type/category associated with the unit or user.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

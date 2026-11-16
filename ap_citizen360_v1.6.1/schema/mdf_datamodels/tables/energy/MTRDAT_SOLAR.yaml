@@ -1,0 +1,144 @@
+database: HTPDB (HTCPDCL)
+table: MTRDAT_SOLAR
+department: energy
+sub_department: APCPDCL
+description: Schema layer table MTRDAT_SOLAR under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).MTRDAT_SOLAR (\n    SMONTH DATE,\n    SREAD_ID\
+  \ VARCHAR2(12),\n    SACCT_ID VARCHAR2(10),\n    SUSCNO VARCHAR2(7),\n    SMTR_NO\
+  \ VARCHAR2(15),\n    SMF NUMBER(12,6),\n    SKWH_OPN NUMBER(17,5),\n    SKWH_CLS\
+  \ NUMBER(17,5),\n    SRKWH NUMBER(15,6),\n    SRECKWH NUMBER(15,6),\n    SKVAH_OPN\
+  \ NUMBER(17,5),\n    SKVAH_CLS NUMBER(17,5),\n    SRKVAH NUMBER(15,6),\n    SRECKVAH\
+  \ NUMBER(15,6),\n    MIG_MNO VARCHAR2(32),\n    MIG_ENO VARCHAR2(32),\n    SCLKWHSTAT_HT\
+  \ NUMBER,\n    KWH_E_TOD1 NUMBER(17,5),\n    KWH_E_TOD2 NUMBER(17,5),\n    KWH_E_TOD3\
+  \ NUMBER(17,5),\n    KWH_E_TOD4 NUMBER(17,5),\n    KWH_E_TOD5 NUMBER(17,5),\n  \
+  \  KWH_E_TOD6 NUMBER(17,5),\n    KVAH_E_TOD1 NUMBER(17,5),\n    KVAH_E_TOD2 NUMBER(17,5),\n\
+  \    KVAH_E_TOD3 NUMBER(17,5),\n    KVAH_E_TOD4 NUMBER(17,5),\n    KVAH_E_TOD5 NUMBER(17,5),\n\
+  \    KVAH_E_TOD6 NUMBER(17,5),\n    OLD_SUSCNO VARCHAR2(8)\n);"
+columns:
+- name: SMONTH
+  type: DATE
+  nullable: true
+  description: Solar meter reading month.
+- name: SREAD_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Unique solar meter reading record identifier.
+- name: SACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Account identifier associated with the solar meter reading.
+- name: SUSCNO
+  type: VARCHAR2(7)
+  nullable: true
+  description: Solar service connection number.
+- name: SMTR_NO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Solar meter number.
+- name: SMF
+  type: NUMBER(12,6)
+  nullable: true
+  description: Solar meter multiplying factor.
+- name: SKWH_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: Opening solar kWh meter reading.
+- name: SKWH_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: Closing solar kWh meter reading.
+- name: SRKWH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded solar kWh consumption.
+- name: SRECKWH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded solar kWh units used for billing.
+- name: SKVAH_OPN
+  type: NUMBER(17,5)
+  nullable: true
+  description: Opening solar kVAh meter reading.
+- name: SKVAH_CLS
+  type: NUMBER(17,5)
+  nullable: true
+  description: Closing solar kVAh meter reading.
+- name: SRKVAH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded solar kVAh consumption.
+- name: SRECKVAH
+  type: NUMBER(15,6)
+  nullable: true
+  description: Recorded solar kVAh units used for billing.
+- name: MIG_MNO
+  type: VARCHAR2(32)
+  nullable: true
+  description: Migrated meter number.
+- name: MIG_ENO
+  type: VARCHAR2(32)
+  nullable: true
+  description: Migrated equipment number.
+- name: SCLKWHSTAT_HT
+  type: NUMBER
+  nullable: true
+  description: Solar closing kWh reading status.
+- name: KWH_E_TOD1
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kWh units for TOD1.
+- name: KWH_E_TOD2
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kWh units for TOD2.
+- name: KWH_E_TOD3
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kWh units for TOD3.
+- name: KWH_E_TOD4
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kWh units for TOD4.
+- name: KWH_E_TOD5
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kWh units for TOD5.
+- name: KWH_E_TOD6
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kWh units for TOD6.
+- name: KVAH_E_TOD1
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kVAh units for TOD1.
+- name: KVAH_E_TOD2
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kVAh units for TOD2.
+- name: KVAH_E_TOD3
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kVAh units for TOD3.
+- name: KVAH_E_TOD4
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kVAh units for TOD4.
+- name: KVAH_E_TOD5
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kVAh units for TOD5.
+- name: KVAH_E_TOD6
+  type: NUMBER(17,5)
+  nullable: true
+  description: Export kVAh units for TOD6.
+- name: OLD_SUSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old solar service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

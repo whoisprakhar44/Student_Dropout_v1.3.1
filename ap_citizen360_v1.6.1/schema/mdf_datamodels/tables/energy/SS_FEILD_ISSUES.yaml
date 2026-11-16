@@ -1,0 +1,108 @@
+database: BILLPDB (CPDCL)
+table: SS_FEILD_ISSUES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SS_FEILD_ISSUES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).SS_FEILD_ISSUES (\n    SSFITS_TID VARCHAR2(100\
+  \ BYTE),\n    LOGINID VARCHAR2(50 BYTE),\n    DEVICEID VARCHAR2(100 BYTE),\n   \
+  \ SSFITSTYPE VARCHAR2(100 BYTE),\n    SSFITSOBJ VARCHAR2(1000 BYTE),\n    LATITUDE\
+  \ VARCHAR2(20 BYTE),\n    LONGITUDE VARCHAR2(20 BYTE),\n    LANDMARK VARCHAR2(255\
+  \ BYTE),\n    REMARKS VARCHAR2(500 BYTE),\n    SSFITSCREATEDDATE TIMESTAMP (6),\n\
+  \    SSFITSCLOSEDDATE TIMESTAMP (6),\n    SSFITSCREATEDBY VARCHAR2(100 BYTE),\n\
+  \    SSFITSCLOSEDBY VARCHAR2(100 BYTE),\n    TRACK_STATUS VARCHAR2(50 BYTE),\n \
+  \   OPEMPID VARCHAR2(50 BYTE),\n    OPEMPNAME VARCHAR2(50 BYTE),\n    CONSNUMB VARCHAR2(50\
+  \ BYTE),\n    CONSNAME VARCHAR2(100 BYTE),\n    SUBSNAME VARCHAR2(100 BYTE),\n \
+  \   SSFITSCRETEDBYSEC VARCHAR2(100 BYTE),\n    SSFITSCRETEDBYDIV VARCHAR2(100 BYTE)\n\
+  );"
+columns:
+- name: SSFITS_TID
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Field Issue Tracking ID
+- name: LOGINID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: User Login ID
+- name: DEVICEID
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Device ID
+- name: SSFITSTYPE
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Field Issue Type
+- name: SSFITSOBJ
+  type: VARCHAR2(1000 BYTE)
+  nullable: true
+  description: Field Issue Description or Details
+- name: LATITUDE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Issue Location Latitude
+- name: LONGITUDE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Issue Location Longitude
+- name: LANDMARK
+  type: VARCHAR2(255 BYTE)
+  nullable: true
+  description: Issue Location Landmark
+- name: REMARKS
+  type: VARCHAR2(500 BYTE)
+  nullable: true
+  description: Remarks or Comments
+- name: SSFITSCREATEDDATE
+  type: TIMESTAMP (6)
+  nullable: true
+  description: Field Issue Creation Date and Time
+- name: SSFITSCLOSEDDATE
+  type: TIMESTAMP (6)
+  nullable: true
+  description: Field Issue Closure Date and Time
+- name: SSFITSCREATEDBY
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Field Issue Created By
+- name: SSFITSCLOSEDBY
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Field Issue Closed By
+- name: TRACK_STATUS
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Field Issue Tracking Status
+- name: OPEMPID
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Operating Employee ID
+- name: OPEMPNAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Operating Employee Name
+- name: CONSNUMB
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Consumer Number
+- name: CONSNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Consumer Name
+- name: SUBSNAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Substation Name
+- name: SSFITSCRETEDBYSEC
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Section of Field Issue Creator
+- name: SSFITSCRETEDBYDIV
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Division of Field Issue Creator
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

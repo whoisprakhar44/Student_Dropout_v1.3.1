@@ -1,0 +1,79 @@
+database: CPDPDB
+table: FEEDER_MAXLOAD
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FEEDER_MAXLOAD under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.FEEDER_MAXLOAD (\n    CIRCLE_NAME VARCHAR2,\n    CIRCLE_ID\
+  \ VARCHAR2,\n    DIVISION_NAME VARCHAR2,\n    DIVISION_ID VARCHAR2,\n    SUB_DIVISION_NAME\
+  \ VARCHAR2,\n    SUB_DIVISION_ID VARCHAR2,\n    SECTION_NAME VARCHAR2,\n    SECTION_ID\
+  \ VARCHAR2,\n    SUB_STATION_NAME VARCHAR2,\n    SUB_STATION_ID VARCHAR2,\n    FEEDER_NAME\
+  \ VARCHAR2,\n    FEEDER_ID VARCHAR2,\n    METER_NUMBER VARCHAR2,\n    REALTIMECLOCK\
+  \ TIMESTAMP(6),\n    I_MAX NUMBER\n);"
+columns:
+- name: CIRCLE_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: CIRCLE_ID
+  type: VARCHAR2
+  nullable: true
+  description: Circle identifier.
+- name: DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: DIVISION_ID
+  type: VARCHAR2
+  nullable: true
+  description: Division identifier.
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision name.
+- name: SUB_DIVISION_ID
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision identifier.
+- name: SECTION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: SECTION_ID
+  type: VARCHAR2
+  nullable: true
+  description: Section identifier.
+- name: SUB_STATION_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Substation name.
+- name: SUB_STATION_ID
+  type: VARCHAR2
+  nullable: true
+  description: Substation identifier.
+- name: FEEDER_NAME
+  type: VARCHAR2
+  nullable: true
+  description: Feeder name.
+- name: FEEDER_ID
+  type: VARCHAR2
+  nullable: true
+  description: Feeder identifier.
+- name: METER_NUMBER
+  type: VARCHAR2
+  nullable: true
+  description: Feeder meter number.
+- name: REALTIMECLOCK
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Timestamp/current time recorded by the device.
+- name: I_MAX
+  type: NUMBER
+  nullable: true
+  description: Maximum current recorded for the feeder.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

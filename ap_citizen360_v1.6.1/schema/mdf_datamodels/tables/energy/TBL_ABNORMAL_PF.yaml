@@ -1,0 +1,123 @@
+database: BILLPDB (CPDCL)
+table: TBL_ABNORMAL_PF
+department: energy
+sub_department: APCPDCL
+description: Schema layer table TBL_ABNORMAL_PF under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).TBL_ABNORMAL_PF (\n    NCIRNAME VARCHAR2(600),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECNAME VARCHAR2(75),\n    USCNO VARCHAR2(13),\n    NAME_OF_CONSUMER VARCHAR2(300),\n\
+  \    CATTEGORY VARCHAR2(3),\n    SUBCAT VARCHAR2(2),\n    GOVT VARCHAR2(4),\n  \
+  \  LOAD NUMBER(10,3),\n    LATEST_BILL_DATE DATE,\n    KWH_OR NUMBER(15,3),\n  \
+  \  KWH_CR NUMBER(15,3),\n    KWH_UNITS NUMBER(10,3),\n    KVAH_OR NUMBER(15,3),\n\
+  \    KVAH_CR NUMBER(15,3),\n    KVAH_UNITS NUMBER(10,3),\n    STATUS VARCHAR2(2),\n\
+  \    BILL_TYPE VARCHAR2(5),\n    PF NUMBER(5,2),\n    NTMREXPOPRDG NUMBER(10,3),\n\
+  \    NTMREXPCLRDG NUMBER(10,3),\n    NTMREXPBU NUMBER(10,3),\n    MTIRDA VARCHAR2(5)\n\
+  );"
+columns:
+- name: NCIRNAME
+  type: VARCHAR2(600)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the electrical section
+- name: USCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique consumer/service connection number
+- name: NAME_OF_CONSUMER
+  type: VARCHAR2(300)
+  nullable: true
+  description: Name of the consumer
+- name: CATTEGORY
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer category code
+- name: SUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer sub-category code
+- name: GOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government consumer indicator or code
+- name: LOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Connected or sanctioned electrical load
+- name: LATEST_BILL_DATE
+  type: DATE
+  nullable: true
+  description: Date of the latest bill generated
+- name: KWH_OR
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening kWh meter reading
+- name: KWH_CR
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing kWh meter reading
+- name: KWH_UNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Electricity consumption in kWh units
+- name: KVAH_OR
+  type: NUMBER(15,3)
+  nullable: true
+  description: Opening kVAh meter reading
+- name: KVAH_CR
+  type: NUMBER(15,3)
+  nullable: true
+  description: Closing kVAh meter reading
+- name: KVAH_UNITS
+  type: NUMBER(10,3)
+  nullable: true
+  description: Electricity consumption in kVAh units
+- name: STATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: Status of the billing/service connection
+- name: BILL_TYPE
+  type: VARCHAR2(5)
+  nullable: true
+  description: Type of bill generated
+- name: PF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Power factor value
+- name: NTMREXPOPRDG
+  type: NUMBER(10,3)
+  nullable: true
+  description: Opening export meter reading for net metering
+- name: NTMREXPCLRDG
+  type: NUMBER(10,3)
+  nullable: true
+  description: Closing export meter reading for net metering
+- name: NTMREXPBU
+  type: NUMBER(10,3)
+  nullable: true
+  description: Net metering export units
+- name: MTIRDA
+  type: VARCHAR2(5)
+  nullable: true
+  description: Meter-related IRDA status or code
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

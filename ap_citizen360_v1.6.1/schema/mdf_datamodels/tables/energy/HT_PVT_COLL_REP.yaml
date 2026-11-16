@@ -1,0 +1,75 @@
+database: HTPDB (HTCPDCL)
+table: HT_PVT_COLL_REP
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_PVT_COLL_REP under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_PVT_COLL_REP (\n    CIRNAME VARCHAR2(15),\n\
+  \    DIVNAME VARCHAR2(20),\n    ERONAME VARCHAR2(35),\n    SUBNAME VARCHAR2(30),\n\
+  \    SECNAME VARCHAR2(25),\n    CTUSCNO VARCHAR2(8),\n    OB NUMBER,\n    COLL_OB\
+  \ NUMBER,\n    CMD NUMBER,\n    COLL_CMD NUMBER,\n    TOTAL_ARREARS NUMBER,\n  \
+  \  TOTAL_COLLECTION NUMBER,\n    MON_YEAR VARCHAR2(7),\n    STATUS VARCHAR2(8)\n\
+  );"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Name of the electrical section
+- name: CTUSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Unique HT consumer/service connection number
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance or outstanding arrears amount
+- name: COLL_OB
+  type: NUMBER
+  nullable: true
+  description: Collection amount against the opening balance
+- name: CMD
+  type: NUMBER
+  nullable: true
+  description: Current month demand amount
+- name: COLL_CMD
+  type: NUMBER
+  nullable: true
+  description: Collection amount against the current month demand
+- name: TOTAL_ARREARS
+  type: NUMBER
+  nullable: true
+  description: Total arrears amount
+- name: TOTAL_COLLECTION
+  type: NUMBER
+  nullable: true
+  description: Total collection amount
+- name: MON_YEAR
+  type: VARCHAR2(7)
+  nullable: true
+  description: Month and year of the reporting period
+- name: STATUS
+  type: VARCHAR2(8)
+  nullable: true
+  description: Status of the consumer/service connection
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

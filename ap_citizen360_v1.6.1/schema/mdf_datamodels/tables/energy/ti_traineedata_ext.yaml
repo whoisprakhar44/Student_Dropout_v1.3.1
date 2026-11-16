@@ -1,0 +1,133 @@
+database: in22_apgencodb
+table: ti_traineedata_ext
+department: energy
+sub_department: AP GENCO
+description: Schema layer table ti_traineedata_ext under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.ti_traineedata_ext (\n    id int,\n    aadhar\
+  \ varchar,\n    mobNo varchar,\n    name varchar,\n    dob date,\n    gender varchar,\n\
+  \    fatherName varchar,\n    eMail varchar,\n    branch varchar,\n    year varchar,\n\
+  \    college varchar,\n    state varchar,\n    address varchar,\n    parentContact\
+  \ varchar,\n    hostel varchar,\n    ddBank varchar,\n    ddDate varchar,\n    ddNo\
+  \ varchar,\n    feePaid varchar,\n    tId int,\n    created datetime,\n    photoSign\
+  \ longblob,\n    letterHOD longblob,\n    collegeID longblob,\n    demandDraft longblob,\n\
+  \    refId int,\n    status enum,\n    created_at datetime\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: aadhar
+  type: VARCHAR
+  nullable: true
+  description: Aadhaar number — 12-digit UIDAI identity
+- name: mobNo
+  type: VARCHAR
+  nullable: true
+  description: Mobile phone number
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: dob
+  type: DATE
+  nullable: true
+  description: Date of birth
+- name: gender
+  type: VARCHAR
+  nullable: true
+  description: Gender — Male/Female
+- name: fatherName
+  type: VARCHAR
+  nullable: true
+  description: Father's name
+- name: eMail
+  type: VARCHAR
+  nullable: true
+  description: Email address
+- name: branch
+  type: VARCHAR
+  nullable: true
+  description: Engineering branch — EEE/Mech/Civil/ECE/CSE
+- name: year
+  type: VARCHAR
+  nullable: true
+  description: Academic year of study
+- name: college
+  type: VARCHAR
+  nullable: true
+  description: College/university name
+- name: state
+  type: VARCHAR
+  nullable: true
+  description: State
+- name: address
+  type: VARCHAR
+  nullable: true
+  description: Postal address
+- name: parentContact
+  type: VARCHAR
+  nullable: true
+  description: Parent/guardian contact number
+- name: hostel
+  type: VARCHAR
+  nullable: true
+  description: Hostel accommodation requirement (Y/N)
+- name: ddBank
+  type: VARCHAR
+  nullable: true
+  description: Demand Draft issuing bank name
+- name: ddDate
+  type: VARCHAR
+  nullable: true
+  description: Demand Draft date
+- name: ddNo
+  type: VARCHAR
+  nullable: true
+  description: Demand Draft number
+- name: feePaid
+  type: VARCHAR
+  nullable: true
+  description: Fee payment amount (₹)
+- name: tId
+  type: INT
+  nullable: true
+  description: Test/training programme ID
+- name: created
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: photoSign
+  type: LONGBLOB
+  nullable: true
+  description: Photo + signature upload (combined image)
+- name: letterHOD
+  type: LONGBLOB
+  nullable: true
+  description: HOD (Head of Department) recommendation letter upload
+- name: collegeID
+  type: LONGBLOB
+  nullable: true
+  description: College ID card upload
+- name: demandDraft
+  type: LONGBLOB
+  nullable: true
+  description: Demand Draft document upload
+- name: refId
+  type: INT
+  nullable: true
+  description: Reference/application ID
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

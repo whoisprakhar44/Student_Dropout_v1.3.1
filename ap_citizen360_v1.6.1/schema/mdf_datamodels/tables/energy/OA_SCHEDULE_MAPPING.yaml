@@ -1,0 +1,67 @@
+database: HTPDB (HTCPDCL)
+table: OA_SCHEDULE_MAPPING
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OA_SCHEDULE_MAPPING under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).OA_SCHEDULE_MAPPING (\n    ID NUMBER,\n   \
+  \ SCHEDULE_TYPE VARCHAR2(30),\n    SCHEDULE_CODE VARCHAR2(100),\n    SERVICE_NO\
+  \ VARCHAR2(30),\n    CONSUMER_NAME VARCHAR2(200),\n    VOLTAGE_LEVEL VARCHAR2(20),\n\
+  \    CMD NUMBER(10,2),\n    REMARKS VARCHAR2(500),\n    CREATED_BY VARCHAR2(50),\n\
+  \    CREATED_DATE DATE,\n    STATUS VARCHAR2(20),\n    CIRCLE_CODE VARCHAR2(100)\n\
+  );"
+columns:
+- name: ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier for the open access schedule mapping record.
+- name: SCHEDULE_TYPE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Type of schedule mapped to the service.
+- name: SCHEDULE_CODE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Schedule code used for the mapping.
+- name: SERVICE_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Service number associated with the schedule mapping.
+- name: CONSUMER_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the consumer associated with the service.
+- name: VOLTAGE_LEVEL
+  type: VARCHAR2(20)
+  nullable: true
+  description: Voltage level of the service.
+- name: CMD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Contracted maximum demand.
+- name: REMARKS
+  type: VARCHAR2(500)
+  nullable: true
+  description: Remarks or additional information about the schedule mapping.
+- name: CREATED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Username of the person who created the record.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the record was created.
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the schedule mapping record.
+- name: CIRCLE_CODE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Circle code associated with the service.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

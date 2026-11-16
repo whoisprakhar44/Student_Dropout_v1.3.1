@@ -1,0 +1,45 @@
+database: aptransco
+table: connectivity_applicationpdfsnapshot
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table connectivity_applicationpdfsnapshot under aptransco
+  (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.connectivity_applicationpdfsnapshot (\n    id bigint,\n\
+  \    application_id uuid,\n    version integer,\n    source varchar,\n    file varchar,\n\
+  \    generated_by_id bigint,\n    generated_at timestamp with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of ApplicationPdfSnapshot model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of ApplicationPdfSnapshot model (connectivity app)
+- name: version
+  type: INTEGER
+  nullable: true
+  description: version field of ApplicationPdfSnapshot model (connectivity app)
+- name: source
+  type: VARCHAR
+  nullable: true
+  description: source field of ApplicationPdfSnapshot model (connectivity app)
+- name: file
+  type: VARCHAR
+  nullable: true
+  description: file field of ApplicationPdfSnapshot model (connectivity app)
+- name: generated_by_id
+  type: BIGINT
+  nullable: true
+  description: generated_by field of ApplicationPdfSnapshot model (connectivity app)
+- name: generated_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: generated_at field of ApplicationPdfSnapshot model (connectivity app)
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

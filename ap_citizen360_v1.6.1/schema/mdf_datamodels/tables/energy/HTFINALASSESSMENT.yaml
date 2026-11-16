@@ -1,0 +1,188 @@
+database: HTPDB (HTCPDCL)
+table: HTFINALASSESSMENT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HTFINALASSESSMENT under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HTFINALASSESSMENT (\n    CASENO VARCHAR2,\n\
+  \    CTCASEID NUMBER,\n    CIRCLE_ID NUMBER,\n    LRNO VARCHAR2,\n    DATED DATE,\n\
+  \    IRRTYPE VARCHAR2,\n    ASMTPERIOD VARCHAR2,\n    RECUNITS NUMBER,\n    ASSESSUNITS\
+  \ NUMBER,\n    DEV_CHGS NUMBER,\n    SEC_DEPT NUMBER,\n    APPL_CHARGES NUMBER,\n\
+  \    SUPERVISIONCHARGES NUMBER,\n    RECONNECTIONCHARGES NUMBER,\n    ENERGYCHARGES\
+  \ NUMBER,\n    ED_CHARGES NUMBER,\n    FIXED_CHARGES NUMBER,\n    TOTALAMT NUMBER,\n\
+  \    INCREMATINGPOINTS VARCHAR2,\n    CONSUMERREPRESENTATION VARCHAR2,\n    REASSESSMENTDETAILS\
+  \ VARCHAR2,\n    CONTENTIONS VARCHAR2,\n    STATEMENTRECORDED VARCHAR2,\n    EXAMINEREPORT\
+  \ VARCHAR2,\n    OFFICERPRESENT VARCHAR2,\n    OFFICEADDRESS VARCHAR2,\n    USERID\
+  \ VARCHAR2,\n    IPADDRESS VARCHAR2,\n    COPYTO VARCHAR2,\n    FILENAME VARCHAR2,\n\
+  \    FILEEXTENSION VARCHAR2,\n    REF1 VARCHAR2,\n    REF2 VARCHAR2,\n    REF3 VARCHAR2,\n\
+  \    ASMT_FROM DATE,\n    ASMT_TO DATE,\n    DEMANDCHGS NUMBER,\n    ELEDUTYCHGS\
+  \ NUMBER,\n    CGST NUMBER,\n    SGST NUMBER\n);"
+columns:
+- name: CASENO
+  type: VARCHAR2
+  nullable: true
+  description: Unique Number of the case.
+- name: CTCASEID
+  type: NUMBER
+  nullable: true
+  description: ID of the case.
+- name: CIRCLE_ID
+  type: NUMBER
+  nullable: true
+  description: Id of the circle.
+- name: LRNO
+  type: VARCHAR2
+  nullable: true
+  description: Letter number.
+- name: DATED
+  type: DATE
+  nullable: true
+  description: Date on which the case created.
+- name: IRRTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Type of irregularity.
+- name: ASMTPERIOD
+  type: VARCHAR2
+  nullable: true
+  description: Assessment period for which the assessment is applicable.
+- name: RECUNITS
+  type: NUMBER
+  nullable: true
+  description: Recorded Units.
+- name: ASSESSUNITS
+  type: NUMBER
+  nullable: true
+  description: Units considered for assessment after applying applicable assessment
+    rules
+- name: DEV_CHGS
+  type: NUMBER
+  nullable: true
+  description: Development charges applicable to the case.
+- name: SEC_DEPT
+  type: NUMBER
+  nullable: true
+  description: Security deposit  applicable to the case.
+- name: APPL_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Application charges applicable to the consumer.
+- name: SUPERVISIONCHARGES
+  type: NUMBER
+  nullable: true
+  description: Charges collected for supervision  activities.
+- name: RECONNECTIONCHARGES
+  type: NUMBER
+  nullable: true
+  description: Charges applicable for reconnection of electricity supply.
+- name: ENERGYCHARGES
+  type: NUMBER
+  nullable: true
+  description: Energy charges calculated based on assessed/consumed units.
+- name: ED_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Electricity Duty or applicable electricity-duty-related charges.
+- name: FIXED_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Fixed charges applicable during the assessment/billing period.
+- name: TOTALAMT
+  type: NUMBER
+  nullable: true
+  description: Total amount payable for the case.
+- name: INCREMATINGPOINTS
+  type: VARCHAR2
+  nullable: true
+  description: Points or issues identified during assessment.
+- name: CONSUMERREPRESENTATION
+  type: VARCHAR2
+  nullable: true
+  description: Representation submitted by the consumer.
+- name: REASSESSMENTDETAILS
+  type: VARCHAR2
+  nullable: true
+  description: Details of reassessment.
+- name: CONTENTIONS
+  type: VARCHAR2
+  nullable: true
+  description: Claims raised by the consumer.
+- name: STATEMENTRECORDED
+  type: VARCHAR2
+  nullable: true
+  description: Statement recorded during  investigation.
+- name: EXAMINEREPORT
+  type: VARCHAR2
+  nullable: true
+  description: Report  submitted by the examining officer.
+- name: OFFICERPRESENT
+  type: VARCHAR2
+  nullable: true
+  description: Name of the officer present during proceedings.
+- name: OFFICEADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: Address of the office associated with the case.
+- name: USERID
+  type: VARCHAR2
+  nullable: true
+  description: User ID of the application user who created the record.
+- name: IPADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: IP address of the system from which the record was created.
+- name: COPYTO
+  type: VARCHAR2
+  nullable: true
+  description: Persons/offices/departments to whom a copy of the communication is
+    sent.
+- name: FILENAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the document.
+- name: FILEEXTENSION
+  type: VARCHAR2
+  nullable: true
+  description: Extension of the uploaded file, such as PDF, DOC, DOCX, etc.
+- name: REF1
+  type: VARCHAR2
+  nullable: true
+  description: Reference Person1.
+- name: REF2
+  type: VARCHAR2
+  nullable: true
+  description: Reference Person2.
+- name: REF3
+  type: VARCHAR2
+  nullable: true
+  description: Reference Person3.
+- name: ASMT_FROM
+  type: DATE
+  nullable: true
+  description: Start date of the assessment period.
+- name: ASMT_TO
+  type: DATE
+  nullable: true
+  description: End date of the assessment period.
+- name: DEMANDCHGS
+  type: NUMBER
+  nullable: true
+  description: Demand charges.
+- name: ELEDUTYCHGS
+  type: NUMBER
+  nullable: true
+  description: Electricity duty charges calculated as part of the assessment.
+- name: CGST
+  type: NUMBER
+  nullable: true
+  description: Central Goods and Services Tax applicable to taxable charges.
+- name: SGST
+  type: NUMBER
+  nullable: true
+  description: State Goods and Services Tax applicable to taxable charges.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,125 @@
+database: BILLPDB (CPDCL)
+table: AQUADCB
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AQUADCB under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).AQUADCB (\n    MONTH VARCHAR2(2),\n    YEAR\
+  \ VARCHAR2(4),\n    CIRNAME VARCHAR2(15),\n    DIVNAME VARCHAR2(20),\n    ERONAME\
+  \ VARCHAR2(35),\n    SUBNAME VARCHAR2(30),\n    SECNAME VARCHAR2(25),\n    CAT VARCHAR2(7),\n\
+  \    SUBCAT VARCHAR2(2),\n    STATUS VARCHAR2(2),\n    PHASE NUMBER(1) NOT NULL,\n\
+  \    SCS NUMBER,\n    UNITS NUMBER,\n    OB NUMBER,\n    DEMAND NUMBER,\n    DRJE\
+  \ NUMBER,\n    COLLECTION NUMBER,\n    CRJE NUMBER,\n    CB NUMBER,\n    LOAD NUMBER,\n\
+  \    MONYEAR VARCHAR2(12),\n    SECCD NUMBER(6) NOT NULL,\n    TRANDT DATE,\n  \
+  \  GOVT VARCHAR2(4),\n    CONAMT NUMBER(15,2),\n    MONTH1 VARCHAR2(3)\n);"
+columns:
+- name: MONTH
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing/reporting month
+- name: YEAR
+  type: VARCHAR2(4)
+  nullable: true
+  description: Billing/reporting year
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: ERO name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Subdivision name
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Section name
+- name: CAT
+  type: VARCHAR2(7)
+  nullable: true
+  description: Consumer category
+- name: SUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer subcategory
+- name: STATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer/service status
+- name: PHASE
+  type: NUMBER(1) NOT NULL
+  nullable: true
+  description: Electrical phase classification
+- name: SCS
+  type: NUMBER
+  nullable: true
+  description: Number/count of service connections
+- name: UNITS
+  type: NUMBER
+  nullable: true
+  description: Electricity consumption/billed units
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance/outstanding amount
+- name: DEMAND
+  type: NUMBER
+  nullable: true
+  description: Current billing demand
+- name: DRJE
+  type: NUMBER
+  nullable: true
+  description: Debit Journal Entry/adjustment
+- name: COLLECTION
+  type: NUMBER
+  nullable: true
+  description: Amount collected
+- name: CRJE
+  type: NUMBER
+  nullable: true
+  description: Credit Journal Entry/adjustment
+- name: CB
+  type: NUMBER
+  nullable: true
+  description: Closing balance
+- name: LOAD
+  type: NUMBER
+  nullable: true
+  description: Connected/contracted load
+- name: MONYEAR
+  type: VARCHAR2(12)
+  nullable: true
+  description: Month-year reporting period
+- name: SECCD
+  type: NUMBER(6) NOT NULL
+  nullable: true
+  description: Section code
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: GOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government consumer indicator/category
+- name: CONAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Consumer/billing amount
+- name: MONTH1
+  type: VARCHAR2(3)
+  nullable: true
+  description: Alternate/derived month representation
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

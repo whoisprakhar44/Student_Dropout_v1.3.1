@@ -1,0 +1,142 @@
+database: in22_apgencodb
+table: ti_deptest_appldet
+department: energy
+sub_department: AP GENCO
+description: Schema layer table ti_deptest_appldet under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.ti_deptest_appldet (\n    id int,\n    name\
+  \ varchar,\n    dob date,\n    mobNo varchar,\n    gender varchar,\n    fatherName\
+  \ varchar,\n    eMail varchar,\n    corrAddress varchar,\n    presentDesg varchar,\n\
+  \    dojCadre date,\n    dojOrg date,\n    organization varchar,\n    contrAddress\
+  \ varchar,\n    district varchar,\n    testcenter varchar,\n    ddBank varchar,\n\
+  \    ddDate varchar,\n    ddNo varchar,\n    feePaid varchar,\n    photoSign longblob,\n\
+  \    dd longblob,\n    certContr longblob,\n    certPay longblob,\n    refId int,\n\
+  \    status enum,\n    reason text,\n    HTno varchar,\n    examCenter text,\n \
+  \   testId int,\n    created datetime\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: dob
+  type: DATE
+  nullable: true
+  description: Date of birth
+- name: mobNo
+  type: VARCHAR
+  nullable: true
+  description: Mobile phone number
+- name: gender
+  type: VARCHAR
+  nullable: true
+  description: Gender — Male/Female
+- name: fatherName
+  type: VARCHAR
+  nullable: true
+  description: Father's name
+- name: eMail
+  type: VARCHAR
+  nullable: true
+  description: Email address
+- name: corrAddress
+  type: VARCHAR
+  nullable: true
+  description: Postal address
+- name: presentDesg
+  type: VARCHAR
+  nullable: true
+  description: Present designation of employee
+- name: dojCadre
+  type: DATE
+  nullable: true
+  description: Date of joining in current cadre
+- name: dojOrg
+  type: DATE
+  nullable: true
+  description: Date of joining the organization (APGenco)
+- name: organization
+  type: VARCHAR
+  nullable: true
+  description: Current organization/station of posting
+- name: contrAddress
+  type: VARCHAR
+  nullable: true
+  description: Postal address
+- name: district
+  type: VARCHAR
+  nullable: true
+  description: District of residence/posting
+- name: testcenter
+  type: VARCHAR
+  nullable: true
+  description: Exam/test center location
+- name: ddBank
+  type: VARCHAR
+  nullable: true
+  description: Demand Draft issuing bank name
+- name: ddDate
+  type: VARCHAR
+  nullable: true
+  description: Demand Draft date
+- name: ddNo
+  type: VARCHAR
+  nullable: true
+  description: Demand Draft number
+- name: feePaid
+  type: VARCHAR
+  nullable: true
+  description: Fee payment amount (₹)
+- name: photoSign
+  type: LONGBLOB
+  nullable: true
+  description: Photo + signature upload (combined image)
+- name: dd
+  type: LONGBLOB
+  nullable: true
+  description: Demand Draft document upload
+- name: certContr
+  type: LONGBLOB
+  nullable: true
+  description: Controlling officer certificate upload
+- name: certPay
+  type: LONGBLOB
+  nullable: true
+  description: Payment certificate upload
+- name: refId
+  type: INT
+  nullable: true
+  description: Reference/application ID
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+- name: reason
+  type: TEXT
+  nullable: true
+  description: Rejection/status change reason
+- name: HTno
+  type: VARCHAR
+  nullable: true
+  description: Hall Ticket Number for examination
+- name: examCenter
+  type: TEXT
+  nullable: true
+  description: Exam/test center location
+- name: testId
+  type: INT
+  nullable: true
+  description: Test/training programme ID
+- name: created
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

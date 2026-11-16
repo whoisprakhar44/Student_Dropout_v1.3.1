@@ -1,0 +1,927 @@
+database: BILLPDB (CPDCL)
+table: CSCPAY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CSCPAY under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).CSCPAY (\n    CSREGNO VARCHAR2(25),\n    CSPARTCD\
+  \ NUMBER(6),\n    CSUSCNO VARCHAR2(25),\n    CSREGDATE DATE,\n    CSBCRCNO NUMBER(6),\n\
+  \    CSPRNO VARCHAR2(50),\n    CSPRDT DATE,\n    CSAPPFEE NUMBER(10,2),\n    CSSD\
+  \ NUMBER(10,2),\n    CSDEVCHG NUMBER(10,2),\n    CSSLCHG NUMBER(15,2),\n    CSTOTAMT\
+  \ NUMBER(15,2),\n    CSCOUNTER VARCHAR2(50),\n    CSRCNAME VARCHAR2(75),\n    CSRCCD\
+  \ VARCHAR2(30),\n    CSCANCELID VARCHAR2(1),\n    CSCANCELDT DATE,\n    CSCANCELATH\
+  \ VARCHAR2(25),\n    CSPAYMETH VARCHAR2(3),\n    CSCHKNO VARCHAR2(30),\n    CSCHKDT\
+  \ DATE,\n    CSBANKCD VARCHAR2(50),\n    CSTRANDT DATE,\n    CSSCTYPE VARCHAR2(10),\n\
+  \    CSCNCAT VARCHAR2(50),\n    CSTEMPVAR VARCHAR2(50),\n    CSTEMPDT DATE,\n  \
+  \  CSTEMPNO NUMBER(10),\n    CSPAYFOR VARCHAR2(3),\n    CSADDLLOAD NUMBER(10,3),\n\
+  \    CSREMARKS VARCHAR2(100),\n    CSSVCHG NUMBER(10,2),\n    CSADVCCCHGS NUMBER(15,2),\n\
+  \    CSTEMPCONCHGS NUMBER(15,2),\n    CSOTHERCHGS NUMBER(15,2),\n    CSGROUP_NO\
+  \ VARCHAR2(30),\n    CSPAYTYPE NUMBER(2),\n    CSRECCHGS NUMBER(3),\n    CGST NUMBER(15,2),\n\
+  \    SGST NUMBER(15,2),\n    INVOICENO VARCHAR2(20),\n    GSTIN VARCHAR2(20),\n\
+  \    CSREGNO VARCHAR2(25),\n    CSPARTCD NUMBER(6),\n    CSUSCNO VARCHAR2(25),\n\
+  \    CSREGDATE DATE,\n    CSBCRCNO NUMBER(6),\n    CSPRNO VARCHAR2(50),\n    CSPRDT\
+  \ DATE,\n    CSAPPFEE NUMBER(10,2),\n    CSSD NUMBER(10,2),\n    CSDEVCHG NUMBER(10,2),\n\
+  \    CSSLCHG NUMBER(15,2),\n    CSTOTAMT NUMBER(15,2),\n    CSCOUNTER VARCHAR2(50),\n\
+  \    CSRCNAME VARCHAR2(75),\n    CSRCCD VARCHAR2(30),\n    CSCANCELID VARCHAR2(1),\n\
+  \    CSCANCELDT DATE,\n    CSCANCELATH VARCHAR2(25),\n    CSPAYMETH VARCHAR2(3),\n\
+  \    CSCHKNO VARCHAR2(30),\n    CSCHKDT DATE,\n    CSBANKCD VARCHAR2(50),\n    CSTRANDT\
+  \ DATE,\n    CSSCTYPE VARCHAR2(10),\n    CSCNCAT VARCHAR2(50),\n    CSTEMPVAR VARCHAR2(50),\n\
+  \    CSTEMPDT DATE,\n    CSTEMPNO NUMBER(10),\n    CSPAYFOR VARCHAR2(3),\n    CSADDLLOAD\
+  \ NUMBER(10,3),\n    CSREMARKS VARCHAR2(100),\n    CSSVCHG NUMBER(10,2),\n    CSADVCCCHGS\
+  \ NUMBER(15,2),\n    CSTEMPCONCHGS NUMBER(15,2),\n    CSOTHERCHGS NUMBER(15,2),\n\
+  \    CSGROUP_NO VARCHAR2(30),\n    CSPAYTYPE NUMBER(2),\n    CSRECCHGS NUMBER(3),\n\
+  \    CGST NUMBER(15,2),\n    SGST NUMBER(15,2),\n    INVOICENO VARCHAR2(20),\n \
+  \   GSTIN VARCHAR2(20),\n    CSREGNO VARCHAR2(25),\n    CSPARTCD NUMBER(6),\n  \
+  \  CSUSCNO VARCHAR2(25),\n    CSREGDATE DATE,\n    CSBCRCNO NUMBER(6),\n    CSPRNO\
+  \ VARCHAR2(50),\n    CSPRDT DATE,\n    CSAPPFEE NUMBER(10,2),\n    CSSD NUMBER(10,2),\n\
+  \    CSDEVCHG NUMBER(10,2),\n    CSSLCHG NUMBER(15,2),\n    CSTOTAMT NUMBER(15,2),\n\
+  \    CSCOUNTER VARCHAR2(50),\n    CSRCNAME VARCHAR2(75),\n    CSRCCD VARCHAR2(30),\n\
+  \    CSCANCELID VARCHAR2(1),\n    CSCANCELDT DATE,\n    CSCANCELATH VARCHAR2(25),\n\
+  \    CSPAYMETH VARCHAR2(3),\n    CSCHKNO VARCHAR2(30),\n    CSCHKDT DATE,\n    CSBANKCD\
+  \ VARCHAR2(50),\n    CSTRANDT DATE,\n    CSSCTYPE VARCHAR2(10),\n    CSCNCAT VARCHAR2(50),\n\
+  \    CSTEMPVAR VARCHAR2(50),\n    CSTEMPDT DATE,\n    CSTEMPNO NUMBER(10),\n   \
+  \ CSPAYFOR VARCHAR2(3),\n    CSADDLLOAD NUMBER(10,3),\n    CSREMARKS VARCHAR2(100),\n\
+  \    CSSVCHG NUMBER(10,2),\n    CSADVCCCHGS NUMBER(15,2),\n    CSTEMPCONCHGS NUMBER(15,2),\n\
+  \    CSOTHERCHGS NUMBER(15,2),\n    CSGROUP_NO VARCHAR2(30),\n    CSPAYTYPE NUMBER(2),\n\
+  \    CSRECCHGS NUMBER(3),\n    CGST NUMBER(15,2),\n    SGST NUMBER(15,2),\n    INVOICENO\
+  \ VARCHAR2(20),\n    GSTIN VARCHAR2(20),\n    CSREGNO VARCHAR2(25),\n    CSPARTCD\
+  \ NUMBER(6),\n    CSUSCNO VARCHAR2(25),\n    CSREGDATE DATE,\n    CSBCRCNO NUMBER(6),\n\
+  \    CSPRNO VARCHAR2(50),\n    CSPRDT DATE,\n    CSAPPFEE NUMBER(10,2),\n    CSSD\
+  \ NUMBER(10,2),\n    CSDEVCHG NUMBER(10,2),\n    CSSLCHG NUMBER(15,2),\n    CSTOTAMT\
+  \ NUMBER(15,2),\n    CSCOUNTER VARCHAR2(50),\n    CSRCNAME VARCHAR2(75),\n    CSRCCD\
+  \ VARCHAR2(30),\n    CSCANCELID VARCHAR2(1),\n    CSCANCELDT DATE,\n    CSCANCELATH\
+  \ VARCHAR2(25),\n    CSPAYMETH VARCHAR2(3),\n    CSCHKNO VARCHAR2(30),\n    CSCHKDT\
+  \ DATE,\n    CSBANKCD VARCHAR2(50),\n    CSTRANDT DATE,\n    CSSCTYPE VARCHAR2(10),\n\
+  \    CSCNCAT VARCHAR2(50),\n    CSTEMPVAR VARCHAR2(50),\n    CSTEMPDT DATE,\n  \
+  \  CSTEMPNO NUMBER(10),\n    CSPAYFOR VARCHAR2(3),\n    CSADDLLOAD NUMBER(10,3),\n\
+  \    CSREMARKS VARCHAR2(100),\n    CSSVCHG NUMBER(10,2),\n    CSADVCCCHGS NUMBER(15,2),\n\
+  \    CSTEMPCONCHGS NUMBER(15,2),\n    CSOTHERCHGS NUMBER(15,2),\n    CSGROUP_NO\
+  \ VARCHAR2(30),\n    CSPAYTYPE NUMBER(2),\n    CSRECCHGS NUMBER(3),\n    CGST NUMBER(15,2),\n\
+  \    SGST NUMBER(15,2),\n    INVOICENO VARCHAR2(20),\n    GSTIN VARCHAR2(20),\n\
+  \    CSREGNO VARCHAR2(25),\n    CSPARTCD NUMBER(6),\n    CSUSCNO VARCHAR2(25),\n\
+  \    CSREGDATE DATE,\n    CSBCRCNO NUMBER(6),\n    CSPRNO VARCHAR2(50),\n    CSPRDT\
+  \ DATE,\n    CSAPPFEE NUMBER(10,2),\n    CSSD NUMBER(10,2),\n    CSDEVCHG NUMBER(10,2),\n\
+  \    CSSLCHG NUMBER(15,2),\n    CSTOTAMT NUMBER(15,2),\n    CSCOUNTER VARCHAR2(50),\n\
+  \    CSRCNAME VARCHAR2(75),\n    CSRCCD VARCHAR2(30),\n    CSCANCELID VARCHAR2(1),\n\
+  \    CSCANCELDT DATE,\n    CSCANCELATH VARCHAR2(25),\n    CSPAYMETH VARCHAR2(3),\n\
+  \    CSCHKNO VARCHAR2(30),\n    CSCHKDT DATE,\n    CSBANKCD VARCHAR2(50),\n    CSTRANDT\
+  \ DATE,\n    CSSCTYPE VARCHAR2(10),\n    CSCNCAT VARCHAR2(50),\n    CSTEMPVAR VARCHAR2(50),\n\
+  \    CSTEMPDT DATE,\n    CSTEMPNO NUMBER(10),\n    CSPAYFOR VARCHAR2(3),\n    CSADDLLOAD\
+  \ NUMBER(10,3),\n    CSREMARKS VARCHAR2(100),\n    CSSVCHG NUMBER(10,2),\n    CSADVCCCHGS\
+  \ NUMBER(15,2),\n    CSTEMPCONCHGS NUMBER(15,2),\n    CSOTHERCHGS NUMBER(15,2),\n\
+  \    CSGROUP_NO VARCHAR2(30),\n    CSPAYTYPE NUMBER(2),\n    CSRECCHGS NUMBER(3),\n\
+  \    CGST NUMBER(15,2),\n    SGST NUMBER(15,2),\n    INVOICENO VARCHAR2(20),\n \
+  \   GSTIN VARCHAR2(20)\n);"
+columns:
+- name: CSREGNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: New service registration/application number uniquely identifying the
+    service request.
+- name: CSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CSUSCNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Unique Service Connection Number associated with the service application.
+- name: CSREGDATE
+  type: DATE
+  nullable: true
+  description: Date on which the service application/registration was created.
+- name: CSBCRCNO
+  type: NUMBER(6)
+  nullable: true
+  description: Billing/collection receipt or BCRC number associated with the transaction.
+- name: CSPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/receipt number for the service application transaction.
+- name: CSPRDT
+  type: DATE
+  nullable: true
+  description: Payment/receipt date.
+- name: CSAPPFEE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Application fee charged for the service request.
+- name: CSSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit amount applicable to the service.
+- name: CSDEVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development charges applicable to the service connection.
+- name: CSSLCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service line charges applicable to the service connection.
+- name: CSTOTAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount payable/paid for the service application.
+- name: CSCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter or collection channel through which the transaction was processed.
+- name: CSRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the receipt/collection centre or receiving counter.
+- name: CSRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Code identifying the receipt/collection centre.
+- name: CSCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Cancellation indicator identifying whether the transaction has been
+    cancelled.
+- name: CSCANCELDT
+  type: DATE
+  nullable: true
+  description: Date on which the transaction was cancelled.
+- name: CSCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: User/authority identifier who authorized or performed the cancellation.
+- name: CSPAYMETH
+  type: VARCHAR2(3)
+  nullable: true
+  description: Payment method used for the transaction.
+- name: CSCHKNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Cheque number when payment is made through cheque.
+- name: CSCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date.
+- name: CSBANKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank code or identifier associated with the payment.
+- name: CSTRANDT
+  type: DATE
+  nullable: true
+  description: Date and time when the transaction was processed/recorded.
+- name: CSSCTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Service connection/service request type.
+- name: CSCNCAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Category associated with the new service connection.
+- name: CSTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary/auxiliary value used for additional transaction information.
+- name: CSTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary/auxiliary date field used for transaction processing.
+- name: CSTEMPNO
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary/auxiliary numeric value used during transaction processing.
+- name: CSPAYFOR
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates the purpose/component for which the payment is made.
+- name: CSADDLLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Additional electrical load requested or associated with the service.
+- name: CSREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or additional comments related to the service/payment transaction.
+- name: CSSVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Service-related charge applicable to the transaction.
+- name: CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance consumption charges collected for the service.
+- name: CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary connection charges applicable to the service.
+- name: CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other applicable charges associated with the service request.
+- name: CSGROUP_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Group number used to associate the service with a consumer/service
+    group.
+- name: CSPAYTYPE
+  type: NUMBER(2)
+  nullable: true
+  description: Numeric code identifying the type/category of payment.
+- name: CSRECCHGS
+  type: NUMBER(3)
+  nullable: true
+  description: Receipt-related charges applicable to the transaction.
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount applicable to the transaction.
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount applicable to the transaction.
+- name: INVOICENO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Invoice number generated for the service/transaction.
+- name: GSTIN
+  type: VARCHAR2(20)
+  nullable: true
+  description: Goods and Services Tax Identification Number associated with the transaction/customer.
+- name: CSREGNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Unique consumer service registration number
+- name: CSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CSUSCNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer Service Number (USC/Service Connection Number)
+- name: CSREGDATE
+  type: DATE
+  nullable: true
+  description: Date of consumer service registration
+- name: CSBCRCNO
+  type: NUMBER(6)
+  nullable: true
+  description: Bill/receipt or collection reference number associated with the registration
+- name: CSPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/receipt number for the service application
+- name: CSPRDT
+  type: DATE
+  nullable: true
+  description: Payment/receipt date
+- name: CSAPPFEE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Application fee amount
+- name: CSSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit amount
+- name: CSDEVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development charges
+- name: CSSLCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service line charges
+- name: CSTOTAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount payable/collected
+- name: CSCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter or collection point where transaction was processed
+- name: CSRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of revenue collection centre/office
+- name: CSRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Revenue collection centre/office code
+- name: CSCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Cancellation indicator/flag
+- name: CSCANCELDT
+  type: DATE
+  nullable: true
+  description: Date and time of transaction cancellation
+- name: CSCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: User/authority who authorized the cancellation
+- name: CSPAYMETH
+  type: VARCHAR2(3)
+  nullable: true
+  description: Payment method code
+- name: CSCHKNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Cheque number, where payment is made by cheque
+- name: CSCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date
+- name: CSBANKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank code/name associated with the payment
+- name: CSTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date and time
+- name: CSSCTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer service/application type
+- name: CSCNCAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: New connection/service category
+- name: CSTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary/reference variable associated with the transaction
+- name: CSTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary/reference date associated with the transaction
+- name: CSTEMPNO
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary/reference number
+- name: CSPAYFOR
+  type: VARCHAR2(3)
+  nullable: true
+  description: Code indicating the purpose of payment
+- name: CSADDLLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Additional sanctioned load/demand
+- name: CSREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Additional remarks or comments
+- name: CSSVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Supervision charges
+- name: CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance CC charges / advance collection charges
+- name: CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary connection charges
+- name: CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other applicable charges
+- name: CSGROUP_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Group number associated with the application
+- name: CSPAYTYPE
+  type: NUMBER(2)
+  nullable: true
+  description: Payment type code
+- name: CSRECCHGS
+  type: NUMBER(3)
+  nullable: true
+  description: record-related charges amount
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount
+- name: INVOICENO
+  type: VARCHAR2(20)
+  nullable: true
+  description: GST/commercial invoice number
+- name: GSTIN
+  type: VARCHAR2(20)
+  nullable: true
+  description: Goods and Services Tax Identification Number
+- name: CSREGNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: New service registration/application number uniquely identifying the
+    service request.
+- name: CSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CSUSCNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Unique Service Connection Number associated with the service application.
+- name: CSREGDATE
+  type: DATE
+  nullable: true
+  description: Date on which the service application/registration was created.
+- name: CSBCRCNO
+  type: NUMBER(6)
+  nullable: true
+  description: Billing/collection receipt or BCRC number associated with the transaction.
+- name: CSPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/receipt number for the service application transaction.
+- name: CSPRDT
+  type: DATE
+  nullable: true
+  description: Payment/receipt date.
+- name: CSAPPFEE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Application fee charged for the service request.
+- name: CSSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit amount applicable to the service.
+- name: CSDEVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development charges applicable to the service connection.
+- name: CSSLCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service line charges applicable to the service connection.
+- name: CSTOTAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount payable/paid for the service application.
+- name: CSCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter or collection channel through which the transaction was processed.
+- name: CSRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the receipt/collection centre or receiving counter.
+- name: CSRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Code identifying the receipt/collection centre.
+- name: CSCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Cancellation indicator identifying whether the transaction has been
+    cancelled.
+- name: CSCANCELDT
+  type: DATE
+  nullable: true
+  description: Date on which the transaction was cancelled.
+- name: CSCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: User/authority identifier who authorized or performed the cancellation.
+- name: CSPAYMETH
+  type: VARCHAR2(3)
+  nullable: true
+  description: Payment method used for the transaction.
+- name: CSCHKNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Cheque number when payment is made through cheque.
+- name: CSCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date.
+- name: CSBANKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank code or identifier associated with the payment.
+- name: CSTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: CSSCTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Service connection/service request type.
+- name: CSCNCAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: Category associated with the new service connection.
+- name: CSTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary/auxiliary value used for additional transaction information.
+- name: CSTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary/auxiliary date field used for transaction processing.
+- name: CSTEMPNO
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary/auxiliary numeric value used during transaction processing.
+- name: CSPAYFOR
+  type: VARCHAR2(3)
+  nullable: true
+  description: Indicates the purpose/component for which the payment is made.
+- name: CSADDLLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Additional electrical load requested or associated with the service.
+- name: CSREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or additional comments related to the service/payment transaction.
+- name: CSSVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Service-related charge applicable to the transaction.
+- name: CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance consumption charges collected for the service.
+- name: CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary connection charges applicable to the service.
+- name: CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other applicable charges associated with the service request.
+- name: CSGROUP_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Group number used to associate the service with a consumer/service
+    group.
+- name: CSPAYTYPE
+  type: NUMBER(2)
+  nullable: true
+  description: Numeric code identifying the type/category of payment.
+- name: CSRECCHGS
+  type: NUMBER(3)
+  nullable: true
+  description: Receipt-related charges applicable to the transaction.
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount applicable to the transaction.
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount applicable to the transaction.
+- name: INVOICENO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Invoice number generated for the service/transaction.
+- name: GSTIN
+  type: VARCHAR2(20)
+  nullable: true
+  description: Goods and Services Tax Identification Number associated with the transaction/customer.
+- name: CSREGNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Unique consumer service registration number
+- name: CSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CSUSCNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer Service Number (USC/Service Connection Number)
+- name: CSREGDATE
+  type: DATE
+  nullable: true
+  description: Date of consumer service registration
+- name: CSBCRCNO
+  type: NUMBER(6)
+  nullable: true
+  description: Bill/receipt or collection reference number associated with the registration
+- name: CSPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/receipt number for the service application
+- name: CSPRDT
+  type: DATE
+  nullable: true
+  description: Payment/receipt date
+- name: CSAPPFEE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Application fee amount
+- name: CSSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit amount
+- name: CSDEVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development charges
+- name: CSSLCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service line charges
+- name: CSTOTAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount payable/collected
+- name: CSCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter or collection point where transaction was processed
+- name: CSRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of revenue collection centre/office
+- name: CSRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Revenue collection centre/office code
+- name: CSCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Cancellation indicator/flag
+- name: CSCANCELDT
+  type: DATE
+  nullable: true
+  description: Date and time of transaction cancellation
+- name: CSCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: User/authority who authorized the cancellation
+- name: CSPAYMETH
+  type: VARCHAR2(3)
+  nullable: true
+  description: Payment method code
+- name: CSCHKNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Cheque number, where payment is made by cheque
+- name: CSCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date
+- name: CSBANKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank code/name associated with the payment
+- name: CSTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: CSSCTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer service/application type
+- name: CSCNCAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: New connection/service category
+- name: CSTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary/reference variable associated with the transaction
+- name: CSTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary/reference date associated with the transaction
+- name: CSTEMPNO
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary/reference number
+- name: CSPAYFOR
+  type: VARCHAR2(3)
+  nullable: true
+  description: Code indicating the purpose of payment
+- name: CSADDLLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Additional sanctioned load/demand
+- name: CSREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Additional remarks or comments
+- name: CSSVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Service charges
+- name: CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance CC charges / advance collection charges
+- name: CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary connection charges
+- name: CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other applicable charges
+- name: CSGROUP_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Group number associated with the service/application
+- name: CSPAYTYPE
+  type: NUMBER(2)
+  nullable: true
+  description: Payment type code
+- name: CSRECCHGS
+  type: NUMBER(3)
+  nullable: true
+  description: Receipt/record-related charges code or amount
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount
+- name: INVOICENO
+  type: VARCHAR2(20)
+  nullable: true
+  description: GST/commercial invoice number
+- name: GSTIN
+  type: VARCHAR2(20)
+  nullable: true
+  description: Goods and Services Tax Identification Number
+- name: CSREGNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Unique consumer service registration number
+- name: CSPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: Section code.
+- name: CSUSCNO
+  type: VARCHAR2(25)
+  nullable: true
+  description: Consumer Service Number (USC/Service Connection Number)
+- name: CSREGDATE
+  type: DATE
+  nullable: true
+  description: Date of consumer service registration
+- name: CSBCRCNO
+  type: NUMBER(6)
+  nullable: true
+  description: Bill/receipt or collection reference number associated with the registration
+- name: CSPRNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Payment/receipt number for the service application
+- name: CSPRDT
+  type: DATE
+  nullable: true
+  description: Payment/receipt date
+- name: CSAPPFEE
+  type: NUMBER(10,2)
+  nullable: true
+  description: Application fee amount
+- name: CSSD
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security deposit amount
+- name: CSDEVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Development charges
+- name: CSSLCHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Service line charges
+- name: CSTOTAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total amount payable/collected
+- name: CSCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Counter or collection point where transaction was processed
+- name: CSRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of revenue collection centre/office
+- name: CSRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: Revenue collection centre/office code
+- name: CSCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: Cancellation indicator/flag
+- name: CSCANCELDT
+  type: DATE
+  nullable: true
+  description: Date and time of transaction cancellation
+- name: CSCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: User/authority who authorized the cancellation
+- name: CSPAYMETH
+  type: VARCHAR2(3)
+  nullable: true
+  description: Payment method code
+- name: CSCHKNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Cheque number, where payment is made by cheque
+- name: CSCHKDT
+  type: DATE
+  nullable: true
+  description: Cheque date
+- name: CSBANKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: Bank code/name associated with the payment
+- name: CSTRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: CSSCTYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer service/application type
+- name: CSCNCAT
+  type: VARCHAR2(50)
+  nullable: true
+  description: New connection/service category
+- name: CSTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Temporary/reference variable associated with the transaction
+- name: CSTEMPDT
+  type: DATE
+  nullable: true
+  description: Temporary/reference date associated with the transaction
+- name: CSTEMPNO
+  type: NUMBER(10)
+  nullable: true
+  description: Temporary/reference number
+- name: CSPAYFOR
+  type: VARCHAR2(3)
+  nullable: true
+  description: Code indicating the purpose of payment
+- name: CSADDLLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Additional sanctioned load/demand
+- name: CSREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Additional remarks or comments
+- name: CSSVCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Service charges
+- name: CSADVCCCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Advance CC charges / advance collection charges
+- name: CSTEMPCONCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Temporary connection charges
+- name: CSOTHERCHGS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Other applicable charges
+- name: CSGROUP_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Group number associated with the service/application
+- name: CSPAYTYPE
+  type: NUMBER(2)
+  nullable: true
+  description: Payment type code
+- name: CSRECCHGS
+  type: NUMBER(3)
+  nullable: true
+  description: Receipt/record-related charges code or amount
+- name: CGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: Central Goods and Services Tax amount
+- name: SGST
+  type: NUMBER(15,2)
+  nullable: true
+  description: State Goods and Services Tax amount
+- name: INVOICENO
+  type: VARCHAR2(20)
+  nullable: true
+  description: GST/commercial invoice number
+- name: GSTIN
+  type: VARCHAR2(20)
+  nullable: true
+  description: Goods and Services Tax Identification Number
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

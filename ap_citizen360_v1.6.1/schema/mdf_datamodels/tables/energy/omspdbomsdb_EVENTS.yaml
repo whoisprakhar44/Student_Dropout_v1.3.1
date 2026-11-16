@@ -1,0 +1,137 @@
+database: OMSPDB (OMSDB)
+table: EVENTS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table EVENTS under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).EVENTS (\n    METER_ID NUMBER,\n    REALTIMECLOCK\
+  \ TIMESTAMP(6),\n    EVENT_CODE NUMBER,\n    EVENT_OCCUR TIMESTAMP(6),\n    EVENT_RESTORE\
+  \ TIMESTAMP(6),\n    EVENT_DURATION NUMBER(30,0),\n    EVENT_COUNT NUMBER,\n   \
+  \ OCC_I_R NUMBER(25,3),\n    OCC_I_Y NUMBER(25,3),\n    OCC_I_B NUMBER(25,3),\n\
+  \    OCC_V_RN NUMBER(25,3),\n    OCC_V_YN NUMBER(25,3),\n    OCC_V_BN NUMBER(25,3),\n\
+  \    OCC_PF_R NUMBER(25,3),\n    OCC_PF_Y NUMBER(25,3),\n    OCC_PF_B NUMBER(25,3),\n\
+  \    OCC_KWH NUMBER(25,3),\n    RES_I_R NUMBER(25,3),\n    RES_I_Y NUMBER(25,3),\n\
+  \    RES_I_B NUMBER(25,3),\n    RES_V_RN NUMBER(25,3),\n    RES_V_YN NUMBER(25,3),\n\
+  \    RES_V_BN NUMBER(25,3),\n    RES_PF_R NUMBER(25,3),\n    RES_PF_Y NUMBER(25,3),\n\
+  \    RES_PF_B NUMBER(25,3),\n    RES_KWH NUMBER(25,3),\n    SERVERTIME TIMESTAMP(6)\n\
+  );"
+columns:
+- name: METER_ID
+  type: NUMBER
+  nullable: true
+  description: Stores the Meter ID
+- name: REALTIMECLOCK
+  type: TIMESTAMP(6)
+  nullable: true
+  description: "Stores the Modem time\n stamp"
+- name: EVENT_CODE
+  type: NUMBER
+  nullable: true
+  description: Stores the Event Code
+- name: EVENT_OCCUR
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the electrical event occurred
+- name: EVENT_RESTORE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the electrical event was restored
+- name: EVENT_DURATION
+  type: NUMBER(30,0)
+  nullable: true
+  description: Duration of the electrical event
+- name: EVENT_COUNT
+  type: NUMBER
+  nullable: true
+  description: Number of electrical events recorded
+- name: OCC_I_R
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current value recorded on Phase R at event occurrence
+- name: OCC_I_Y
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current value recorded on Phase Y at event occurrence
+- name: OCC_I_B
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current value recorded on Phase B at event occurrence
+- name: OCC_V_RN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage value between Phase R and Neutral at event occurrence
+- name: OCC_V_YN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage value between Phase Y and Neutral at event occurrence
+- name: OCC_V_BN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage value between Phase B and Neutral at event occurrence
+- name: OCC_PF_R
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor value on Phase R at event occurrence
+- name: OCC_PF_Y
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor value on Phase Y at event occurrence
+- name: OCC_PF_B
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor value on Phase B at event occurrence
+- name: OCC_KWH
+  type: NUMBER(25,3)
+  nullable: true
+  description: Active energy value recorded at event occurrence
+- name: RES_I_R
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current value recorded on Phase R at event restoration
+- name: RES_I_Y
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current value recorded on Phase Y at event restoration
+- name: RES_I_B
+  type: NUMBER(25,3)
+  nullable: true
+  description: Current value recorded on Phase B at event restoration
+- name: RES_V_RN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage value between Phase R and Neutral at event restoration
+- name: RES_V_YN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage value between Phase Y and Neutral at event restoration
+- name: RES_V_BN
+  type: NUMBER(25,3)
+  nullable: true
+  description: Voltage value between Phase B and Neutral at event restoration
+- name: RES_PF_R
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor value on Phase R at event restoration
+- name: RES_PF_Y
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor value on Phase Y at event restoration
+- name: RES_PF_B
+  type: NUMBER(25,3)
+  nullable: true
+  description: Power factor value on Phase B at event restoration
+- name: RES_KWH
+  type: NUMBER(25,3)
+  nullable: true
+  description: Active energy value recorded at event restoration
+- name: SERVERTIME
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time at which the event data was received or processed by
+    the server
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

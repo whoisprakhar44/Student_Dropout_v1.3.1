@@ -1,0 +1,75 @@
+database: BILLPDB (CPDCL)
+table: LEASED_SCS_DATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LEASED_SCS_DATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LEASED_SCS_DATA (\n    CIRNAME VARCHAR2(15),\n\
+  \    DIVNAME VARCHAR2(20),\n    ERONAME VARCHAR2(35),\n    SUBNAME VARCHAR2(30),\n\
+  \    SECNAME VARCHAR2(25),\n    CMUSCNO VARCHAR2(13) NOT NULL,\n    CMCNAME VARCHAR2(100),\n\
+  \    CMCAT VARCHAR2(3) NOT NULL,\n    CMSUBCAT VARCHAR2(2),\n    CMCTRLOAD NUMBER(10,3)\
+  \ NOT NULL,\n    CMCELL NUMBER(15),\n    CMAADHAAR VARCHAR2(4000),\n    CMREGNO\
+  \ VARCHAR2(30),\n    CMSRDT DATE\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: ERO name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Subdivision name
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Section name
+- name: CMUSCNO
+  type: VARCHAR2(13) NOT NULL
+  nullable: true
+  description: Unique Service Connection Number (USC/SC number)
+- name: CMCNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer/customer name
+- name: CMCAT
+  type: VARCHAR2(3) NOT NULL
+  nullable: true
+  description: Consumer category
+- name: CMSUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer subcategory
+- name: CMCTRLOAD
+  type: NUMBER(10,3) NOT NULL
+  nullable: true
+  description: Contracted/sanctioned load of the consumer
+- name: CMCELL
+  type: NUMBER(15)
+  nullable: true
+  description: Consumer cell/identification-related value
+- name: CMAADHAAR
+  type: VARCHAR2(4000)
+  nullable: true
+  description: Aadhaar-related information associated with the consumer
+- name: CMREGNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Consumer/service registration number
+- name: CMSRDT
+  type: DATE
+  nullable: true
+  description: Service registration date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

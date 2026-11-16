@@ -1,0 +1,140 @@
+database: HTPDB (HTCPDCL)
+table: ACD_NOTICE
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ACD_NOTICE under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).ACD_NOTICE (\n    BTSCNO VARCHAR2(13),\n  \
+  \  BTBLDT DATE,\n    CONS_MTH VARCHAR2(17),\n    RECD_KVAH NUMBER(10),\n    BILLED_KVAH\
+  \ NUMBER,\n    TOD_UNITS NUMBER(12,2),\n    TOT_RECD_KVAH NUMBER,\n    TOT_BILLED_KVAH\
+  \ NUMBER,\n    TOT_TOD_UNITS NUMBER,\n    AVG_RECD_KVAH NUMBER,\n    AVG_BILLED_KVAH\
+  \ NUMBER,\n    AVG_TOD_UNITS NUMBER,\n    ENE_CHG_TRF NUMBER(5,2),\n    DEMAND_CHG\
+  \ NUMBER,\n    DEM_CHG_TRF NUMBER(5,2),\n    ELCT_CHG_TRF NUMBER(5,2),\n    TOD_CHG_TRF\
+  \ NUMBER(5,2),\n    CUSTOMER_CHG NUMBER(10,2),\n    ENER_CHG_TOT NUMBER(15,2),\n\
+  \    DEM_CHG_TOT NUMBER(15,2),\n    ELCT_CHG_TOT NUMBER(15,2),\n    TOD_CHG_TOT\
+  \ NUMBER(15,2),\n    TOT_MTH_CHG NUMBER(15,2),\n    TOT_2MTHS_CHG NUMBER(15,2),\n\
+  \    AVAIL_SD NUMBER(15,2),\n    BAL_PAY NUMBER(15,2),\n    LEVI_MTH VARCHAR2(10),\n\
+  \    FLAG CHAR(1),\n    OLD_BTSCNO VARCHAR2(8)\n);"
+columns:
+- name: BTSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Billing/Service Connection Number
+- name: BTBLDT
+  type: DATE
+  nullable: true
+  description: Billing date
+- name: CONS_MTH
+  type: VARCHAR2(17)
+  nullable: true
+  description: Consumption month
+- name: RECD_KVAH
+  type: NUMBER(10)
+  nullable: true
+  description: Recorded kVAh
+- name: BILLED_KVAH
+  type: NUMBER
+  nullable: true
+  description: Billed kVAh
+- name: TOD_UNITS
+  type: NUMBER(12,2)
+  nullable: true
+  description: TOD units
+- name: TOT_RECD_KVAH
+  type: NUMBER
+  nullable: true
+  description: Total recorded kVAh
+- name: TOT_BILLED_KVAH
+  type: NUMBER
+  nullable: true
+  description: Total billed kVAh
+- name: TOT_TOD_UNITS
+  type: NUMBER
+  nullable: true
+  description: Total TOD units
+- name: AVG_RECD_KVAH
+  type: NUMBER
+  nullable: true
+  description: Average recorded kVAh
+- name: AVG_BILLED_KVAH
+  type: NUMBER
+  nullable: true
+  description: Average billed kVAh
+- name: AVG_TOD_UNITS
+  type: NUMBER
+  nullable: true
+  description: Average TOD units
+- name: ENE_CHG_TRF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Energy charge tariff
+- name: DEMAND_CHG
+  type: NUMBER
+  nullable: true
+  description: Demand charge
+- name: DEM_CHG_TRF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Demand charge tariff
+- name: ELCT_CHG_TRF
+  type: NUMBER(5,2)
+  nullable: true
+  description: Electricity charge tariff
+- name: TOD_CHG_TRF
+  type: NUMBER(5,2)
+  nullable: true
+  description: TOD charge tariff
+- name: CUSTOMER_CHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Customer charge
+- name: ENER_CHG_TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total energy charge
+- name: DEM_CHG_TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total demand charge
+- name: ELCT_CHG_TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total electricity charge
+- name: TOD_CHG_TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total TOD charge
+- name: TOT_MTH_CHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total monthly charge
+- name: TOT_2MTHS_CHG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total two-month charge
+- name: AVAIL_SD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Available Security Deposit
+- name: BAL_PAY
+  type: NUMBER(15,2)
+  nullable: true
+  description: Balance payable
+- name: LEVI_MTH
+  type: VARCHAR2(10)
+  nullable: true
+  description: Levy month
+- name: FLAG
+  type: CHAR(1)
+  nullable: true
+  description: Status/processing flag
+- name: OLD_BTSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old billing/service connection number
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

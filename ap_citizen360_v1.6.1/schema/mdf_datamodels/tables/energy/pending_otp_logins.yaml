@@ -1,0 +1,63 @@
+database: aptransco
+table: pending_otp_logins
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table pending_otp_logins under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.pending_otp_logins (\n    id bigint,\n    otp_session_id\
+  \ character varying(64),\n    mobile character varying(20),\n    username character\
+  \ varying(200),\n    login_type character varying(10),\n    role character varying(100),\n\
+  \    user_id character varying(100),\n    identifier character varying(100),\n \
+  \   payload jsonb,\n    created_at timestamp with time zone,\n    expires_at timestamp\
+  \ with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: Auto-generated primary key.
+- name: otp_session_id
+  type: CHARACTER VARYING(64)
+  nullable: true
+  description: Reference identifier for the related Otp session.
+- name: mobile
+  type: CHARACTER VARYING(20)
+  nullable: true
+  description: Contact/mobile number associated with the record.
+- name: username
+  type: CHARACTER VARYING(200)
+  nullable: true
+  description: Username captured for the OTP Authentication module.
+- name: login_type
+  type: CHARACTER VARYING(10)
+  nullable: true
+  description: Workflow, role, status or classification value for Login type.
+- name: role
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Workflow, role, status or classification value for Role.
+- name: user_id
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Reference identifier for the related User.
+- name: identifier
+  type: CHARACTER VARYING(100)
+  nullable: true
+  description: Identifier captured for the OTP Authentication module.
+- name: payload
+  type: JSONB
+  nullable: true
+  description: Structured JSON/application data captured for this workflow record.
+- name: created_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Created at timestamp for record lifecycle tracking.
+- name: expires_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Expires at timestamp for record lifecycle tracking.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

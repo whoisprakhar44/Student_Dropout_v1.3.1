@@ -1,0 +1,148 @@
+database: LTCOLL
+table: SPDCLMASTER
+department: energy
+sub_department: APSPDCL
+description: Schema layer table SPDCLMASTER under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.SPDCLMASTER (\n    CIRCD VARCHAR2(1),\n    CIRNAME VARCHAR2(15),\n\
+  \    DIVCD VARCHAR2(2),\n    DIVNAME VARCHAR2(20),\n    EROCD VARCHAR2(3),\n   \
+  \ ERONAME VARCHAR2(35),\n    SUBCD VARCHAR2(4),\n    SUBNAME VARCHAR2(30),\n   \
+  \ SECCD VARCHAR2(5),\n    SECNAME VARCHAR2(25),\n    PAANAME VARCHAR2(30),\n   \
+  \ IHCUNIT VARCHAR2(10),\n    PAAUNIT VARCHAR2(15),\n    ORAUSER VARCHAR2(10),\n\
+  \    ORAPWD VARCHAR2(10),\n    RCUNIT VARCHAR2(20),\n    SAPERO VARCHAR2(5),\n \
+  \   SAPPRCTR VARCHAR2(12),\n    SAPPAACD VARCHAR2(5),\n    APDRP VARCHAR2(3),\n\
+  \    MANDALCD VARCHAR2(6),\n    MANDALNAME VARCHAR2(30),\n    ASSEMBLY VARCHAR2(50),\n\
+  \    ASSEMBLYCD VARCHAR2(6),\n    SAPSECCD VARCHAR2(10),\n    SAPDIVCD VARCHAR2(5),\n\
+  \    AREA_TYPE VARCHAR2(8),\n    NEWCIRNAME VARCHAR2(30),\n    CIRLGDCODE NUMBER(5),\n\
+  \    NEW_CIRCD VARCHAR2(3),\n    AREA_APERC VARCHAR2(15)\n);"
+columns:
+- name: CIRCD
+  type: VARCHAR2(1)
+  nullable: true
+  description: Circle ID -- Internal Circle reference id
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVCD
+  type: VARCHAR2(2)
+  nullable: true
+  description: Division ID (Service number first Two Digits)
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division Name
+- name: EROCD
+  type: VARCHAR2(3)
+  nullable: true
+  description: ERO Code  (Service number first Three Digits)
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: ERO Name
+- name: SUBCD
+  type: VARCHAR2(4)
+  nullable: true
+  description: Sub Division  Name (Service number first four Digits)
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Sub Divison Name
+- name: SECCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: Section Code  (Service number first five Digits)
+- name: SECNAME
+  type: VARCHAR2(25)
+  nullable: true
+  description: Section Name
+- name: PAANAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Private accounting agency name
+- name: IHCUNIT
+  type: VARCHAR2(10)
+  nullable: true
+  description: In-house unit code
+- name: PAAUNIT
+  type: VARCHAR2(15)
+  nullable: true
+  description: paa unit code
+- name: ORAUSER
+  type: VARCHAR2(10)
+  nullable: true
+  description: Schema name
+- name: ORAPWD
+  type: VARCHAR2(10)
+  nullable: true
+  description: schema password
+- name: RCUNIT
+  type: VARCHAR2(20)
+  nullable: true
+  description: rc unit code
+- name: SAPERO
+  type: VARCHAR2(5)
+  nullable: true
+  description: sap ero code
+- name: SAPPRCTR
+  type: VARCHAR2(12)
+  nullable: true
+  description: sap profit center
+- name: SAPPAACD
+  type: VARCHAR2(5)
+  nullable: true
+  description: sap paa code
+- name: APDRP
+  type: VARCHAR2(3)
+  nullable: true
+  description: apdrp
+- name: MANDALCD
+  type: VARCHAR2(6)
+  nullable: true
+  description: Mandal Code
+- name: MANDALNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Mandal name
+- name: ASSEMBLY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Assembly name
+- name: ASSEMBLYCD
+  type: VARCHAR2(6)
+  nullable: true
+  description: assembly code
+- name: SAPSECCD
+  type: VARCHAR2(10)
+  nullable: true
+  description: sap section code
+- name: SAPDIVCD
+  type: VARCHAR2(5)
+  nullable: true
+  description: sap division code
+- name: AREA_TYPE
+  type: VARCHAR2(8)
+  nullable: true
+  description: area type
+- name: NEWCIRNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: new district name
+- name: CIRLGDCODE
+  type: NUMBER(5)
+  nullable: true
+  description: old circle code
+- name: NEW_CIRCD
+  type: VARCHAR2(3)
+  nullable: true
+  description: New circle code
+- name: AREA_APERC
+  type: VARCHAR2(15)
+  nullable: true
+  description: area aperc
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

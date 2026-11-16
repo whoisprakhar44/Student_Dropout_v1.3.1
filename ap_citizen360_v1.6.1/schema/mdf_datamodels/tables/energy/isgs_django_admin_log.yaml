@@ -1,0 +1,52 @@
+database: isgs
+table: django_admin_log
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table django_admin_log under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.django_admin_log (\n    id integer,\n    action_time timestamptz,\n\
+  \    object_id text,\n    object_repr varchar(200),\n    action_flag smallint,\n\
+  \    change_message text,\n    content_type_id integer,\n    user_id integer\n);"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: Primary key - system-generated identifier for the admin log entry.
+- name: action_time
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Date/time the admin action was performed.
+- name: object_id
+  type: TEXT
+  nullable: true
+  description: Primary key (stored as text) of the object that was added, changed
+    or deleted.
+- name: object_repr
+  type: VARCHAR(200)
+  nullable: true
+  description: Text representation of the affected object at the time of the action,
+    for display in the admin history.
+- name: action_flag
+  type: SMALLINT
+  nullable: true
+  description: 'Type of admin action performed: 1 = Addition, 2 = Change, 3 = Deletion.'
+- name: change_message
+  type: TEXT
+  nullable: true
+  description: JSON-encoded description of the fields that were changed by the action.
+- name: content_type_id
+  type: INTEGER
+  nullable: true
+  description: Reference to the Django content type (model) of the object that was
+    acted on.
+- name: user_id
+  type: INTEGER
+  nullable: true
+  description: Reference to the auth_user record for the admin user who performed
+    the action.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

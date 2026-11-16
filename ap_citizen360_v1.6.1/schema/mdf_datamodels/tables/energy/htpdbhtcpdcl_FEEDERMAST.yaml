@@ -1,0 +1,70 @@
+database: HTPDB (HTCPDCL)
+table: FEEDERMAST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FEEDERMAST under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).FEEDERMAST (\n    FMDIV VARCHAR2(150),\n  \
+  \  FMTYPE VARCHAR2(90),\n    FMFNAME VARCHAR2(300),\n    FMSSNAME VARCHAR2(300),\n\
+  \    FMTIM VARCHAR2(300),\n    FMREMARKS VARCHAR2(300),\n    FMDIVCD VARCHAR2(15),\n\
+  \    FMSECCD VARCHAR2(15),\n    FMSAPFCODE VARCHAR2(45),\n    FMSSCODE VARCHAR2(60),\n\
+  \    FMCIRCLE VARCHAR2(36),\n    TRANDT DATE,\n    FMREMARKS1 VARCHAR2(30)\n);"
+columns:
+- name: FMDIV
+  type: VARCHAR2(150)
+  nullable: true
+  description: Division name associated with the feeder.
+- name: FMTYPE
+  type: VARCHAR2(90)
+  nullable: true
+  description: Type of feeder.
+- name: FMFNAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: Feeder name.
+- name: FMSSNAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: Feeder substation name.
+- name: FMTIM
+  type: VARCHAR2(300)
+  nullable: true
+  description: Feeder time-related information.
+- name: FMREMARKS
+  type: VARCHAR2(300)
+  nullable: true
+  description: Feeder remarks or comments.
+- name: FMDIVCD
+  type: VARCHAR2(15)
+  nullable: true
+  description: Division code associated with the feeder.
+- name: FMSECCD
+  type: VARCHAR2(15)
+  nullable: true
+  description: Section code associated with the feeder.
+- name: FMSAPFCODE
+  type: VARCHAR2(45)
+  nullable: true
+  description: SAP feeder code.
+- name: FMSSCODE
+  type: VARCHAR2(60)
+  nullable: true
+  description: Feeder substation code.
+- name: FMCIRCLE
+  type: VARCHAR2(36)
+  nullable: true
+  description: Circle associated with the feeder.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date of transformer-related activity or transaction.
+- name: FMREMARKS1
+  type: VARCHAR2(30)
+  nullable: true
+  description: Additional feeder remarks.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

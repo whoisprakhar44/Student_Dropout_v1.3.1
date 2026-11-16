@@ -1,0 +1,56 @@
+database: APSBTET
+table: CCIC_MasterDTOExaminationCenterDetails
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "Contains all CCIC examinations Centres Data for private candidates Table CCIC_MasterDTOExaminationCenterDetails in database APSBTET (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: CCIC
+table_type: Master
+incremental_column: "NO"
+raw_ddl: "CREATE TABLE [APSBTET].[dbo].[CCIC_MasterDTOExaminationCenterDetails] (\n    rowid float,\n    districtid float,\n    distid float,\n    dtocode float,\n    examcentername nvarchar(255),\n    allottedcentername nvarchar(255),\n    centercode varchar(10),\n    createdby nvarchar(255),\n    createddate datetime\n);"
+columns:
+- name: RowID
+  type: FLOAT
+  primary_key: false
+  description: "Unique row identifier"
+  business_rule: "System-generated unique identifier for the record and should not normally be manually modified."
+- name: DistrictID
+  type: FLOAT
+  primary_key: false
+  description: "Unique identifier of the district"
+  business_rule: "Must reference a valid district in the district master."
+- name: DistID
+  type: FLOAT
+  primary_key: false
+  description: "Identifier of the district"
+  business_rule: "Should reference the applicable district identifier and remain consistent with the district master."
+- name: DTOCode
+  type: FLOAT
+  primary_key: false
+  description: "Code identifying the district DTO"
+  business_rule: "Must contain the valid code of the DTO associated with the district."
+- name: ExamCenterName
+  type: NVARCHAR
+  primary_key: false
+  description: "Name of the examination center"
+  business_rule: "Should contain the examination centre name corresponding to the valid centre code."
+- name: AllottedCenterName
+  type: NVARCHAR
+  primary_key: false
+  description: "Name of the examination center allotted"
+  business_rule: "Should contain the name of the examination centre allotted to the applicant/student."
+- name: CenterCode
+  type: VARCHAR
+  primary_key: false
+  description: "Code of the examination center"
+  business_rule: "Must contain a valid examination centre code."
+- name: CreatedBy
+  type: NVARCHAR
+  primary_key: false
+  description: "User who created the record"
+  business_rule: "Should identify the user or system that created the record."
+- name: Createddate
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was created"
+  business_rule: "Should record the date and time when the record was created."

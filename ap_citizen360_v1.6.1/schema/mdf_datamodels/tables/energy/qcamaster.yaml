@@ -1,0 +1,100 @@
+database: isgs
+table: qcamaster
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table qcamaster under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.qcamaster (\n    qcaid varchar,\n    qcaname text,\n \
+  \   fromdt date,\n    todt date,\n    address text,\n    landline text,\n    mobile\
+  \ text,\n    fax text,\n    email text,\n    contactperson varchar,\n    contactmobile\
+  \ text,\n    contactemail text,\n    active varchar,\n    createdby varchar,\n \
+  \   createdts timestamp,\n    modifiedby varchar,\n    modifiedts timestamp,\n \
+  \   delind varchar,\n    attachments text,\n    remarks text\n);"
+columns:
+- name: qcaid
+  type: VARCHAR
+  nullable: true
+  description: Qca id
+- name: qcaname
+  type: TEXT
+  nullable: true
+  description: Name of the QCA.
+- name: fromdt
+  type: DATE
+  nullable: true
+  description: Start date of the validity/applicability period for this record.
+- name: todt
+  type: DATE
+  nullable: true
+  description: End date of the validity/applicability period for this record.
+- name: address
+  type: TEXT
+  nullable: true
+  description: Postal address of the entity.
+- name: landline
+  type: TEXT
+  nullable: true
+  description: Landline (fixed-line) contact number.
+- name: mobile
+  type: TEXT
+  nullable: true
+  description: Mobile contact number.
+- name: fax
+  type: TEXT
+  nullable: true
+  description: Fax number.
+- name: email
+  type: TEXT
+  nullable: true
+  description: Contact email address.
+- name: contactperson
+  type: VARCHAR
+  nullable: true
+  description: Name of the contact person for this entity.
+- name: contactmobile
+  type: TEXT
+  nullable: true
+  description: Mobile number of the contact person.
+- name: contactemail
+  type: TEXT
+  nullable: true
+  description: Email address of the contact person.
+- name: active
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether this record is currently active.
+- name: createdby
+  type: VARCHAR
+  nullable: true
+  description: User who created this record.
+- name: createdts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was created.
+- name: modifiedby
+  type: VARCHAR
+  nullable: true
+  description: User who last modified this record.
+- name: modifiedts
+  type: TIMESTAMP
+  nullable: true
+  description: Date/time this record was last modified.
+- name: delind
+  type: VARCHAR
+  nullable: true
+  description: Soft-delete flag - TRUE means the record is logically deleted and excluded
+    from queries.
+- name: attachments
+  type: TEXT
+  nullable: true
+  description: File attachment(s) associated with this record.
+- name: remarks
+  type: TEXT
+  nullable: true
+  description: Remarks if any
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

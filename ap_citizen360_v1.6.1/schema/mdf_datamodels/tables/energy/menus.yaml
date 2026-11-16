@@ -1,0 +1,49 @@
+database: apspcldatabase
+table: menus
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table menus under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.menus (\n    __v Integer,\n    _id ObjectId,\n\
+  \    createdAt Date,\n    label String,\n    link String,\n    subItems Array,\n\
+  \    updatedAt Date\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: createdAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was created.
+- name: label
+  type: STRING
+  nullable: true
+  description: Visible label/name of the website navigation menu item.
+- name: link
+  type: STRING
+  nullable: true
+  description: Web URL or application route associated with the content item, document
+    or related resource.
+- name: subItems
+  type: ARRAY
+  nullable: true
+  description: Nested array/list of child menu items belonging to the parent navigation
+    menu entry.
+- name: updatedAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was last updated.
+business_terms:
+- energy
+- electricity
+- AP Solar Power Corporation
+- solar
+- renewable_energy

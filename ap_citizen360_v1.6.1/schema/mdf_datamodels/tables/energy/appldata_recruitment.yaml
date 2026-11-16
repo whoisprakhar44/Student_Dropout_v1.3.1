@@ -1,0 +1,95 @@
+database: in22_apgencodb
+table: appldata_recruitment
+department: energy
+sub_department: AP GENCO
+description: Schema layer table appldata_recruitment under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.appldata_recruitment (\n    id int,\n    name\
+  \ varchar,\n    fatherName varchar,\n    dob date,\n    category varchar,\n    nationality\
+  \ varchar,\n    aadhar varchar,\n    pan varchar,\n    district varchar,\n    per_address\
+  \ varchar,\n    pre_address varchar,\n    designation varchar,\n    ofc_address\
+  \ varchar,\n    ofcNo varchar,\n    resNo varchar,\n    mobNo varchar,\n    recId\
+  \ int,\n    created datetime,\n    photoSign longblob\n);"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: fatherName
+  type: VARCHAR
+  nullable: true
+  description: Father's name
+- name: dob
+  type: DATE
+  nullable: true
+  description: Date of birth
+- name: category
+  type: VARCHAR
+  nullable: true
+  description: Social category — OC/BC/SC/ST (reservation)
+- name: nationality
+  type: VARCHAR
+  nullable: true
+  description: Nationality
+- name: aadhar
+  type: VARCHAR
+  nullable: true
+  description: Aadhaar number — 12-digit UIDAI identity
+- name: pan
+  type: VARCHAR
+  nullable: true
+  description: PAN number — income tax identity
+- name: district
+  type: VARCHAR
+  nullable: true
+  description: District of residence/posting
+- name: per_address
+  type: VARCHAR
+  nullable: true
+  description: Permanent address
+- name: pre_address
+  type: VARCHAR
+  nullable: true
+  description: Present address
+- name: designation
+  type: VARCHAR
+  nullable: true
+  description: Designation/post title
+- name: ofc_address
+  type: VARCHAR
+  nullable: true
+  description: Office address
+- name: ofcNo
+  type: VARCHAR
+  nullable: true
+  description: Office phone number
+- name: resNo
+  type: VARCHAR
+  nullable: true
+  description: Residence phone number
+- name: mobNo
+  type: VARCHAR
+  nullable: true
+  description: Mobile phone number
+- name: recId
+  type: INT
+  nullable: true
+  description: Recruitment notification ID
+- name: created
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+- name: photoSign
+  type: LONGBLOB
+  nullable: true
+  description: Photo + signature upload (combined image)
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

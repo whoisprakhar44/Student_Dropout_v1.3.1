@@ -1,0 +1,78 @@
+database: CPDPDB
+table: LT_DIGITAL
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LT_DIGITAL under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.LT_DIGITAL (\n    CIRNAME VARCHAR2,\n    DIVNAME VARCHAR2,\n\
+  \    ERONAME VARCHAR2,\n    SUBNAME VARCHAR2,\n    SECNAME VARCHAR2,\n    YEAR NUMBER,\n\
+  \    MONTH NUMBER,\n    YEAR_MONTH VARCHAR2,\n    DIGT_SCS NUMBER,\n    CASH_SCS\
+  \ NUMBER,\n    TOTAL_SCS NUMBER,\n    DIGT_AMT NUMBER,\n    CASH_AMT NUMBER,\n \
+  \   TOTAL_AMT NUMBER,\n    TRANDT DATE\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2
+  nullable: true
+  description: Circle name.
+- name: DIVNAME
+  type: VARCHAR2
+  nullable: true
+  description: Division name.
+- name: ERONAME
+  type: VARCHAR2
+  nullable: true
+  description: Electricity Revenue Office name.
+- name: SUBNAME
+  type: VARCHAR2
+  nullable: true
+  description: Subdivision name.
+- name: SECNAME
+  type: VARCHAR2
+  nullable: true
+  description: Section name.
+- name: YEAR
+  type: NUMBER
+  nullable: true
+  description: Financial/calendar year of the record.
+- name: MONTH
+  type: NUMBER
+  nullable: true
+  description: Month of DTR failure.
+- name: YEAR_MONTH
+  type: VARCHAR2
+  nullable: true
+  description: Combined year and month.
+- name: DIGT_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of services using digital payment.
+- name: CASH_SCS
+  type: NUMBER
+  nullable: true
+  description: Number of services paying through cash.
+- name: TOTAL_SCS
+  type: NUMBER
+  nullable: true
+  description: Total number of service connections.
+- name: DIGT_AMT
+  type: NUMBER
+  nullable: true
+  description: Amount collected through digital payments.
+- name: CASH_AMT
+  type: NUMBER
+  nullable: true
+  description: Amount collected through cash payments.
+- name: TOTAL_AMT
+  type: NUMBER
+  nullable: true
+  description: Total collection amount.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

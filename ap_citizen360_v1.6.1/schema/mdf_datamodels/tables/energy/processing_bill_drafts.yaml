@@ -1,0 +1,40 @@
+database: aptransco_vbts
+table: processing_bill_drafts
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table processing_bill_drafts under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.processing_bill_drafts (\n    invoice_id varchar,\n\
+  \    employee_id varchar,\n    workflow_stage varchar,\n    payload jsonb,\n   \
+  \ created_at timestamp,\n    updated_at timestamp\n);"
+columns:
+- name: invoice_id
+  type: VARCHAR
+  nullable: true
+  description: Bill this row belongs to, held as the bill number (see invoices.invoice_number).
+- name: employee_id
+  type: VARCHAR
+  nullable: true
+  description: Officer whose draft this is.
+- name: workflow_stage
+  type: VARCHAR
+  nullable: true
+  description: Stage the draft was being prepared at.
+- name: payload
+  type: JSONB
+  nullable: true
+  description: Action-specific detail held as JSON.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was last updated.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

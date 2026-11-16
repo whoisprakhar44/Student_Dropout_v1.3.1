@@ -1,0 +1,36 @@
+database: APSBTET
+table: TBL_CCIC_BRANCHES_MASTER
+department: higher_education
+entity: "State Board of Technical Education and Training"
+description: "contains CCIC branchs master data Table TBL_CCIC_BRANCHES_MASTER in database APSBTET (Human Resources (Higher Education), State Board of Technical Education and Training)."
+source_file: "State Board of Technical Education and Training (apsbtet,apsbtet_DIPLAMO).xlsx"
+module: CCIC
+table_type: Master
+incremental_column: "NO"
+raw_ddl: "CREATE TABLE [APSBTET].[dbo].[TBL_CCIC_BRANCHES_MASTER] (\n    branch_code varchar(5) NOT NULL,\n    branch_name varchar(50) NOT NULL,\n    branch_type varchar(5) NOT NULL,\n    duration_in_months smallint NOT NULL,\n    backlog_attempts tinyint NOT NULL,\n    CONSTRAINT PK_APSBTET_TBL_CCIC_BRANCHES_MASTER PRIMARY KEY (branch_code)\n);"
+columns:
+- name: branch_code
+  type: VARCHAR
+  primary_key: true
+  description: "Unique code of the branch/course"
+  business_rule: "Must contain a valid branch code configured for the applicable course/scheme."
+- name: branch_name
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the branch/course"
+  business_rule: "Should contain the branch name corresponding to branch_code."
+- name: branch_type
+  type: VARCHAR
+  primary_key: false
+  description: "Type/category of the branch"
+  business_rule: "Should identify the configured type/category of the branch."
+- name: duration_in_months
+  type: SMALLINT
+  primary_key: false
+  description: "Course duration in months"
+  business_rule: "Should contain the approved duration of the branch/course in months."
+- name: backlog_attempts
+  type: TINYINT
+  primary_key: false
+  description: "Number of backlog attempts allowed/recorded"
+  business_rule: "Should specify the number of backlog attempts permitted or applicable to the student according to the examination rules."

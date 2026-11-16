@@ -1,0 +1,183 @@
+database: BILLPDB (CPDCL)
+table: ASMTSEAPPEALEDCASES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ASMTSEAPPEALEDCASES under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ASMTSEAPPEALEDCASES (\n    DATED DATE,\n  \
+  \  LRNO VARCHAR2,\n    IRRTYPE VARCHAR2,\n    PAO_REF VARCHAR2,\n    PAO_DATE DATE,\n\
+  \    FAO_REF VARCHAR2,\n    FAO_DATE DATE,\n    CASENO VARCHAR2,\n    INCREMATINGPOINTS\
+  \ VARCHAR2,\n    ASMT_FROM DATE,\n    ASMT_TO DATE,\n    ASMT_UNITS NUMBER,\n  \
+  \  ENERGYCHARGES NUMBER,\n    SUPERVISIONCHARGES NUMBER,\n    RECONNECTIONCHARGES\
+  \ NUMBER,\n    ED_CHARGES NUMBER,\n    FIXED_CHARGES NUMBER,\n    TOTALAMT NUMBER,\n\
+  \    REASSESSMENTDETAILS VARCHAR2,\n    CONSUMERREPRESENTATION VARCHAR2,\n    APPEALCONTENTION\
+  \ VARCHAR2,\n    APPEALLANTOBJECTIONS VARCHAR2,\n    OFFICERPRESENT VARCHAR2,\n\
+  \    OFFICEADDRESS VARCHAR2,\n    COPYTO VARCHAR2,\n    SHOWCAUSEAMT NUMBER,\n \
+  \   APPEALDATE DATE,\n    SCNREMARKS VARCHAR2,\n    DESPNO VARCHAR2,\n    MISUSEDLOAD\
+  \ NUMBER,\n    PRESENTAPPEALDT DATE,\n    APPEALRECEIVEDDT DATE,\n    APPEALLANTOBJECTIONS1\
+  \ VARCHAR2,\n    IP_ADDRESS VARCHAR2,\n    SGST VARCHAR2,\n    CGST NUMBER,\n  \
+  \  USERID VARCHAR2,\n    INCREMATINGPOINTS2 VARCHAR2,\n    REVISED_CONTRACTEDLOAD\
+  \ NUMBER\n);"
+columns:
+- name: DATED
+  type: DATE
+  nullable: true
+  description: Appeal issued date
+- name: LRNO
+  type: VARCHAR2
+  nullable: true
+  description: Letter reference number
+- name: IRRTYPE
+  type: VARCHAR2
+  nullable: true
+  description: Type of irregularity
+- name: PAO_REF
+  type: VARCHAR2
+  nullable: true
+  description: Provisional Assessment Order (PAO) reference number
+- name: PAO_DATE
+  type: DATE
+  nullable: true
+  description: Provisional Assessment Order (PAO)  issued date
+- name: FAO_REF
+  type: VARCHAR2
+  nullable: true
+  description: Final Assessment Order (FAO) reference number
+- name: FAO_DATE
+  type: DATE
+  nullable: true
+  description: final Assessment Order (FAO) issued date
+- name: CASENO
+  type: VARCHAR2
+  nullable: true
+  description: Case number
+- name: INCREMATINGPOINTS
+  type: VARCHAR2
+  nullable: true
+  description: Details of incriminating points
+- name: ASMT_FROM
+  type: DATE
+  nullable: true
+  description: Assessment period start date
+- name: ASMT_TO
+  type: DATE
+  nullable: true
+  description: Assessment period end date
+- name: ASMT_UNITS
+  type: NUMBER
+  nullable: true
+  description: Number of units assessed
+- name: ENERGYCHARGES
+  type: NUMBER
+  nullable: true
+  description: Energy charges
+- name: SUPERVISIONCHARGES
+  type: NUMBER
+  nullable: true
+  description: Supervision charges
+- name: RECONNECTIONCHARGES
+  type: NUMBER
+  nullable: true
+  description: Reconnection charges
+- name: ED_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Electricity duty charges
+- name: FIXED_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Fixed charges
+- name: TOTALAMT
+  type: NUMBER
+  nullable: true
+  description: Total assessment amount
+- name: REASSESSMENTDETAILS
+  type: VARCHAR2
+  nullable: true
+  description: Details of reassessment and calculation of charges
+- name: CONSUMERREPRESENTATION
+  type: VARCHAR2
+  nullable: true
+  description: Details of consumer representation
+- name: APPEALCONTENTION
+  type: VARCHAR2
+  nullable: true
+  description: Contentions or grounds raised in the appeal
+- name: APPEALLANTOBJECTIONS
+  type: VARCHAR2
+  nullable: true
+  description: Objections raised by the appellant
+- name: OFFICERPRESENT
+  type: VARCHAR2
+  nullable: true
+  description: Name of the officer present
+- name: OFFICEADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: Office address
+- name: COPYTO
+  type: VARCHAR2
+  nullable: true
+  description: Details of officers to whom the appeal copy is forwarded
+- name: SHOWCAUSEAMT
+  type: NUMBER
+  nullable: true
+  description: Show cause notice amount
+- name: APPEALDATE
+  type: DATE
+  nullable: true
+  description: issued appeal date for the caseno
+- name: SCNREMARKS
+  type: VARCHAR2
+  nullable: true
+  description: Remarks related to the show cause notice
+- name: DESPNO
+  type: VARCHAR2
+  nullable: true
+  description: Dispatch number
+- name: MISUSEDLOAD
+  type: NUMBER
+  nullable: true
+  description: Load misused during malpractice
+- name: PRESENTAPPEALDT
+  type: DATE
+  nullable: true
+  description: Date of the present appeal
+- name: APPEALRECEIVEDDT
+  type: DATE
+  nullable: true
+  description: Date on which the appeal was received
+- name: APPEALLANTOBJECTIONS1
+  type: VARCHAR2
+  nullable: true
+  description: Additional objections raised by the appellant
+- name: IP_ADDRESS
+  type: VARCHAR2
+  nullable: true
+  description: IP address
+- name: SGST
+  type: VARCHAR2
+  nullable: true
+  description: STATE GOODS AND SERVICE TAX
+- name: CGST
+  type: NUMBER
+  nullable: true
+  description: CENTREGOODS AND SERVICE TAX
+- name: USERID
+  type: VARCHAR2
+  nullable: true
+  description: User ID
+- name: INCREMATINGPOINTS2
+  type: VARCHAR2
+  nullable: true
+  description: Additional incriminating points
+- name: REVISED_CONTRACTEDLOAD
+  type: NUMBER
+  nullable: true
+  description: Revised contracted load
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

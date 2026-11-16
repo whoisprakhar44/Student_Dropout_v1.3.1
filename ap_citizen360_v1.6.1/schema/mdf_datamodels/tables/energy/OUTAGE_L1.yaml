@@ -1,0 +1,25 @@
+database: OMSPDB (OMSDB)
+table: OUTAGE_L1
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OUTAGE_L1 under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).OUTAGE_L1 (\n    L1_ID NUMBER,\n    RELAY_INDICATION\
+  \ VARCHAR2\n);"
+columns:
+- name: L1_ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier assigned to each fault/reason option available in
+    the Type of Fault dropdown.
+- name: RELAY_INDICATION
+  type: VARCHAR2
+  nullable: true
+  description: Stores the fault/reason or relay indication displayed as an option
+    in the Type of Fault dropdown for recording the reason for a live interruption.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

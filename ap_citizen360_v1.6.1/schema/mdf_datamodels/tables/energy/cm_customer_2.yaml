@@ -1,0 +1,159 @@
+database: DTRAPP
+table: cm_customer
+department: energy
+sub_department: APSPDCL
+description: Schema layer table cm_customer under DTRAPP (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE DTRAPP.cm_customer (\n    SCNO varchar(25),\n    ID int,\n\
+  \    SECTION_ID varchar(25),\n    DTR_NUM varchar(25),\n    NAME varchar(254),\n\
+  \    ADDRESS1 varchar(254),\n    PHONE_MOBILE varchar(25),\n    MOBILE_NUM varchar(25),\n\
+  \    POLE_NUM varchar(100),\n    CIRCLE_ID varchar(25),\n    ADDRESS2 varchar(254),\n\
+  \    ADDRESS3 varchar(254),\n    ADDRESS4 varchar(254),\n    AREA_NAME varchar(254),\n\
+  \    PHONE_LAND varchar(25),\n    FEEDER_NUM varchar(30),\n    ERO_ID varchar(25),\n\
+  \    AREA_ID varchar(254),\n    SUBSTATIONNAME varchar(100),\n    FEEDERNAME varchar(100),\n\
+  \    DTR_NAME varchar(100),\n    CATEGORY varchar(20),\n    PHASE varchar(20),\n\
+  \    AENUMBER varchar(12),\n    ADENUMBER varchar(12),\n    DENUMBER varchar(12),\n\
+  \    LINEMANNUMBER varchar(12),\n    LINEMANCODE varchar(20),\n    FOC varchar(45),\n\
+  \    SUB_CATEGORY varchar(10),\n    CONTRACTLOAD float,\n    ACCOUNTID varchar(45)\n\
+  );"
+columns:
+- name: SCNO
+  type: VARCHAR(25)
+  nullable: true
+  description: Service Connection Number - Unique identifier for the customer's electrical
+    connection
+- name: ID
+  type: INT
+  nullable: true
+  description: Auto-incrementing primary key / Unique internal identifier for this
+    record
+- name: SECTION_ID
+  type: VARCHAR(25)
+  nullable: true
+  description: Section/Division code identifying the administrative section managing
+    this connection
+- name: DTR_NUM
+  type: VARCHAR(25)
+  nullable: true
+  description: Distribution Transformer (DTR) number serving this connection
+- name: NAME
+  type: VARCHAR(254)
+  nullable: true
+  description: Customer name or account holder name
+- name: ADDRESS1
+  type: VARCHAR(254)
+  nullable: true
+  description: Primary address line (typically street address)
+- name: PHONE_MOBILE
+  type: VARCHAR(25)
+  nullable: true
+  description: Mobile phone number of the customer (field 1)
+- name: MOBILE_NUM
+  type: VARCHAR(25)
+  nullable: true
+  description: Mobile phone number of the customer (field 2 - alternate/backup)
+- name: POLE_NUM
+  type: VARCHAR(100)
+  nullable: true
+  description: Electric pole number where connection is located
+- name: CIRCLE_ID
+  type: VARCHAR(25)
+  nullable: true
+  description: Circle/Regional division code for organizational hierarchy
+- name: ADDRESS2
+  type: VARCHAR(254)
+  nullable: true
+  description: Secondary address line (typically area/locality)
+- name: ADDRESS3
+  type: VARCHAR(254)
+  nullable: true
+  description: Tertiary address line (typically city/district)
+- name: ADDRESS4
+  type: VARCHAR(254)
+  nullable: true
+  description: Quaternary address line (typically state/postal code)
+- name: AREA_NAME
+  type: VARCHAR(254)
+  nullable: true
+  description: Name of the area/zone where customer is located
+- name: PHONE_LAND
+  type: VARCHAR(25)
+  nullable: true
+  description: Landline/fixed phone number of the customer
+- name: FEEDER_NUM
+  type: VARCHAR(30)
+  nullable: true
+  description: Feeder number - identifies the distribution feeder circuit
+- name: ERO_ID
+  type: VARCHAR(25)
+  nullable: true
+  description: Field/Electrical Relations Officer ID assigned to this connection
+- name: AREA_ID
+  type: VARCHAR(254)
+  nullable: true
+  description: Unique area/zone identifier code
+- name: SUBSTATIONNAME
+  type: VARCHAR(100)
+  nullable: true
+  description: Name of the substation supplying power to this connection
+- name: FEEDERNAME
+  type: VARCHAR(100)
+  nullable: true
+  description: Name/description of the distribution feeder
+- name: DTR_NAME
+  type: VARCHAR(100)
+  nullable: true
+  description: Name/identifier of the Distribution Transformer
+- name: CATEGORY
+  type: VARCHAR(20)
+  nullable: true
+  description: Customer category (e.g.
+- name: PHASE
+  type: VARCHAR(20)
+  nullable: true
+  description: Electrical phase classification (Single Phase
+- name: AENUMBER
+  type: VARCHAR(12)
+  nullable: true
+  description: Assistant Engineer Phone number assigned to this connection
+- name: ADENUMBER
+  type: VARCHAR(12)
+  nullable: true
+  description: Assistant Deputy Engineer phone number assigned to this connection
+- name: DENUMBER
+  type: VARCHAR(12)
+  nullable: true
+  description: Deputy Engineer phone number assigned to this connection
+- name: LINEMANNUMBER
+  type: VARCHAR(12)
+  nullable: true
+  description: Lineman/Line Worker phone number assigned to this connection
+- name: LINEMANCODE
+  type: VARCHAR(20)
+  nullable: true
+  description: Code/identifier for the assigned lineman
+- name: FOC
+  type: VARCHAR(45)
+  nullable: true
+  description: Field Operations Center / Service center code where this connection
+    is serviced
+- name: SUB_CATEGORY
+  type: VARCHAR(10)
+  nullable: true
+  description: Further sub-classification of customer category (e.g.
+- name: CONTRACTLOAD
+  type: FLOAT
+  nullable: true
+  description: Contracted/Sanctioned load capacity in Kilowatts (kW) or Kilova-Amp
+    (kVA)
+- name: ACCOUNTID
+  type: VARCHAR(45)
+  nullable: true
+  description: Billing/Account ID linked to this service connection for financial
+    transactions
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

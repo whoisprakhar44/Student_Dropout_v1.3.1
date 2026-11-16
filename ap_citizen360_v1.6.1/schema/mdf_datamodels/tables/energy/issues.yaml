@@ -1,0 +1,62 @@
+database: aptransco_vbts
+table: issues
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table issues under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.issues (\n    id uuid,\n    title text,\n  \
+  \  description text,\n    submitter_id varchar,\n    submitter_name varchar,\n \
+  \   submitter_designation varchar,\n    submitter_role varchar,\n    attachments\
+  \ jsonb,\n    status varchar,\n    created_at timestamp,\n    updated_at timestamp\n\
+  );"
+columns:
+- name: id
+  type: UUID
+  nullable: true
+  description: System-generated primary key.
+- name: title
+  type: TEXT
+  nullable: true
+  description: Short title of the reported issue.
+- name: description
+  type: TEXT
+  nullable: true
+  description: Full description of the issue.
+- name: submitter_id
+  type: VARCHAR
+  nullable: true
+  description: Employee id or vendor code of the person reporting.
+- name: submitter_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the person reporting.
+- name: submitter_designation
+  type: VARCHAR
+  nullable: true
+  description: Designation of the person reporting.
+- name: submitter_role
+  type: VARCHAR
+  nullable: true
+  description: Whether the issue was raised by an employee or a vendor.
+- name: attachments
+  type: JSONB
+  nullable: true
+  description: Screenshots or files attached to the report, held as JSON.
+- name: status
+  type: VARCHAR
+  nullable: true
+  description: Open, in progress or closed.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was created.
+- name: updated_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp the row was last updated.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

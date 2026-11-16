@@ -1,0 +1,67 @@
+database: gis_db
+table: villages
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table villages under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.villages (\n    objectid bigint,\n    dname text,\n\
+  \    dmname text,\n    dvname text,\n    dcode text,\n    mcode text,\n    vcode\
+  \ text,\n    dmv text,\n    globalid text,\n    shape__area double precision,\n\
+  \    shape__length double precision,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each villages record.
+- name: dname
+  type: TEXT
+  nullable: true
+  description: Dname attribute of the villages record.
+- name: dmname
+  type: TEXT
+  nullable: true
+  description: Dmname attribute of the villages record.
+- name: dvname
+  type: TEXT
+  nullable: true
+  description: Dvname attribute of the villages record.
+- name: dcode
+  type: TEXT
+  nullable: true
+  description: Dcode attribute of the villages record.
+- name: mcode
+  type: TEXT
+  nullable: true
+  description: Mcode attribute of the villages record.
+- name: vcode
+  type: TEXT
+  nullable: true
+  description: Vcode attribute of the villages record.
+- name: dmv
+  type: TEXT
+  nullable: true
+  description: Dmv attribute of the villages record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: shape__area
+  type: DOUBLE PRECISION
+  nullable: true
+  description: System-calculated area of the feature geometry.
+- name: shape__length
+  type: DOUBLE PRECISION
+  nullable: true
+  description: System-calculated length of the feature geometry.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

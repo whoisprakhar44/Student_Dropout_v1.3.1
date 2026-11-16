@@ -1,0 +1,271 @@
+database: apsrdh_mdf_schema
+table: birth_data_final_upd
+department: public_health
+description: Schema layer table birth_data_final_upd under apsrdh_mdf_schema (Health,
+  Medical & Family Welfare).
+source_file: apsrdh_mdf_schema-metadata_dou_filtered.csv
+raw_ddl: "CREATE TABLE apsrdh_mdf_schema.birth_data_final_upd (\n    child_res_id\
+  \ number,\n    childuid number,\n    father_res_id number,\n    legal_parent_postoffice\
+  \ varchar2,\n    legal_birth_place_name varchar2,\n    legal_parent_district_name\
+  \ varchar2,\n    legal_dob date,\n    record_id varchar2,\n    legal_birth_cityvillage\
+  \ varchar2,\n    legal_perm_pincode varchar2,\n    fatheruid number,\n    date_of_issue\
+  \ varchar2,\n    legal_parent_sub_district varchar2,\n    legal_parent_bldg varchar2,\n\
+  \    legal_perm_postoffice varchar2,\n    child_name varchar2,\n    legal_perm_district_name\
+  \ varchar2,\n    legal_hospital_name varchar2,\n    legal_perm_street_name varchar2,\n\
+  \    motheruid number,\n    legal_hospital_id varchar2,\n    legal_hospital_subdistrict\
+  \ varchar2,\n    legal_perm_cityvillage varchar2,\n    legal_perm_sub_district varchar2,\n\
+  \    legal_parent_district varchar2,\n    gender_id varchar2,\n    legal_birth_place\
+  \ varchar2,\n    father_name varchar2,\n    legal_hospital_district varchar2,\n\
+  \    legal_parent_cityvillage varchar2,\n    created_date timestamp(6),\n    legal_reg_unit_name\
+  \ varchar2,\n    legal_perm_bldg varchar2,\n    mother_res_id number,\n    legal_reg_unit\
+  \ varchar2,\n    mother_name varchar2,\n    legal_registration_date varchar2,\n\
+  \    legal_perm_house_no varchar2,\n    legal_parent_house_no varchar2,\n    legal_parent_sub_dist_name\
+  \ varchar2,\n    legal_parent_street_name varchar2,\n    legal_app_ref_no varchar2,\n\
+  \    legal_parent_pincode varchar2,\n    gender_value varchar2,\n    legal_parent_cityvillage_name\
+  \ varchar2,\n    legal_perm_cityvillage_name varchar2,\n    legal_hospital_village\
+  \ varchar2,\n    legal_reg_no varchar2,\n    legal_perm_sub_dist_name varchar2,\n\
+  \    legal_perm_district varchar2\n);"
+columns:
+- name: child_res_id
+  type: NUMBER
+  nullable: true
+  description: Child res id attribute.
+- name: childuid
+  type: NUMBER
+  nullable: true
+  description: Childuid attribute.
+- name: father_res_id
+  type: NUMBER
+  nullable: true
+  description: Father res id attribute.
+- name: legal_parent_postoffice
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent postoffice attribute.
+- name: legal_birth_place_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal birth place name attribute.
+- name: legal_parent_district_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent district name attribute.
+  distinct: &id001
+  - CHITTOOR
+  - SRIKAKULAM
+  - SRI POTTI SRIRAMULU NELLORE
+  - VIZIANAGARAM
+  - PALNADU
+  - TIRUPATI
+  - PRAKASAM
+  - KAKINADA
+  - GUNTUR
+  - ANAKAPALLI
+  - ELURU
+  - SRI SATHYA SAI
+  - ANANTHAPURAMU
+  - DR.B.R. AMBEDKAR KONASEEMA
+  - YSR KADAPA
+  - EAST GODAVARI
+  - NTR
+  - WEST GODAVARI
+  - KRISHNA
+  - BAPATLA
+  - ANNAMAYYA
+  - KURNOOL
+  - NANDYAL
+  - VISAKHAPATNAM
+  - PARVATHIPURAM MANYAM
+  - ALLURI SITHARAMA RAJU
+- name: legal_dob
+  type: DATE
+  nullable: true
+  description: Legal dob attribute.
+- name: record_id
+  type: VARCHAR2
+  nullable: true
+  description: Record id attribute.
+- name: legal_birth_cityvillage
+  type: VARCHAR2
+  nullable: true
+  description: Legal birth cityvillage attribute.
+- name: legal_perm_pincode
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm pincode attribute.
+- name: fatheruid
+  type: NUMBER
+  nullable: true
+  description: Fatheruid attribute.
+- name: date_of_issue
+  type: VARCHAR2
+  nullable: true
+  description: Date of issue attribute.
+- name: legal_parent_sub_district
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent sub district attribute.
+- name: legal_parent_bldg
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent bldg attribute.
+- name: legal_perm_postoffice
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm postoffice attribute.
+- name: child_name
+  type: VARCHAR2
+  nullable: true
+  description: Child name attribute.
+- name: legal_perm_district_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm district name attribute.
+  distinct: *id001
+- name: legal_hospital_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal hospital name attribute.
+- name: legal_perm_street_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm street name attribute.
+- name: motheruid
+  type: NUMBER
+  nullable: true
+  description: Motheruid attribute.
+- name: legal_hospital_id
+  type: VARCHAR2
+  nullable: true
+  description: Legal hospital id attribute.
+- name: legal_hospital_subdistrict
+  type: VARCHAR2
+  nullable: true
+  description: Legal hospital subdistrict attribute.
+- name: legal_perm_cityvillage
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm cityvillage attribute.
+- name: legal_perm_sub_district
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm sub district attribute.
+- name: legal_parent_district
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent district attribute.
+- name: gender_id
+  type: VARCHAR2
+  nullable: true
+  description: Gender id attribute.
+  distinct:
+  - '1'
+  - '2'
+  - '3'
+- name: legal_birth_place
+  type: VARCHAR2
+  nullable: true
+  description: Legal birth place attribute.
+  distinct:
+  - Hospital
+  - Home
+  - Institution
+  - Transit
+  - Other
+- name: father_name
+  type: VARCHAR2
+  nullable: true
+  description: Father name attribute.
+- name: legal_hospital_district
+  type: VARCHAR2
+  nullable: true
+  description: Legal hospital district attribute.
+  distinct: *id001
+- name: legal_parent_cityvillage
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent cityvillage attribute.
+- name: created_date
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Created date attribute.
+- name: legal_reg_unit_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal reg unit name attribute.
+- name: legal_perm_bldg
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm bldg attribute.
+- name: mother_res_id
+  type: NUMBER
+  nullable: true
+  description: Mother res id attribute.
+- name: legal_reg_unit
+  type: VARCHAR2
+  nullable: true
+  description: Legal reg unit attribute.
+- name: mother_name
+  type: VARCHAR2
+  nullable: true
+  description: Mother name attribute.
+- name: legal_registration_date
+  type: VARCHAR2
+  nullable: true
+  description: Legal registration date attribute.
+- name: legal_perm_house_no
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm house no attribute.
+- name: legal_parent_house_no
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent house no attribute.
+- name: legal_parent_sub_dist_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent sub dist name attribute.
+- name: legal_parent_street_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent street name attribute.
+- name: legal_app_ref_no
+  type: VARCHAR2
+  nullable: true
+  description: Legal app ref no attribute.
+- name: legal_parent_pincode
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent pincode attribute.
+- name: gender_value
+  type: VARCHAR2
+  nullable: true
+  description: Gender value attribute.
+  distinct:
+  - Male
+  - Female
+  - Transgender
+- name: legal_parent_cityvillage_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal parent cityvillage name attribute.
+- name: legal_perm_cityvillage_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm cityvillage name attribute.
+- name: legal_hospital_village
+  type: VARCHAR2
+  nullable: true
+  description: Legal hospital village attribute.
+- name: legal_reg_no
+  type: VARCHAR2
+  nullable: true
+  description: Legal reg no attribute.
+- name: legal_perm_sub_dist_name
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm sub dist name attribute.
+- name: legal_perm_district
+  type: VARCHAR2
+  nullable: true
+  description: Legal perm district attribute.

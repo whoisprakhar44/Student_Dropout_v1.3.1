@@ -1,0 +1,27 @@
+database: isgs
+table: bdseq
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table bdseq under isgs (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE isgs.bdseq (\n    frmdt date,\n    todt date,\n    bdno integer\n\
+  );"
+columns:
+- name: frmdt
+  type: DATE
+  nullable: true
+  description: Backdown number valid from date
+- name: todt
+  type: DATE
+  nullable: true
+  description: Backdown number valid to date
+- name: bdno
+  type: INTEGER
+  nullable: true
+  description: Highest backdown number reached
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

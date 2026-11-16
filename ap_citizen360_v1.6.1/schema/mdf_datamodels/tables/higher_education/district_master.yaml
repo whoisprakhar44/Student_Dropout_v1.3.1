@@ -1,0 +1,75 @@
+database: ECET_202526
+table: district_master
+department: higher_education
+entity: APSCHE
+description: "AP Districts Table District_master in database ECET_202526 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "APPECET_202526 | EDCET_202526 | LAWCET_202526 | PGECET_202526 | PGECET_PHASE2_202526 | RCET_202324"
+table_type: Master
+raw_ddl: "CREATE TABLE [ECET_202526].[dbo].[district_master] (\n    stateid int,\n    districtid int NOT NULL,\n    district_id varchar(5) NOT NULL,\n    districtname varchar(50),\n    district_code varchar(4),\n    isactive bit,\n    district_name varchar(32) NOT NULL,\n    createdby varchar(50),\n    lgd_code varchar(16),\n    createddate datetime,\n    created_by varchar(16) NOT NULL,\n    remarks varchar(100),\n    created_date datetime NOT NULL,\n    region varchar(50),\n    updated_by varchar(16),\n    stateid int,\n    updated_date datetime,\n    is_active bit NOT NULL\n);"
+columns:
+- name: stateid
+  type: INT
+  primary_key: false
+  description: "Unique identifier of the state"
+- name: district_id
+  type: VARCHAR
+  primary_key: false
+  description: "Unique identifier of the district"
+- name: district_code
+  type: VARCHAR
+  primary_key: false
+  description: "Unique code assigned to the district"
+- name: district_name
+  type: VARCHAR
+  primary_key: false
+  description: "Name of the district"
+- name: lgd_code
+  type: VARCHAR
+  primary_key: false
+  description: NA
+- name: created_by
+  type: VARCHAR
+  primary_key: false
+  description: "User who created the district record"
+- name: created_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was created"
+- name: updated_by
+  type: VARCHAR
+  primary_key: false
+  description: "User who last updated the district record"
+- name: updated_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the record was last updated"
+- name: is_active
+  type: BIT
+  primary_key: false
+  description: "Indicates whether the district record is active"
+- name: districtid
+  type: INT
+  primary_key: false
+- name: districtname
+  type: VARCHAR
+  primary_key: false
+- name: isactive
+  type: BIT
+  primary_key: false
+- name: createdby
+  type: VARCHAR
+  primary_key: false
+- name: createddate
+  type: DATETIME
+  primary_key: false
+- name: remarks
+  type: VARCHAR
+  primary_key: false
+- name: region
+  type: VARCHAR
+  primary_key: false
+- name: stateid
+  type: INT
+  primary_key: false
+  description: "Unique identifier of the state"

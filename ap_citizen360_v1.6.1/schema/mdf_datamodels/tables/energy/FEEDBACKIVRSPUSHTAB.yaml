@@ -1,0 +1,50 @@
+database: OTHPDB (OTHDB)
+table: FEEDBACKIVRSPUSHTAB
+department: energy
+sub_department: APCPDCL
+description: Schema layer table FEEDBACKIVRSPUSHTAB under OTHPDB (OTHDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OTHPDB (OTHDB).FEEDBACKIVRSPUSHTAB (\n    COMPLAINT_DAY_ID\
+  \ VARCHAR2(20),\n    CREATEDDTTIME DATE,\n    FEEDBACKRESPONSE VARCHAR2(512),\n\
+  \    FEEDBACKRESDATETIME DATE,\n    TRANDT DATE,\n    FEEDBACKSOURCE VARCHAR2(40),\n\
+  \    TYPE VARCHAR2(100),\n    CALL_STATUS VARCHAR2(200)\n);"
+columns:
+- name: COMPLAINT_DAY_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique identifier linking the feedback record to the complaint/day-wise
+    complaint record
+- name: CREATEDDTTIME
+  type: DATE
+  nullable: true
+  description: Date and time when the feedback record was created
+- name: FEEDBACKRESPONSE
+  type: VARCHAR2(512)
+  nullable: true
+  description: Feedback or response provided by the consumer
+- name: FEEDBACKRESDATETIME
+  type: DATE
+  nullable: true
+  description: Date and time when the feedback response was received/recorded
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Date and time of the related transaction/event
+- name: FEEDBACKSOURCE
+  type: VARCHAR2(40)
+  nullable: true
+  description: Source/channel through which the feedback was received
+- name: TYPE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Type/category of feedback or response
+- name: CALL_STATUS
+  type: VARCHAR2(200)
+  nullable: true
+  description: Status/result of the customer feedback call
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

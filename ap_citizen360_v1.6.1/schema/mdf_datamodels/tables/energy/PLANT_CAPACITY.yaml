@@ -1,0 +1,45 @@
+database: HTPDB (HTCPDCL)
+table: PLANT_CAPACITY
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PLANT_CAPACITY under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).PLANT_CAPACITY (\n    USCNO VARCHAR2(10),\n\
+  \    GEN_TYP VARCHAR2(15),\n    PLANT_CAP NUMBER(12,2),\n    GEN_UNITS NUMBER(12,2),\n\
+  \    MAX_CAP NUMBER(12,2),\n    ALLW_MDPERC NUMBER(12,2),\n    ALLW_MDKVA NUMBER(12,2)\n\
+  );"
+columns:
+- name: USCNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Service connection number associated with the plant capacity record.
+- name: GEN_TYP
+  type: VARCHAR2(15)
+  nullable: true
+  description: Type of generating plant or generator.
+- name: PLANT_CAP
+  type: NUMBER(12,2)
+  nullable: true
+  description: Plant generation capacity.
+- name: GEN_UNITS
+  type: NUMBER(12,2)
+  nullable: true
+  description: Number of generation units.
+- name: MAX_CAP
+  type: NUMBER(12,2)
+  nullable: true
+  description: Maximum generation capacity.
+- name: ALLW_MDPERC
+  type: NUMBER(12,2)
+  nullable: true
+  description: Allowed maximum demand percentage.
+- name: ALLW_MDKVA
+  type: NUMBER(12,2)
+  nullable: true
+  description: Allowed maximum demand in kVA.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

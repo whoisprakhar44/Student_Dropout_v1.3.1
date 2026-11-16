@@ -1,0 +1,27 @@
+database: in22_apgencodb
+table: smscnt_data
+department: energy
+sub_department: AP GENCO
+description: Schema layer table smscnt_data under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.smscnt_data (\n    Mobile varchar,\n    timestp\
+  \ datetime,\n    Date date\n);"
+columns:
+- name: Mobile
+  type: VARCHAR
+  nullable: true
+  description: Mobile phone number
+- name: timestp
+  type: DATETIME
+  nullable: true
+  description: SMS delivery timestamp
+- name: Date
+  type: DATE
+  nullable: true
+  description: Document/notice date
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

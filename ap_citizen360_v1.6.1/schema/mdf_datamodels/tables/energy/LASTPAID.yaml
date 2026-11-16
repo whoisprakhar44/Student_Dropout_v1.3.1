@@ -1,0 +1,27 @@
+database: BILLPDB (CPDCL)
+table: LASTPAID
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LASTPAID under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LASTPAID (\n    PTUSCNO VARCHAR2,\n    LASTPAIDDT\
+  \ DATE,\n    LASTPAIDAMT NUMBER\n);"
+columns:
+- name: PTUSCNO
+  type: VARCHAR2
+  nullable: true
+  description: Consumer number.
+- name: LASTPAIDDT
+  type: DATE
+  nullable: true
+  description: Last paid date.
+- name: LASTPAIDAMT
+  type: NUMBER
+  nullable: true
+  description: Last paid amount.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

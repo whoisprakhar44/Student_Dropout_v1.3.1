@@ -1,0 +1,135 @@
+database: BILLPDB (CPDCL)
+table: ADDL_BILL_MATS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table ADDL_BILL_MATS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).ADDL_BILL_MATS (\n    USCNO VARCHAR2(14),\n\
+  \    CASENO VARCHAR2(35),\n    DT_INSP DATE,\n    DT_LT_REP DATE,\n    CAT VARCHAR2(75),\n\
+  \    CONT_LOAD NUMBER(15),\n    CONN_LOAD NUMBER(15),\n    EXCESS_LOAD NUMBER(15),\n\
+  \    SUPV_CHARGES VARCHAR2(15),\n    APPL_CHARGES NUMBER(15),\n    DEV_CHARGES NUMBER(15),\n\
+  \    SEC_DEPOSIT NUMBER(15),\n    PAO_AMOUNT NUMBER(15),\n    FAO_AMOUNT NUMBER(15),\n\
+  \    AMT_RECEIVED NUMBER(38),\n    PEN_AMOUNT NUMBER(15),\n    STATUS VARCHAR2(25),\n\
+  \    DT_AUTOGEN DATE,\n    DT_BILLED DATE,\n    TMPFLAG VARCHAR2(1),\n    TRANDT\
+  \ DATE,\n    REMARKS VARCHAR2(100),\n    PTPRDT DATE,\n    PTBLAMT NUMBER(10,2),\n\
+  \    PTPRNO VARCHAR2(40),\n    CASETYPE VARCHAR2(20),\n    PAID_AMT NUMBER(13,2),\n\
+  \    CASE_STATUS VARCHAR2(5)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(14)
+  nullable: true
+  description: Unique Service Connection Number (USCNO)
+- name: CASENO
+  type: VARCHAR2(35)
+  nullable: true
+  description: Case Number
+- name: DT_INSP
+  type: DATE
+  nullable: true
+  description: Date of Inspection
+- name: DT_LT_REP
+  type: DATE
+  nullable: true
+  description: Date of LT Report
+- name: CAT
+  type: VARCHAR2(75)
+  nullable: true
+  description: Category of the case/service
+- name: CONT_LOAD
+  type: NUMBER(15)
+  nullable: true
+  description: Contracted/Connected Load
+- name: CONN_LOAD
+  type: NUMBER(15)
+  nullable: true
+  description: Connected Load
+- name: EXCESS_LOAD
+  type: NUMBER(15)
+  nullable: true
+  description: Excess Load
+- name: SUPV_CHARGES
+  type: VARCHAR2(15)
+  nullable: true
+  description: Supervision Charges
+- name: APPL_CHARGES
+  type: NUMBER(15)
+  nullable: true
+  description: Application Charges
+- name: DEV_CHARGES
+  type: NUMBER(15)
+  nullable: true
+  description: Development Charges
+- name: SEC_DEPOSIT
+  type: NUMBER(15)
+  nullable: true
+  description: Security Deposit
+- name: PAO_AMOUNT
+  type: NUMBER(15)
+  nullable: true
+  description: PAO Amount
+- name: FAO_AMOUNT
+  type: NUMBER(15)
+  nullable: true
+  description: FAO Amount
+- name: AMT_RECEIVED
+  type: NUMBER(38)
+  nullable: true
+  description: Amount Received
+- name: PEN_AMOUNT
+  type: NUMBER(15)
+  nullable: true
+  description: Penalty Amount
+- name: STATUS
+  type: VARCHAR2(25)
+  nullable: true
+  description: Current Status of the Case
+- name: DT_AUTOGEN
+  type: DATE
+  nullable: true
+  description: Date of Automatic Generation
+- name: DT_BILLED
+  type: DATE
+  nullable: true
+  description: Date of Billing
+- name: TMPFLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Temporary Flag
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: REMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Remarks or Additional Information
+- name: PTPRDT
+  type: DATE
+  nullable: true
+  description: Previous Payment/Processing Date
+- name: PTBLAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Previous Bill Amount
+- name: PTPRNO
+  type: VARCHAR2(40)
+  nullable: true
+  description: Previous Payment/Receipt Number
+- name: CASETYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type of Case
+- name: PAID_AMT
+  type: NUMBER(13,2)
+  nullable: true
+  description: Paid Amount
+- name: CASE_STATUS
+  type: VARCHAR2(5)
+  nullable: true
+  description: Case Status
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

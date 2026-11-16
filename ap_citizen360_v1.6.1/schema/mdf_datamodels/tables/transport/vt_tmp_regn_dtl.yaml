@@ -1,0 +1,72 @@
+database: vahan_ap_mdf_schema
+table: vt_tmp_regn_dtl
+department: transport
+description: Schema layer table vt_tmp_regn_dtl under vahan_ap_mdf_schema (Transport).
+source_file: Transport_DDL.txt
+raw_ddl: "CREATE TABLE vahan4.vt_tmp_regn_dtl\n(\n    state_cd character varying(2),\n\
+  \    off_cd numeric,\n    regn_no character varying(20),\n    tmp_off_cd numeric,\n\
+  \    regn_auth character varying(25),\n    tmp_state_cd character varying(2),\n\
+  \    tmp_regn_no character varying(20),\n    tmp_regn_dt date,\n    tmp_valid_upto\
+  \ date,\n    dealer_cd character varying(15),\n    op_dt timestamp without time\
+  \ zone,\n    bb_completion_dt date\n);"
+columns:
+- name: state_cd
+  type: VARCHAR
+  nullable: true
+  description: State cd attribute.
+  distinct: []
+- name: off_cd
+  type: NUMERIC
+  nullable: true
+  description: Off cd attribute.
+  distinct: []
+- name: regn_no
+  type: VARCHAR
+  nullable: true
+  description: Regn no attribute.
+  distinct: []
+- name: tmp_off_cd
+  type: NUMERIC
+  nullable: true
+  description: Tmp off cd attribute.
+  distinct: []
+- name: regn_auth
+  type: VARCHAR
+  nullable: true
+  description: Regn auth attribute.
+  distinct: []
+- name: tmp_state_cd
+  type: VARCHAR
+  nullable: true
+  description: Tmp state cd attribute.
+  distinct: []
+- name: tmp_regn_no
+  type: VARCHAR
+  nullable: true
+  description: Tmp regn no attribute.
+  distinct: []
+- name: tmp_regn_dt
+  type: DATE
+  nullable: true
+  description: Tmp regn dt attribute.
+  distinct: []
+- name: tmp_valid_upto
+  type: DATE
+  nullable: true
+  description: Tmp valid upto attribute.
+  distinct: []
+- name: dealer_cd
+  type: VARCHAR
+  nullable: true
+  description: Dealer cd attribute.
+  distinct: []
+- name: op_dt
+  type: TIMESTAMP
+  nullable: true
+  description: Op dt attribute.
+  distinct: []
+- name: bb_completion_dt
+  type: DATE
+  nullable: true
+  description: Bb completion dt attribute.
+  distinct: []

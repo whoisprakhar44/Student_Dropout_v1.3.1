@@ -1,0 +1,265 @@
+database: BILLPDB (CPDCL)
+table: REP_FINAL
+department: energy
+sub_department: APCPDCL
+description: Schema layer table REP_FINAL under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).REP_FINAL (\n    CIRCLE_CODE VARCHAR2(1),\n\
+  \    ESTSTATUS VARCHAR2(4),\n    REG_NO VARCHAR2(30),\n    REG_DATE DATE,\n    CONSUMER_NAME\
+  \ VARCHAR2(80),\n    ADDRESS VARCHAR2(100),\n    PURPOSE_OF_SUPPLY NUMBER(3),\n\
+  \    CATEGORY_SUPPLY VARCHAR2(40),\n    CONTRACTED_LOAD NUMBER(8),\n    AADHAAR\
+  \ VARCHAR2(30),\n    PHONE_NO VARCHAR2(15),\n    INTIMATE_DATE DATE,\n    SLCPRDT\
+  \ DATE,\n    SDPRDT DATE,\n    MAXPRDT DATE,\n    SUPPLY_RELEASE_DATE DATE,\n  \
+  \  USCNO VARCHAR2(30),\n    RESPONSE_DATE DATE,\n    PENDING_AT NUMBER(2),\n   \
+  \ REJECTED VARCHAR2(5),\n    NCPARTCD VARCHAR2(6),\n    TOWN_CITY VARCHAR2(50),\n\
+  \    SAPDEM NUMBER,\n    EXTDEM NUMBER,\n    TOTAMT NUMBER,\n    MESEVA_REF VARCHAR2(50),\n\
+  \    EMAIL VARCHAR2(50),\n    TINNO VARCHAR2(30),\n    EXECUTION_TYPE VARCHAR2(20),\n\
+  \    METER_NO VARCHAR2(20),\n    METER_MAKE VARCHAR2(25),\n    CAPACITY VARCHAR2(30),\n\
+  \    INITIAL_READING VARCHAR2(30),\n    METER_TYPE VARCHAR2(20),\n    METERMNF_DATE\
+  \ DATE,\n    TC_SEAL_NO VARCHAR2(35),\n    IMPRESSION VARCHAR2(30),\n    METERNODIG\
+  \ VARCHAR2(20),\n    MTCLASS VARCHAR2(10),\n    NTRJALASIRIFLAG VARCHAR2(5),\n \
+  \   CONSUMER_STATUS_VAL VARCHAR2(20),\n    PHASE NUMBER(1),\n    CLOSE_STATUS VARCHAR2(1),\n\
+  \    GRPAPPNUM VARCHAR2(20),\n    GRP_DEMAND NUMBER(20,2),\n    GRP_COLL NUMBER(20,2),\n\
+  \    GRP_PRDT DATE,\n    EXTDEM_SD NUMBER,\n    EXTDEM_APPFEE NUMBER,\n    SOCIAL_GROUP\
+  \ NUMBER(1),\n    ESTIMATEFLAG VARCHAR2(1),\n    PENDING_STAT VARCHAR2(3),\n   \
+  \ SLADT DATE,\n    SLADAYS NUMBER(3),\n    SLASTAT VARCHAR2(2),\n    SLADESC VARCHAR2(50),\n\
+  \    REPSTAT VARCHAR2(25),\n    PURPOSE VARCHAR2(25)\n);"
+columns:
+- name: CIRCLE_CODE
+  type: VARCHAR2(1)
+  nullable: true
+  description: Electrical circle code associated with the application
+- name: ESTSTATUS
+  type: VARCHAR2(4)
+  nullable: true
+  description: Current status of the service estimate/application
+- name: REG_NO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Unique registration/application number
+- name: REG_DATE
+  type: DATE
+  nullable: true
+  description: Application/registration date and time
+- name: CONSUMER_NAME
+  type: VARCHAR2(80)
+  nullable: true
+  description: Name of the consumer/applicant
+- name: ADDRESS
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer/service premises address
+- name: PURPOSE_OF_SUPPLY
+  type: NUMBER(3)
+  nullable: true
+  description: Purpose for which electricity supply is requested
+- name: CATEGORY_SUPPLY
+  type: VARCHAR2(40)
+  nullable: true
+  description: Category/type of electricity supply
+- name: CONTRACTED_LOAD
+  type: NUMBER(8)
+  nullable: true
+  description: Contracted/sanctioned electrical load
+- name: AADHAAR
+  type: VARCHAR2(30)
+  nullable: true
+  description: Aadhaar-related identification number/reference
+- name: PHONE_NO
+  type: VARCHAR2(15)
+  nullable: true
+  description: Consumer/applicant contact mobile number
+- name: INTIMATE_DATE
+  type: DATE
+  nullable: true
+  description: Date and time the consumer was notified/intimated
+- name: SLCPRDT
+  type: DATE
+  nullable: true
+  description: Service line charge payment/receipt date
+- name: SDPRDT
+  type: DATE
+  nullable: true
+  description: Security deposit payment/receipt date
+- name: MAXPRDT
+  type: DATE
+  nullable: true
+  description: Maximum/permissible payment or receipt date
+- name: SUPPLY_RELEASE_DATE
+  type: DATE
+  nullable: true
+  description: Date on which electricity supply was released
+- name: USCNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Consumer Service Number / Universal Service Connection Number
+- name: RESPONSE_DATE
+  type: DATE
+  nullable: true
+  description: Date and time the response was recorded
+- name: PENDING_AT
+  type: NUMBER(2)
+  nullable: true
+  description: Stage/authority at which the application is currently pending
+- name: REJECTED
+  type: VARCHAR2(5)
+  nullable: true
+  description: Application rejection status/indicator
+- name: NCPARTCD
+  type: VARCHAR2(6)
+  nullable: true
+  description: Section code.
+- name: TOWN_CITY
+  type: VARCHAR2(50)
+  nullable: true
+  description: Town/city where the service premises is located
+- name: SAPDEM
+  type: NUMBER
+  nullable: true
+  description: Demand amount generated/received from SAP
+- name: EXTDEM
+  type: NUMBER
+  nullable: true
+  description: External/additional demand amount
+- name: TOTAMT
+  type: NUMBER
+  nullable: true
+  description: Total amount payable/collected
+- name: MESEVA_REF
+  type: VARCHAR2(50)
+  nullable: true
+  description: MeeSeva application/reference number
+- name: EMAIL
+  type: VARCHAR2(50)
+  nullable: true
+  description: Consumer/applicant email address
+- name: TINNO
+  type: VARCHAR2(30)
+  nullable: true
+  description: Tax Identification Number
+- name: EXECUTION_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type/mode of service execution
+- name: METER_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Meter identification number
+- name: METER_MAKE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Meter manufacturer/make
+- name: CAPACITY
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter capacity/rating
+- name: INITIAL_READING
+  type: VARCHAR2(30)
+  nullable: true
+  description: Initial meter reading recorded at installation
+- name: METER_TYPE
+  type: VARCHAR2(20)
+  nullable: true
+  description: Type/category of meter
+- name: METERMNF_DATE
+  type: DATE
+  nullable: true
+  description: Meter manufacturing date
+- name: TC_SEAL_NO
+  type: VARCHAR2(35)
+  nullable: true
+  description: meter sealing identification number
+- name: IMPRESSION
+  type: VARCHAR2(30)
+  nullable: true
+  description: Meter seal/impression identification or details
+- name: METERNODIG
+  type: VARCHAR2(20)
+  nullable: true
+  description: Number of digits supported by the meter
+- name: MTCLASS
+  type: VARCHAR2(10)
+  nullable: true
+  description: Meter accuracy/class classification
+- name: NTRJALASIRIFLAG
+  type: VARCHAR2(5)
+  nullable: true
+  description: NTR/Jalasiri-related applicability or processing flag
+- name: CONSUMER_STATUS_VAL
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer status value/description
+- name: PHASE
+  type: NUMBER(1)
+  nullable: true
+  description: Electrical phase of the service
+- name: CLOSE_STATUS
+  type: VARCHAR2(1)
+  nullable: true
+  description: Application/service closure status indicator
+- name: GRPAPPNUM
+  type: VARCHAR2(20)
+  nullable: true
+  description: Group application number
+- name: GRP_DEMAND
+  type: NUMBER(20,2)
+  nullable: true
+  description: Total demand amount for the group application
+- name: GRP_COLL
+  type: NUMBER(20,2)
+  nullable: true
+  description: Total collection amount for the group application
+- name: GRP_PRDT
+  type: DATE
+  nullable: true
+  description: Group payment/receipt date
+- name: EXTDEM_SD
+  type: NUMBER
+  nullable: true
+  description: Security deposit component of external/additional demand
+- name: EXTDEM_APPFEE
+  type: NUMBER
+  nullable: true
+  description: Application fee component of external/additional demand
+- name: SOCIAL_GROUP
+  type: NUMBER(1)
+  nullable: true
+  description: Social group/category code of the applicant
+- name: ESTIMATEFLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Indicates whether an estimate is applicable/generated
+- name: PENDING_STAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Current pending status code
+- name: SLADT
+  type: DATE
+  nullable: true
+  description: Service Level Agreement (SLA) date
+- name: SLADAYS
+  type: NUMBER(3)
+  nullable: true
+  description: SLA duration in days
+- name: SLASTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: SLA status code
+- name: SLADESC
+  type: VARCHAR2(50)
+  nullable: true
+  description: SLA status description
+- name: REPSTAT
+  type: VARCHAR2(25)
+  nullable: true
+  description: Report/reporting or application processing status
+- name: PURPOSE
+  type: VARCHAR2(25)
+  nullable: true
+  description: Description of the purpose of electricity supply
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

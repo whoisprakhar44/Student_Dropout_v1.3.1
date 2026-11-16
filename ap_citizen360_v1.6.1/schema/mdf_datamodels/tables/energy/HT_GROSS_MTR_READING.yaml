@@ -1,0 +1,118 @@
+database: HTPDB (HTCPDCL)
+table: HT_GROSS_MTR_READING
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_GROSS_MTR_READING under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_GROSS_MTR_READING (\n    ID NUMBER,\n  \
+  \  USCNO VARCHAR2(20),\n    OPENING_DATE DATE,\n    CLOSING_DATE DATE,\n    METER_POSITION\
+  \ VARCHAR2(10),\n    MNO VARCHAR2(50),\n    METER_MAKE VARCHAR2(100),\n    METER_STATUS\
+  \ VARCHAR2(20),\n    MF NUMBER(18,6),\n    OPEN_KWH_E NUMBER(18,6),\n    CLOSE_KWH_E\
+  \ NUMBER(18,6),\n    REC_KWH_E NUMBER(18,6),\n    RECORDED_KWH_E NUMBER(18,6),\n\
+  \    OPEN_KVAH_E NUMBER(18,6),\n    CLOSE_KVAH_E NUMBER(18,6),\n    REC_KVAH_E NUMBER(18,6),\n\
+  \    RECORDED_KVAH_E NUMBER(18,6),\n    RMD_E NUMBER(18,6),\n    RECORDED_RMD_E\
+  \ NUMBER(18,6),\n    STATUS VARCHAR2(20),\n    CREATED_BY VARCHAR2(50),\n    CREATED_DATE\
+  \ DATE,\n    UPDATED_BY VARCHAR2(50),\n    UPDATED_DATE DATE\n);"
+columns:
+- name: ID
+  type: NUMBER
+  nullable: true
+  description: Unique identifier for the meter reading record.
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Unique service connection number associated with the meter reading.
+- name: OPENING_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the opening meter reading was recorded.
+- name: CLOSING_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the closing meter reading was recorded.
+- name: METER_POSITION
+  type: VARCHAR2(10)
+  nullable: true
+  description: Position or location of the meter.
+- name: MNO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Meter number.
+- name: METER_MAKE
+  type: VARCHAR2(100)
+  nullable: true
+  description: Manufacturer or make of the meter.
+- name: METER_STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the meter.
+- name: MF
+  type: NUMBER(18,6)
+  nullable: true
+  description: Meter multiplication factor used for calculating consumption.
+- name: OPEN_KWH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Opening active energy reading in kWh.
+- name: CLOSE_KWH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Closing active energy reading in kWh.
+- name: REC_KWH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Recorded or calculated active energy consumption in kWh.
+- name: RECORDED_KWH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Final recorded active energy consumption in kWh.
+- name: OPEN_KVAH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Opening apparent energy reading in kVAh.
+- name: CLOSE_KVAH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Closing apparent energy reading in kVAh.
+- name: REC_KVAH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Recorded or calculated apparent energy consumption in kVAh.
+- name: RECORDED_KVAH_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Final recorded apparent energy consumption in kVAh.
+- name: RMD_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Recorded maximum demand value.
+- name: RECORDED_RMD_E
+  type: NUMBER(18,6)
+  nullable: true
+  description: Final recorded maximum demand value.
+- name: STATUS
+  type: VARCHAR2(20)
+  nullable: true
+  description: Current status of the meter reading record.
+- name: CREATED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: User who created the meter reading record.
+- name: CREATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the meter reading record was created.
+- name: UPDATED_BY
+  type: VARCHAR2(50)
+  nullable: true
+  description: User who last updated the meter reading record.
+- name: UPDATED_DATE
+  type: DATE
+  nullable: true
+  description: Date and time when the meter reading record was last updated.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

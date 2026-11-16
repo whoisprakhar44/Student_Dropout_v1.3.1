@@ -1,0 +1,146 @@
+database: BILLPDB (CPDCL)
+table: AADHAR_UPDATE_SEEDED_DATA
+department: energy
+sub_department: APCPDCL
+description: Schema layer table AADHAR_UPDATE_SEEDED_DATA under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).AADHAR_UPDATE_SEEDED_DATA (\n    NCIRNAME VARCHAR2(600),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECNAME VARCHAR2(75),\n    DISTRIBUTION VARCHAR2(150),\n    SERVICE_NO VARCHAR2(39),\n\
+  \    CONSUMER_NAME VARCHAR2(300),\n    LINKED_AADHAR_NO VARCHAR2(45),\n    AADHAR_NAME\
+  \ VARCHAR2(300),\n    ADDRESS VARCHAR2(300),\n    PHONE_NO NUMBER(15),\n    LOAD\
+  \ NUMBER(10,3),\n    CATEGORY VARCHAR2(9),\n    APP_ENTRY_TRAN_DATE DATE,\n    AADHAAR_NO_FROM_APP\
+  \ VARCHAR2(20),\n    AADHAAR_NAME_FROM_APP VARCHAR2(200),\n    AAO_APPROVAL VARCHAR2(100),\n\
+  \    SEEDED VARCHAR2(39),\n    UN_SEEDED VARCHAR2(39),\n    DATA_CAPTURED VARCHAR2(39),\n\
+  \    UN_CAPTURED VARCHAR2(39),\n    SERVICENUMBER VARCHAR2(50),\n    APP_USER VARCHAR2(30),\n\
+  \    ERO_USER VARCHAR2(30),\n    CMDTRCD VARCHAR2(36),\n    CMPOLENUM VARCHAR2(150),\n\
+  \    LINEMAN_APP_USER VARCHAR2(30),\n    LINEMAN_NAME VARCHAR2(120),\n    CMFNAME\
+  \ VARCHAR2(100)\n);"
+columns:
+- name: NCIRNAME
+  type: VARCHAR2(600)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the electrical section
+- name: DISTRIBUTION
+  type: VARCHAR2(150)
+  nullable: true
+  description: Name or description of the distribution area
+- name: SERVICE_NO
+  type: VARCHAR2(39)
+  nullable: true
+  description: Unique service/consumer connection number
+- name: CONSUMER_NAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: Name of the consumer
+- name: LINKED_AADHAR_NO
+  type: VARCHAR2(45)
+  nullable: true
+  description: Aadhaar number linked to the service connection
+- name: AADHAR_NAME
+  type: VARCHAR2(300)
+  nullable: true
+  description: Name associated with the linked Aadhaar
+- name: ADDRESS
+  type: VARCHAR2(300)
+  nullable: true
+  description: Consumer address
+- name: PHONE_NO
+  type: NUMBER(15)
+  nullable: true
+  description: Consumer contact phone number
+- name: LOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Connected or sanctioned electrical load
+- name: CATEGORY
+  type: VARCHAR2(9)
+  nullable: true
+  description: Consumer category
+- name: APP_ENTRY_TRAN_DATE
+  type: DATE
+  nullable: true
+  description: Date of application entry or transaction
+- name: AADHAAR_NO_FROM_APP
+  type: VARCHAR2(20)
+  nullable: true
+  description: Aadhaar number captured from the application
+- name: AADHAAR_NAME_FROM_APP
+  type: VARCHAR2(200)
+  nullable: true
+  description: Aadhaar holder name captured from the application
+- name: AAO_APPROVAL
+  type: VARCHAR2(100)
+  nullable: true
+  description: Approval details or status provided by the approving officer
+- name: SEEDED
+  type: VARCHAR2(39)
+  nullable: true
+  description: Service numbers for which Aadhaar seeding has been completed
+- name: UN_SEEDED
+  type: VARCHAR2(39)
+  nullable: true
+  description: Service numbers for which Aadhaar seeding has not been completed
+- name: DATA_CAPTURED
+  type: VARCHAR2(39)
+  nullable: true
+  description: Service numbers for which required data has been captured
+- name: UN_CAPTURED
+  type: VARCHAR2(39)
+  nullable: true
+  description: Service numbers for which required data has not been captured
+- name: SERVICENUMBER
+  type: VARCHAR2(50)
+  nullable: true
+  description: Service connection number used in the application/process
+- name: APP_USER
+  type: VARCHAR2(30)
+  nullable: true
+  description: Application user who entered or processed the record
+- name: ERO_USER
+  type: VARCHAR2(30)
+  nullable: true
+  description: ERO user associated with the record
+- name: CMDTRCD
+  type: VARCHAR2(36)
+  nullable: true
+  description: Distribution transformer code
+- name: CMPOLENUM
+  type: VARCHAR2(150)
+  nullable: true
+  description: Pole number associated with the service connection
+- name: LINEMAN_APP_USER
+  type: VARCHAR2(30)
+  nullable: true
+  description: Application user ID of the lineman
+- name: LINEMAN_NAME
+  type: VARCHAR2(120)
+  nullable: true
+  description: Name of the lineman
+- name: CMFNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer/father or family member name as maintained in the consumer
+    master data
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

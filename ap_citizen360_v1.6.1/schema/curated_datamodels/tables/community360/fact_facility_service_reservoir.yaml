@@ -1,0 +1,136 @@
+database: ap_community360
+table: fact_facility_service_reservoir
+department: ap_community360
+description: Drinking water supply scheme and reservoir expenditure fact table recording sanctions, estimated costs, expenditure,
+  and project completion status.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_reservoir
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_reservoir`(\n    `facility_service_id` BIGINT,\n \
+  \   `service_date` STRING,\n    `scheme_name` STRING,\n    `scheme_type` STRING,\n    `scheme_category` STRING,\n    `sanction_year`\
+  \ STRING,\n    `estimated_cost` DECIMAL(18,2),\n    `expenditure` DECIMAL(18,2),\n    `cost_utilization_percentage` DECIMAL(10,2),\n\
+  \    `completion_date` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts`\
+  \ TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: facility_service_id
+  type: BIGINT
+  nullable: false
+  description: PK — surrogate key
+  sample_values:
+  - 21001
+  - 21002
+- name: service_date
+  type: STRING
+  nullable: true
+  description: Service/transaction reporting date
+  sample_values:
+  - '2026-01-01'
+- name: scheme_name
+  type: STRING
+  nullable: true
+  description: Scheme name (Jal Jeevan Mission, RWS Piped Water Scheme)
+  sample_values:
+  - Jal Jeevan Mission
+  - NABARD RIDF
+- name: scheme_type
+  type: STRING
+  nullable: true
+  description: CPWS / MVS / SVS / SOLAR_PUMP
+  sample_values:
+  - CPWS
+  - MVS
+- name: scheme_category
+  type: STRING
+  nullable: true
+  description: RURAL_DRINKING_WATER / URBAN_WATER_SUPPLY
+  sample_values:
+  - RURAL_DRINKING_WATER
+- name: sanction_year
+  type: STRING
+  nullable: true
+  description: Financial sanction year (e.g. 2023-24)
+  sample_values:
+  - 2023-24
+  - 2024-25
+- name: estimated_cost
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Administrative sanction cost in INR
+  sample_values:
+  - 45000000.0
+  - 120000000.0
+- name: expenditure
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Cumulative expenditure incurred in INR
+  sample_values:
+  - 38000000.0
+  - 95000000.0
+- name: cost_utilization_percentage
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Fund utilization percentage
+  sample_values:
+  - 84.44
+  - 79.17
+- name: completion_date
+  type: STRING
+  nullable: true
+  description: Target or actual project completion date
+  sample_values:
+  - '2025-12-31'
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - RWS_WORKS_ACCOUNTING
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / COMPLETED
+  sample_values:
+  - ACTIVE
+primary_key:
+- facility_service_id
+relationships:
+- ap_community360.fact_facility_service_reservoir joins with dim_facility_reservoir via water supply scheme mappings.
+- ap_community360.fact_facility_service_reservoir connects to ap_citizen360.fact_scheme_disbursement for state water infrastructure
+  expenditure.
+business_terms:
+- water_scheme
+- jal_jeevan_mission
+- reservoir_expenditure
+- sanction_cost
+- fact
+- Iceberg
+common_operations:
+- sum estimated_cost and expenditure grouped by scheme_name and sanction_year
+- calculate average cost_utilization_percentage across water supply projects

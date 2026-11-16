@@ -1,0 +1,106 @@
+database: HTPDB (HTCPDCL)
+table: OPEN_ACCESS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table OPEN_ACCESS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).OPEN_ACCESS (\n    ACCT_ID VARCHAR2(12),\n\
+  \    OAUSCNO VARCHAR2(7),\n    BILL_MON VARCHAR2(4),\n    BILL_YEAR NUMBER(4,0),\n\
+  \    ENG_SRC_TYPE VARCHAR2(150),\n    KVAH_ALLOCATED_ENG NUMBER(20,3),\n    KVAH_ADJ_ENG\
+  \ NUMBER(15,2),\n    TOD_ALLOCATED_ENG NUMBER(20,3),\n    TOD_ADJ_ENG NUMBER(15,2),\n\
+  \    TOD_ALLOCATED_PEAK NUMBER(20,3),\n    TOD_ADJ_PEAK NUMBER(15,2),\n    TOD_ALLOCATED_OFF\
+  \ NUMBER(20,3),\n    TOD_ADJ_OFF NUMBER(15,2),\n    CS_CHARGES NUMBER(15,2),\n \
+  \   WHELL_CHARGES NUMBER(15,2),\n    USER_ID VARCHAR2(15),\n    USER_IP VARCHAR2(30),\n\
+  \    CREATION_DATE TIMESTAMP(6),\n    CANCEL_FLAG VARCHAR2(1),\n    OA_MD NUMBER(15,3),\n\
+  \    OLD_OAUSCNO VARCHAR2(8)\n);"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Account identifier associated with the open access record.
+- name: OAUSCNO
+  type: VARCHAR2(7)
+  nullable: true
+  description: Open access service connection number.
+- name: BILL_MON
+  type: VARCHAR2(4)
+  nullable: true
+  description: Billing month.
+- name: BILL_YEAR
+  type: NUMBER(4,0)
+  nullable: true
+  description: Billing year.
+- name: ENG_SRC_TYPE
+  type: VARCHAR2(150)
+  nullable: true
+  description: Type of energy source used for open access allocation.
+- name: KVAH_ALLOCATED_ENG
+  type: NUMBER(20,3)
+  nullable: true
+  description: Allocated energy in kVAh.
+- name: KVAH_ADJ_ENG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Adjusted allocated energy in kVAh.
+- name: TOD_ALLOCATED_ENG
+  type: NUMBER(20,3)
+  nullable: true
+  description: Allocated TOD energy.
+- name: TOD_ADJ_ENG
+  type: NUMBER(15,2)
+  nullable: true
+  description: Adjusted TOD energy.
+- name: TOD_ALLOCATED_PEAK
+  type: NUMBER(20,3)
+  nullable: true
+  description: Allocated peak TOD energy.
+- name: TOD_ADJ_PEAK
+  type: NUMBER(15,2)
+  nullable: true
+  description: Adjusted peak TOD energy.
+- name: TOD_ALLOCATED_OFF
+  type: NUMBER(20,3)
+  nullable: true
+  description: Allocated off-peak TOD energy.
+- name: TOD_ADJ_OFF
+  type: NUMBER(15,2)
+  nullable: true
+  description: Adjusted off-peak TOD energy.
+- name: CS_CHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Cross-subsidy charges.
+- name: WHELL_CHARGES
+  type: NUMBER(15,2)
+  nullable: true
+  description: Wheeling charges.
+- name: USER_ID
+  type: VARCHAR2(15)
+  nullable: true
+  description: User identifier who created or updated the record.
+- name: USER_IP
+  type: VARCHAR2(30)
+  nullable: true
+  description: IP address of the user who created or updated the record.
+- name: CREATION_DATE
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Date and time when the record was created.
+- name: CANCEL_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Flag indicating whether the open access record is cancelled.
+- name: OA_MD
+  type: NUMBER(15,3)
+  nullable: true
+  description: Open access maximum demand.
+- name: OLD_OAUSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old open access service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

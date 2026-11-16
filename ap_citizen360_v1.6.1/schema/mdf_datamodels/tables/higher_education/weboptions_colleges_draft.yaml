@@ -1,0 +1,53 @@
+database: APPECET_202526
+table: weboptions_colleges_draft
+department: higher_education
+entity: APSCHE
+description: "Saved weboptions Table weboptions_colleges_draft in database APPECET_202526 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: RCET_202324
+table_type: Transaction
+incremental_column: "Created_Date, Updated_Date"
+raw_ddl: "CREATE TABLE [APPECET_202526].[dbo].[weboptions_colleges_draft] (\n    weboptionid varchar(50),\n    hallticketno varchar(50) NOT NULL,\n    collegecode varchar(50) NOT NULL,\n    priority int,\n    createdby varchar(50),\n    createddate datetime,\n    updatedby varchar(50),\n    updateddate datetime,\n    is_active bit,\n    dob varchar(50),\n    course_type varchar(10) NOT NULL,\n    college_type varchar(10),\n    stipend_type varchar(50),\n    remarks varchar(500)\n);"
+columns:
+- name: weboptionid
+  type: "varchar(50)"
+  nullable: true
+- name: hallticketno
+  type: "varchar(50)"
+  nullable: false
+- name: collegecode
+  type: "varchar(50)"
+  nullable: false
+- name: priority
+  type: int
+  nullable: true
+- name: createdby
+  type: "varchar(50)"
+  nullable: true
+- name: createddate
+  type: datetime
+  nullable: true
+- name: updatedby
+  type: "varchar(50)"
+  nullable: true
+- name: updateddate
+  type: datetime
+  nullable: true
+- name: is_active
+  type: bit
+  nullable: true
+- name: dob
+  type: "varchar(50)"
+  nullable: true
+- name: course_type
+  type: "varchar(10)"
+  nullable: false
+- name: college_type
+  type: "varchar(10)"
+  nullable: true
+- name: stipend_type
+  type: "varchar(50)"
+  nullable: true
+- name: remarks
+  type: "varchar(500)"
+  nullable: true

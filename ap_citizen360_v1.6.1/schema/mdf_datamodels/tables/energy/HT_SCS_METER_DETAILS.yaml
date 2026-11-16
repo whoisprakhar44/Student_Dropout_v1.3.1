@@ -1,0 +1,105 @@
+database: HTPDB (HTCPDCL)
+table: HT_SCS_METER_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_SCS_METER_DETAILS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_SCS_METER_DETAILS (\n    METER_DIGITS NUMBER(15,0),\n\
+  \    METER_OWNER VARCHAR2(32),\n    METER_PONO VARCHAR2(128),\n    KWH NUMBER(12,2),\n\
+  \    KVAH NUMBER(12,2),\n    RMD NUMBER(10,3),\n    TOD1 NUMBER(12,2),\n    TOD2\
+  \ NUMBER(12,2),\n    TOD3 NUMBER(12,2),\n    TOD4 NUMBER(12,2),\n    TOD5 NUMBER(12,2),\n\
+  \    TOD6 NUMBER(12,2),\n    KWH_EXPORT NUMBER(12,2),\n    KVAH_EXPORT NUMBER(12,2),\n\
+  \    RMD_EXPORT NUMBER(10,3),\n    INST_DATE DATE,\n    LATITUDE VARCHAR2(32),\n\
+  \    LONGITUDE VARCHAR2(32),\n    TEST_REPORT BLOB,\n    OLD_USCNO VARCHAR2(8),\n\
+  \    CUM_MD NUMBER(14,2)\n);"
+columns:
+- name: METER_DIGITS
+  type: NUMBER(15,0)
+  nullable: true
+  description: Number of digits available on the meter display.
+- name: METER_OWNER
+  type: VARCHAR2(32)
+  nullable: true
+  description: Owner of the meter.
+- name: METER_PONO
+  type: VARCHAR2(128)
+  nullable: true
+  description: Purchase order number associated with the meter.
+- name: KWH
+  type: NUMBER(12,2)
+  nullable: true
+  description: Meter reading or consumption in kilowatt-hours.
+- name: KVAH
+  type: NUMBER(12,2)
+  nullable: true
+  description: Meter reading or consumption in kilovolt-ampere-hours.
+- name: RMD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Recorded maximum demand.
+- name: TOD1
+  type: NUMBER(12,2)
+  nullable: true
+  description: Time-of-day reading for TOD period 1.
+- name: TOD2
+  type: NUMBER(12,2)
+  nullable: true
+  description: Time-of-day reading for TOD period 2.
+- name: TOD3
+  type: NUMBER(12,2)
+  nullable: true
+  description: Time-of-day reading for TOD period 3.
+- name: TOD4
+  type: NUMBER(12,2)
+  nullable: true
+  description: Time-of-day reading for TOD period 4.
+- name: TOD5
+  type: NUMBER(12,2)
+  nullable: true
+  description: Time-of-day reading for TOD period 5.
+- name: TOD6
+  type: NUMBER(12,2)
+  nullable: true
+  description: Time-of-day reading for TOD period 6.
+- name: KWH_EXPORT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Exported energy reading in kilowatt-hours.
+- name: KVAH_EXPORT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Exported energy reading in kilovolt-ampere-hours.
+- name: RMD_EXPORT
+  type: NUMBER(10,3)
+  nullable: true
+  description: Exported maximum demand reading.
+- name: INST_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the meter was installed.
+- name: LATITUDE
+  type: VARCHAR2(32)
+  nullable: true
+  description: Latitude of the meter installation location.
+- name: LONGITUDE
+  type: VARCHAR2(32)
+  nullable: true
+  description: Longitude of the meter installation location.
+- name: TEST_REPORT
+  type: BLOB
+  nullable: true
+  description: Test report document associated with the meter.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old unique service connection number.
+- name: CUM_MD
+  type: NUMBER(14,2)
+  nullable: true
+  description: Cumulative maximum demand recorded by the meter.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,27 @@
+database: HTPDB (HTCPDCL)
+table: HT_CONS_BANK_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_CONS_BANK_DETAILS under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).HT_CONS_BANK_DETAILS (\n    USCNO VARCHAR2(10),\n\
+  \    IFSC_CODE VARCHAR2(20),\n    OLD_USCNO VARCHAR2(8)\n);"
+columns:
+- name: USCNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Unique service connection number of the consumer.
+- name: IFSC_CODE
+  type: VARCHAR2(20)
+  nullable: true
+  description: IFSC code of the consumer's bank branch.
+- name: OLD_USCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Previous or old unique service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

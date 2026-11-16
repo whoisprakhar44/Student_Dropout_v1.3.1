@@ -1,0 +1,27 @@
+database: LTCOLL
+table: MASTER_HTPURPOSE
+department: energy
+sub_department: APSPDCL
+description: Schema layer table MASTER_HTPURPOSE under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.MASTER_HTPURPOSE (\n    CATEGORY VARCHAR2(5 BYTE),\n\
+  \    PURPOSE_DESCRIPTION VARCHAR2(100 BYTE),\n    PURPOSE_CODE NUMBER(3,0)\n);"
+columns:
+- name: CATEGORY
+  type: VARCHAR2(5 BYTE)
+  nullable: true
+  description: HT category
+- name: PURPOSE_DESCRIPTION
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: purpose description
+- name: PURPOSE_CODE
+  type: NUMBER(3,0)
+  nullable: true
+  description: purpose code
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

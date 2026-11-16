@@ -1,0 +1,79 @@
+database: BILLPDB (CPDCL)
+table: GOVT_DATA_POS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table GOVT_DATA_POS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).GOVT_DATA_POS (\n    CIRNAME VARCHAR2(45),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECNAME VARCHAR2(75),\n    TYPE VARCHAR2(13),\n    SCS VARCHAR2(39),\n    CMCAT\
+  \ VARCHAR2(9),\n    CMPHVLT NUMBER(1),\n    GOVT VARCHAR2(4),\n    LATEST_CB NUMBER,\n\
+  \    CMSTATUS VARCHAR2(6),\n    CMSOCIALCAT VARCHAR2(5),\n    CMCTRLOAD NUMBER(10,3),\n\
+  \    MON_YEAR VARCHAR2(7)\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(45)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the electrical section
+- name: TYPE
+  type: VARCHAR2(13)
+  nullable: true
+  description: Type or classification of the consumer/service
+- name: SCS
+  type: VARCHAR2(39)
+  nullable: true
+  description: Service connection number
+- name: CMCAT
+  type: VARCHAR2(9)
+  nullable: true
+  description: Current month consumer category
+- name: CMPHVLT
+  type: NUMBER(1)
+  nullable: true
+  description: Current month PH/LT classification indicator
+- name: GOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government consumer indicator or code
+- name: LATEST_CB
+  type: NUMBER
+  nullable: true
+  description: Latest closing balance amount
+- name: CMSTATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: Current status of the consumer/service connection
+- name: CMSOCIALCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Current month social category of the consumer
+- name: CMCTRLOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Current connected or recorded load
+- name: MON_YEAR
+  type: VARCHAR2(7)
+  nullable: true
+  description: Month and year of the reporting period
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

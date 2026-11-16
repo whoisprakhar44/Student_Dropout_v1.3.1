@@ -1,0 +1,88 @@
+database: gis_db
+table: prop_ss_works
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table prop_ss_works under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.prop_ss_works (\n    objectid bigint,\n    nameofsubstation\
+  \ text,\n    voltagelevels text,\n    voltage text,\n    location text,\n    typeofsubstation\
+  \ text,\n    busswitchingschemes text,\n    natureofthesubstation text,\n    modeofimplementation\
+  \ text,\n    nip_id text,\n    owner text,\n    status text,\n    monthandyearofcommissioning\
+  \ timestamp with time zone,\n    transformationcapacity text,\n    totalmvacapacity\
+  \ text,\n    reactorcapacitorstatcomsvcrat text,\n    shape geometry\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each prop ss works record.
+- name: nameofsubstation
+  type: TEXT
+  nullable: true
+  description: Nameofsubstation attribute of the prop ss works record.
+- name: voltagelevels
+  type: TEXT
+  nullable: true
+  description: Voltagelevels attribute of the prop ss works record.
+- name: voltage
+  type: TEXT
+  nullable: true
+  description: Voltage level (kV) associated with the asset.
+- name: location
+  type: TEXT
+  nullable: true
+  description: Location attribute of the prop ss works record.
+- name: typeofsubstation
+  type: TEXT
+  nullable: true
+  description: Typeofsubstation attribute of the prop ss works record.
+- name: busswitchingschemes
+  type: TEXT
+  nullable: true
+  description: Busswitchingschemes attribute of the prop ss works record.
+- name: natureofthesubstation
+  type: TEXT
+  nullable: true
+  description: Natureofthesubstation attribute of the prop ss works record.
+- name: modeofimplementation
+  type: TEXT
+  nullable: true
+  description: Modeofimplementation attribute of the prop ss works record.
+- name: nip_id
+  type: TEXT
+  nullable: true
+  description: Nip id attribute of the prop ss works record.
+- name: owner
+  type: TEXT
+  nullable: true
+  description: Owner attribute of the prop ss works record.
+- name: status
+  type: TEXT
+  nullable: true
+  description: Status attribute of the prop ss works record.
+- name: monthandyearofcommissioning
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: Monthandyearofcommissioning attribute of the prop ss works record.
+- name: transformationcapacity
+  type: TEXT
+  nullable: true
+  description: Transformationcapacity attribute of the prop ss works record.
+- name: totalmvacapacity
+  type: TEXT
+  nullable: true
+  description: Totalmvacapacity attribute of the prop ss works record.
+- name: reactorcapacitorstatcomsvcrat
+  type: TEXT
+  nullable: true
+  description: Reactorcapacitorstatcomsvcrat attribute of the prop ss works record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,4708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citizen 360° | Admin Governance & Control Center</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #0b2545;
+      --primary-hover: #132a4a;
+      --primary-text: #ffffff;
+      --accent-color: #d97706;
+      --accent-hover: #b45309;
+      --accent-glow: rgba(217, 119, 6, 0.25);
+      --background-color: #09090b;
+      --surface-color: #111827;
+      --surface-hover: #1f2937;
+      --surface-card: #141d2e;
+      --border-color: #1f2937;
+      --text-color: #f8fafc;
+      --text-muted: #94a3b8;
+      --status-online: #15803d;
+      --danger-color: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.15);
+      --warning-color: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.15);
+      --success-color: #15803d;
+      --success-bg: rgba(21, 128, 61, 0.15);
+      --shadow-color: rgba(0, 0, 0, 0.4);
+      --ap-navy-dark: #0b2545;
+      --ap-navy-alt: #132a4a;
+      --ap-navy-light: #1e3a8a;
+      --ap-gold-accent: #d97706;
+      --ap-gold-glow: #f59e0b;
+      --emerald-success: #15803d;
+      --card-radius: 14px;
+    }
+
+    [data-theme="light"] {
+      --background-color: #f8fafc;
+      --surface-color: #ffffff;
+      --surface-hover: #f1f5f9;
+      --surface-card: #ffffff;
+      --border-color: #cbd5e1;
+      --text-color: #0f172a;
+      --text-muted: #475569;
+      --shadow-color: rgba(15, 23, 42, 0.08);
+      --danger-bg: #fee2e2;
+      --warning-bg: #fef3c7;
+      --success-bg: #dcfce7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    body {
+      background-color: var(--background-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      height: 68px;
+      background: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      box-shadow: 0 4px 18px var(--shadow-color);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--ap-navy-dark), var(--ap-navy-alt));
+      border: 1.5px solid var(--ap-gold-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ap-gold-accent);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--ap-gold-accent);
+      color: var(--ap-gold-accent);
+    }
+
+    .nav-btn-primary {
+      background: linear-gradient(135deg, var(--ap-navy-dark), var(--ap-navy-light));
+      border: 1px solid var(--ap-gold-accent);
+      color: #ffffff;
+    }
+
+    .nav-btn-primary:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .admin-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-success);
+      box-shadow: 0 0 8px var(--emerald-success);
+    }
+
+    /* Main Container */
+    .main-content {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+    }
+
+    /* Metric Cards Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .metric-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 14px var(--shadow-color);
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--ap-navy-dark), var(--ap-gold-accent));
+    }
+
+    .metric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .metric-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .metric-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ap-gold-accent);
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--text-color);
+      margin-bottom: 6px;
+    }
+
+    .metric-subtext {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 12px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-color);
+    }
+
+    .tab-btn.active {
+      color: var(--ap-gold-accent);
+      border-bottom-color: var(--ap-gold-accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Universal Controls View */
+    .section-intro-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .section-intro-text h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-intro-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .universal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+
+    .universal-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: 0 4px 14px var(--shadow-color);
+    }
+
+    .universal-card.active-state {
+      border-left: 4px solid var(--emerald-success);
+    }
+
+    .universal-card.disabled-state {
+      border-left: 4px solid var(--danger-color);
+      background: rgba(220, 38, 38, 0.04);
+    }
+
+    .univ-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .univ-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-hover);
+      color: var(--text-muted);
+    }
+
+    .univ-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 6px;
+    }
+
+    .univ-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .univ-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .state-indicator {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .state-indicator.active {
+      color: var(--emerald-success);
+    }
+
+    .state-indicator.disabled {
+      color: var(--danger-color);
+    }
+
+    /* Switch Component */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--emerald-success);
+      border-color: var(--emerald-success);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* Tables Styles */
+    .table-container {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      box-shadow: 0 4px 14px var(--shadow-color);
+      margin-bottom: 24px;
+    }
+
+    .table-toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      max-width: 380px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px 8px 36px;
+      font-size: 13px;
+      color: var(--text-color);
+      outline: none;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Table Scroll Wrapper for Vertical and Horizontal Scrolling */
+    .table-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 560px;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+    }
+
+    .table-scroll-wrapper::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    .table-scroll-wrapper::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.2);
+    }
+
+    .table-scroll-wrapper::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 4px;
+    }
+
+    .table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+
+    .table-scroll-wrapper table th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface-hover);
+      box-shadow: 0 1px 0 var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-hover);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-color);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--surface-hover);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .badge-success { background: var(--success-bg); color: var(--emerald-success); border: 1px solid rgba(21, 128, 61, 0.3); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-color); border: 1px solid rgba(220, 38, 38, 0.3); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-color); border: 1px solid rgba(217, 119, 6, 0.3); }
+    .badge-secondary { background: var(--surface-hover); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .badge-primary { background: rgba(11, 37, 69, 0.4); color: var(--ap-gold-accent); border: 1px solid var(--ap-gold-accent); }
+    .badge-unassigned { background: rgba(148, 163, 184, 0.1); color: var(--text-muted); border: 1px dashed rgba(148, 163, 184, 0.4); opacity: 0.72; }
+
+    .action-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-icon-sm {
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-icon-sm:hover {
+      border-color: var(--ap-gold-accent);
+      color: var(--ap-gold-accent);
+    }
+
+    .btn-icon-danger:hover {
+      border-color: var(--danger-color);
+      color: var(--danger-color);
+    }
+
+    /* Privilege Chips Matrix */
+    .priv-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: 440px;
+    }
+
+    .priv-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-hover);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .priv-chip.enabled {
+      background: rgba(21, 128, 61, 0.12);
+      color: var(--emerald-success);
+      border-color: rgba(21, 128, 61, 0.3);
+    }
+
+    .priv-chip.disabled {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    /* Modal Component */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      width: 100%;
+      max-width: 580px;
+      box-shadow: 0 24px 48px var(--shadow-color);
+      overflow: hidden;
+      animation: modalSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalSlide {
+      from { transform: translateY(16px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .modal-close:hover {
+      color: var(--text-color);
+    }
+
+    .modal-body {
+      padding: 22px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--surface-hover);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--text-color);
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--ap-gold-accent);
+    }
+
+    .privilege-check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .priv-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .priv-check-item input {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--ap-gold-accent);
+    }
+
+    .priv-check-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .priv-check-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    /* Floating Toast Alerts */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10000;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-color);
+      box-shadow: 0 10px 30px var(--shadow-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 280px;
+      animation: toastIn 0.25s ease forwards;
+    }
+
+    .toast-success { border-left: 4px solid var(--emerald-success); }
+    .toast-error { border-left: 4px solid var(--danger-color); }
+    .toast-warning { border-left: 4px solid var(--warning-color); }
+
+    @keyframes toastIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ── Expanding Hover Sidebar Navigation ─────────────────────────────── */
+    .dashboard-sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 68px;
+      background: var(--surface-color);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease;
+      overflow-x: hidden;
+      overflow-y: auto;
+      box-shadow: 2px 0 14px var(--shadow-color);
+    }
+
+    .dashboard-sidebar:hover {
+      width: 260px;
+      box-shadow: 6px 0 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .sidebar-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo-icon {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--ap-navy-dark), var(--ap-navy-alt));
+      border: 1.5px solid var(--ap-gold-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ap-gold-accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .sidebar-brand-text {
+      opacity: 0;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dashboard-sidebar:hover .sidebar-brand-text {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-color);
+      letter-spacing: -0.2px;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 11px;
+      color: var(--ap-gold-accent);
+      font-weight: 600;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 10px;
+      flex: 1;
+    }
+
+    .side-nav-btn {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+      width: 100%;
+    }
+
+    .side-nav-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-color);
+      border-color: rgba(212, 175, 55, 0.25);
+    }
+
+    .side-nav-btn.active {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--ap-gold-accent);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .side-nav-icon {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .side-nav-label {
+      margin-left: 14px;
+      opacity: 0;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dashboard-sidebar:hover .side-nav-label {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-nav-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: inherit;
+    }
+
+    .side-nav-subtitle {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      padding: 12px 10px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .navbar, .main-content {
+      margin-left: 68px;
+      transition: margin-left 0.28s ease;
+    }
+
+    /* ── All Queries & Stepper UI Styles ───────────────────────────────── */
+    .queries-workspace {
+      display: flex;
+      gap: 20px;
+      min-height: 720px;
+      margin-top: 18px;
+    }
+
+    .queries-users-col {
+      width: 320px;
+      min-width: 290px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 14px var(--shadow-color);
+    }
+
+    .queries-col-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--surface-hover);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .queries-col-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queries-search-box {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--surface-color);
+    }
+
+    .queries-search-box input {
+      width: 100%;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .queries-search-box input:focus {
+      border-color: var(--ap-gold-accent);
+    }
+
+    .queries-users-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 640px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .user-card-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .user-card-item:hover {
+      background: var(--surface-hover);
+      border-color: rgba(212, 175, 55, 0.2);
+    }
+
+    .user-card-item.active {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: var(--ap-gold-accent);
+    }
+
+    .user-avatar-circle {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--ap-navy-dark), var(--ap-navy-light));
+      border: 1.5px solid var(--ap-gold-accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .user-card-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .user-card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-card-role {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .user-card-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .queries-detail-col {
+      flex: 1;
+      display: flex;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .queries-list-subcol {
+      width: 340px;
+      min-width: 300px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 14px var(--shadow-color);
+    }
+
+    .queries-prompts-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 640px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .query-prompt-card {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .query-prompt-card:hover {
+      border-color: rgba(212, 175, 55, 0.35);
+      background: var(--surface-hover);
+    }
+
+    .query-prompt-card.active {
+      border-color: var(--ap-gold-accent);
+      background: rgba(212, 175, 55, 0.08);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .query-prompt-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-color);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    .query-prompt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .query-meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .queries-stepper-subcol {
+      flex: 1;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 22px;
+      overflow-y: auto;
+      max-height: 720px;
+      box-shadow: 0 4px 14px var(--shadow-color);
+    }
+
+    .query-detail-header-card {
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .query-full-prompt {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-color);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .query-info-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .query-chip {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .query-chip strong {
+      color: var(--text-color);
+    }
+
+    .query-response-card {
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .query-response-card h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .query-sql-box {
+      background: #090e17;
+      border: 1px solid #1a2536;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      position: relative;
+      margin-top: 10px;
+    }
+
+    /* Stepper Flow */
+    .stepper-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .stepper-header-bar h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stepper-timeline {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .timeline-node-item {
+      display: flex;
+      position: relative;
+      padding-bottom: 24px;
+    }
+
+    .timeline-node-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-node-connector {
+      position: absolute;
+      left: 19px;
+      top: 42px;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-color);
+      z-index: 1;
+    }
+
+    .timeline-node-item:last-child .timeline-node-connector {
+      display: none;
+    }
+
+    .timeline-node-circle {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 50%;
+      background: var(--surface-color);
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      z-index: 2;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .timeline-node-item.completed .timeline-node-circle {
+      border-color: var(--emerald-success);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-success);
+    }
+
+    .timeline-node-item.cache_hit .timeline-node-circle {
+      border-color: var(--ap-gold-accent);
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--ap-gold-accent);
+    }
+
+    .timeline-node-item.failed .timeline-node-circle,
+    .timeline-node-item.blocked .timeline-node-circle {
+      border-color: var(--danger-color);
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger-color);
+    }
+
+    .timeline-node-content {
+      margin-left: 18px;
+      flex: 1;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px var(--shadow-color);
+      transition: all 0.2s ease;
+    }
+
+    .timeline-node-content:hover {
+      border-color: rgba(212, 175, 55, 0.4);
+      box-shadow: 0 4px 16px var(--shadow-color);
+    }
+
+    .timeline-node-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .node-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .node-idx-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      color: var(--text-muted);
+    }
+
+    .node-title-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .node-badges-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .node-decision-card {
+      background: rgba(212, 175, 55, 0.08);
+      border-left: 3px solid var(--ap-gold-accent);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 12.5px;
+      color: var(--text-color);
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .node-drawer-btn {
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ap-gold-accent);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+    }
+
+    .node-drawer-details {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 11.5px;
+    }
+
+    .node-drawer-details.open {
+      display: block;
+    }
+
+    .node-data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .node-data-box {
+      background: var(--surface-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 11px;
+      overflow-x: auto;
+      max-height: 160px;
+    }
+
+    .historical-notice-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 20px;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .historical-notice-icon {
+      font-size: 28px;
+    }
+
+    /* ── Live System Logs Styles ───────────────────────────────────────── */
+    .logs-console-window {
+      background: #080d16;
+      border: 1px solid #1a2538;
+      border-radius: var(--card-radius);
+      padding: 18px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      height: 600px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .log-line {
+      display: flex;
+      gap: 12px;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+
+    .log-time {
+      color: #64748b;
+      min-width: 140px;
+    }
+
+    .log-badge-INFO { color: #38bdf8; font-weight: 700; min-width: 65px; }
+    .log-badge-WARNING { color: #f59e0b; font-weight: 700; min-width: 65px; }
+    .log-badge-ERROR { color: #ef4444; font-weight: 700; min-width: 65px; }
+    .log-msg { color: #e2e8f0; flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Expanding Side Navigation -->
+  <!-- Modern Expanding Side Navigation -->
+  <aside class="dashboard-sidebar" id="appSidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="sidebar-brand-text">
+        <span class="sidebar-brand-title">Citizen 360°</span>
+        <span class="sidebar-brand-sub">Admin Control</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="side-nav-btn active" data-tab="queries" title="All User Queries & Backend Stepper Traces">
+        <div class="side-nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title">All User Queries</span>
+          <span class="side-nav-subtitle">Stepper & Trace Flow</span>
+        </div>
+      </button>
+
+      <button class="side-nav-btn " data-tab="universal" title="Universal Master Controls & Kill-Switch">
+        <div class="side-nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title">Universal Controls</span>
+          <span class="side-nav-subtitle">Master Kill-Switch</span>
+        </div>
+      </button>
+
+      <button class="side-nav-btn " data-tab="roles" title="Roles & Privileges Matrix">
+        <div class="side-nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title">Roles & Privileges</span>
+          <span class="side-nav-subtitle">RBAC Matrix</span>
+        </div>
+      </button>
+
+      <button class="side-nav-btn " data-tab="users" title="Users Directory & SDUI Configurations">
+        <div class="side-nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title">Users Directory</span>
+          <span class="side-nav-subtitle">SDUI Overrides</span>
+        </div>
+      </button>
+
+      <button class="side-nav-btn " data-tab="cache" title="Query Cache Management">
+        <div class="side-nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title">Query Cache</span>
+          <span class="side-nav-subtitle">Valkey & Milvus Hit Switch</span>
+        </div>
+      </button>
+
+      <button class="side-nav-btn " data-tab="logs" title="Live System Runtime Logs">
+        <div class="side-nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title">Live System Logs</span>
+          <span class="side-nav-subtitle">Console & Execution Trace</span>
+        </div>
+      </button>
+
+      <button class="side-nav-btn " data-tab="audits" title="Security Audit Trail Logs">
+        <div class="side-nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title">Audit Trail Logs</span>
+          <span class="side-nav-subtitle">Security Activity Log</span>
+        </div>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="side-nav-btn" id="sidebarLogoutBtn" title="Sign Out" style="color: var(--danger-color);">
+        <div class="side-nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </div>
+        <div class="side-nav-label">
+          <span class="side-nav-title" style="color: var(--danger-color);">Sign Out</span>
+          <span class="side-nav-subtitle">End session</span>
+        </div>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Navigation Bar -->
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="brand-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Andhra Pradesh Citizen 360°</h1>
+        <p>RBAC Governance & SDUI Synchronization Control Center</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="admin-chip">
+        <span class="status-dot"></span>
+        <span>Administrator</span>
+      </div>
+
+      <button class="nav-btn" id="syncUsersBtn" title="Discover and register users from conversation chat history">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 21h5v-5"/>
+        </svg>
+        <span>Sync History Users</span>
+      </button>
+
+      <button class="nav-btn" id="themeToggleBtn" title="Toggle Theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <span id="themeToggleText">Dark</span>
+      </button>
+
+      <button class="nav-btn" id="changePasswordBtn" title="Change Admin Password">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </button>
+
+      <button class="nav-btn" id="logoutBtn" style="color: var(--danger-color);" title="Sign Out">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Body -->
+  <main class="main-content">
+    
+    <!-- Metrics Grid -->
+    <!-- Metrics Grid -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Managed Users</span>
+          <div class="metric-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-value" id="metricTotalUsers">-</div>
+        <div class="metric-subtext">
+          <span class="badge badge-success" id="metricActiveUsers">- Active</span>
+          <span>Accounts registered</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Security Roles</span>
+          <div class="metric-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-value" id="metricTotalRoles">-</div>
+        <div class="metric-subtext">
+          <span class="badge badge-primary">Hierarchy Configured</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Universal Master Controls</span>
+          <div class="metric-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-value" id="metricUniversalStatus">-</div>
+        <div class="metric-subtext" id="metricUniversalSubtext">
+          <span class="badge badge-success">All Active</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Audit Trail Events</span>
+          <div class="metric-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-value" id="metricTotalAudits">-</div>
+        <div class="metric-subtext">
+          <span>Logged security actions</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs Bar -->
+    <!-- Navigation Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="queries">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>All User Queries & Stepper</span>
+      </button>
+
+      <button class="tab-btn " data-tab="universal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Universal Master Controls</span>
+      </button>
+
+      <button class="tab-btn " data-tab="roles">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>Roles & Privileges Matrix</span>
+      </button>
+
+      <button class="tab-btn " data-tab="users">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Users Directory & Roles</span>
+      </button>
+
+      <button class="tab-btn " data-tab="cache">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        <span>Query Cache</span>
+      </button>
+
+      <button class="tab-btn " data-tab="logs">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+        <span>Live System Logs</span>
+      </button>
+
+      <button class="tab-btn " data-tab="audits">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>Audit Trail Logs</span>
+      </button>
+    </div>
+
+    <!-- Modular Tab Panels -->
+    <!-- Tab 0: All User Queries & Execution Stepper -->
+    <div class="tab-panel active" id="tab-queries">
+      <div class="section-intro-card">
+        <div class="section-intro-text">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            All User Queries & Backend Execution Stepper
+          </h2>
+          <p>
+            Monitor live queries received from each user in real-time. Click any user to review their query history, and click any query to inspect the detailed internal multi-node execution path, decisions made, inputs, outputs, and SQL synthesis.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="nav-btn nav-btn-primary" id="refreshQueriesBtn" title="Refresh Queries">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 21h5v-5"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overview Statistics Bar -->
+      <div class="metrics-grid" style="margin-bottom: 20px;">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Total User Queries</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricTotalQueries">-</div>
+          <div class="metric-trend text-muted"><span>All logged turns</span></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Active Users</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricTotalUsers">-</div>
+          <div class="metric-trend text-muted"><span>Unique query authors</span></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Step Traces Recorded</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricRecordedTraces">-</div>
+          <div class="metric-trend text-emerald"><span>Active for new queries</span></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Query Success Rate</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
+          <div class="metric-value" id="qMetricSuccessRate">-</div>
+          <div class="metric-trend text-muted"><span>Execution reliability</span></div>
+        </div>
+      </div>
+
+      <!-- Split Layout Workspace -->
+      <div class="queries-workspace">
+        
+        <!-- Left Column: Users Directory List -->
+        <div class="queries-users-col">
+          <div class="queries-col-header">
+            <h3>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              </svg>
+              <span>User Directory</span>
+            </h3>
+            <span class="badge badge-secondary" id="qUsersCountBadge">0</span>
+          </div>
+
+          <div class="queries-search-box">
+            <input type="text" id="qUserSearchInput" placeholder="Search user by name or role...">
+          </div>
+
+          <div class="queries-users-list" id="qUsersList">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Right Column: User Queries List & Deep Stepper Inspector -->
+        <div class="queries-detail-col" id="queriesDetailCol">
+          
+          <!-- State 1: No user selected -->
+          <div id="noUserSelectedState" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface-color); border: 1px dashed var(--border-color); border-radius: var(--card-radius); padding: 60px 20px; text-align: center;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--surface-hover); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--ap-gold-accent);">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-color); margin-bottom: 6px;">Select a User to Inspect Queries</h3>
+            <p style="font-size: 13px; color: var(--text-muted); max-width: 420px; line-height: 1.5;">
+              Choose any user from the directory on the left to see all queries they have sent, along with complete multi-node backend execution step traces.
+            </p>
+          </div>
+
+          <!-- State 2: Active User Workspace (Split into Prompts List + Stepper Inspector) -->
+          <div id="userActiveWorkspace" style="display: none; width: 100%; gap: 18px;">
+            
+            <!-- Sub-column 1: User Queries Prompts List -->
+            <div class="queries-list-subcol">
+              <div class="queries-col-header">
+                <div>
+                  <h3 id="selectedUserNameTitle">User Queries</h3>
+                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;" id="selectedUserSubTitle">-</div>
+                </div>
+                <span class="badge badge-primary" id="selectedUserQueryCountBadge">0</span>
+              </div>
+
+              <div class="queries-search-box">
+                <input type="text" id="qPromptSearchInput" placeholder="Filter prompts...">
+              </div>
+
+              <div class="queries-prompts-list" id="qPromptsList">
+                <!-- Dynamically populated query cards -->
+              </div>
+            </div>
+
+            <!-- Sub-column 2: Stepper & Response Deep Inspector -->
+            <div class="queries-stepper-subcol">
+              
+              <!-- When no query card is selected -->
+              <div id="noQuerySelectedState" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px;">
+                <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--surface-hover); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; color: var(--ap-gold-accent);">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                  </svg>
+                </div>
+                <h4 style="font-size: 15px; font-weight: 700; color: var(--text-color); margin-bottom: 6px;">Select a Query Turn</h4>
+                <p style="font-size: 12.5px; color: var(--text-muted); max-width: 360px;">
+                  Click on any query prompt from the list to reveal how the backend processed it across each execution stage.
+                </p>
+              </div>
+
+              <!-- When a query is selected -->
+              <div id="queryDetailContainer" style="display: none;">
+                
+                <!-- Query Prompt Card -->
+                <div class="query-detail-header-card">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                    <div class="query-full-prompt" id="qDetailPromptText">Query Prompt Text</div>
+                    <button class="nav-btn" id="copyPromptBtn" title="Copy user prompt" style="padding: 4px 8px; font-size: 11px;">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span>Copy</span>
+                    </button>
+                  </div>
+
+                  <div class="query-info-chips">
+                    <div class="query-chip"><span>Session:</span> <strong id="qDetailSessionId">-</strong></div>
+                    <div class="query-chip"><span>Layer:</span> <strong id="qDetailLayer">-</strong></div>
+                    <div class="query-chip"><span>Department:</span> <strong id="qDetailDept">-</strong></div>
+                    <div class="query-chip"><span>Executed:</span> <strong id="qDetailTime">-</strong></div>
+                    <div class="query-chip"><span>Total Latency:</span> <strong id="qDetailLatency" style="color: var(--ap-gold-accent);">-</strong></div>
+                    <div class="query-chip"><span>Status:</span> <span id="qDetailStatusBadge" class="badge badge-success">COMPLETED</span></div>
+                  </div>
+                </div>
+
+                <!-- Assistant Response & SQL Card -->
+                <div class="query-response-card">
+                  <h4>
+                    <span>Executive Summary & SQL Query</span>
+                    <button class="nav-btn" id="copySqlBtn" style="padding: 4px 8px; font-size: 11px;">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span>Copy SQL</span>
+                    </button>
+                  </h4>
+                  <div style="font-size: 13px; color: var(--text-color); line-height: 1.5; margin-bottom: 10px;" id="qDetailSummaryText">
+                    Summary text
+                  </div>
+                  <div class="query-sql-box" id="qDetailSqlBox">-- No SQL generated for this query</div>
+                  <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 8px; display: flex; justify-content: space-between;">
+                    <span id="qDetailRowsCount">0 rows returned</span>
+                    <span id="qDetailGenTime">Gen Time: 0s | Exec Time: 0s</span>
+                  </div>
+                </div>
+
+                <!-- Stepper Flow Container -->
+                <div>
+                  <div class="stepper-header-bar">
+                    <h3>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                      <span>Backend Execution Stepper & Node Decisions</span>
+                    </h3>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                      <span class="badge badge-secondary" id="stepperNodesCountBadge">0 Nodes</span>
+                      <button class="nav-btn" id="toggleAllDrawersBtn" style="padding: 4px 8px; font-size: 11px;">Expand All</button>
+                    </div>
+                  </div>
+
+                  <!-- Historical Notice (shown if old query without recorded trace) -->
+                  <div class="historical-notice-box" id="historicalQueryNotice" style="display: none;">
+                    <div class="historical-notice-icon">ℹ️</div>
+                    <div>
+                      <div style="font-weight: 700; font-size: 13.5px; color: var(--warning-color); margin-bottom: 4px;">
+                        Historical Query Turn
+                      </div>
+                      <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+                        Detailed multi-node execution step traces were not recorded for this past query. Real-time step recording has now been activated for all subsequent queries.
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Active Stepper Nodes Timeline -->
+                  <div class="stepper-timeline" id="stepperTimeline">
+                    <!-- Step items rendered dynamically via JS -->
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+    <!-- Tab 1: Universal Master Controls -->
+    <div class="tab-panel " id="tab-universal">
+      <div class="section-intro-card">
+        <div class="section-intro-text">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            Universal Kill-Switch Governance
+          </h2>
+          <p>
+            Universal controls act as master overrides. When a privilege is toggled <strong>OFF</strong> here, it immediately blocks all users and roles system-wide, overrides SDUI settings, and enforces hard API denial.
+          </p>
+        </div>
+      </div>
+
+      <div class="universal-grid" id="universalGrid">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </div>
+    <!-- Tab 2: Roles Management -->
+    <div class="tab-panel " id="tab-roles">
+      <div class="table-container">
+        <div class="table-toolbar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="roleSearchInput" placeholder="Filter roles by name or description...">
+          </div>
+          <div class="toolbar-actions">
+            <button class="nav-btn nav-btn-primary" id="openCreateRoleModalBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Create New Role</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width: 170px;">Role Name</th>
+                <th style="min-width: 200px;">Description</th>
+                <th style="min-width: 280px;">Assigned Users & Token Details</th>
+                <th>Status</th>
+                <th style="min-width: 240px;">Granted Privileges</th>
+                <th style="text-align: right; min-width: 100px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rolesTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- Tab 3: Users Management -->
+    <div class="tab-panel " id="tab-users">
+      <!-- Active Users Container -->
+      <div class="table-container">
+        <div class="table-toolbar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="userSearchInput" placeholder="Search by username, preferred name, CFMS ID, dept, or role...">
+          </div>
+          <div class="toolbar-actions">
+            <button class="nav-btn nav-btn-primary" id="openAddUserModalBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              <span>Add User</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width: 180px;">User & Display</th>
+                <th style="min-width: 260px;">SSO Token Properties</th>
+                <th style="min-width: 220px;">Assigned Role</th>
+                <th>Account Status</th>
+                <th style="min-width: 240px;">Effective Privileges</th>
+                <th style="text-align: right; min-width: 150px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Removed / Deleted Users Section (Hidden at the bottom of users view) -->
+      <div class="table-container" style="margin-top: 28px; border: 1px solid rgba(244, 63, 94, 0.35); box-shadow: 0 4px 18px rgba(244, 63, 94, 0.08);">
+        <div class="table-toolbar" style="background: rgba(244, 63, 94, 0.06); border-bottom: 1px solid rgba(244, 63, 94, 0.25);">
+          <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 16px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rose-danger)" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+              <div>
+                <h3 style="font-size: 14px; font-weight: 700; color: var(--rose-danger); margin: 0;">Removed / Deleted Users & Security Quarantine</h3>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin: 3px 0 0;">
+                  Users completely removed from active lists or quarantined due to suspicious username syntax (potential SQL injection attempts).
+                </p>
+              </div>
+            </div>
+            <div id="deletedUsersBadge" class="badge badge-danger" style="font-size: 11.5px; padding: 4px 10px;">
+              0 Removed
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width: 170px;">Removed User ID</th>
+                <th style="min-width: 220px;">Display Name & SSO Claims</th>
+                <th style="min-width: 280px;">Reason / Security Note</th>
+                <th style="min-width: 160px;">Removed At</th>
+                <th style="text-align: right; min-width: 150px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="deletedUsersTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- Tab 5: Query Cache Management -->
+    <div class="tab-panel " id="tab-cache">
+      <!-- Section Intro Card with Live Switch -->
+      <div class="section-intro-card" style="margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 16px;">
+          <div class="section-intro-text" style="max-width: 650px;">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              </svg>
+              Query Cache Governance & Maintenance
+            </h2>
+            <p>
+              Controls Valkey Exact Match and Milvus Standalone Semantic Cache. When <strong>Cache Hit</strong> is turned <strong>OFF</strong>, queries will forcefully miss cache, print candidate similarity distances to the terminal/logs, and continue to generate fresh SQL in the next node.
+            </p>
+          </div>
+
+          <!-- Master Cache Hit Switch -->
+          <div style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 18px;">
+            <div>
+              <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px;">Cache Hit Control</div>
+              <div id="cacheHitStatusText" style="font-size: 14px; font-weight: 700; color: var(--text-color); margin-top: 2px;">Checking...</div>
+            </div>
+            <label class="switch" style="transform: scale(1.15);">
+              <input type="checkbox" id="cacheHitToggleInput" onchange="toggleCacheHit(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cache Metrics Grid -->
+      <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 24px;">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Cached Queries</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheTotalQueries">-</div>
+          <div class="metric-subtext">Valkey Exact + Milvus Vectors</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Cache Hit State</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheStateBadge" style="font-size: 20px;">-</div>
+          <div class="metric-subtext" id="cacheStateSubtext">Master switch status</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Semantic Threshold</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheSemanticThreshold">0.96</div>
+          <div class="metric-subtext">Cosine similarity cutoff</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Valkey / Milvus Link</span>
+            <div class="metric-icon-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="metric-value" id="cacheBackendStatus" style="font-size: 18px;">Checking</div>
+          <div class="metric-subtext">Backend engine health</div>
+        </div>
+      </div>
+
+      <!-- Action Operations Card -->
+      <div class="table-container" style="margin-bottom: 24px;">
+        <div class="table-toolbar" style="flex-wrap: wrap; gap: 14px;">
+          <div>
+            <h3 style="font-size: 15px; font-weight: 700; color: var(--text-color);">Cache Maintenance Operations</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Backup queries to JSON, restore previous cache, or purge existing cache store.</p>
+          </div>
+          <div class="toolbar-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <!-- Backup Button -->
+            <button class="nav-btn nav-btn-primary" onclick="backupCache()" id="backupCacheBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Backup Cache (JSON)</span>
+            </button>
+
+            <!-- Import Button -->
+            <button class="nav-btn" onclick="triggerImportCache()" id="importCacheBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Import Cache</span>
+            </button>
+            <input type="file" id="cacheImportFileInput" accept=".json" style="display: none;" onchange="handleCacheFileImport(event)">
+
+            <!-- Delete / Clear Button -->
+            <button class="nav-btn" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3);" onclick="confirmDeleteCache()" id="deleteCacheBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Delete / Clear Cache</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="padding: 16px 20px; font-size: 13px; color: var(--text-muted); line-height: 1.6; border-top: 1px solid var(--border-color);">
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent); flex-shrink: 0; margin-top: 2px;">
+              <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div>
+              <strong>Force Miss Behavior Notice:</strong> When Cache Hit is disabled, queries that would normally hit Valkey exact match or Milvus semantic cache will bypass immediate execution. The system logs all candidate distances and prints <code style="background: var(--surface-color); padding: 2px 6px; border-radius: 4px; color: var(--ap-gold-accent);">[!] force miss cache turned off - proceeding to generate sql next node</code> to console/logs, ensuring that fresh SQL is always synthesized by the LLM.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Tab 6: Live System Logs -->
+    <div class="tab-panel " id="tab-logs">
+      <div class="section-intro-card" style="margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 16px;">
+          <div class="section-intro-text" style="max-width: 650px;">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--ap-gold-accent)">
+                <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+              </svg>
+              Live System Logs & Execution Trace Stream
+            </h2>
+            <p>
+              Inspect backend engine runtime stdout, graph state transitions, cache evaluations, and execution diagnostics in real-time.
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #10b981;">
+              <span id="logStreamIndicator" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+              <span id="logStreamStatusText">Live Feed Active</span>
+            </div>
+
+            <button class="nav-btn" id="toggleLogsPauseBtn" title="Pause or Resume Stream">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <span id="pauseBtnLabel">Pause</span>
+            </button>
+
+            <button class="nav-btn" id="clearLogsBtn" title="Clear Console View">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Clear</span>
+            </button>
+
+            <button class="nav-btn" id="exportLogsBtn" title="Export Logs to Text File">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--card-radius); padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-right: 4px;">FILTER LEVEL:</span>
+          <button class="nav-btn log-level-filter-btn active" data-level="ALL" style="padding: 4px 10px; font-size: 11.5px;">ALL</button>
+          <button class="nav-btn log-level-filter-btn" data-level="INFO" style="padding: 4px 10px; font-size: 11.5px; color: #38bdf8;">INFO</button>
+          <button class="nav-btn log-level-filter-btn" data-level="WARNING" style="padding: 4px 10px; font-size: 11.5px; color: #f59e0b;">WARNING</button>
+          <button class="nav-btn log-level-filter-btn" data-level="ERROR" style="padding: 4px 10px; font-size: 11.5px; color: #ef4444;">ERROR</button>
+        </div>
+
+        <div style="display: flex; gap: 14px; align-items: center;">
+          <input type="text" id="logSearchInput" placeholder="Filter log text..." style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 12px; font-size: 12px; color: var(--text-color); width: 220px;">
+          <label style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;">
+            <input type="checkbox" id="logAutoScrollCheck" checked style="cursor: pointer;"> Auto-scroll
+          </label>
+        </div>
+      </div>
+
+      <!-- Console Output Window -->
+      <div class="logs-console-window" id="logsConsoleWindow">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+    <!-- Tab 4: Audit Logs -->
+    <div class="tab-panel " id="tab-audits">
+      <div class="table-container">
+        <div class="table-toolbar">
+          <div class="section-intro-text">
+            <h2 style="font-size: 14px;">Administrative Audit Stream</h2>
+          </div>
+          <div class="toolbar-actions">
+            <button class="nav-btn" id="exportAuditCsvBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp (UTC)</th>
+              <th>Admin</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modals -->
+  <!-- Modals -->
+
+  <!-- 1. Create Role Modal -->
+  <div class="modal-overlay" id="createRoleModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create New Role</h3>
+        <button class="modal-close" onclick="closeModal('createRoleModal')">&times;</button>
+      </div>
+      <form id="createRoleForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="newRoleName">Role Name</label>
+            <input type="text" id="newRoleName" placeholder="e.g. Statistical Analyst" required>
+          </div>
+          <div class="form-group">
+            <label for="newRoleDesc">Description</label>
+            <textarea id="newRoleDesc" rows="2" placeholder="Describe the purpose and access scope of this role..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Privileges Assignment</label>
+            <div class="privilege-check-grid" id="newRolePrivGrid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('createRoleModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Create Role</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Edit Role Modal -->
+  <div class="modal-overlay" id="editRoleModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Role & Privileges</h3>
+        <button class="modal-close" onclick="closeModal('editRoleModal')">&times;</button>
+      </div>
+      <form id="editRoleForm">
+        <input type="hidden" id="editRoleId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editRoleName">Role Name</label>
+            <input type="text" id="editRoleName" required>
+          </div>
+          <div class="form-group">
+            <label for="editRoleDesc">Description</label>
+            <textarea id="editRoleDesc" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="editRoleActive">Role Status</label>
+            <select id="editRoleActive">
+              <option value="1">Active</option>
+              <option value="0">Temporarily Disabled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Granted Privileges</label>
+            <div class="privilege-check-grid" id="editRolePrivGrid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('editRoleModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Add User Modal -->
+  <div class="modal-overlay" id="addUserModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add & Assign User</h3>
+        <button class="modal-close" onclick="closeModal('addUserModal')">&times;</button>
+      </div>
+      <form id="addUserForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="newUsername">Username</label>
+            <input type="text" id="newUsername" placeholder="e.g. collector_guntur" required>
+          </div>
+          <div class="form-group">
+            <label for="newDisplayName">Display Name</label>
+            <input type="text" id="newDisplayName" placeholder="e.g. District Collector Guntur">
+          </div>
+          <div class="form-group">
+            <label for="newEmail">Official Email</label>
+            <input type="email" id="newEmail" placeholder="officer@ap.gov.in">
+          </div>
+          <div class="form-group">
+            <label for="newUserRole">Assign Role</label>
+            <select id="newUserRole" required>
+              <!-- Populated via JS -->
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('addUserModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Change Password Modal -->
+  <div class="modal-overlay" id="changePasswordModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Change Admin Password</h3>
+        <button class="modal-close" onclick="closeModal('changePasswordModal')">&times;</button>
+      </div>
+      <form id="changePasswordForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="oldPassword">Current Password</label>
+            <input type="password" id="oldPassword" required>
+          </div>
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" required minlength="4">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-btn" onclick="closeModal('changePasswordModal')">Cancel</button>
+          <button type="submit" class="nav-btn nav-btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. User SSO Claims Modal -->
+  <div class="modal-overlay" id="userClaimsModal">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="claimsModalTitle" style="color: var(--text-color);">SSO Token Properties</h3>
+          <p id="claimsModalSubtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">Decoded JWT token payload & user properties</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('userClaimsModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-size: 12.5px; color: var(--text-muted);">Decoded claims saved in RBAC user directory:</span>
+          <button class="nav-btn" style="padding: 4px 10px; font-size: 11.5px;" onclick="copyClaimsJson()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+            <span id="copyClaimsBtnText">Copy Raw JSON</span>
+          </button>
+        </div>
+        <div id="claimsModalTableWrap" style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; margin-bottom: 14px;">
+          <!-- Key-value table rendered via JS -->
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 6px; display: block;">Raw Decoded JSON Payload</label>
+          <pre id="claimsModalRawJson" style="background: var(--background-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-size: 12px; color: #a5b4fc; max-height: 180px; overflow: auto; font-family: monospace; white-space: pre-wrap; word-break: break-all;"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="nav-btn" onclick="closeModal('userClaimsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. User Privileges & Overrides Modal -->
+  <div class="modal-overlay" id="userPrivilegesModal">
+    <div class="modal-card" style="max-width: 780px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="userPrivModalTitle" style="color: var(--text-color);">User Privileges & Governance</h3>
+          <p id="userPrivModalSubtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+            Configure per-user privilege overrides for @<span id="userPrivModalUsername"></span>
+          </p>
+        </div>
+        <button class="modal-close" onclick="closeModal('userPrivilegesModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.3); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: var(--text-color);">
+          <strong>3-Tier Governance Hierarchy:</strong> 
+          1. Universal Kill-Switch always enforces global lock. 
+          2. Explicit User Override overrides Role. 
+          3. Default inherits from assigned role (<span id="userPrivModalRoleName" style="color: var(--ap-gold-accent); font-weight: 600;"></span>).
+        </div>
+        <div id="userPrivTableWrap" style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+          <!-- Privilege table with selectors rendered via JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="nav-btn" onclick="closeModal('userPrivilegesModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Interactive Scripts -->
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Modular Scripts -->
+  <script>
+    window.__ACTIVE_PAGE__ = "queries";
+    window.__ACTIVE_ACTION__ = "";
+  </script>
+  <script>
+    // Base path detection:
+    // 1. Injected window.__BASE_PATH__ (from backend template rendering or env var)
+    // 2. Dynamic detection from current URL path (e.g. /some_path/dashboard -> /some_path)
+    const getBasePath = () => {
+      if (typeof window.__BASE_PATH__ === 'string') {
+        return window.__BASE_PATH__.replace(/\/+$/, '');
+      }
+      const pathname = window.location.pathname;
+      const idx = pathname.indexOf('/dashboard');
+      if (idx > 0) {
+        return pathname.substring(0, idx).replace(/\/+$/, '');
+      }
+      return '';
+    };
+    const BASE_PATH = getBasePath();
+
+    // State Store
+    let currentTheme = localStorage.getItem('rbac_dashboard_theme') || 'light';
+    let appRoles = [];
+    let appUniversalControls = [];
+    let appUsers = [];
+    let appAudits = [];
+
+    // Core Privileges Definition
+    const CORE_PRIVILEGES_META = [
+      { key: "allow_chatbot_access", label: "Show Chatbot", desc: "Controls visibility of the Chatbot launcher toggle icon and conversational AI access." },
+      { key: "schema_layer", label: "Schema Layer Access", desc: "Allows querying schema metadata & DDL definitions." },
+      { key: "about_section", label: "About & Data Dictionary", desc: "Access to canonical schema metadata & about documentation." },
+      { key: "allow_download", label: "Data Export (CSV/Excel)", desc: "Download query results as CSV or Excel files." },
+      { key: "allow_copy", label: "Copy Tables & SQL", desc: "Clipboard copy permission for queries & data." },
+      { key: "content_copy_protection", label: "Content Copy Protection", desc: "Suppresses text selection & context menu." },
+      { key: "devtools_protection", label: "DevTools Guard", desc: "Detects and blocks browser developer console keys." },
+      { key: "pii_access", label: "PII Access", desc: "Access to citizen personally identifiable information (Aadhaar, personal details)." }
+    ];
+
+    // Theme Setup
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('rbac_dashboard_theme', theme);
+      document.getElementById('themeToggleText').textContent = theme === 'dark' ? 'Light' : 'Dark';
+    }
+    applyTheme(currentTheme);
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      applyTheme(currentTheme);
+    });
+
+    // Toast Alert Helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          ${type === 'success' ? '<polyline points="20 6 9 17 4 12"/>' : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}
+        </svg>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(30px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3500);
+    }
+
+    // Modal Helpers
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // Tab Switching - Synchronized Top Bar & Expanding Side Nav
+    function switchTab(target) {
+      if (!target) return;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === target);
+      });
+      document.querySelectorAll('.side-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === target);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === `tab-${target}`);
+      });
+
+      if (target === 'queries') {
+        loadQueryStats();
+        loadQueryUsers();
+      } else if (target === 'cache') {
+        loadCacheStatus();
+      } else if (target === 'logs') {
+        startLogsStream();
+      } else if (target === 'audits') {
+        loadAudits();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    document.querySelectorAll('.side-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        await fetch(`${BASE_PATH}/dashboard/logout`);
+      } catch (e) {}
+      window.location.href = `${BASE_PATH}/dashboard/login`;
+    });
+
+    // Fetch Overview Metrics
+    async function loadMetrics() {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/overview`);
+        if (res.status === 401) { window.location.href = `${BASE_PATH}/dashboard/login`; return; }
+        const data = await res.json();
+        document.getElementById('metricTotalUsers').textContent = data.total_users || 0;
+        document.getElementById('metricActiveUsers').textContent = `${data.active_users || 0} Active`;
+        document.getElementById('metricTotalRoles').textContent = data.total_roles || 0;
+        document.getElementById('metricTotalAudits').textContent = data.total_audits || 0;
+
+        const univStatusEl = document.getElementById('metricUniversalStatus');
+        const univSubtextEl = document.getElementById('metricUniversalSubtext');
+        univStatusEl.textContent = `${data.active_universal} / ${data.total_universal}`;
+        if (data.universal_all_green) {
+          univSubtextEl.innerHTML = '<span class="badge badge-success">All Active Worldwide</span>';
+        } else {
+          univSubtextEl.innerHTML = '<span class="badge badge-danger">Restricted (Kill-Switch Active)</span>';
+        }
+      } catch (e) {
+        console.error('Failed to load metrics:', e);
+      }
+    }
+
+// Change Password
+    document.getElementById('changePasswordBtn').addEventListener('click', () => {
+      openModal('changePasswordModal');
+    });
+
+    document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const old_password = document.getElementById('oldPassword').value;
+      const new_password = document.getElementById('newPassword').value;
+
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/change-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ old_password, new_password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('Admin password changed successfully!');
+          closeModal('changePasswordModal');
+          document.getElementById('changePasswordForm').reset();
+        } else {
+          showToast(data.detail || 'Failed to change password', 'error');
+        }
+      } catch (err) {
+        showToast('Error changing password', 'error');
+      }
+    });
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // MODULAR PAGE & ACTION ROUTER
+    // ══════════════════════════════════════════════════════════════════════════
+
+    // Synchronized Tab & Page Switcher with URL Parameter Reflection
+    function switchTab(target, pushUrl = true, action = null) {
+      if (!target) return;
+      
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === target);
+      });
+      document.querySelectorAll('.side-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === target);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === `tab-${target}`);
+      });
+
+      if (pushUrl && window.history && window.history.pushState) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('page', target);
+        if (action) {
+          url.searchParams.set('action', action);
+        } else {
+          url.searchParams.delete('action');
+        }
+        window.history.pushState({ page: target, action: action }, '', url.toString());
+      }
+
+      // Lazy Data Loaders per Module
+      if (target === 'queries') {
+        loadQueryStats();
+        loadQueryUsers();
+      } else if (target === 'universal') {
+        loadUniversalControls();
+      } else if (target === 'roles') {
+        loadRoles();
+      } else if (target === 'users') {
+        loadUsers();
+        loadDeletedUsers();
+      } else if (target === 'cache') {
+        loadCacheStatus();
+      } else if (target === 'logs') {
+        startLogsStream();
+      } else if (target === 'audits') {
+        loadAudits();
+      }
+
+      // Execute Action if specified
+      if (action) {
+        setTimeout(() => handleAction(action), 150);
+      }
+    }
+
+    // Dispatch Action Hook for deep linking (?page=xxx&action=yyy)
+    function handleAction(actionName, params = {}) {
+      if (!actionName) return;
+      const act = actionName.toLowerCase().trim();
+      
+      if (act === 'create_role') {
+        openModal('createRoleModal');
+      } else if (act === 'add_user') {
+        openModal('addUserModal');
+      } else if (act === 'change_password') {
+        openModal('changePasswordModal');
+      } else if (act === 'import_cache') {
+        triggerImportCache();
+      } else if (act === 'clear_cache' || act === 'delete_cache') {
+        confirmDeleteCache();
+      } else if (act === 'backup_cache') {
+        backupCache();
+      } else if (act === 'export_audits') {
+        document.getElementById('exportAuditCsvBtn')?.click();
+      } else if (act === 'export_logs') {
+        document.getElementById('exportLogsBtn')?.click();
+      } else if (act === 'pause_logs') {
+        if (!logsStreamPaused) document.getElementById('toggleLogsPauseBtn')?.click();
+      } else if (act === 'resume_logs') {
+        if (logsStreamPaused) document.getElementById('toggleLogsPauseBtn')?.click();
+      } else if (act === 'refresh_queries') {
+        document.getElementById('refreshQueriesBtn')?.click();
+      } else if (act === 'user') {
+        const urlParams = new URLSearchParams(window.location.search);
+        const user = urlParams.get('user') || params.user;
+        if (user) selectQueryUser(user);
+      }
+    }
+
+    // Listen to Browser Back / Forward History Navigation
+    window.addEventListener('popstate', (e) => {
+      const params = new URLSearchParams(window.location.search);
+      const page = params.get('page') || window.__ACTIVE_PAGE__ || 'queries';
+      const action = params.get('action') || null;
+      switchTab(page, false, action);
+    });
+    // Render Universal Controls Tab
+    async function loadUniversalControls() {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/universal`);
+        const controls = await res.json();
+        appUniversalControls = controls;
+        const grid = document.getElementById('universalGrid');
+        grid.innerHTML = '';
+
+        controls.forEach(ctrl => {
+          const isEnabled = Boolean(ctrl.is_enabled);
+          const card = document.createElement('div');
+          card.className = `universal-card ${isEnabled ? 'active-state' : 'disabled-state'}`;
+          card.innerHTML = `
+            <div>
+              <div class="univ-top">
+                <span class="univ-badge">${ctrl.category}</span>
+                <label class="switch">
+                  <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleUniversal('${ctrl.privilege_key}', this.checked)">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <h3 class="univ-title">${ctrl.name}</h3>
+              <p class="univ-desc">${ctrl.description}</p>
+            </div>
+            <div class="univ-footer">
+              <div class="state-indicator ${isEnabled ? 'active' : 'disabled'}">
+                <span class="status-dot" style="background: ${isEnabled ? 'var(--emerald-success)' : 'var(--danger-color)'}; box-shadow: 0 0 8px ${isEnabled ? 'var(--emerald-success)' : 'var(--danger-color)'};"></span>
+                <span>${isEnabled ? 'ACTIVE WORLDWIDE' : 'RESTRICTED (KILL-SWITCH)'}</span>
+              </div>
+              <span style="font-size: 11px; color: var(--text-muted);">Updated by ${ctrl.updated_by || 'admin'}</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        console.error('Failed to load universal controls:', e);
+      }
+    }
+
+    async function toggleUniversal(key, enabled) {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/universal/toggle`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ privilege_key: key, is_enabled: enabled })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Universal Control '${key}' set to ${enabled ? 'Enabled' : 'Restricted'}.`);
+          loadUniversalControls();
+          loadMetrics();
+          loadUsers();
+        } else {
+          showToast(data.detail || 'Failed to update control', 'error');
+          loadUniversalControls();
+        }
+      } catch (e) {
+        showToast('Network error updating control', 'error');
+        loadUniversalControls();
+      }
+    }
+    // Render Roles Tab
+    async function loadRoles() {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/roles`);
+        const roles = await res.json();
+        appRoles = roles;
+        const tbody = document.getElementById('rolesTableBody');
+        tbody.innerHTML = '';
+
+        // Also update role select in Add User Modal
+        const roleSelect = document.getElementById('newUserRole');
+        roleSelect.innerHTML = '';
+        roles.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = `${r.name} ${r.name === 'Default Role' ? '(Unassigned Default)' : r.is_system ? '(System)' : ''}`;
+          roleSelect.appendChild(opt);
+        });
+
+        roles.forEach(role => {
+          const tr = document.createElement('tr');
+          const isSystem = Boolean(role.is_system);
+          const isActive = Boolean(role.is_active);
+          const isDefaultRole = role.name === 'Default Role';
+
+          // Build privilege chips
+          let chipsHtml = '<div class="priv-chips-wrap">';
+          CORE_PRIVILEGES_META.forEach(p => {
+            const hasPriv = Boolean(role.privileges && role.privileges[p.key]);
+            chipsHtml += `<span class="priv-chip ${hasPriv ? 'enabled' : 'disabled'}" title="${p.desc}">${hasPriv ? '✓' : '✕'} ${p.label}</span>`;
+          });
+          chipsHtml += '</div>';
+
+          // Build Assigned Users with SSO token details (Unassigned default fadeout tint)
+          let assignedUsersHtml = '';
+          const usersList = role.assigned_users || [];
+          if (isDefaultRole) {
+            assignedUsersHtml += `
+              <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <span class="badge" style="opacity: 0.72; background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border: 1px dashed rgba(148, 163, 184, 0.4);">${role.user_count} User(s)</span>
+                <span style="font-size: 11px; color: var(--text-muted); opacity: 0.72; font-style: italic;">Unassigned (Default Preset)</span>
+              </div>
+            `;
+          } else {
+            assignedUsersHtml += `
+              <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <span class="badge badge-primary">${role.user_count} User(s) Assigned</span>
+              </div>
+            `;
+          }
+
+          if (usersList.length > 0) {
+            assignedUsersHtml += `<div style="display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; padding-right: 4px;">`;
+            usersList.forEach(u => {
+              const uDisplayName = escapeHtml(u.name || u.display_name || u.preferred_username || u.username);
+              const uDept = escapeHtml(u.department || '');
+              const uRole = escapeHtml(u.token_role || '');
+              const uCfms = escapeHtml(u.cfmsId || u.cfms_id || '');
+
+              if (isDefaultRole) {
+                // Little fadeout tint for unassigned default role users
+                assignedUsersHtml += `
+                  <div style="opacity: 0.72; background: rgba(148, 163, 184, 0.08); border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 6px; padding: 4px 8px; font-size: 11.5px; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.72'">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                      <span style="font-weight: 700; color: var(--text-color); font-family: monospace;">@${uDisplayName}</span>
+                      <button class="nav-btn" style="padding: 1px 6px; font-size: 10px;" onclick="openClaimsModal('${escapeHtml(u.username)}')">SSO</button>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px;">
+                      ${uRole ? `<span class="badge badge-primary" style="font-size: 9.5px; padding: 1px 4px; opacity: 0.85;">Role: ${uRole}</span>` : ''}
+                      ${uDept ? `<span class="badge badge-secondary" style="font-size: 9.5px; padding: 1px 4px; opacity: 0.85;">Dept: ${uDept}</span>` : ''}
+                      ${uCfms ? `<span class="badge badge-secondary" style="font-size: 9.5px; padding: 1px 4px; opacity: 0.85;">CFMS: ${uCfms}</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              } else {
+                // Active solid styling for assigned custom/system role users
+                assignedUsersHtml += `
+                  <div style="background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 8px; font-size: 11.5px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                      <span style="font-weight: 700; color: var(--ap-gold-accent); font-family: monospace;">@${uDisplayName}</span>
+                      <button class="nav-btn" style="padding: 1px 6px; font-size: 10px;" onclick="openClaimsModal('${escapeHtml(u.username)}')">SSO</button>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px;">
+                      ${uRole ? `<span class="badge badge-primary" style="font-size: 9.5px; padding: 1px 4px;">Role: ${uRole}</span>` : ''}
+                      ${uDept ? `<span class="badge badge-secondary" style="font-size: 9.5px; padding: 1px 4px;">Dept: ${uDept}</span>` : ''}
+                      ${uCfms ? `<span class="badge badge-secondary" style="font-size: 9.5px; padding: 1px 4px;">CFMS: ${uCfms}</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              }
+            });
+            assignedUsersHtml += `</div>`;
+          } else {
+            assignedUsersHtml += `<span style="color: var(--text-muted); font-size: 12px; font-style: italic; opacity: 0.72;">No users currently assigned</span>`;
+          }
+
+          let roleTypeBadge = '';
+          if (isDefaultRole) {
+            roleTypeBadge = '<span class="badge" style="margin-top: 4px; opacity: 0.72; background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border: 1px dashed rgba(148, 163, 184, 0.45); font-size: 11px;">Unassigned Default Preset</span>';
+          } else if (isSystem) {
+            roleTypeBadge = '<span class="badge badge-primary" style="margin-top: 4px;">System Role</span>';
+          } else {
+            roleTypeBadge = '<span class="badge badge-secondary" style="margin-top: 4px;">Custom Role</span>';
+          }
+
+          tr.innerHTML = `
+            <td>
+              <div style="font-weight: 700; color: var(--text-color);">${escapeHtml(role.name)}</div>
+              ${roleTypeBadge}
+            </td>
+            <td style="color: var(--text-muted); max-width: 220px; font-size: 12px;">${escapeHtml(role.description || '-')}</td>
+            <td>${assignedUsersHtml}</td>
+            <td>
+              <span class="badge ${isActive ? 'badge-success' : 'badge-danger'}">
+                ${isActive ? 'Active' : 'Disabled'}
+              </span>
+            </td>
+            <td>${chipsHtml}</td>
+            <td style="text-align: right;">
+              <div class="action-btn-group" style="justify-content: flex-end;">
+                <button class="btn-icon-sm" title="Edit Role & Privileges" onclick="openEditRole(${role.id})">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                  </svg>
+                </button>
+                ${!isSystem ? `
+                  <button class="btn-icon-sm btn-icon-danger" title="Delete Role" onclick="deleteRole(${role.id}, '${escapeHtml(role.name)}')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('Failed to load roles:', e);
+      }
+    }
+
+    // Role Edit & Create Handlers
+    function populatePrivCheckboxes(containerId, privValues = {}) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      CORE_PRIVILEGES_META.forEach(p => {
+        const isChecked = Boolean(privValues[p.key] !== undefined ? privValues[p.key] : true);
+        const item = document.createElement('label');
+        item.className = 'priv-check-item';
+        item.innerHTML = `
+          <input type="checkbox" name="${p.key}" ${isChecked ? 'checked' : ''}>
+          <div>
+            <div class="priv-check-title">${p.label}</div>
+            <div class="priv-check-desc">${p.desc}</div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    document.getElementById('openCreateRoleModalBtn').addEventListener('click', () => {
+      populatePrivCheckboxes('newRolePrivGrid');
+      openModal('createRoleModal');
+    });
+
+    document.getElementById('createRoleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newRoleName').value.trim();
+      const desc = document.getElementById('newRoleDesc').value.trim();
+      const privs = {};
+      document.querySelectorAll('#newRolePrivGrid input').forEach(input => {
+        privs[input.name] = input.checked;
+      });
+
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/roles`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, description: desc, privileges: privs })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Role '${name}' created successfully.`);
+          closeModal('createRoleModal');
+          loadRoles();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to create role', 'error');
+        }
+      } catch (err) {
+        showToast('Network error creating role', 'error');
+      }
+    });
+
+    async function openEditRole(roleId) {
+      const role = appRoles.find(r => r.id === roleId);
+      if (!role) return;
+      document.getElementById('editRoleId').value = role.id;
+      document.getElementById('editRoleName').value = role.name;
+      document.getElementById('editRoleDesc').value = role.description || '';
+      document.getElementById('editRoleActive').value = role.is_active ? "1" : "0";
+
+      // If system role, make name readonly
+      document.getElementById('editRoleName').readOnly = Boolean(role.is_system);
+
+      populatePrivCheckboxes('editRolePrivGrid', role.privileges || {});
+      openModal('editRoleModal');
+    }
+
+    document.getElementById('editRoleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const roleId = document.getElementById('editRoleId').value;
+      const name = document.getElementById('editRoleName').value.trim();
+      const desc = document.getElementById('editRoleDesc').value.trim();
+      const isActive = document.getElementById('editRoleActive').value === "1";
+      const privs = {};
+      document.querySelectorAll('#editRolePrivGrid input').forEach(input => {
+        privs[input.name] = input.checked;
+      });
+
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/roles/${roleId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, description: desc, is_active: isActive, privileges: privs })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Role '${name}' updated.`);
+          closeModal('editRoleModal');
+          loadRoles();
+          loadUsers();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to update role', 'error');
+        }
+      } catch (err) {
+        showToast('Network error updating role', 'error');
+      }
+    });
+
+    async function deleteRole(roleId, name) {
+      if (!confirm(`Are you sure you want to delete role '${name}'? This cannot be undone.`)) return;
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/roles/${roleId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Role '${name}' deleted.`);
+          loadRoles();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Could not delete role', 'error');
+        }
+      } catch (err) {
+        showToast('Error deleting role', 'error');
+      }
+    }
+
+    // Helper to safely escape HTML
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let activeSelectedUserClaims = null;
+
+    function openClaimsModal(username) {
+      let user = appUsers.find(u => u.username === username);
+      if (!user) {
+        for (const r of appRoles) {
+          if (r.assigned_users) {
+            const found = r.assigned_users.find(u => u.username === username);
+            if (found) {
+              user = Object.assign({}, found);
+              user.role_name = user.role_name || r.name;
+              break;
+            }
+          }
+        }
+      }
+      if (!user) return;
+
+      activeSelectedUserClaims = user.token_props || {};
+      const resolvedUsername = user.preferred_username || user.username;
+      document.getElementById('claimsModalTitle').textContent = `SSO Claims: @${resolvedUsername}`;
+      document.getElementById('claimsModalSubtitle').textContent = `Role: ${user.role_name || 'Default Role'} | ${user.display_name || user.username}`;
+
+      const wrap = document.getElementById('claimsModalTableWrap');
+      const rawEl = document.getElementById('claimsModalRawJson');
+      rawEl.textContent = JSON.stringify(activeSelectedUserClaims, null, 2);
+
+      const props = Object.entries(activeSelectedUserClaims);
+      if (props.length === 0) {
+        wrap.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">No decoded SSO token claims recorded for this user (user registered manually or without JWT).</div>`;
+      } else {
+        const highlightedFields = [
+          { label: 'Username', val: user.preferred_username || activeSelectedUserClaims.preferred_username || user.username },
+          { label: 'Token Role', val: user.token_role || activeSelectedUserClaims.role || activeSelectedUserClaims.userRole || '-' },
+          { label: 'Department', val: user.department || activeSelectedUserClaims.department || activeSelectedUserClaims.dept_id || activeSelectedUserClaims.deptId || '-' },
+          { label: 'CFMS ID', val: user.cfms_id || activeSelectedUserClaims.cfms_id || '-' }
+        ];
+
+        let highlightHtml = `<div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">`;
+        highlightedFields.forEach(hf => {
+          highlightHtml += `
+            <div>
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">${hf.label}</div>
+              <div style="font-weight: 700; color: var(--ap-gold-accent); font-family: monospace; font-size: 13px; margin-top: 2px;">${escapeHtml(hf.val)}</div>
+            </div>
+          `;
+        });
+        highlightHtml += `</div>`;
+
+        let tableHtml = highlightHtml + `<table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
+          <thead>
+            <tr style="background: var(--surface-card);">
+              <th style="padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border-color); color: var(--text-muted); width: 35%;">Property (Claim)</th>
+              <th style="padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border-color); color: var(--text-muted);">Decoded Value</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        props.forEach(([k, v]) => {
+          let valDisplay = typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v);
+          let extraInfo = '';
+          if (k === 'exp' && typeof v === 'number') {
+            try {
+              const expDate = new Date(v * 1000);
+              extraInfo = ` <span style="font-size: 11px; color: var(--text-muted);">(${expDate.toLocaleString()})</span>`;
+            } catch (e) {}
+          }
+          tableHtml += `
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 9px 14px; font-weight: 600; color: var(--ap-gold-accent); font-family: monospace;">${escapeHtml(k)}</td>
+              <td style="padding: 9px 14px; color: var(--text-color); font-family: monospace; word-break: break-all;">
+                ${escapeHtml(valDisplay)}${extraInfo}
+              </td>
+            </tr>
+          `;
+        });
+
+        tableHtml += `</tbody></table>`;
+        wrap.innerHTML = tableHtml;
+      }
+
+      openModal('userClaimsModal');
+    }
+
+    function copyClaimsJson() {
+      if (!activeSelectedUserClaims) return;
+      navigator.clipboard.writeText(JSON.stringify(activeSelectedUserClaims, null, 2)).then(() => {
+        const btnText = document.getElementById('copyClaimsBtnText');
+        const oldText = btnText.textContent;
+        btnText.textContent = 'Copied!';
+        setTimeout(() => { btnText.textContent = oldText; }, 2000);
+        showToast('Decoded SSO token JSON copied to clipboard');
+      }).catch(() => {
+        showToast('Failed to copy to clipboard', 'error');
+      });
+    }
+    // User Privileges Management
+    let activePrivUser = null;
+
+    function openUserPrivilegesModal(username, focusKey = null) {
+      let user = appUsers.find(u => u.username === username);
+      if (!user) {
+        for (const r of appRoles) {
+          if (r.assigned_users) {
+            const found = r.assigned_users.find(u => u.username === username);
+            if (found) {
+              user = Object.assign({}, found);
+              user.role_name = user.role_name || r.name;
+              break;
+            }
+          }
+        }
+      }
+      if (!user) return;
+      activePrivUser = user;
+
+      document.getElementById('userPrivModalUsername').textContent = user.preferred_username || user.username;
+      document.getElementById('userPrivModalRoleName').textContent = user.role_name || 'Default Role';
+
+      renderUserPrivilegesList(user, focusKey);
+      openModal('userPrivilegesModal');
+    }
+
+    function renderUserPrivilegesList(user, focusKey = null) {
+      const wrap = document.getElementById('userPrivTableWrap');
+      const overrides = user.privilege_overrides || {};
+      const role = appRoles.find(r => r.name === user.role_name || r.id === user.role_id) || {};
+      const rolePrivs = role.privileges || {};
+
+      let tableHtml = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
+          <thead>
+            <tr style="background: var(--surface-card);">
+              <th style="padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border-color); color: var(--text-muted); width: 38%;">Privilege</th>
+              <th style="padding: 10px 14px; text-align: center; border-bottom: 1px solid var(--border-color); color: var(--text-muted); width: 18%;">Role Default</th>
+              <th style="padding: 10px 14px; text-align: center; border-bottom: 1px solid var(--border-color); color: var(--text-muted); width: 18%;">Effective Status</th>
+              <th style="padding: 10px 14px; text-align: right; border-bottom: 1px solid var(--border-color); color: var(--text-muted); width: 26%;">User Override</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      CORE_PRIVILEGES_META.forEach(p => {
+        const isRoleGranted = Boolean(rolePrivs[p.key]);
+        const isEffective = Boolean(user.effective_privileges && user.effective_privileges[p.key]);
+        const hasOverride = (overrides[p.key] !== undefined);
+        const overrideVal = hasOverride ? (overrides[p.key] ? 'grant' : 'deny') : 'inherit';
+        const isChatbot = (p.key === 'allow_chatbot_access');
+        const isFocused = (p.key === focusKey);
+
+        const highlightStyle = isFocused || (isChatbot && focusKey === null)
+          ? 'background: rgba(59, 130, 246, 0.08);' 
+          : '';
+
+        tableHtml += `
+          <tr style="border-bottom: 1px solid var(--border-color); ${highlightStyle}">
+            <td style="padding: 10px 14px;">
+              <div style="font-weight: 600; color: ${isChatbot ? 'var(--ap-gold-accent)' : 'var(--text-color)'}; display: flex; align-items: center; gap: 6px;">
+                ${isChatbot ? '🤖 ' : ''}${escapeHtml(p.label)}
+                ${isChatbot ? '<span class="badge badge-primary" style="font-size: 9px;">SDUI FLAG</span>' : ''}
+              </div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(p.desc)}</div>
+            </td>
+            <td style="padding: 10px 14px; text-align: center;">
+              <span class="badge ${isRoleGranted ? 'badge-success' : 'badge-danger'}" style="font-size: 10.5px;">
+                ${isRoleGranted ? 'Granted' : 'Revoked'}
+              </span>
+            </td>
+            <td style="padding: 10px 14px; text-align: center;">
+              <span class="badge ${isEffective ? 'badge-success' : 'badge-danger'}" style="font-size: 10.5px;">
+                ${isEffective ? '✓ Granted' : '✕ Revoked'}
+              </span>
+              ${hasOverride ? '<div style="font-size: 10px; color: var(--ap-gold-accent); margin-top: 2px; font-weight: 600;">(Overridden)</div>' : ''}
+            </td>
+            <td style="padding: 10px 14px; text-align: right;">
+              <select style="background: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 8px; font-size: 11.5px; cursor: pointer;"
+                      onchange="saveUserOverride('${escapeHtml(user.username)}', '${p.key}', this.value)">
+                <option value="inherit" ${overrideVal === 'inherit' ? 'selected' : ''}>Inherit (${isRoleGranted ? 'Granted' : 'Revoked'})</option>
+                <option value="grant" ${overrideVal === 'grant' ? 'selected' : ''}>Always Grant ✓</option>
+                <option value="deny" ${overrideVal === 'deny' ? 'selected' : ''}>Always Block ✕</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+
+      tableHtml += `</tbody></table>`;
+      wrap.innerHTML = tableHtml;
+    }
+
+    async function saveUserOverride(username, privilegeKey, mode) {
+      let isEnabled = null;
+      if (mode === 'grant') isEnabled = true;
+      else if (mode === 'deny') isEnabled = false;
+
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users/${encodeURIComponent(username)}/override-privilege`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            privilege_key: privilegeKey,
+            is_enabled: isEnabled
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Privilege '${privilegeKey}' override updated for @${username}.`);
+          const updatedUser = data.user;
+          const uIdx = appUsers.findIndex(u => u.username === username);
+          if (uIdx !== -1 && updatedUser) {
+            appUsers[uIdx] = updatedUser;
+            activePrivUser = updatedUser;
+            renderUserPrivilegesList(updatedUser, privilegeKey);
+          }
+          loadUsers();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to update privilege override', 'error');
+        }
+      } catch (e) {
+        showToast('Error saving user privilege override', 'error');
+      }
+    }
+
+    // Render Users Tab
+    async function loadUsers(search = '') {
+      try {
+        const url = search ? `${BASE_PATH}/api/admin/users?search=${encodeURIComponent(search)}` : `${BASE_PATH}/api/admin/users`;
+        const res = await fetch(url);
+        const users = await res.json();
+        appUsers = users;
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+
+        if (!users || users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">No users found. Users are automatically added upon their first authenticated request with the preset Default Role.</td></tr>`;
+          return;
+        }
+
+        users.forEach(user => {
+          const tr = document.createElement('tr');
+          const isActive = Boolean(user.is_active);
+          const isDefaultRole = user.role_name === 'Default Role';
+          const tokenProps = user.token_props || {};
+          const propKeys = Object.keys(tokenProps);
+
+          // Build SSO props summary badges with prod values prominently
+          let propsHtml = '';
+          if (propKeys.length > 0) {
+            propsHtml += '<div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center; max-width: 300px;">';
+            if (user.token_role) {
+              propsHtml += `<span class="badge badge-primary" title="Role in Token">Role: ${escapeHtml(user.token_role)}</span>`;
+            }
+            if (user.department || user.dept_id) {
+              propsHtml += `<span class="badge badge-secondary" title="Department">Dept: ${escapeHtml(user.department || user.dept_id)}</span>`;
+            }
+            if (user.cfms_id) {
+              propsHtml += `<span class="badge badge-secondary" title="CFMS ID">CFMS: ${escapeHtml(user.cfms_id)}</span>`;
+            }
+            if (tokenProps.distId !== undefined && tokenProps.distId !== 'All') {
+              propsHtml += `<span class="badge badge-secondary" title="distId: ${escapeHtml(tokenProps.distId)}">Dist: ${escapeHtml(tokenProps.distId)}</span>`;
+            }
+            if (tokenProps.passwordstatus !== undefined) {
+              propsHtml += `<span class="badge badge-secondary" title="passwordstatus: ${escapeHtml(tokenProps.passwordstatus)}">Pwd: ${escapeHtml(tokenProps.passwordstatus)}</span>`;
+            }
+            propsHtml += `
+              <button class="nav-btn" style="padding: 2px 7px; font-size: 11px; margin-top: 2px;" onclick="openClaimsModal('${escapeHtml(user.username)}')">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>${propKeys.length} Claims</span>
+              </button>
+            </div>`;
+          } else {
+            propsHtml = `<span style="color: var(--text-muted); font-size: 11.5px;">No SSO claims logged</span>`;
+          }
+
+          // Build role selector options
+          let roleSelectHtml = `<select style="background: var(--surface-hover); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600;" onchange="changeUserRole('${escapeHtml(user.username)}', this.value)">`;
+          appRoles.forEach(r => {
+            const isSelected = r.id === user.role_id;
+            const label = r.name === 'Default Role' ? 'Default Role (Unassigned Default)' : r.name;
+            roleSelectHtml += `<option value="${r.id}" ${isSelected ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+          });
+          roleSelectHtml += `</select>`;
+
+          // Role assignment status badge (Unassigned as default and little fadeout tint)
+          let roleBadgeHtml = '';
+          if (isDefaultRole) {
+            roleBadgeHtml = `
+              <div style="opacity: 0.72; background: rgba(148, 163, 184, 0.12); border: 1px dashed rgba(148, 163, 184, 0.4); border-radius: 6px; padding: 3px 8px; font-size: 11px; margin-top: 5px; display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.72'">
+                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; opacity: 0.6;"></span>
+                <span>Unassigned (Default Role)</span>
+              </div>
+            `;
+          } else {
+            roleBadgeHtml = `
+              <div style="font-size: 11px; font-weight: 600; color: var(--ap-gold-accent); margin-top: 5px; display: inline-flex; align-items: center; gap: 5px;">
+                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ap-gold-accent);"></span>
+                <span>Assigned: ${escapeHtml(user.role_name)}</span>
+              </div>
+            `;
+          }
+
+          // Effective privileges chips with clickable override management
+          let effChips = '<div class="priv-chips-wrap">';
+          CORE_PRIVILEGES_META.forEach(p => {
+            const isGranted = Boolean(user.effective_privileges && user.effective_privileges[p.key]);
+            const isOverridden = Boolean(user.privilege_overrides && user.privilege_overrides[p.key] !== undefined);
+            const overrideLabel = isOverridden ? ' [Override]' : '';
+            const chipClass = isGranted ? 'enabled' : 'disabled';
+            const extraStyle = isOverridden ? 'border: 1px dashed var(--ap-gold-accent); font-weight: 600;' : '';
+            effChips += `<span class="priv-chip ${chipClass}" style="cursor: pointer; ${extraStyle}" onclick="openUserPrivilegesModal('${escapeHtml(user.username)}', '${p.key}')" title="Click to manage ${escapeHtml(p.label)} override">${isGranted ? '✓' : '✕'} ${escapeHtml(p.label)}${overrideLabel}</span>`;
+          });
+          effChips += '</div>';
+
+          const rowDisplayName = escapeHtml(user.name || user.display_name || user.preferred_username || user.username);
+          const rowCfms = escapeHtml(user.cfmsId || user.cfms_id || user.username);
+          tr.innerHTML = `
+            <td>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span style="font-weight: 700; color: var(--text-color); font-size: 13.5px; font-family: monospace;">@${rowDisplayName}</span>
+                ${rowCfms && rowCfms !== rowDisplayName ? `<span class="badge badge-secondary" style="font-size: 10px;" title="CFMS / Unique ID">ID: ${rowCfms}</span>` : ''}
+              </div>
+              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(user.email || 'SSO User')}</div>
+              ${user.cfms_id || user.cfmsId ? `<div style="font-size: 10.5px; color: var(--ap-gold-accent); margin-top: 2px; font-family: monospace;">CFMS ID: ${escapeHtml(user.cfmsId || user.cfms_id)}</div>` : ''}
+            </td>
+            <td>${propsHtml}</td>
+            <td>
+              ${roleSelectHtml}
+              <div>${roleBadgeHtml}</div>
+            </td>
+            <td>
+              <span class="badge ${isActive ? 'badge-success' : 'badge-danger'}">
+                ${isActive ? 'Active' : 'Suspended'}
+              </span>
+            </td>
+            <td>${effChips}</td>
+            <td style="text-align: right;">
+              <div class="action-btn-group" style="justify-content: flex-end;">
+                <button class="btn-icon-sm" title="View Decoded SSO Properties" onclick="openClaimsModal('${escapeHtml(user.username)}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+                <button class="btn-icon-sm" title="Manage User Privileges & Overrides" onclick="openUserPrivilegesModal('${escapeHtml(user.username)}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                </button>
+                <button class="nav-btn" style="padding: 4px 10px; font-size: 11.5px;" onclick="toggleUserStatus('${escapeHtml(user.username)}', ${!isActive})">
+                  ${isActive ? 'Suspend' : 'Activate'}
+                </button>
+                <button class="btn-icon-sm" title="Remove User (Move to Deleted List)" style="color: var(--rose-danger); border-color: rgba(244, 63, 94, 0.35);" onclick="deleteUser('${escapeHtml(user.username)}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('Failed to load users:', e);
+      }
+    }
+
+    async function deleteUser(username) {
+      if (!confirm(`Are you sure you want to remove user "${username}" from the active users list? The user will be moved to the deleted users section at the bottom.`)) {
+        return;
+      }
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users/${encodeURIComponent(username)}`, {
+          method: 'DELETE',
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`User '${username}' moved to deleted users.`);
+          loadUsers();
+          loadDeletedUsers();
+          loadRoles();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to remove user', 'error');
+        }
+      } catch (e) {
+        showToast('Error removing user', 'error');
+      }
+    }
+
+    async function restoreUser(username) {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users/${encodeURIComponent(username)}/restore`, {
+          method: 'POST',
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`User '${username}' restored to active directory.`);
+          loadUsers();
+          loadDeletedUsers();
+          loadRoles();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to restore user', 'error');
+        }
+      } catch (e) {
+        showToast('Error restoring user', 'error');
+      }
+    }
+
+    async function permanentDeleteUser(username) {
+      if (!confirm(`CAUTION: Are you sure you want to PERMANENTLY purge user "${username}" from the database? This cannot be undone.`)) {
+        return;
+      }
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users/${encodeURIComponent(username)}?permanent=true`, {
+          method: 'DELETE',
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`User '${username}' permanently purged.`);
+          loadDeletedUsers();
+          loadRoles();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to purge user', 'error');
+        }
+      } catch (e) {
+        showToast('Error purging user', 'error');
+      }
+    }
+
+    async function loadDeletedUsers(search = '') {
+      try {
+        const url = search ? `${BASE_PATH}/api/admin/users/deleted?search=${encodeURIComponent(search)}` : `${BASE_PATH}/api/admin/users/deleted`;
+        const res = await fetch(url);
+        const deletedUsers = await res.json();
+        const tbody = document.getElementById('deletedUsersTableBody');
+        const badge = document.getElementById('deletedUsersBadge');
+        if (badge) {
+          badge.textContent = `${(deletedUsers || []).length} Removed / Quarantined`;
+        }
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (!deletedUsers || deletedUsers.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 24px; color: var(--text-muted); font-style: italic;">No deleted or quarantined users. Active directory is clean.</td></tr>`;
+          return;
+        }
+
+        deletedUsers.forEach(u => {
+          const tr = document.createElement('tr');
+          tr.style.background = 'rgba(244, 63, 94, 0.03)';
+          const uName = escapeHtml(u.name || u.display_name || u.preferred_username || u.username);
+          const uCfms = escapeHtml(u.cfmsId || u.cfms_id || u.username);
+          const isSqlSuspicious = (u.delete_reason || '').toLowerCase().includes('sql') || (u.delete_reason || '').toLowerCase().includes('suspicious');
+          const delDate = u.deleted_at ? new Date(u.deleted_at).toLocaleString() : (u.updated_at ? new Date(u.updated_at).toLocaleString() : 'N/A');
+
+          tr.innerHTML = `
+            <td>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 700; color: ${isSqlSuspicious ? 'var(--rose-danger)' : 'var(--text-color)'}; font-family: monospace;">@${escapeHtml(u.username)}</span>
+                ${isSqlSuspicious ? `<span class="badge badge-danger" style="font-size: 9.5px;">Quarantine</span>` : `<span class="badge" style="font-size: 9.5px; opacity: 0.8;">Deleted</span>`}
+              </div>
+              ${uCfms && uCfms !== u.username ? `<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">ID: ${uCfms}</div>` : ''}
+            </td>
+            <td>
+              <div style="font-weight: 600; font-size: 12.5px;">${uName}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(u.email || '')}</div>
+            </td>
+            <td>
+              <div style="display: flex; align-items: flex-start; gap: 6px;">
+                ${isSqlSuspicious ? `
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--rose-danger)" stroke-width="2" style="flex-shrink: 0; margin-top: 2px;">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                ` : ''}
+                <span style="font-size: 12px; color: ${isSqlSuspicious ? 'var(--rose-danger)' : 'var(--text-muted)'}; font-weight: ${isSqlSuspicious ? '600' : '400'};">
+                  ${escapeHtml(u.delete_reason || 'Deleted by administrator')}
+                </span>
+              </div>
+            </td>
+            <td style="font-size: 12px; color: var(--text-muted); font-family: monospace;">${delDate}</td>
+            <td style="text-align: right;">
+              <div class="action-btn-group" style="justify-content: flex-end; gap: 6px;">
+                <button class="nav-btn" style="padding: 3px 8px; font-size: 11px;" onclick="restoreUser('${escapeHtml(u.username)}')" title="Restore user to active directory">
+                  Restore
+                </button>
+                <button class="btn-icon-sm" style="color: var(--rose-danger); border-color: rgba(244, 63, 94, 0.4);" onclick="permanentDeleteUser('${escapeHtml(u.username)}')" title="Permanently purge user">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('Failed to load deleted users:', e);
+      }
+    }
+
+    async function changeUserRole(username, roleId) {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users/${username}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role_id: parseInt(roleId) })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Reassigned '${username}' to new role.`);
+          loadUsers();
+          loadRoles();
+        } else {
+          showToast(data.detail || 'Failed to reassign role', 'error');
+          loadUsers();
+        }
+      } catch (e) {
+        showToast('Error reassigning user', 'error');
+      }
+    }
+
+    async function toggleUserStatus(username, activate) {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users/${username}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ is_active: activate })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`User '${username}' ${activate ? 'Activated' : 'Suspended'}.`);
+          loadUsers();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to update user status', 'error');
+        }
+      } catch (e) {
+        showToast('Error updating user', 'error');
+      }
+    }
+
+    // Add User Handler
+    document.getElementById('openAddUserModalBtn').addEventListener('click', () => {
+      openModal('addUserModal');
+    });
+
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('newUsername').value.trim();
+      const display_name = document.getElementById('newDisplayName').value.trim();
+      const email = document.getElementById('newEmail').value.trim();
+      const role_id = parseInt(document.getElementById('newUserRole').value);
+
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, display_name, email, role_id })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`User '${username}' registered.`);
+          closeModal('addUserModal');
+          document.getElementById('addUserForm').reset();
+          loadUsers();
+          loadMetrics();
+        } else {
+          showToast(data.detail || 'Failed to register user', 'error');
+        }
+      } catch (e) {
+        showToast('Error creating user', 'error');
+      }
+    });
+
+    // Sync Users from Chat History
+    document.getElementById('syncUsersBtn').addEventListener('click', async () => {
+      showToast('Scanning chat history sessions for active users...', 'warning');
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/users/sync`, { method: 'POST' });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Auto-discovery completed! Synced ${data.synced_count || 0} user(s).`);
+          loadUsers();
+          loadMetrics();
+          loadRoles();
+        } else {
+          showToast(data.detail || 'Sync failed', 'error');
+        }
+      } catch (e) {
+        showToast('Error syncing users', 'error');
+      }
+    });
+
+    // User Search Debounce
+    let userSearchTimer;
+    document.getElementById('userSearchInput').addEventListener('input', (e) => {
+      clearTimeout(userSearchTimer);
+      userSearchTimer = setTimeout(() => {
+        loadUsers(e.target.value);
+        loadDeletedUsers(e.target.value);
+      }, 300);
+    });
+
+    // Role Search Filter
+    const roleSearchInput = document.getElementById('roleSearchInput');
+    if (roleSearchInput) {
+      roleSearchInput.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#rolesTableBody tr');
+        rows.forEach(tr => {
+          const text = tr.textContent.toLowerCase();
+          tr.style.display = text.includes(q) ? '' : 'none';
+        });
+      });
+    }
+    // Render Audit Logs
+    async function loadAudits() {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/audit-logs?limit=50`);
+        const logs = await res.json();
+        appAudits = logs;
+        const tbody = document.getElementById('auditTableBody');
+        tbody.innerHTML = '';
+
+        logs.forEach(log => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="color: var(--text-muted); font-size: 11.5px; font-family: monospace;">${log.timestamp.replace('T', ' ').substring(0, 19)}</td>
+            <td><span class="badge badge-secondary">${log.admin_username}</span></td>
+            <td><strong style="color: var(--ap-gold-accent);">${log.action}</strong></td>
+            <td><span class="badge badge-secondary">${log.target_type}: ${log.target_id || '-'}</span></td>
+            <td style="color: var(--text-muted); font-size: 12px;">${log.details || '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('Failed to load audits:', e);
+      }
+    }
+
+    // Export Audits CSV
+    document.getElementById('exportAuditCsvBtn').addEventListener('click', () => {
+      if (!appAudits || !appAudits.length) { showToast('No audit logs to export', 'warning'); return; }
+      let csv = "Timestamp,Admin,Action,TargetType,TargetID,Details\n";
+      appAudits.forEach(l => {
+        csv += `"${l.timestamp}","${l.admin_username}","${l.action}","${l.target_type}","${l.target_id}","${(l.details || '').replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ap_citizen360_rbac_audit_${new Date().toISOString().substring(0, 10)}.csv`;
+      a.click();
+    });
+    // Query Cache Governance & Operations
+    async function loadCacheStatus() {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/cache/status`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const isEnabled = Boolean(data.cache_hit_enabled);
+        const toggle = document.getElementById('cacheHitToggleInput');
+        if (toggle) toggle.checked = isEnabled;
+
+        const statusText = document.getElementById('cacheHitStatusText');
+        if (statusText) {
+          statusText.textContent = isEnabled ? 'Active (Cache Hits Enabled)' : 'Force Miss (Cache Turned OFF)';
+          statusText.style.color = isEnabled ? 'var(--emerald-success)' : 'var(--danger-color)';
+        }
+
+        const totalQ = document.getElementById('cacheTotalQueries');
+        if (totalQ) totalQ.textContent = data.total_cached_queries ?? 0;
+
+        const badge = document.getElementById('cacheStateBadge');
+        if (badge) {
+          badge.textContent = isEnabled ? 'HIT ENABLED' : 'FORCE MISS';
+          badge.style.color = isEnabled ? 'var(--emerald-success)' : 'var(--danger-color)';
+        }
+
+        const subtext = document.getElementById('cacheStateSubtext');
+        if (subtext) {
+          subtext.textContent = isEnabled ? 'Immediate bypass active' : 'All queries generate SQL';
+        }
+
+        const semThresh = document.getElementById('cacheSemanticThreshold');
+        if (semThresh) semThresh.textContent = data.semantic_threshold ?? '0.96';
+
+        const backend = document.getElementById('cacheBackendStatus');
+        if (backend) {
+          const v = data.valkey_connected ? 'Valkey: OK' : 'Valkey: OFF';
+          const m = data.milvus_connected ? 'Milvus: OK' : 'Milvus: OFF';
+          backend.textContent = `${v} | ${m}`;
+          backend.style.color = data.valkey_connected ? 'var(--emerald-success)' : 'var(--text-muted)';
+        }
+      } catch (e) {
+        console.error('Failed to load cache status:', e);
+      }
+    }
+
+    async function toggleCacheHit(enabled) {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/cache/toggle`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ is_enabled: enabled })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Cache Hit set to ${enabled ? 'ENABLED' : 'FORCE MISS (Turned OFF)'}.`);
+          loadCacheStatus();
+        } else {
+          showToast(data.detail || 'Failed to toggle cache hit', 'error');
+          loadCacheStatus();
+        }
+      } catch (e) {
+        showToast('Network error updating cache hit setting', 'error');
+        loadCacheStatus();
+      }
+    }
+
+    async function backupCache() {
+      try {
+        showToast('Preparing query cache backup...');
+        window.location.href = `${BASE_PATH}/api/admin/cache/backup`;
+      } catch (e) {
+        showToast('Failed to download cache backup', 'error');
+      }
+    }
+
+    function triggerImportCache() {
+      const input = document.getElementById('cacheImportFileInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    async function handleCacheFileImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        showToast('Importing query cache backup...');
+        const res = await fetch(`${BASE_PATH}/api/admin/cache/import`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Successfully imported ${data.imported_count || 0} cache queries!`);
+          loadCacheStatus();
+        } else {
+          showToast(data.detail || 'Failed to import cache file', 'error');
+        }
+      } catch (e) {
+        showToast('Error uploading cache file', 'error');
+      }
+    }
+
+    async function confirmDeleteCache() {
+      const confirmed = window.confirm(
+        'Are you sure you want to delete and clear all cached queries from Valkey and Milvus?\n\n' +
+        'This will erase all cached exact queries and semantic vectors. This action cannot be undone.'
+      );
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/cache/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Cache deleted: ${data.deleted_valkey_keys || 0} keys cleared.`);
+          loadCacheStatus();
+        } else {
+          showToast(data.detail || 'Failed to delete cache', 'error');
+        }
+      } catch (e) {
+        showToast('Network error clearing cache', 'error');
+      }
+    }
+
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // ALL USER QUERIES & BACKEND EXECUTION STEPPER MANAGER
+    // ══════════════════════════════════════════════════════════════════════════
+
+    let qAllUsers = [];
+    let qSelectedUsername = null;
+    let qCurrentUserQueries = [];
+    let qSelectedQueryId = null;
+
+    // Helper: Escape HTML to prevent XSS
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Helper: Node Icons Lookup
+    function getNodeIconSvg(nodeName, iconType) {
+      const n = (nodeName || '').toLowerCase();
+      if (n.includes('rbac') || n.includes('shield')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+      }
+      if (n.includes('cache') || n.includes('valkey') || n.includes('milvus')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`;
+      }
+      if (n.includes('guardrail') || n.includes('lock')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+      }
+      if (n.includes('llm') || n.includes('brain') || n.includes('synthesis')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      }
+      if (n.includes('verify') || n.includes('check')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+      }
+      if (n.includes('search') || n.includes('doc')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+      }
+      if (n.includes('intent') || n.includes('branch')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>`;
+      }
+      if (n.includes('dispatch') || n.includes('send')) {
+        return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+      }
+      return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`;
+    }
+
+    // Load Overall Query Stats
+    async function loadQueryStats() {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/queries/stats`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const stats = data.stats || {};
+        document.getElementById('qMetricTotalQueries').textContent = stats.total_queries ?? 0;
+        document.getElementById('qMetricTotalUsers').textContent = stats.total_users ?? 0;
+        document.getElementById('qMetricRecordedTraces').textContent = stats.recorded_traces_count ?? 0;
+        document.getElementById('qMetricSuccessRate').textContent = `${(stats.success_rate ?? 100).toFixed(1)}%`;
+      } catch (err) {
+        console.error('Failed to load query stats:', err);
+      }
+    }
+
+    // Load Users List for Queries Explorer
+    async function loadQueryUsers() {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/queries/users`);
+        if (!res.ok) return;
+        const data = await res.json();
+        qAllUsers = data.users || [];
+        document.getElementById('qUsersCountBadge').textContent = qAllUsers.length;
+        renderQueryUsers(qAllUsers);
+
+        // If no user selected yet, auto-select first user
+        if (!qSelectedUsername && qAllUsers.length > 0) {
+          selectQueryUser(qAllUsers[0].username);
+        }
+      } catch (err) {
+        console.error('Failed to load query users list:', err);
+      }
+    }
+
+    // Render Query Users in Directory Subcolumn
+    function renderQueryUsers(usersList) {
+      const container = document.getElementById('qUsersList');
+      if (!container) return;
+
+      if (!usersList || usersList.length === 0) {
+        container.innerHTML = `
+          <div style="padding: 30px 16px; text-align: center; color: var(--text-muted); font-size: 13px;">
+            No users with queries recorded yet.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = usersList.map(u => {
+        const isSelected = u.username === qSelectedUsername;
+        const lastActive = u.last_query_at ? new Date(u.last_query_at).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent';
+        return `
+          <div class="queries-user-item ${isSelected ? 'active' : ''}" onclick="selectQueryUser('${escapeHtml(u.username)}')">
+            <div class="queries-user-top">
+              <span class="queries-user-name">${escapeHtml(u.username)}</span>
+              <span class="badge badge-secondary" style="font-size: 10px;">${u.query_count || 0} turns</span>
+            </div>
+            <div class="queries-user-bottom">
+              <span class="badge ${u.role_name === 'Super Admin' ? 'badge-primary' : 'badge-secondary'}" style="font-size: 9.5px; padding: 1px 6px;">
+                ${escapeHtml(u.role_name || 'Citizen User')}
+              </span>
+              <span class="queries-user-time">${lastActive}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Select a User and Fetch Queries History
+    async function selectQueryUser(username) {
+      qSelectedUsername = username;
+      renderQueryUsers(qAllUsers);
+
+      const noUserState = document.getElementById('noUserSelectedState');
+      const activeWorkspace = document.getElementById('userActiveWorkspace');
+      if (noUserState) noUserState.style.display = 'none';
+      if (activeWorkspace) activeWorkspace.style.display = 'flex';
+
+      document.getElementById('selectedUserNameTitle').textContent = `Queries by ${username}`;
+      const userMeta = qAllUsers.find(u => u.username === username);
+      const roleText = userMeta ? (userMeta.role_name || 'Citizen User') : 'User';
+      document.getElementById('selectedUserSubTitle').textContent = `${roleText} ─ Loading history...`;
+
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/queries/user/${encodeURIComponent(username)}?limit=150`);
+        if (!res.ok) return;
+        const data = await res.json();
+        qCurrentUserQueries = data.queries || [];
+
+        document.getElementById('selectedUserQueryCountBadge').textContent = `${qCurrentUserQueries.length} Prompts`;
+        document.getElementById('selectedUserSubTitle').textContent = `${roleText} ─ ${qCurrentUserQueries.length} total logged sessions`;
+
+        renderUserQueries(qCurrentUserQueries);
+
+        // Auto-select most recent query turn
+        if (qCurrentUserQueries.length > 0) {
+          selectQuery(qCurrentUserQueries[0].id);
+        } else {
+          document.getElementById('noQuerySelectedState').style.display = 'flex';
+          document.getElementById('queryDetailContainer').style.display = 'none';
+        }
+      } catch (err) {
+        console.error('Failed to load user queries:', err);
+      }
+    }
+
+    // Render Queries List for Selected User
+    function renderUserQueries(queriesList) {
+      const container = document.getElementById('qPromptsList');
+      if (!container) return;
+
+      if (!queriesList || queriesList.length === 0) {
+        container.innerHTML = `
+          <div style="padding: 40px 16px; text-align: center; color: var(--text-muted); font-size: 13px;">
+            No prompts found for this user.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = queriesList.map(q => {
+        const isSelected = q.id === qSelectedQueryId;
+        const timeStr = q.created_at ? new Date(q.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+        const latencyStr = q.timings?.total_latency_ms ? `${q.timings.total_latency_ms}ms` : (q.duration_ms ? `${q.duration_ms}ms` : '');
+        
+        let traceBadge = '';
+        if (q.is_historical || !q.has_trace) {
+          traceBadge = `<span class="badge badge-secondary" style="font-size: 10px; color: var(--text-muted);">Historical</span>`;
+        } else {
+          traceBadge = `<span class="badge badge-success" style="font-size: 10px; background: rgba(16, 185, 129, 0.15); color: #10b981;">${q.nodes_count || q.trace_step_count || 1} Steps</span>`;
+        }
+
+        return `
+          <div class="query-prompt-card ${isSelected ? 'active' : ''}" onclick="selectQuery(${q.id})">
+            <div class="query-prompt-title">${escapeHtml(q.question || q.user_query || 'Empty prompt')}</div>
+            <div class="query-prompt-meta">
+              <span>${timeStr}</span>
+              ${latencyStr ? `<span>⏱ ${latencyStr}</span>` : ''}
+              ${traceBadge}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Select a Single Query Turn and Render Details + Stepper
+    function selectQuery(queryId) {
+      qSelectedQueryId = queryId;
+      renderUserQueries(qCurrentUserQueries);
+
+      const q = qCurrentUserQueries.find(item => item.id === queryId);
+      if (!q) return;
+
+      document.getElementById('noQuerySelectedState').style.display = 'none';
+      const container = document.getElementById('queryDetailContainer');
+      container.style.display = 'block';
+
+      // 1. Populate Header Card
+      document.getElementById('qDetailPromptText').textContent = q.question || q.user_query || 'Empty prompt';
+      document.getElementById('qDetailSessionId').textContent = q.session_id ? q.session_id.substring(0, 16) + '...' : 'default';
+      document.getElementById('qDetailLayer').textContent = q.layer || 'Universal';
+      document.getElementById('qDetailDept').textContent = q.department || 'All';
+      document.getElementById('qDetailTime').textContent = q.created_at ? new Date(q.created_at).toLocaleString() : 'Recent';
+      
+      const totalLat = q.timings?.total_latency_ms || q.duration_ms || 0;
+      document.getElementById('qDetailLatency').textContent = totalLat > 0 ? `${totalLat} ms` : 'Cached / Instant';
+      
+      const statusBadge = document.getElementById('qDetailStatusBadge');
+      if ((q.status || '').toLowerCase() === 'failed') {
+        statusBadge.className = 'badge badge-danger';
+        statusBadge.textContent = 'FAILED';
+      } else {
+        statusBadge.className = 'badge badge-success';
+        statusBadge.textContent = 'COMPLETED';
+      }
+
+      // 2. Populate Response & SQL Card
+      document.getElementById('qDetailSummaryText').textContent = q.response_text || q.assistant_response || 'No executive summary available.';
+      document.getElementById('qDetailSqlBox').textContent = q.sql || '-- No SQL generated for this query';
+      document.getElementById('qDetailRowsCount').textContent = `${q.row_count || 0} rows retrieved from database`;
+      
+      const genTime = q.timings?.sql_generation_time_ms ? (q.timings.sql_generation_time_ms / 1000).toFixed(2) + 's' : '0.00s';
+      const execTime = q.timings?.sql_execution_time_ms ? (q.timings.sql_execution_time_ms / 1000).toFixed(2) + 's' : '0.00s';
+      document.getElementById('qDetailGenTime').textContent = `Gen Time: ${genTime} | Exec Time: ${execTime}`;
+
+      // 3. Render Stepper
+      renderStepper(q);
+    }
+
+    // Render the Dynamic N-Nodes Stepper Timeline
+    function renderStepper(query) {
+      const historicalNotice = document.getElementById('historicalQueryNotice');
+      const timeline = document.getElementById('stepperTimeline');
+      const nodesCountBadge = document.getElementById('stepperNodesCountBadge');
+
+      const steps = query.trace_steps || [];
+      const isHistorical = query.is_historical || steps.length === 0;
+
+      if (isHistorical) {
+        historicalNotice.style.display = 'flex';
+        nodesCountBadge.textContent = 'Historical Turn';
+
+        // Render Canonical Architectural Fallback Nodes
+        const fallbackNodes = [
+          {
+            step_num: 1,
+            title: "Ingestion & Request Hygiene",
+            node: "node_ingestion",
+            duration_ms: 2,
+            status: "completed",
+            decision: "Query received, sanitized, and bound to active session session_id=" + (query.session_id || 'default'),
+            inputs: { query: query.question, user: query.username },
+            outputs: { status: "sanitized", length: (query.question || '').length }
+          },
+          {
+            step_num: 2,
+            title: "RBAC & Authorization Guard",
+            node: "node_rbac",
+            duration_ms: 3,
+            status: "completed",
+            decision: "Validated user role and security policies against Citizen 360 RBAC matrix. All universal kill-switches evaluated green.",
+            inputs: { username: query.username, layer: query.layer || 'Universal' },
+            outputs: { allow_chatbot: true, pii_access: true }
+          },
+          {
+            step_num: 3,
+            title: "Query Cache Inspection",
+            node: "valkey_cache_check_node",
+            duration_ms: 12,
+            status: "completed",
+            decision: "Checked Valkey exact match and Milvus semantic distance. Query proceeded to execution pipeline.",
+            inputs: { prompt: query.question },
+            outputs: { cache_status: "processed" }
+          },
+          {
+            step_num: 4,
+            title: "SQL Synthesis & Agent Execution",
+            node: "llm_node",
+            duration_ms: query.timings?.sql_generation_time_ms || query.duration_ms || 850,
+            status: "completed",
+            decision: "LangGraph state machine executed query turn. Synthesized PostgreSQL query and retrieved " + (query.row_count || 0) + " records.",
+            inputs: { prompt: query.question },
+            outputs: { sql: query.sql, row_count: query.row_count }
+          },
+          {
+            step_num: 5,
+            title: "Response Synthesis & Dispatch",
+            node: "node_dispatch",
+            duration_ms: 15,
+            status: "completed",
+            decision: "Delivered final executive summary, charts metadata, and synthesized answers to citizen client.",
+            inputs: { row_count: query.row_count },
+            outputs: { status: "dispatched" }
+          }
+        ];
+
+        renderStepCards(timeline, fallbackNodes);
+      } else {
+        historicalNotice.style.display = 'none';
+        nodesCountBadge.textContent = `${steps.length} Execution Nodes`;
+        renderStepCards(timeline, steps);
+      }
+    }
+
+    // Render Step Cards into Timeline DOM
+    function renderStepCards(container, steps) {
+      if (!steps || steps.length === 0) {
+        container.innerHTML = '<div style="color: var(--text-muted); padding: 20px;">No steps recorded.</div>';
+        return;
+      }
+
+      container.innerHTML = steps.map((s, idx) => {
+        const stepNum = s.step_num || (idx + 1);
+        const iconSvg = getNodeIconSvg(s.node, s.icon);
+        const durationText = s.duration_ms !== undefined ? `${s.duration_ms} ms` : '';
+        const statusVal = (s.status || 'completed').toLowerCase();
+
+        let statusClass = 'completed';
+        if (statusVal.includes('hit')) statusClass = 'cache_hit';
+        if (statusVal.includes('fail') || statusVal.includes('error')) statusClass = 'failed';
+        if (statusVal.includes('block')) statusClass = 'blocked';
+
+        const inputsJson = JSON.stringify(s.inputs || {}, null, 2);
+        const outputsJson = JSON.stringify(s.outputs || {}, null, 2);
+
+        return `
+          <div class="timeline-node-item ${statusClass}">
+            <div class="timeline-node-circle">
+              ${iconSvg}
+            </div>
+            <div class="timeline-node-content">
+              <div class="timeline-node-header">
+                <div class="node-title-group">
+                  <span class="node-idx-pill">Step ${stepNum}</span>
+                  <span class="node-title-text">${escapeHtml(s.title || s.node || 'Pipeline Step')}</span>
+                  <span style="font-size: 11px; font-family: monospace; color: var(--text-muted);">(${escapeHtml(s.node || '')})</span>
+                </div>
+                <div class="node-badges-group">
+                  ${durationText ? `<span class="badge badge-secondary" style="font-size: 11px; font-family: monospace;">⏱ ${durationText}</span>` : ''}
+                  <span class="badge ${statusClass === 'completed' ? 'badge-success' : (statusClass === 'cache_hit' ? 'badge-primary' : 'badge-danger')}" style="font-size: 10px;">
+                    ${escapeHtml(s.status || 'COMPLETED').toUpperCase()}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Internal Engine Decision Narrative -->
+              <div class="node-decision-card">
+                <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ap-gold-accent); margin-bottom: 4px;">
+                  Internal Decision & Logic Trace
+                </div>
+                <div>${escapeHtml(s.decision || 'Step executed cleanly with no state deviations.')}</div>
+              </div>
+
+              <!-- Expandable Inputs & Outputs Drawer -->
+              <button class="node-drawer-btn" onclick="toggleStepDrawer(${idx})">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="drawerChevron_${idx}">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+                <span id="drawerBtnText_${idx}">Inspect Stage Inputs & Outputs JSON</span>
+              </button>
+
+              <div class="node-drawer-details" id="stepDrawer_${idx}">
+                <div class="node-data-grid">
+                  <div>
+                    <div style="font-weight: 600; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Stage Inputs:</div>
+                    <pre class="node-data-box">${escapeHtml(inputsJson)}</pre>
+                  </div>
+                  <div>
+                    <div style="font-weight: 600; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Stage Outputs:</div>
+                    <pre class="node-data-box">${escapeHtml(outputsJson)}</pre>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Toggle Single Step Drawer
+    function toggleStepDrawer(idx) {
+      const drawer = document.getElementById(`stepDrawer_${idx}`);
+      const chevron = document.getElementById(`drawerChevron_${idx}`);
+      const btnText = document.getElementById(`drawerBtnText_${idx}`);
+      if (!drawer) return;
+
+      const isOpen = drawer.classList.contains('open');
+      if (isOpen) {
+        drawer.classList.remove('open');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+        if (btnText) btnText.textContent = 'Inspect Stage Inputs & Outputs JSON';
+      } else {
+        drawer.classList.add('open');
+        if (chevron) chevron.style.transform = 'rotate(90deg)';
+        if (btnText) btnText.textContent = 'Collapse Inputs & Outputs';
+      }
+    }
+
+    // Toggle All Stepper Drawers
+    let allDrawersExpanded = false;
+    document.getElementById('toggleAllDrawersBtn')?.addEventListener('click', () => {
+      allDrawersExpanded = !allDrawersExpanded;
+      document.querySelectorAll('.node-drawer-details').forEach(drawer => {
+        if (allDrawersExpanded) {
+          drawer.classList.add('open');
+        } else {
+          drawer.classList.remove('open');
+        }
+      });
+      document.querySelectorAll('[id^="drawerChevron_"]').forEach(chevron => {
+        chevron.style.transform = allDrawersExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
+      });
+      document.querySelectorAll('[id^="drawerBtnText_"]').forEach(btnText => {
+        btnText.textContent = allDrawersExpanded ? 'Collapse Inputs & Outputs' : 'Inspect Stage Inputs & Outputs JSON';
+      });
+      const mainBtn = document.getElementById('toggleAllDrawersBtn');
+      if (mainBtn) mainBtn.textContent = allDrawersExpanded ? 'Collapse All' : 'Expand All';
+    });
+
+    // Copy Prompt Button
+    document.getElementById('copyPromptBtn')?.addEventListener('click', () => {
+      const promptText = document.getElementById('qDetailPromptText')?.textContent || '';
+      navigator.clipboard.writeText(promptText).then(() => {
+        showToast('Prompt copied to clipboard!');
+      }).catch(() => {
+        showToast('Failed to copy prompt', 'error');
+      });
+    });
+
+    // Copy SQL Button
+    document.getElementById('copySqlBtn')?.addEventListener('click', () => {
+      const sqlText = document.getElementById('qDetailSqlBox')?.textContent || '';
+      navigator.clipboard.writeText(sqlText).then(() => {
+        showToast('SQL query copied to clipboard!');
+      }).catch(() => {
+        showToast('Failed to copy SQL', 'error');
+      });
+    });
+
+    // Search Users Filter
+    document.getElementById('qUserSearchInput')?.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      if (!q) {
+        renderQueryUsers(qAllUsers);
+        return;
+      }
+      const filtered = qAllUsers.filter(u => 
+        (u.username || '').toLowerCase().includes(q) || 
+        (u.role_name || '').toLowerCase().includes(q)
+      );
+      renderQueryUsers(filtered);
+    });
+
+    // Search Prompts Filter
+    document.getElementById('qPromptSearchInput')?.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      if (!q) {
+        renderUserQueries(qCurrentUserQueries);
+        return;
+      }
+      const filtered = qCurrentUserQueries.filter(item => 
+        (item.question || item.user_query || '').toLowerCase().includes(q) ||
+        (item.response_text || item.assistant_response || '').toLowerCase().includes(q) ||
+        (item.sql || '').toLowerCase().includes(q)
+      );
+      renderUserQueries(filtered);
+    });
+
+    // Refresh Queries Button
+    document.getElementById('refreshQueriesBtn')?.addEventListener('click', () => {
+      showToast('Refreshing queries & execution traces...');
+      loadQueryStats();
+      loadQueryUsers();
+    });
+
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // LIVE SYSTEM LOGS CONSOLE MANAGER
+    // ══════════════════════════════════════════════════════════════════════════
+
+    let logsIntervalId = null;
+    let logsStreamPaused = false;
+    let selectedLogLevel = 'ALL';
+    let rawLogsBuffer = [];
+
+    async function fetchLogs() {
+      if (logsStreamPaused) return;
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/logs?limit=300&level=${selectedLogLevel}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        rawLogsBuffer = data.logs || [];
+        renderLogsConsole();
+      } catch (err) {
+        console.error('Error fetching system logs:', err);
+      }
+    }
+
+    function renderLogsConsole() {
+      const consoleWindow = document.getElementById('logsConsoleWindow');
+      if (!consoleWindow) return;
+
+      const searchTerm = (document.getElementById('logSearchInput')?.value || '').toLowerCase().trim();
+      const filtered = rawLogsBuffer.filter(entry => {
+        if (searchTerm && !(entry.message || '').toLowerCase().includes(searchTerm)) {
+          return false;
+        }
+        if (selectedLogLevel !== 'ALL' && (entry.level || '').toUpperCase() !== selectedLogLevel) {
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        consoleWindow.innerHTML = '<div style="color: #64748b; padding: 20px; text-align: center;">No log records matching current filter.</div>';
+        return;
+      }
+
+      consoleWindow.innerHTML = filtered.map(item => {
+        const time = item.timestamp || item.time || new Date().toISOString().substring(11, 19);
+        const level = (item.level || 'INFO').toUpperCase();
+        return `
+          <div class="log-line">
+            <span class="log-time">[${escapeHtml(time)}]</span>
+            <span class="log-badge-${level}">[${escapeHtml(level)}]</span>
+            <span class="log-msg">${escapeHtml(item.message || '')}</span>
+          </div>
+        `;
+      }).join('');
+
+      const autoScroll = document.getElementById('logAutoScrollCheck')?.checked;
+      if (autoScroll) {
+        consoleWindow.scrollTop = consoleWindow.scrollHeight;
+      }
+    }
+
+    function startLogsStream() {
+      fetchLogs();
+      if (!logsIntervalId) {
+        logsIntervalId = setInterval(fetchLogs, 3000);
+      }
+    }
+
+    // Toggle Pause / Resume
+    document.getElementById('toggleLogsPauseBtn')?.addEventListener('click', () => {
+      logsStreamPaused = !logsStreamPaused;
+      const label = document.getElementById('pauseBtnLabel');
+      const indicator = document.getElementById('logStreamIndicator');
+      const statusText = document.getElementById('logStreamStatusText');
+      if (logsStreamPaused) {
+        if (label) label.textContent = 'Resume';
+        if (statusText) statusText.textContent = 'Paused';
+        if (indicator) indicator.style.background = '#f59e0b';
+        showToast('Log stream paused');
+      } else {
+        if (label) label.textContent = 'Pause';
+        if (statusText) statusText.textContent = 'Live Feed Active';
+        if (indicator) indicator.style.background = '#10b981';
+        showToast('Log stream resumed');
+        fetchLogs();
+      }
+    });
+
+    // Clear Logs Button
+    document.getElementById('clearLogsBtn')?.addEventListener('click', () => {
+      rawLogsBuffer = [];
+      const consoleWindow = document.getElementById('logsConsoleWindow');
+      if (consoleWindow) {
+        consoleWindow.innerHTML = '<div style="color: #64748b; padding: 20px; text-align: center;">Console cleared. Waiting for new log messages...</div>';
+      }
+      showToast('Console view cleared');
+    });
+
+    // Export Logs to Text File
+    document.getElementById('exportLogsBtn')?.addEventListener('click', () => {
+      const lines = rawLogsBuffer.map(item => `[${item.timestamp || item.time || ''}] [${item.level || 'INFO'}] ${item.message || ''}`);
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `citizen360_system_logs_${Date.now()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('System logs exported successfully');
+    });
+
+    // Level Filter Buttons
+    document.querySelectorAll('.log-level-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.log-level-filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedLogLevel = btn.getAttribute('data-level');
+        fetchLogs();
+      });
+    });
+
+    // Live Search Filter on Logs
+    document.getElementById('logSearchInput')?.addEventListener('input', () => {
+      renderLogsConsole();
+    });
+    
+    // ══════════════════════════════════════════════════════════════════════════
+    // INITIAL LOAD & BOOTSTRAP DISPATCHER
+    // ══════════════════════════════════════════════════════════════════════════
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Always load metrics for top status cards
+      loadMetrics();
+
+      // Read target page and action from backend injection or URL query params
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialPage = urlParams.get('page') || window.__ACTIVE_PAGE__ || 'queries';
+      const initialAction = urlParams.get('action') || window.__ACTIVE_ACTION__ || null;
+
+      // Switch to active page and trigger initial data load
+      switchTab(initialPage, false, initialAction);
+    });
+  </script>
+</body>
+</html>

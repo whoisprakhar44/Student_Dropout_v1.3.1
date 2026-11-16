@@ -1,0 +1,77 @@
+database: aptransco
+table: connectivity_communication_log
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table connectivity_communication_log under aptransco (AP
+  TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.connectivity_communication_log (\n    id bigint,\n\
+  \    application_type varchar,\n    application_id bigint,\n    application_no varchar,\n\
+  \    triggered_stage varchar,\n    triggered_action varchar,\n    template_id varchar,\n\
+  \    message_variables jsonb,\n    is_successful boolean,\n    error_message text,\n\
+  \    sent_at timestamp with time zone,\n    recipient_wing varchar,\n    recipient_names\
+  \ jsonb,\n    communication_status varchar\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of CommunicationLog model (connectivity app)
+- name: application_type
+  type: VARCHAR
+  nullable: true
+  description: application_type field of CommunicationLog model (connectivity app)
+- name: application_id
+  type: BIGINT
+  nullable: true
+  description: application_id field of CommunicationLog model (connectivity app)
+- name: application_no
+  type: VARCHAR
+  nullable: true
+  description: application_no field of CommunicationLog model (connectivity app)
+- name: triggered_stage
+  type: VARCHAR
+  nullable: true
+  description: triggered_stage field of CommunicationLog model (connectivity app)
+- name: triggered_action
+  type: VARCHAR
+  nullable: true
+  description: triggered_action field of CommunicationLog model (connectivity app)
+- name: template_id
+  type: VARCHAR
+  nullable: true
+  description: template_id field of CommunicationLog model (connectivity app)
+- name: message_variables
+  type: JSONB
+  nullable: true
+  description: message_variables field of CommunicationLog model (connectivity app)
+- name: is_successful
+  type: BOOLEAN
+  nullable: true
+  description: is_successful field of CommunicationLog model (connectivity app)
+- name: error_message
+  type: TEXT
+  nullable: true
+  description: error_message field of CommunicationLog model (connectivity app)
+- name: sent_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: sent_at field of CommunicationLog model (connectivity app)
+- name: recipient_wing
+  type: VARCHAR
+  nullable: true
+  description: recipient_wing field of CommunicationLog model (connectivity app)
+- name: recipient_names
+  type: JSONB
+  nullable: true
+  description: recipient_names field of CommunicationLog model (connectivity app)
+- name: communication_status
+  type: VARCHAR
+  nullable: true
+  description: communication_status field of CommunicationLog model (connectivity
+    app)
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,40 @@
+database: in22_apgencodb
+table: ti_district
+department: energy
+sub_department: AP GENCO
+description: Schema layer table ti_district under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.ti_district (\n    sno int,\n    district varchar,\n\
+  \    dist_code varchar,\n    region int,\n    testCenter varchar,\n    status enum\n\
+  );"
+columns:
+- name: sno
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: district
+  type: VARCHAR
+  nullable: true
+  description: District of residence/posting
+- name: dist_code
+  type: VARCHAR
+  nullable: true
+  description: District code
+- name: region
+  type: INT
+  nullable: true
+  description: Region (Rayalaseema/Coastal/North Andhra)
+- name: testCenter
+  type: VARCHAR
+  nullable: true
+  description: Exam/test center location
+- name: status
+  type: ENUM
+  nullable: true
+  description: Record status — active/inactive/published/draft
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

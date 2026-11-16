@@ -1,0 +1,831 @@
+database: HTPDB (HTCPDCL)
+table: BILL_HIST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BILL_HIST under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).BILL_HIST (\n    BT_BILL_ID VARCHAR2(12),\n\
+  \    BT_ACCT_ID VARCHAR2(10),\n    BTSCNO VARCHAR2(13),\n    BTBLNO VARCHAR2(10),\n\
+  \    BTBLCAT VARCHAR2(5),\n    BTBLSCAT VARCHAR2(5),\n    BTCMD_HT NUMBER(10,3),\n\
+  \    BTACTUAL_KV NUMBER(3,0),\n    BTRKWH_HT NUMBER(12,2),\n    BTRKVAH_HT NUMBER(10,0),\n\
+  \    BTRKVA_HT NUMBER(10,3),\n    BTRTOD_HT NUMBER(14,2),\n    BTBKVAH NUMBER(12,2),\n\
+  \    BTBLCOLNY_HT NUMBER(10,2),\n    BTBLSOLAR_HT NUMBER(10,2),\n    BTBLKVA_HT\
+  \ NUMBER(10,3),\n    BTBLTOD_HT NUMBER(14,2),\n    BTBLDT DATE,\n    BTDUEDT DATE,\n\
+  \    BTDISCDT DATE,\n    BTBLOPNDT DATE,\n    BTBLCLSDT DATE,\n    BTENGCHG_NOR\
+  \ NUMBER(14,2),\n    BTENGCHG_PEN NUMBER(14,2),\n    BTDEMCHG_NOR NUMBER(14,2),\n\
+  \    BTDEMCHG_PEN NUMBER(12,2),\n    BTDEMKVA_PEN NUMBER(10,3),\n    BTED NUMBER(15,2),\n\
+  \    BTEDKVAH NUMBER(14,2),\n    BTED_INT NUMBER(10,2),\n    BTTODCHG_HT NUMBER(15,2),\n\
+  \    BTCOLNYCHG_HT NUMBER(14,2),\n    BTLFINCENTIVE_HT NUMBER(14,2),\n    BTLDFACTOR_HT\
+  \ NUMBER(15,2),\n    BTAQUASUB_CHG NUMBER(10,2),\n    BTAQUAENG_CHG NUMBER(10,2),\n\
+  \    BTSUBTOTAL NUMBER(14,2),\n    BTFSACHG NUMBER(12,2),\n    BTCUSTCHG NUMBER(10,2),\n\
+  \    BTADLCHG NUMBER(10,2),\n    BTVOLTSURCHG NUMBER(12,2),\n    BTDTRHIRE_CHG NUMBER(12,2),\n\
+  \    BTDTRHIRE_SGST NUMBER(12,2),\n    BTDTRHIRE_CGST NUMBER(12,2),\n    BTOTHERCHG\
+  \ NUMBER(10,2),\n    BTCROSSSUBCHG NUMBER(10,2),\n    BTACD_DUE NUMBER(10,2),\n\
+  \    BTACDSURCHG NUMBER(14,2),\n    BTWHEELCHGCASH_HT NUMBER(12,2),\n    BTMONTOTAL\
+  \ NUMBER(15,2),\n    BTROUNDAMT NUMBER(10,2),\n    BTCURDEM NUMBER(14,2),\n    BTCOURT_LPC\
+  \ NUMBER(14,2),\n    BTTIME TIMESTAMP(6),\n    BTPF_HT NUMBER(5,2),\n    BTBILSTAT\
+  \ VARCHAR2(2),\n    BTRLF_HT NUMBER(10,2),\n    BTBLLF_HT NUMBER(10,2),\n    BTLFCHG_HT\
+  \ NUMBER(12,2),\n    BTMINKVAHFLAG_HT VARCHAR2(3),\n    BTMINKVAFLAG_HT VARCHAR2(3),\n\
+  \    BTSEAS_FLAG VARCHAR2(1),\n    BTMINKVA_HT NUMBER(10,3),\n    BTMINKVAH_HT NUMBER(10,0),\n\
+  \    BTDEMNORRATE_HT NUMBER(6,2),\n    BTDEMPENRATE_HT NUMBER(6,2),\n    BTENGRATE_HT\
+  \ NUMBER(8,4),\n    BTTOD_PEAK_RATE_HT NUMBER(6,2),\n    BTTOD_OFF_PEAK_RATE_HT\
+  \ NUMBER(6,2),\n    BTAQUASUB_RATE NUMBER(4,2),\n    BTCOLNYRATE_HT NUMBER(6,2),\n\
+  \    BTLFRATE_HT NUMBER(6,2),\n    BTPFLF_HT NUMBER(5,2),\n    BTPFCOLNY_HT NUMBER(5,2),\n\
+  \    BTOA_KVAH NUMBER(12,2),\n    BTOA_KVAH_PEAK_TOD NUMBER(12,2),\n    BTOA_KVAH_OFF_PEAK_TOD\
+  \ NUMBER(12,2),\n    BTOA_KVA NUMBER(10,3),\n    BTTP_KVAH NUMBER(12,2),\n    BTTP_KVA\
+  \ NUMBER(10,3),\n    BTTP_TOD_PEAK NUMBER(14,2),\n    BTTP_TOD_OFFPEAK NUMBER(12,2),\n\
+  \    BTTOD1 NUMBER(10,2),\n    BTTOD2 NUMBER(10,2),\n    BTTOD5 NUMBER(10,2),\n\
+  \    BTTOD6 NUMBER(10,2),\n    BTLEDDT DATE,\n    BTCONMTH DATE,\n    BTSECCD VARCHAR2(6),\n\
+  \    BTFEEDER_CODE VARCHAR2(30),\n    CBTOT NUMBER(15,2),\n    CB_OTH NUMBER(15,2),\n\
+  \    CB_CCLPC NUMBER(15,2),\n    CB_CC NUMBER(15,2),\n    CB_LPC NUMBER(15,2),\n\
+  \    CB_CC_TOT NUMBER(15,2),\n    CB_LPC_TOT NUMBER(15,2),\n    BT_TOT_ISD NUMBER(15,2),\n\
+  \    BT_TDS NUMBER(15,2),\n    BT_NET_ISD NUMBER(15,2),\n    BTMRT_KWH NUMBER(12,2),\n\
+  \    BTMRT_KVAH NUMBER(12,2),\n    BTWHEELCHGKIND_HT NUMBER(12,2),\n    TCS_COLL\
+  \ NUMBER(13,2),\n    BT_TU_RATE NUMBER(14,2),\n    BT_TU_UNITS NUMBER(12,2),\n \
+  \   BT_TU_CHG NUMBER(14,2),\n    BT_TU_R_MON VARCHAR2(20),\n    BT_GS_RATE VARCHAR2(256),\n\
+  \    BT_GS_CAP NUMBER(14,2),\n    BT_GS_CHG NUMBER(14,2),\n    BT_ED_RATE NUMBER(14,2),\n\
+  \    BTTOD3 NUMBER(10,0),\n    BTTOD4 NUMBER(10,0),\n    BT_LTU_RATE NUMBER(14,2),\n\
+  \    BT_LTU_UNITS NUMBER(12,2),\n    BT_LTU_CHG NUMBER(14,2),\n    BT_LTU_R_MON\
+  \ VARCHAR2(20),\n    BT_SOLAR_ADL NUMBER(14,2),\n    BT_SOLAR_ED_CHG NUMBER(14,2),\n\
+  \    BT_FPP_RATE NUMBER(4,4),\n    BT_FPP_UNITS NUMBER(14,2),\n    BT_FPP_CHG NUMBER(14,2),\n\
+  \    BT_FPP_MON VARCHAR2(10),\n    BT_PFPP_RATE NUMBER(14,5),\n    BT_PFPP_UNITS\
+  \ NUMBER(14,2),\n    BT_PFPP_CHG NUMBER(14,2),\n    BT_PFPP_MON VARCHAR2(10),\n\
+  \    BT_LT_FPP_RATE NUMBER(4,4),\n    BT_LT_FPP_UNITS NUMBER(14,2),\n    BT_LT_FPP_CHG\
+  \ NUMBER(14,2),\n    BT_LT_FPP_MON VARCHAR2(20),\n    BT_COL_TU_RATE NUMBER(14,4),\n\
+  \    BT_COL_TU_UNITS NUMBER(12,2),\n    BT_COL_TU_CHG NUMBER(14,2),\n    BT_COL_TU_R_MON\
+  \ VARCHAR2(20),\n    BT_CC_ED_FLAG VARCHAR2(2),\n    BT_CC_ED NUMBER(14,2),\n  \
+  \  BT_CC_EDI NUMBER(14,2),\n    BT_GP_RATE NUMBER(4,4),\n    BT_GP_CHG NUMBER(14,2),\n\
+  \    SEA_FLAG VARCHAR2(20),\n    BT_RC_MON VARCHAR2(10),\n    BT_RC_CHG NUMBER(14,2),\n\
+  \    BT_FPP3_RATE NUMBER(14,5),\n    BT_FPP3_UNITS NUMBER(14,2),\n    BT_FPP3_CHG\
+  \ NUMBER(14,2),\n    BT_FPP3_MON VARCHAR2(10),\n    BT_FPP4_RATE NUMBER(4,4),\n\
+  \    BT_FPP4_UNITS NUMBER(14,2),\n    BT_FPP4_CHG NUMBER(14,2),\n    BT_FPP4_MON\
+  \ VARCHAR2(10),\n    BT_LT_FPP3_RATE NUMBER(14,5),\n    BT_LT_FPP3_UNITS NUMBER(14,2),\n\
+  \    BT_LT_FPP3_CHG NUMBER(14,2),\n    BT_LT_FPP3_MON VARCHAR2(10),\n    BT_LT_FPP4_RATE\
+  \ NUMBER(14,5),\n    BT_LT_FPP4_UNITS NUMBER(14,2),\n    BT_LT_FPP4_CHG NUMBER(14,2),\n\
+  \    BT_LT_FPP4_MON VARCHAR2(10),\n    ONLINE_VIEW NUMBER,\n    BILL_PUBLISH_DATE\
+  \ DATE,\n    BT_FPP3A_RATE NUMBER(14,5),\n    BT_FPP3A_UNITS NUMBER(14,2),\n   \
+  \ BT_FPP3A_CHG NUMBER(14,2),\n    BT_FPP3A_MON VARCHAR2(10),\n    BT_LT_FPP3A_RATE\
+  \ NUMBER(14,5),\n    BT_LT_FPP3A_UNITS NUMBER(14,2),\n    BT_LT_FPP3A_CHG NUMBER(14,2),\n\
+  \    BT_LT_FPP3A_MON VARCHAR2(10),\n    BTEDCOURT_LPC NUMBER(14,2),\n    BTEDCOURT\
+  \ NUMBER(14,2),\n    BTEDCOURT_CBLPC NUMBER(14,2),\n    BTBLSOLAR_KVAH NUMBER(14,2),\n\
+  \    BT_EXP_SLR_CHG NUMBER(14,2),\n    BT_EXP_SLR_RATE NUMBER(14,5),\n    BT_EXP_SLR_UNITS\
+  \ NUMBER(15,3),\n    BT_SLR_SYN_DT DATE,\n    BT_FPP_RF_RATE NUMBER(4,4),\n    BT_FPP_RF_UNITS\
+  \ NUMBER(14,2),\n    BT_FPP_RF_CHG NUMBER(14,2),\n    BT_FPP_RF_MON VARCHAR2(10),\n\
+  \    BT_LT_FPP_RF_MON VARCHAR2(10),\n    BT_LT_FPP_RF_RATE NUMBER(14,5),\n    BT_LT_FPP_RF_UNITS\
+  \ NUMBER(14,2),\n    BT_LT_FPP_RF_CHG NUMBER(14,2),\n    OLD_BTSCNO VARCHAR2(8)\n\
+  );"
+columns:
+- name: BT_BILL_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: Bill ID
+- name: BT_ACCT_ID
+  type: VARCHAR2(10)
+  nullable: true
+  description: Account ID
+- name: BTSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Billing Service Connection Number
+- name: BTBLNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Bill Number
+- name: BTBLCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Bill Category
+- name: BTBLSCAT
+  type: VARCHAR2(5)
+  nullable: true
+  description: Bill Sub-Category
+- name: BTCMD_HT
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted Demand
+- name: BTACTUAL_KV
+  type: NUMBER(3,0)
+  nullable: true
+  description: Actual Kv
+- name: BTRKWH_HT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Recorded kWh
+- name: BTRKVAH_HT
+  type: NUMBER(10,0)
+  nullable: true
+  description: Recorded kVAh
+- name: BTRKVA_HT
+  type: NUMBER(10,3)
+  nullable: true
+  description: Recorded kVA
+- name: BTRTOD_HT
+  type: NUMBER(14,2)
+  nullable: true
+  description: Recorded TOD Units
+- name: BTBKVAH
+  type: NUMBER(12,2)
+  nullable: true
+  description: Billed kVAh
+- name: BTBLCOLNY_HT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Billed Colony
+- name: BTBLSOLAR_HT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Billed Solar
+- name: BTBLKVA_HT
+  type: NUMBER(10,3)
+  nullable: true
+  description: Billed kVA
+- name: BTBLTOD_HT
+  type: NUMBER(14,2)
+  nullable: true
+  description: Billed TOD Units
+- name: BTBLDT
+  type: DATE
+  nullable: true
+  description: Bill Date
+- name: BTDUEDT
+  type: DATE
+  nullable: true
+  description: Bill Due Date
+- name: BTDISCDT
+  type: DATE
+  nullable: true
+  description: Disconnection Date
+- name: BTBLOPNDT
+  type: DATE
+  nullable: true
+  description: Bill Opening Date
+- name: BTBLCLSDT
+  type: DATE
+  nullable: true
+  description: Bill Closing Date
+- name: BTENGCHG_NOR
+  type: NUMBER(14,2)
+  nullable: true
+  description: Engchg Nor
+- name: BTENGCHG_PEN
+  type: NUMBER(14,2)
+  nullable: true
+  description: Engchg Pen
+- name: BTDEMCHG_NOR
+  type: NUMBER(14,2)
+  nullable: true
+  description: Demchg Nor
+- name: BTDEMCHG_PEN
+  type: NUMBER(12,2)
+  nullable: true
+  description: Demchg Pen
+- name: BTDEMKVA_PEN
+  type: NUMBER(10,3)
+  nullable: true
+  description: Demkva Pen
+- name: BTED
+  type: NUMBER(15,2)
+  nullable: true
+  description: Electricity Duty
+- name: BTEDKVAH
+  type: NUMBER(14,2)
+  nullable: true
+  description: Edkvah
+- name: BTED_INT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Ed Int
+- name: BTTODCHG_HT
+  type: NUMBER(15,2)
+  nullable: true
+  description: TOD Charge
+- name: BTCOLNYCHG_HT
+  type: NUMBER(14,2)
+  nullable: true
+  description: Colony Charge
+- name: BTLFINCENTIVE_HT
+  type: NUMBER(14,2)
+  nullable: true
+  description: LF Incentive
+- name: BTLDFACTOR_HT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Load Factor
+- name: BTAQUASUB_CHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Aquasub Chg
+- name: BTAQUAENG_CHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Aquaeng Chg
+- name: BTSUBTOTAL
+  type: NUMBER(14,2)
+  nullable: true
+  description: Suotal
+- name: BTFSACHG
+  type: NUMBER(12,2)
+  nullable: true
+  description: FSA Charge
+- name: BTCUSTCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Customer Charge
+- name: BTADLCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Additional Charge
+- name: BTVOLTSURCHG
+  type: NUMBER(12,2)
+  nullable: true
+  description: Voltage Surcharge
+- name: BTDTRHIRE_CHG
+  type: NUMBER(12,2)
+  nullable: true
+  description: Dtrhire Chg
+- name: BTDTRHIRE_SGST
+  type: NUMBER(12,2)
+  nullable: true
+  description: Dtrhire Sgst
+- name: BTDTRHIRE_CGST
+  type: NUMBER(12,2)
+  nullable: true
+  description: Dtrhire Cgst
+- name: BTOTHERCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Other Charge
+- name: BTCROSSSUBCHG
+  type: NUMBER(10,2)
+  nullable: true
+  description: Cross Subsidy Charge
+- name: BTACD_DUE
+  type: NUMBER(10,2)
+  nullable: true
+  description: ACD Due
+- name: BTACDSURCHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: ACD Surcharge
+- name: BTWHEELCHGCASH_HT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Wheeling Charge Cash
+- name: BTMONTOTAL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Monthly Total
+- name: BTROUNDAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Rounding Amount
+- name: BTCURDEM
+  type: NUMBER(14,2)
+  nullable: true
+  description: Current Demand
+- name: BTCOURT_LPC
+  type: NUMBER(14,2)
+  nullable: true
+  description: Court LPC
+- name: BTTIME
+  type: TIMESTAMP(6)
+  nullable: true
+  description: Record Timestamp
+- name: BTPF_HT
+  type: NUMBER(5,2)
+  nullable: true
+  description: Power Factor
+- name: BTBILSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Bill Status
+- name: BTRLF_HT
+  type: NUMBER(10,2)
+  nullable: true
+  description: RLF
+- name: BTBLLF_HT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Bill LF
+- name: BTLFCHG_HT
+  type: NUMBER(12,2)
+  nullable: true
+  description: LF Charge
+- name: BTMINKVAHFLAG_HT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Minimum kVAh Flag
+- name: BTMINKVAFLAG_HT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Minimum kVA Flag
+- name: BTSEAS_FLAG
+  type: VARCHAR2(1)
+  nullable: true
+  description: Season Flag
+- name: BTMINKVA_HT
+  type: NUMBER(10,3)
+  nullable: true
+  description: Minimum kVA
+- name: BTMINKVAH_HT
+  type: NUMBER(10,0)
+  nullable: true
+  description: Minimum kVAh
+- name: BTDEMNORRATE_HT
+  type: NUMBER(6,2)
+  nullable: true
+  description: Normal Demand Rate
+- name: BTDEMPENRATE_HT
+  type: NUMBER(6,2)
+  nullable: true
+  description: Penalty Demand Rate
+- name: BTENGRATE_HT
+  type: NUMBER(8,4)
+  nullable: true
+  description: Energy Rate
+- name: BTTOD_PEAK_RATE_HT
+  type: NUMBER(6,2)
+  nullable: true
+  description: TOD Peak Rate
+- name: BTTOD_OFF_PEAK_RATE_HT
+  type: NUMBER(6,2)
+  nullable: true
+  description: TOD Off-Peak Rate
+- name: BTAQUASUB_RATE
+  type: NUMBER(4,2)
+  nullable: true
+  description: Aqua Subsidy Rate
+- name: BTCOLNYRATE_HT
+  type: NUMBER(6,2)
+  nullable: true
+  description: Colony Rate
+- name: BTLFRATE_HT
+  type: NUMBER(6,2)
+  nullable: true
+  description: LF Rate
+- name: BTPFLF_HT
+  type: NUMBER(5,2)
+  nullable: true
+  description: PF LF
+- name: BTPFCOLNY_HT
+  type: NUMBER(5,2)
+  nullable: true
+  description: PF Colony
+- name: BTOA_KVAH
+  type: NUMBER(12,2)
+  nullable: true
+  description: OA kVAh
+- name: BTOA_KVAH_PEAK_TOD
+  type: NUMBER(12,2)
+  nullable: true
+  description: Oa Kvah Peak Tod
+- name: BTOA_KVAH_OFF_PEAK_TOD
+  type: NUMBER(12,2)
+  nullable: true
+  description: Oa Kvah Off Peak Tod
+- name: BTOA_KVA
+  type: NUMBER(10,3)
+  nullable: true
+  description: OA kVA
+- name: BTTP_KVAH
+  type: NUMBER(12,2)
+  nullable: true
+  description: TP kVAh
+- name: BTTP_KVA
+  type: NUMBER(10,3)
+  nullable: true
+  description: TP kVA
+- name: BTTP_TOD_PEAK
+  type: NUMBER(14,2)
+  nullable: true
+  description: Tp Tod Peak
+- name: BTTP_TOD_OFFPEAK
+  type: NUMBER(12,2)
+  nullable: true
+  description: Tp Tod Offpeak
+- name: BTTOD1
+  type: NUMBER(10,2)
+  nullable: true
+  description: TOD 1 Units
+- name: BTTOD2
+  type: NUMBER(10,2)
+  nullable: true
+  description: TOD 2 Units
+- name: BTTOD5
+  type: NUMBER(10,2)
+  nullable: true
+  description: TOD 5 Units
+- name: BTTOD6
+  type: NUMBER(10,2)
+  nullable: true
+  description: TOD 6 Units
+- name: BTLEDDT
+  type: DATE
+  nullable: true
+  description: Last Edit Date
+- name: BTCONMTH
+  type: DATE
+  nullable: true
+  description: Consumption Month
+- name: BTSECCD
+  type: VARCHAR2(6)
+  nullable: true
+  description: Section Code
+- name: BTFEEDER_CODE
+  type: VARCHAR2(30)
+  nullable: true
+  description: Feeder Code
+- name: CBTOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Cot
+- name: CB_OTH
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance Other
+- name: CB_CCLPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance CC LPC
+- name: CB_CC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance CC
+- name: CB_LPC
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance LPC
+- name: CB_CC_TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance CC Total
+- name: CB_LPC_TOT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing Balance LPC Total
+- name: BT_TOT_ISD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total ISD
+- name: BT_TDS
+  type: NUMBER(15,2)
+  nullable: true
+  description: TDS
+- name: BT_NET_ISD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Net ISD
+- name: BTMRT_KWH
+  type: NUMBER(12,2)
+  nullable: true
+  description: Meter kWh
+- name: BTMRT_KVAH
+  type: NUMBER(12,2)
+  nullable: true
+  description: Meter kVAh
+- name: BTWHEELCHGKIND_HT
+  type: NUMBER(12,2)
+  nullable: true
+  description: Wheeling Charge in Kind
+- name: TCS_COLL
+  type: NUMBER(13,2)
+  nullable: true
+  description: TCS Collection
+- name: BT_TU_RATE
+  type: NUMBER(14,2)
+  nullable: true
+  description: True-up Rate
+- name: BT_TU_UNITS
+  type: NUMBER(12,2)
+  nullable: true
+  description: True-up Units
+- name: BT_TU_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: True-up Charge
+- name: BT_TU_R_MON
+  type: VARCHAR2(20)
+  nullable: true
+  description: True-up Reference Month
+- name: BT_GS_RATE
+  type: VARCHAR2(256)
+  nullable: true
+  description: Government Surcharge Rate
+- name: BT_GS_CAP
+  type: NUMBER(14,2)
+  nullable: true
+  description: Government Surcharge Cap
+- name: BT_GS_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: Government Surcharge Charge
+- name: BT_ED_RATE
+  type: NUMBER(14,2)
+  nullable: true
+  description: ED Rate
+- name: BTTOD3
+  type: NUMBER(10,0)
+  nullable: true
+  description: TOD 3 Units
+- name: BTTOD4
+  type: NUMBER(10,0)
+  nullable: true
+  description: TOD 4 Units
+- name: BT_LTU_RATE
+  type: NUMBER(14,2)
+  nullable: true
+  description: LTU Rate
+- name: BT_LTU_UNITS
+  type: NUMBER(12,2)
+  nullable: true
+  description: LTU Units
+- name: BT_LTU_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: LTU Charge
+- name: BT_LTU_R_MON
+  type: VARCHAR2(20)
+  nullable: true
+  description: LTU Reference Month
+- name: BT_SOLAR_ADL
+  type: NUMBER(14,2)
+  nullable: true
+  description: Solar Additional Charge
+- name: BT_SOLAR_ED_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: Solar ED Charge
+- name: BT_FPP_RATE
+  type: NUMBER(4,4)
+  nullable: true
+  description: FPP Rate
+- name: BT_FPP_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP Units
+- name: BT_FPP_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP Charge
+- name: BT_FPP_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: FPP Reference Month
+- name: BT_PFPP_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: PFPP Rate
+- name: BT_PFPP_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: PFPP Units
+- name: BT_PFPP_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: PFPP Charge
+- name: BT_PFPP_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: PFPP Reference Month
+- name: BT_LT_FPP_RATE
+  type: NUMBER(4,4)
+  nullable: true
+  description: LT FPP Rate
+- name: BT_LT_FPP_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP Units
+- name: BT_LT_FPP_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP Charge
+- name: BT_LT_FPP_MON
+  type: VARCHAR2(20)
+  nullable: true
+  description: LT FPP Reference Month
+- name: BT_COL_TU_RATE
+  type: NUMBER(14,4)
+  nullable: true
+  description: Collection True-up Rate
+- name: BT_COL_TU_UNITS
+  type: NUMBER(12,2)
+  nullable: true
+  description: Collection True-up Units
+- name: BT_COL_TU_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: Collection True-up Charge
+- name: BT_COL_TU_R_MON
+  type: VARCHAR2(20)
+  nullable: true
+  description: Collection True-up Reference Month
+- name: BT_CC_ED_FLAG
+  type: VARCHAR2(2)
+  nullable: true
+  description: CC ED Flag
+- name: BT_CC_ED
+  type: NUMBER(14,2)
+  nullable: true
+  description: CC ED
+- name: BT_CC_EDI
+  type: NUMBER(14,2)
+  nullable: true
+  description: CC ED Interest
+- name: BT_GP_RATE
+  type: NUMBER(4,4)
+  nullable: true
+  description: GP Rate
+- name: BT_GP_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: GP Charge
+- name: SEA_FLAG
+  type: VARCHAR2(20)
+  nullable: true
+  description: Season/Category Flag
+- name: BT_RC_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: RC Reference Month
+- name: BT_RC_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: RC Charge
+- name: BT_FPP3_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: FPP3 Rate
+- name: BT_FPP3_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP3 Units
+- name: BT_FPP3_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP3 Charge
+- name: BT_FPP3_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: FPP3 Reference Month
+- name: BT_FPP4_RATE
+  type: NUMBER(4,4)
+  nullable: true
+  description: FPP4 Rate
+- name: BT_FPP4_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP4 Units
+- name: BT_FPP4_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP4 Charge
+- name: BT_FPP4_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: FPP4 Reference Month
+- name: BT_LT_FPP3_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: LT FPP3 Rate
+- name: BT_LT_FPP3_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP3 Units
+- name: BT_LT_FPP3_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP3 Charge
+- name: BT_LT_FPP3_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: LT FPP3 Reference Month
+- name: BT_LT_FPP4_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: LT FPP4 Rate
+- name: BT_LT_FPP4_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP4 Units
+- name: BT_LT_FPP4_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP4 Charge
+- name: BT_LT_FPP4_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: LT FPP4 Reference Month
+- name: ONLINE_VIEW
+  type: NUMBER
+  nullable: true
+  description: Online View
+- name: BILL_PUBLISH_DATE
+  type: DATE
+  nullable: true
+  description: Bill Publish Date
+- name: BT_FPP3A_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: FPP3A Rate
+- name: BT_FPP3A_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP3A Units
+- name: BT_FPP3A_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP3A Charge
+- name: BT_FPP3A_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: FPP3A Reference Month
+- name: BT_LT_FPP3A_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: LT FPP3A Rate
+- name: BT_LT_FPP3A_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP3A Units
+- name: BT_LT_FPP3A_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP3A Charge
+- name: BT_LT_FPP3A_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: LT FPP3A Reference Month
+- name: BTEDCOURT_LPC
+  type: NUMBER(14,2)
+  nullable: true
+  description: ED Court LPC
+- name: BTEDCOURT
+  type: NUMBER(14,2)
+  nullable: true
+  description: ED Court Amount
+- name: BTEDCOURT_CBLPC
+  type: NUMBER(14,2)
+  nullable: true
+  description: ED Court Closing Balance LPC
+- name: BTBLSOLAR_KVAH
+  type: NUMBER(14,2)
+  nullable: true
+  description: Billed Solar kVAh
+- name: BT_EXP_SLR_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: Export Solar Charge
+- name: BT_EXP_SLR_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: Export Solar Rate
+- name: BT_EXP_SLR_UNITS
+  type: NUMBER(15,3)
+  nullable: true
+  description: Export Solar Units
+- name: BT_SLR_SYN_DT
+  type: DATE
+  nullable: true
+  description: Solar Synchronization Date
+- name: BT_FPP_RF_RATE
+  type: NUMBER(4,4)
+  nullable: true
+  description: FPP RF Rate
+- name: BT_FPP_RF_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP RF Units
+- name: BT_FPP_RF_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: FPP RF Charge
+- name: BT_FPP_RF_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: FPP RF Reference Month
+- name: BT_LT_FPP_RF_MON
+  type: VARCHAR2(10)
+  nullable: true
+  description: LT FPP RF Reference Month
+- name: BT_LT_FPP_RF_RATE
+  type: NUMBER(14,5)
+  nullable: true
+  description: LT FPP RF Rate
+- name: BT_LT_FPP_RF_UNITS
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP RF Units
+- name: BT_LT_FPP_RF_CHG
+  type: NUMBER(14,2)
+  nullable: true
+  description: LT FPP RF Charge
+- name: OLD_BTSCNO
+  type: VARCHAR2(8)
+  nullable: true
+  description: Old Billing Service Connection Number
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

@@ -1,0 +1,130 @@
+database: BILLPDB (CPDCL)
+table: DCB
+department: energy
+sub_department: APCPDCL
+description: Schema layer table DCB under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).DCB (\n    MONTH VARCHAR2(2),\n    YEAR VARCHAR2(4),\n\
+  \    CIRNAME VARCHAR2(15),\n    DIVNAME VARCHAR2(20),\n    ERONAME VARCHAR2(35),\n\
+  \    SUBNAME VARCHAR2(30),\n    SECNAME VARCHAR2(26),\n    CAT VARCHAR2(3),\n  \
+  \  SUBCAT VARCHAR2(2),\n    STATUS VARCHAR2(2),\n    PHASE NUMBER(1),\n    SCS NUMBER(15,2),\n\
+  \    UNITS NUMBER(15,2),\n    OB NUMBER(15,2),\n    DEMAND NUMBER(15,2),\n    DRJE\
+  \ NUMBER(15,2),\n    COLLECTION NUMBER(15,2),\n    CRJE NUMBER(15,2),\n    CB NUMBER(15,2),\n\
+  \    LOAD NUMBER(15,2),\n    MONYEAR DATE,\n    SECCD NUMBER(5),\n    TRANDT DATE,\n\
+  \    GOVT VARCHAR2(4),\n    CONAMT NUMBER(15,2),\n    CMSOCIALCAT VARCHAR2(20),\n\
+  \    SERVICE_TYPE VARCHAR2(10)\n);"
+columns:
+- name: MONTH
+  type: VARCHAR2(2)
+  nullable: true
+  description: Month of the billing or DCB record
+- name: YEAR
+  type: VARCHAR2(4)
+  nullable: true
+  description: Year of the billing or DCB record
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Name of the sub-division
+- name: SECNAME
+  type: VARCHAR2(26)
+  nullable: true
+  description: Name of the electrical section
+- name: CAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer category code
+- name: SUBCAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Consumer sub-category code
+- name: STATUS
+  type: VARCHAR2(2)
+  nullable: true
+  description: Status code of the consumer or service connection
+- name: PHASE
+  type: NUMBER(1)
+  nullable: true
+  description: Electrical phase of the service connection
+- name: SCS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Sanctioned connected load/capacity
+- name: UNITS
+  type: NUMBER(15,2)
+  nullable: true
+  description: Electricity consumption units recorded for the period
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance amount
+- name: DEMAND
+  type: NUMBER(15,2)
+  nullable: true
+  description: Electricity bill demand amount for the period
+- name: DRJE
+  type: NUMBER(15,2)
+  nullable: true
+  description: Debit journal entry amount
+- name: COLLECTION
+  type: NUMBER(15,2)
+  nullable: true
+  description: Amount collected from consumers
+- name: CRJE
+  type: NUMBER(15,2)
+  nullable: true
+  description: Credit journal entry amount
+- name: CB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance amount
+- name: LOAD
+  type: NUMBER(15,2)
+  nullable: true
+  description: Connected or recorded electrical load
+- name: MONYEAR
+  type: DATE
+  nullable: true
+  description: Month and year associated with the DCB record
+- name: SECCD
+  type: NUMBER(5)
+  nullable: true
+  description: Unique code identifying the electrical section
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date of the DCB record
+- name: GOVT
+  type: VARCHAR2(4)
+  nullable: true
+  description: Government consumer indicator or code
+- name: CONAMT
+  type: NUMBER(15,2)
+  nullable: true
+  description: consussion amount
+- name: CMSOCIALCAT
+  type: VARCHAR2(20)
+  nullable: true
+  description: Consumer social category
+- name: SERVICE_TYPE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Type of electricity service provided
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

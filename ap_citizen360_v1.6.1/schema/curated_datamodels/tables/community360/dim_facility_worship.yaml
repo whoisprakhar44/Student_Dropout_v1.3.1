@@ -1,0 +1,145 @@
+database: ap_community360
+table: dim_facility_worship
+department: ap_community360
+description: Subtype dimension (1:1 with dim_facility) representing temples, mosques, churches, and pilgrimage places managed
+  under the Endowments department or registered trusts.
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_worship
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: ap_community360 PDFs
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_worship`(\n    `canonical_facility_id` STRING,\n    `temple_id`\
+  \ BIGINT,\n    `geography_id` BIGINT,\n    `religion` STRING,\n    `worship_place_type` STRING,\n    `temple_classification`\
+  \ STRING,\n    `managing_trust` STRING,\n    `under_endowments` STRING,\n    `entry_pass_enabled` STRING,\n    `protocol_officer_name`\
+  \ STRING,\n    `protocol_officer_mobile` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n\
+  \    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: PK / FK -> dim_facility (1:1)
+  sample_values:
+  - FAC-WOR-001
+- name: temple_id
+  type: BIGINT
+  nullable: true
+  description: Endowments department temple natural identifier
+  sample_values:
+  - 50101
+  - 50102
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: FK -> dim_geography.geography_id
+  sample_values:
+  - 101001
+  - 101002
+- name: religion
+  type: STRING
+  nullable: true
+  description: HINDU / MUSLIM / CHRISTIAN / JAIN / BUDDHIST / SIKH
+  sample_values:
+  - HINDU
+  - MUSLIM
+  - CHRISTIAN
+- name: worship_place_type
+  type: STRING
+  nullable: true
+  description: TEMPLE / MOSQUE / CHURCH / GURDWARA / SHRINE
+  sample_values:
+  - TEMPLE
+  - CHURCH
+- name: temple_classification
+  type: STRING
+  nullable: true
+  description: MAJOR_TEMPLE / 6A / 6B / 6C / REGIONAL / LOCAL
+  sample_values:
+  - 6A
+  - MAJOR_TEMPLE
+- name: managing_trust
+  type: STRING
+  nullable: true
+  description: Trust / Board name (e.g. TTD, Simhachalam Devasthanam)
+  sample_values:
+  - Endowments Trust Board
+- name: under_endowments
+  type: STRING
+  nullable: true
+  description: Under Endowments Department control (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: entry_pass_enabled
+  type: STRING
+  nullable: true
+  description: Online darshan/ticket pass enabled (YES/NO)
+  sample_values:
+  - 'YES'
+  - 'NO'
+- name: protocol_officer_name
+  type: STRING
+  nullable: true
+  description: Executive/protocol officer name
+  sample_values:
+  - R. Krishna Murthy
+- name: protocol_officer_mobile
+  type: STRING
+  nullable: true
+  description: Officer mobile contact
+  sample_values:
+  - '9848012345'
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Source system
+  sample_values:
+  - ENDOWMENTS_DWH_AP
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Batch ID
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Load timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Update timestamp
+  sample_values:
+  - '2026-01-01 00:00:00'
+- name: record_status
+  type: STRING
+  nullable: true
+  description: ACTIVE / RETIRED
+  sample_values:
+  - ACTIVE
+primary_key:
+- canonical_facility_id
+relationships:
+- ap_community360.dim_facility_worship canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_worship joins to dim_geography via geography_id.
+business_terms:
+- worship
+- temple
+- endowments
+- religion
+- darshan
+- trust
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_worship with dim_facility on canonical_facility_id
+- filter temples by temple_classification and under_endowments = 'YES'
+- count worship places by religion and district

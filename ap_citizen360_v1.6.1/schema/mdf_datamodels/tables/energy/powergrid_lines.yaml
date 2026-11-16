@@ -1,0 +1,64 @@
+database: gis_db
+table: powergrid_lines
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table powergrid_lines under gis_db (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE gis_db.powergrid_lines (\n    objectid bigint,\n    lat double\
+  \ precision,\n    lang double precision,\n    lat1 double precision,\n    lang1\
+  \ double precision,\n    serviceoruc text,\n    voltagelevel integer,\n    globalid\
+  \ text,\n    name_of_the_765kv_pgcil_substat text,\n    shape geometry,\n    shape__length\
+  \ double precision\n);"
+columns:
+- name: objectid
+  type: BIGINT
+  nullable: true
+  description: Unique system-generated identifier for each powergrid lines record.
+- name: lat
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Lat attribute of the powergrid lines record.
+- name: lang
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Lang attribute of the powergrid lines record.
+- name: lat1
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Lat1 attribute of the powergrid lines record.
+- name: lang1
+  type: DOUBLE PRECISION
+  nullable: true
+  description: Lang1 attribute of the powergrid lines record.
+- name: serviceoruc
+  type: TEXT
+  nullable: true
+  description: Serviceoruc attribute of the powergrid lines record.
+- name: voltagelevel
+  type: INTEGER
+  nullable: true
+  description: Voltagelevel attribute of the powergrid lines record.
+- name: globalid
+  type: TEXT
+  nullable: true
+  description: Globally unique identifier (GUID) assigned to the feature by the GIS
+    platform, used for sync/versioning.
+- name: name_of_the_765kv_pgcil_substat
+  type: TEXT
+  nullable: true
+  description: Name of the 765kv pgcil substat attribute of the powergrid lines record.
+- name: shape
+  type: GEOMETRY
+  nullable: true
+  description: Spatial geometry of the feature (point, line, or polygon) as stored
+    by the GIS engine.
+- name: shape__length
+  type: DOUBLE PRECISION
+  nullable: true
+  description: System-calculated length of the feature geometry.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

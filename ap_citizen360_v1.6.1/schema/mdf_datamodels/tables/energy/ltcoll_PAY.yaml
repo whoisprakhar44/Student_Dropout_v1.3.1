@@ -1,0 +1,143 @@
+database: LTCOLL
+table: PAY
+department: energy
+sub_department: APSPDCL
+description: Schema layer table PAY under LTCOLL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTCOLL.PAY (\n    PTUSCNO VARCHAR2(13),\n    PTPARTCD NUMBER(6),\n\
+  \    PTIHCSCNO VARCHAR2(20),\n    PTRDGDT DATE,\n    PTBCRCNO NUMBER(10),\n    PTPRNO\
+  \ VARCHAR2(40),\n    PTPRDT DATE,\n    PTBLAMT NUMBER(10,2),\n    PTRECONCHG NUMBER(5,2),\n\
+  \    PTMISAMT NUMBER(10,2),\n    PTCOUNTER VARCHAR2(50),\n    PTRCNAME VARCHAR2(75),\n\
+  \    PTRCCD VARCHAR2(30),\n    PTMIS VARCHAR2(10),\n    PTREMARKS VARCHAR2(100),\n\
+  \    PTCANCELID VARCHAR2(1),\n    PTCANCELDT DATE,\n    PTCANCELATH VARCHAR2(25),\n\
+  \    PTTRANDT DATE,\n    PTPAYMETH CHAR(1),\n    PTCHKNO NUMBER(7),\n    PTCHKDT\
+  \ DATE,\n    PTBNKCD VARCHAR2(50),\n    PTCLPT VARCHAR2(10),\n    PTSLNO NUMBER(10),\n\
+  \    PTTEMPDT DATE,\n    PTTEMPVAR VARCHAR2(50),\n    PTTEMPNUM NUMBER(10,2),\n\
+  \    PTCLTYPE VARCHAR2(2),\n    PTACCT_ID VARCHAR2(12)\n);"
+columns:
+- name: PTUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: 13 Character service Number
+- name: PTPARTCD
+  type: NUMBER(6)
+  nullable: true
+  description: it refer  the  Section Code
+- name: PTIHCSCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: old service number
+- name: PTRDGDT
+  type: DATE
+  nullable: true
+  description: It refers the bill reading date
+- name: PTBCRCNO
+  type: NUMBER(10)
+  nullable: true
+  description: Internal Colletion Code reference number
+- name: PTPRNO
+  type: VARCHAR2(40)
+  nullable: true
+  description: Transaction reference Id
+- name: PTPRDT
+  type: DATE
+  nullable: true
+  description: Transaction Date
+- name: PTBLAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Total Demand Amount
+- name: PTRECONCHG
+  type: NUMBER(5,2)
+  nullable: true
+  description: Reconnection fee Amount
+- name: PTMISAMT
+  type: NUMBER(10,2)
+  nullable: true
+  description: Security Deposite amount
+- name: PTCOUNTER
+  type: VARCHAR2(50)
+  nullable: true
+  description: It refers the Counter Name
+- name: PTRCNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: revenue collector name
+- name: PTRCCD
+  type: VARCHAR2(30)
+  nullable: true
+  description: revenue collector code
+- name: PTMIS
+  type: VARCHAR2(10)
+  nullable: true
+  description: mis master details
+- name: PTREMARKS
+  type: VARCHAR2(100)
+  nullable: true
+  description: remarks if any
+- name: PTCANCELID
+  type: VARCHAR2(1)
+  nullable: true
+  description: It refers to cancel teh PR .  C - cancel the PR
+- name: PTCANCELDT
+  type: DATE
+  nullable: true
+  description: Pr cancel DATE
+- name: PTCANCELATH
+  type: VARCHAR2(25)
+  nullable: true
+  description: payment cancellation authority
+- name: PTTRANDT
+  type: DATE
+  nullable: true
+  description: Insertion  date
+- name: PTPAYMETH
+  type: CHAR(1)
+  nullable: true
+  description: paid method
+- name: PTCHKNO
+  type: NUMBER(7)
+  nullable: true
+  description: it refers the Check Number
+- name: PTCHKDT
+  type: DATE
+  nullable: true
+  description: it refers teh Check date
+- name: PTBNKCD
+  type: VARCHAR2(50)
+  nullable: true
+  description: it refers to the bank
+- name: PTCLPT
+  type: VARCHAR2(10)
+  nullable: true
+  description: collection point
+- name: PTSLNO
+  type: NUMBER(10)
+  nullable: true
+  description: serial number if any
+- name: PTTEMPDT
+  type: DATE
+  nullable: true
+  description: transaction date
+- name: PTTEMPVAR
+  type: VARCHAR2(50)
+  nullable: true
+  description: Service Type (SL,NS,AG)
+- name: PTTEMPNUM
+  type: NUMBER(10,2)
+  nullable: true
+  description: extra
+- name: PTCLTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: collection type
+- name: PTACCT_ID
+  type: VARCHAR2(12)
+  nullable: true
+  description: unique account id reference
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

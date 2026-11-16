@@ -1,0 +1,62 @@
+database: BILLPDB (CPDCL)
+table: BENIFICARY_TIDCO_DETAILS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table BENIFICARY_TIDCO_DETAILS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).BENIFICARY_TIDCO_DETAILS (\n    MUNICIPALITY_NAME\
+  \ VARCHAR2(150),\n    SECTION_NAME VARCHAR2(100),\n    BENEFICIARY_NAME VARCHAR2(200),\n\
+  \    AADHAR_NO VARCHAR2(50),\n    PHONE_NO VARCHAR2(50),\n    BLOCK VARCHAR2(32),\n\
+  \    FLAT_NO VARCHAR2(10),\n    REG_NO VARCHAR2(150),\n    SECCODE VARCHAR2(6),\n\
+  \    TRANDT DATE,\n    REMARKS VARCHAR2(300)\n);"
+columns:
+- name: MUNICIPALITY_NAME
+  type: VARCHAR2(150)
+  nullable: true
+  description: Name of the municipality associated with the beneficiary/service location
+- name: SECTION_NAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Electrical section name associated with the service
+- name: BENEFICIARY_NAME
+  type: VARCHAR2(200)
+  nullable: true
+  description: Name of the beneficiary
+- name: AADHAR_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Aadhaar number/identification reference of the beneficiary
+- name: PHONE_NO
+  type: VARCHAR2(50)
+  nullable: true
+  description: Beneficiary/consumer contact phone number
+- name: BLOCK
+  type: VARCHAR2(32)
+  nullable: true
+  description: Block number/name associated with the residential premises
+- name: FLAT_NO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Flat/apartment number
+- name: REG_NO
+  type: VARCHAR2(150)
+  nullable: true
+  description: Unique registration/application number
+- name: SECCODE
+  type: VARCHAR2(6)
+  nullable: true
+  description: Electrical section code
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction/record creation or update date and time
+- name: REMARKS
+  type: VARCHAR2(300)
+  nullable: true
+  description: Additional remarks, comments, or processing information
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

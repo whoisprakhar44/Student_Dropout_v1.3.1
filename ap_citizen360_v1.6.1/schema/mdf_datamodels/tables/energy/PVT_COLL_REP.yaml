@@ -1,0 +1,83 @@
+database: BILLPDB (CPDCL)
+table: PVT_COLL_REP
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PVT_COLL_REP under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).PVT_COLL_REP (\n    CIRNAME VARCHAR2(45),\n\
+  \    DIVNAME VARCHAR2(60),\n    ERONAME VARCHAR2(105),\n    SUBNAME VARCHAR2(90),\n\
+  \    SECNAME VARCHAR2(75),\n    GOVT VARCHAR2(12),\n    USCNO VARCHAR2(60),\n  \
+  \  LTDT DATE,\n    OB NUMBER,\n    ARR_COLL NUMBER,\n    ARR_COLL_PER NUMBER,\n\
+  \    CMD_DEM NUMBER,\n    CMD_COLL NUMBER,\n    CMD_COLL_PER NUMBER,\n    MON_YEAR\
+  \ VARCHAR2(7),\n    CMSTATUS VARCHAR2(6)\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(45)
+  nullable: true
+  description: Name of the electrical circle
+- name: DIVNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Name of the electrical division
+- name: ERONAME
+  type: VARCHAR2(105)
+  nullable: true
+  description: Name of the electrical revenue office
+- name: SUBNAME
+  type: VARCHAR2(90)
+  nullable: true
+  description: Name of the electrical sub-division
+- name: SECNAME
+  type: VARCHAR2(75)
+  nullable: true
+  description: Name of the electrical section
+- name: GOVT
+  type: VARCHAR2(12)
+  nullable: true
+  description: Government consumer indicator or classification
+- name: USCNO
+  type: VARCHAR2(60)
+  nullable: true
+  description: Unique consumer/service connection number
+- name: LTDT
+  type: DATE
+  nullable: true
+  description: Date associated with the record or transaction
+- name: OB
+  type: NUMBER
+  nullable: true
+  description: Opening balance or outstanding balance amount
+- name: ARR_COLL
+  type: NUMBER
+  nullable: true
+  description: Arrears collection amount
+- name: ARR_COLL_PER
+  type: NUMBER
+  nullable: true
+  description: Arrears collection percentage
+- name: CMD_DEM
+  type: NUMBER
+  nullable: true
+  description: Current month demand amount
+- name: CMD_COLL
+  type: NUMBER
+  nullable: true
+  description: Current month collection amount
+- name: CMD_COLL_PER
+  type: NUMBER
+  nullable: true
+  description: Current month collection percentage
+- name: MON_YEAR
+  type: VARCHAR2(7)
+  nullable: true
+  description: Month and year of the reporting period
+- name: CMSTATUS
+  type: VARCHAR2(6)
+  nullable: true
+  description: Current status of the consumer/service connection
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

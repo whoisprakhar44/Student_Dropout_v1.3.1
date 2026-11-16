@@ -1,0 +1,66 @@
+database: BILLPDB (CPDCL)
+table: kpi_indicators_new
+department: energy
+sub_department: APCPDCL
+description: Schema layer table kpi_indicators_new under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).kpi_indicators_new (\n    KPI_ID VARCHAR2,\n\
+  \    KPI_NAME VARCHAR2,\n    UNIT_CODE VARCHAR2,\n    KPI_MONTH VARCHAR2,\n    KPI_TARGET\
+  \ VARCHAR2,\n    KPI_ACHIEVEMENT VARCHAR2,\n    KPI_PERCENTAGE VARCHAR2,\n    TRANDT\
+  \ DATE,\n    MONTH DATE,\n    WING VARCHAR2,\n    USERID VARCHAR2,\n    FLAG1 VARCHAR2\n\
+  );"
+columns:
+- name: KPI_ID
+  type: VARCHAR2
+  nullable: true
+  description: KPI ID
+- name: KPI_NAME
+  type: VARCHAR2
+  nullable: true
+  description: KPI name
+- name: UNIT_CODE
+  type: VARCHAR2
+  nullable: true
+  description: Circle code
+- name: KPI_MONTH
+  type: VARCHAR2
+  nullable: true
+  description: KPI month
+- name: KPI_TARGET
+  type: VARCHAR2
+  nullable: true
+  description: KPI target
+- name: KPI_ACHIEVEMENT
+  type: VARCHAR2
+  nullable: true
+  description: KPI achievement
+- name: KPI_PERCENTAGE
+  type: VARCHAR2
+  nullable: true
+  description: KPI achievement percentage
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: MONTH
+  type: DATE
+  nullable: true
+  description: Month date
+- name: WING
+  type: VARCHAR2
+  nullable: true
+  description: Wing name
+- name: USERID
+  type: VARCHAR2
+  nullable: true
+  description: User ID
+- name: FLAG1
+  type: VARCHAR2
+  nullable: true
+  description: to identify hierarchy  (Cir, Div, sub-div,sec)
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

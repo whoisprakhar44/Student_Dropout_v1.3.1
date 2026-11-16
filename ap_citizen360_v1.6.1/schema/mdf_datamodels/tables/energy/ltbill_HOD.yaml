@@ -1,0 +1,161 @@
+database: LTBILL
+table: HOD
+department: energy
+sub_department: APSPDCL
+description: Schema layer table HOD under LTBILL (APSPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE LTBILL.HOD (\n    CMUSCNO VARCHAR2(13),\n    PROMON DATE,\n\
+  \    PARTCD NUMBER(5,0),\n    SCTYPE VARCHAR2(2),\n    SECNAME VARCHAR2(50),\n \
+  \   DISTNAME VARCHAR2(50),\n    CMCAT VARCHAR2(3),\n    CMSUBCAT VARCHAR2(3),\n\
+  \    CMGOVT VARCHAR2(25),\n    GOVT_DESC VARCHAR2(25),\n    CMGTDEPT VARCHAR2(25),\n\
+  \    DEPT_DESC VARCHAR2(100),\n    CMGTSUBDEPT VARCHAR2(25),\n    SUBDEPT_DESC VARCHAR2(100),\n\
+  \    BLBU NUMBER(8,0),\n    BLCLSTAT VARCHAR2(2),\n    OB NUMBER(15,2),\n    DEMAND\
+  \ NUMBER(15,2),\n    DEBIT_RJ NUMBER(15,2),\n    TOT_DEM NUMBER(15,2),\n    COLL\
+  \ NUMBER(15,2),\n    CREDIT_RJ NUMBER(15,2),\n    TOT_COLL NUMBER(15,2),\n    CB\
+  \ NUMBER(15,2),\n    MONTH VARCHAR2(5),\n    YEAR VARCHAR2(5),\n    CONN_LOAD NUMBER(10,3),\n\
+  \    CONT_LOAD NUMBER(10,3),\n    DASHMAP VARCHAR2(100),\n    DASHMAP1 VARCHAR2(100),\n\
+  \    CMCNAME VARCHAR2(100),\n    DDO VARCHAR2(20),\n    GOMS45 VARCHAR2(3),\n  \
+  \  CFMS_VENDOR NUMBER(20,0)\n);"
+columns:
+- name: CMUSCNO
+  type: VARCHAR2(13)
+  nullable: true
+  description: Unique service/consumer number
+- name: PROMON
+  type: DATE
+  nullable: true
+  description: Processing or reporting month
+- name: PARTCD
+  type: NUMBER(5,0)
+  nullable: true
+  description: Part code of the consumer
+- name: SCTYPE
+  type: VARCHAR2(2)
+  nullable: true
+  description: Service connection type
+- name: SECNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: Section name
+- name: DISTNAME
+  type: VARCHAR2(50)
+  nullable: true
+  description: District name
+- name: CMCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer category
+- name: CMSUBCAT
+  type: VARCHAR2(3)
+  nullable: true
+  description: Consumer sub-category
+- name: CMGOVT
+  type: VARCHAR2(25)
+  nullable: true
+  description: Government consumer indicator
+- name: GOVT_DESC
+  type: VARCHAR2(25)
+  nullable: true
+  description: Description of government consumer type
+- name: CMGTDEPT
+  type: VARCHAR2(25)
+  nullable: true
+  description: Government department code
+- name: DEPT_DESC
+  type: VARCHAR2(100)
+  nullable: true
+  description: Government department description
+- name: CMGTSUBDEPT
+  type: VARCHAR2(25)
+  nullable: true
+  description: Government sub-department code
+- name: SUBDEPT_DESC
+  type: VARCHAR2(100)
+  nullable: true
+  description: Government sub-department description
+- name: BLBU
+  type: NUMBER(8,0)
+  nullable: true
+  description: Billing units
+- name: BLCLSTAT
+  type: VARCHAR2(2)
+  nullable: true
+  description: Billing collection status
+- name: OB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Opening balance
+- name: DEMAND
+  type: NUMBER(15,2)
+  nullable: true
+  description: Current demand amount
+- name: DEBIT_RJ
+  type: NUMBER(15,2)
+  nullable: true
+  description: Debit revision/adjustment amount
+- name: TOT_DEM
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total demand amount
+- name: COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Collection amount
+- name: CREDIT_RJ
+  type: NUMBER(15,2)
+  nullable: true
+  description: Credit revision/adjustment amount
+- name: TOT_COLL
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total collection amount
+- name: CB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance
+- name: MONTH
+  type: VARCHAR2(5)
+  nullable: true
+  description: Billing month
+- name: YEAR
+  type: VARCHAR2(5)
+  nullable: true
+  description: Billing year
+- name: CONN_LOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Connected load of the consumer
+- name: CONT_LOAD
+  type: NUMBER(10,3)
+  nullable: true
+  description: Contracted load of the consumer
+- name: DASHMAP
+  type: VARCHAR2(100)
+  nullable: true
+  description: Dashboard mapping value
+- name: DASHMAP1
+  type: VARCHAR2(100)
+  nullable: true
+  description: Secondary dashboard mapping value
+- name: CMCNAME
+  type: VARCHAR2(100)
+  nullable: true
+  description: Consumer/company name
+- name: DDO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Drawing and Disbursing Officer code
+- name: GOMS45
+  type: VARCHAR2(3)
+  nullable: true
+  description: Government Order/Memo reference
+- name: CFMS_VENDOR
+  type: NUMBER(20,0)
+  nullable: true
+  description: ''
+business_terms:
+- energy
+- electricity
+- APSPDCL
+- distribution
+- billing

@@ -1,0 +1,49 @@
+database: aptransco_vbts
+table: standard_deductions
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table standard_deductions under aptransco_vbts (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco_vbts.standard_deductions (\n    id integer,\n   \
+  \ deduction_type varchar,\n    percentage numeric,\n    period_from date,\n    period_to\
+  \ date,\n    created_by varchar,\n    created_at timestamptz,\n    updated_at timestamptz\n\
+  );"
+columns:
+- name: id
+  type: INTEGER
+  nullable: true
+  description: System-generated primary key.
+- name: deduction_type
+  type: VARCHAR
+  nullable: true
+  description: Kind of standard deduction.
+- name: percentage
+  type: NUMERIC
+  nullable: true
+  description: Rate applied, as a percentage.
+- name: period_from
+  type: DATE
+  nullable: true
+  description: First day the rate applies.
+- name: period_to
+  type: DATE
+  nullable: true
+  description: Last day the rate applies.
+- name: created_by
+  type: VARCHAR
+  nullable: true
+  description: Employee id of the officer who created the row.
+- name: created_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp the row was created.
+- name: updated_at
+  type: TIMESTAMPTZ
+  nullable: true
+  description: Timestamp the row was last updated.
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

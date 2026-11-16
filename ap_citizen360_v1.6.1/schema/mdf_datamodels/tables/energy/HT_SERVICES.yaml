@@ -1,0 +1,87 @@
+database: CPDPDB
+table: HT_SERVICES
+department: energy
+sub_department: APCPDCL
+description: Schema layer table HT_SERVICES under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.HT_SERVICES (\n    CIRCLE VARCHAR2,\n    DIVISION VARCHAR2,\n\
+  \    SUB_DIVISION VARCHAR2,\n    SECTION VARCHAR2,\n    USCNO VARCHAR2,\n    NAME\
+  \ VARCHAR2,\n    CTSCNO VARCHAR2,\n    CAT VARCHAR2,\n    SUB_CAT VARCHAR2,\n  \
+  \  VOLTAGE NUMBER,\n    CMD NUMBER,\n    RELEASED_DATE_ DATE,\n    PURPOSE_OF_SUPPLY\
+  \ VARCHAR2,\n    STATUS VARCHAR2,\n    TRANDT DATE,\n    CTSOLAR_FLAG VARCHAR2,\n\
+  \    METER_NO_NEW VARCHAR2\n);"
+columns:
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Distribution circle.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution division.
+- name: SUB_DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution subdivision.
+- name: SECTION
+  type: VARCHAR2
+  nullable: true
+  description: Distribution section.
+- name: USCNO
+  type: VARCHAR2
+  nullable: true
+  description: Unique service connection number.
+- name: NAME
+  type: VARCHAR2
+  nullable: true
+  description: Consumer/service connection name.
+- name: CTSCNO
+  type: VARCHAR2
+  nullable: true
+  description: CT/service-related connection number.
+- name: CAT
+  type: VARCHAR2
+  nullable: true
+  description: Consumer tariff category.
+- name: SUB_CAT
+  type: VARCHAR2
+  nullable: true
+  description: Consumer tariff subcategory.
+- name: VOLTAGE
+  type: NUMBER
+  nullable: true
+  description: Supply voltage level.
+- name: CMD
+  type: NUMBER
+  nullable: true
+  description: Contracted/connected maximum demand.
+- name: RELEASED_DATE_
+  type: DATE
+  nullable: true
+  description: Date on which the service was released.
+- name: PURPOSE_OF_SUPPLY
+  type: VARCHAR2
+  nullable: true
+  description: Purpose for which electricity is supplied.
+- name: STATUS
+  type: VARCHAR2
+  nullable: true
+  description: Current service status.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: CTSOLAR_FLAG
+  type: VARCHAR2
+  nullable: true
+  description: Indicator identifying a solar-related HT service.
+- name: METER_NO_NEW
+  type: VARCHAR2
+  nullable: true
+  description: New meter number associated with the service.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

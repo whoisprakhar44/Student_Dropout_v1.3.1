@@ -1,0 +1,49 @@
+database: apspcldatabase
+table: downloads
+department: energy
+sub_department: AP Solar Power Corporation
+description: Schema layer table downloads under apspcldatabase (AP Solar Power Corporation).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE apspcldatabase.downloads (\n    __v Integer,\n    _id ObjectId,\n\
+  \    createdAt Date,\n    description String,\n    link String,\n    title String,\n\
+  \    updatedAt Date\n);"
+columns:
+- name: __v
+  type: INTEGER
+  nullable: true
+  description: Mongoose document version field used internally by the application
+    to track the document version during updates. It is an application-managed technical
+    field rather than business content.
+- name: _id
+  type: OBJECTID
+  nullable: true
+  description: Unique MongoDB ObjectId assigned to the document/record. It is the
+    primary technical identifier used to uniquely distinguish each CMS record.
+- name: createdAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was created.
+- name: description
+  type: STRING
+  nullable: true
+  description: Detailed explanatory text or summary describing the associated CMS
+    content, document, news item, report or resource.
+- name: link
+  type: STRING
+  nullable: true
+  description: Web URL or application route associated with the content item, document
+    or related resource.
+- name: title
+  type: STRING
+  nullable: true
+  description: Display title of the downloadable document/resource.
+- name: updatedAt
+  type: DATE
+  nullable: true
+  description: Timestamp indicating when the CMS document/record was last updated.
+business_terms:
+- energy
+- electricity
+- AP Solar Power Corporation
+- solar
+- renewable_energy

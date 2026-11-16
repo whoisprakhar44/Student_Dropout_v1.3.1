@@ -1,0 +1,165 @@
+database: CPDPDB
+table: CLS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table CLS under CPDPDB (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE CPDPDB.CLS (\n    CATEGORY_OF_CL VARCHAR2,\n    FUNCTIONAL_LOCATION\
+  \ NUMBER,\n    FL_DESCRIPTION VARCHAR2,\n    CIRCLE VARCHAR2,\n    DIVISION VARCHAR2,\n\
+  \    PLACE_OF_WORKING VARCHAR2,\n    SERIAL_NUMBER NUMBER,\n    DESIGNATION VARCHAR2,\n\
+  \    CONS__PAY VARCHAR2,\n    SKILLED_UNSKILLED VARCHAR2,\n    YEAR NUMBER,\n  \
+  \  POSTING_MONTH VARCHAR2,\n    NO__OF_DAYS_WORKED NUMBER,\n    PAY NUMBER,\n  \
+  \  CONVEYANCE_ALLOWANCE NUMBER,\n    SPECIAL_EXPENSES_ALLOWANCE NUMBER,\n    OTHER_ALLOW\
+  \ NUMBER,\n    SERVICE_INC NUMBER,\n    GROSS_WAGES NUMBER,\n    EMP_EPF12 NUMBER,\n\
+  \    EMP_ESIAT0_75 NUMBER,\n    PROFISONAL_TAX NUMBER,\n    OTHER_DEDUCTION NUMBER,\n\
+  \    TOTAL_DEDUCTION NUMBER,\n    NET_WAGE NUMBER,\n    EMPR_ESIAT3_25 NUMBER,\n\
+  \    EMPR__EPF NUMBER,\n    ADM_CHARGES_ON_EMPR__EPF NUMBER,\n    EDLI_CHARGES NUMBER,\n\
+  \    EMPLOYER_CONT NUMBER,\n    ADM_CHARGES NUMBER,\n    BILL_AMOUNT NUMBER,\n \
+  \   GST NUMBER,\n    TOTAL_BILL_COST_TO_CORPORATION NUMBER,\n    TRANDT DATE\n);"
+columns:
+- name: CATEGORY_OF_CL
+  type: VARCHAR2
+  nullable: true
+  description: Category/classification of the contract labour.
+- name: FUNCTIONAL_LOCATION
+  type: NUMBER
+  nullable: true
+  description: Functional location assigned to the employee/work location.
+- name: FL_DESCRIPTION
+  type: VARCHAR2
+  nullable: true
+  description: Description of the functional location.
+- name: CIRCLE
+  type: VARCHAR2
+  nullable: true
+  description: Electricity distribution circle.
+- name: DIVISION
+  type: VARCHAR2
+  nullable: true
+  description: Electricity distribution division.
+- name: PLACE_OF_WORKING
+  type: VARCHAR2
+  nullable: true
+  description: Location where the employee is working.
+- name: SERIAL_NUMBER
+  type: NUMBER
+  nullable: true
+  description: Unique serial/reference number of the record or employee.
+- name: DESIGNATION
+  type: VARCHAR2
+  nullable: true
+  description: Employee designation.
+- name: CONS__PAY
+  type: VARCHAR2
+  nullable: true
+  description: Consolidated pay amount.
+- name: SKILLED_UNSKILLED
+  type: VARCHAR2
+  nullable: true
+  description: Classification of labour as skilled or unskilled.
+- name: YEAR
+  type: NUMBER
+  nullable: true
+  description: Financial/calendar year of the record.
+- name: POSTING_MONTH
+  type: VARCHAR2
+  nullable: true
+  description: Month in which the employee/pay record is posted.
+- name: NO__OF_DAYS_WORKED
+  type: NUMBER
+  nullable: true
+  description: Number of days worked during the period.
+- name: PAY
+  type: NUMBER
+  nullable: true
+  description: Basic/pay amount for the period.
+- name: CONVEYANCE_ALLOWANCE
+  type: NUMBER
+  nullable: true
+  description: Conveyance allowance paid to the employee.
+- name: SPECIAL_EXPENSES_ALLOWANCE
+  type: NUMBER
+  nullable: true
+  description: Special expenses allowance paid.
+- name: OTHER_ALLOW
+  type: NUMBER
+  nullable: true
+  description: Other allowances paid.
+- name: SERVICE_INC
+  type: NUMBER
+  nullable: true
+  description: Service incentive amount.
+- name: GROSS_WAGES
+  type: NUMBER
+  nullable: true
+  description: Total gross wages before deductions.
+- name: EMP_EPF12
+  type: NUMBER
+  nullable: true
+  description: Employee EPF contribution at the applicable rate.
+- name: EMP_ESIAT0_75
+  type: NUMBER
+  nullable: true
+  description: Employee ESI contribution at the applicable rate.
+- name: PROFISONAL_TAX
+  type: NUMBER
+  nullable: true
+  description: Professional tax deducted from wages.
+- name: OTHER_DEDUCTION
+  type: NUMBER
+  nullable: true
+  description: Other deductions from employee wages.
+- name: TOTAL_DEDUCTION
+  type: NUMBER
+  nullable: true
+  description: Total deductions from gross wages.
+- name: NET_WAGE
+  type: NUMBER
+  nullable: true
+  description: Net wages payable after deductions.
+- name: EMPR_ESIAT3_25
+  type: NUMBER
+  nullable: true
+  description: Employer ESI contribution at the applicable rate.
+- name: EMPR__EPF
+  type: NUMBER
+  nullable: true
+  description: Employer EPF contribution.
+- name: ADM_CHARGES_ON_EMPR__EPF
+  type: NUMBER
+  nullable: true
+  description: Administrative charges on employer EPF contribution.
+- name: EDLI_CHARGES
+  type: NUMBER
+  nullable: true
+  description: EDLI contribution/charges.
+- name: EMPLOYER_CONT
+  type: NUMBER
+  nullable: true
+  description: Total employer contribution.
+- name: ADM_CHARGES
+  type: NUMBER
+  nullable: true
+  description: Administrative charges.
+- name: BILL_AMOUNT
+  type: NUMBER
+  nullable: true
+  description: Amount billed for the labour/service.
+- name: GST
+  type: NUMBER
+  nullable: true
+  description: Goods and Services Tax applicable to the bill.
+- name: TOTAL_BILL_COST_TO_CORPORATION
+  type: NUMBER
+  nullable: true
+  description: Total bill cost including applicable charges and GST.
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

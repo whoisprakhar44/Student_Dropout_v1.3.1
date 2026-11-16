@@ -1,0 +1,31 @@
+database: HTPDB (HTCPDCL)
+table: PERSONS_PRESENT
+department: energy
+sub_department: APCPDCL
+description: Schema layer table PERSONS_PRESENT under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).PERSONS_PRESENT (\n    PPNAME VARCHAR2,\n \
+  \   PPRELATION VARCHAR2,\n    PPSIGNATURE VARCHAR2,\n    PPSEQNO NUMBER\n);"
+columns:
+- name: PPNAME
+  type: VARCHAR2
+  nullable: true
+  description: Name of the person present during the case registration.
+- name: PPRELATION
+  type: VARCHAR2
+  nullable: true
+  description: Relation with consumer
+- name: PPSIGNATURE
+  type: VARCHAR2
+  nullable: true
+  description: signature of the pp.
+- name: PPSEQNO
+  type: NUMBER
+  nullable: true
+  description: seqno of pp.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

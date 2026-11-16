@@ -1,0 +1,195 @@
+2026-11-10 00:30:55.158 [INFO ] [app] ============================================================
+2026-11-10 00:30:55.158 [INFO ] [app] Ã¢Å¡Â¡ [WS QUERY RECEIVED]
+2026-11-10 00:30:55.158 [INFO ] [app]    User:       9949030496
+2026-11-10 00:30:55.159 [INFO ] [app]    Session:    session_1794250843629_0dk2h
+2026-11-10 00:30:55.159 [INFO ] [app]    Request ID: req_1794250855157_rwbc6y
+2026-11-10 00:30:55.159 [INFO ] [app]    Question:   how many vehicles are there?
+2026-11-10 00:30:55.159 [INFO ] [app] ============================================================
+2026-11-10 00:30:55.895 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.143.40:60178] /ws | size=230B | type=status
+2026-11-10 00:30:55.901 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1794250855157_rwbc6y | User: '9949030496' | Queue Length: 1 | Question: 'how many vehicles are there?'
+2026-11-10 00:30:55.908 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.143.40:60178] /ws | size=342B | type=status
+2026-11-10 00:30:55.910 [INFO ] [app] ----------------------------------------------------------------------
+2026-11-10 00:30:55.910 [INFO ] [app] [worker-2 START] Job ID: req_1794250855157_rwbc6y | User: '9949030496' | Wait in Queue: 0.01s | Active Workers: 1/3 | Remaining: 0
+2026-11-10 00:30:55.910 [INFO ] [app]    Question: how many vehicles are there?
+2026-11-10 00:30:55.911 [INFO ] [app] ----------------------------------------------------------------------
+2026-11-10 00:30:55.940 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.143.40:60178] /ws | size=283B | type=status
+2026-11-10 00:30:56.613 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.143.40:60178] /ws | size=303B | type=status
+
+===========================================================================
+[CACHE HIT DISABLED] Evaluating query: "how many vehicles are there?"
+  * Tier 1 Valkey Exact Match: NONE (Hash: a1437157bb7948fa9fe201809096975a)
+  * Tier 2 Milvus Semantic Candidates & Distances (threshold=0.97):
+    [1] Distance: 0.8762 | Similarity: 0.9381 | [BELOW THRESHOLD] | Candidate Query: "how many 102 vehicles are present in ap"
+    [2] Distance: 0.8266 | Similarity: 0.9133 | [BELOW THRESHOLD] | Candidate Query: "how many electric vehicles are there in ap two wheeler and four wheeler and three wheeler"
+    [3] Distance: 0.7870 | Similarity: 0.8935 | [BELOW THRESHOLD] | Candidate Query: "how many vehicles are registered with owner tpe as education institutions"
+    [4] Distance: 0.7201 | Similarity: 0.8601 | [BELOW THRESHOLD] | Candidate Query: "how many vehicle type as school or educational have valid permit"
+    [5] Distance: 0.6765 | Similarity: 0.8382 | [BELOW THRESHOLD] | Candidate Query: "How many driving licences are issued per coverage code?"
+  [!] force miss cache turned off - proceeding to generate sql next node
+===========================================================================
+
+2026-11-10 00:30:56.660 [INFO ] [app] [FORCE MISS] Cache hit disabled by administrator for query: "how many vehicles are there?". force miss cache turned off - proceeding to generate sql next node.
+2026-11-10 00:30:56.661 [INFO ] [app] valkey_cache_check_node: Cache hit switch is OFF. Forcing cache miss and routing to intent_node to generate fresh SQL.
+2026-11-10 00:30:56.662 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.03s
+2026-11-10 00:30:56.670 [INFO ] [app] ProfanityGuardrail: Censor words loaded. | user=9949030496
+2026-11-10 00:30:57.753 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'transport_analysis' | Type: 'data_query' | Scope: ['transport'] | duration=1089.41ms | user=9949030496
+2026-11-10 00:30:57.757 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'how many vehicles are there?' (dept: 'transport')
+2026-11-10 00:30:57.758 [INFO ] [app] Ã°Å¸Å½Â¯ [RETRIEVAL START] search_exact_fewshot | Query: 'how many vehicles are there?' | user=9949030496
+2026-11-10 00:30:57,761 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-10 00:30:57,761 [INFO] schema-retrieval: search_exact_fewshot query: 'how many vehicles are there?' (threshold=0.99, department=transport)
+2026-11-10 00:30:57,772 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-10 00:30:57,777 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[]]
+2026-11-10 00:30:57.781 [INFO ] [app] Ã°Å¸Å½Â¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=22.58ms | Status: Found exact template match | user=9949030496
+2026-11-10 00:30:57.783 [INFO ] [app] âš¡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.
+2026-11-10 00:30:57.785 [INFO ] [app] ðŸš€ [PIPELINE INITIALIZED] Query: 'how many vehicles are there?' | Intent: 'transport_analysis' | Scoped Departments: ['transport'] | Target Dept: 'transport'
+2026-11-10 00:30:57.786 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL START] retrive_schema_rag | Query: 'how many vehicles are there?' | top_k=6 | user=9949030496
+2026-11-10 00:30:57,788 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-10 00:30:57,788 [INFO] schema-retrieval: Query: how many vehicles are there? (department=transport)
+2026-11-10 00:30:57,798 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-10 00:30:57,820 [ERROR][_log_rpc_error]: RPC error: [search], <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>, <elapsed:2.9ms>
+Traceback:
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 518, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 565, in handler
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 456, in handler
+    raise e from e
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 419, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1461, in search
+    return self._execute_search(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1346, in _execute_search
+    check_status(response.status)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/utils.py", line 77, in check_status
+    raise MilvusException.from_status(status)
+pymilvus.exceptions.MilvusException: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>
+ (decorators.py:472)
+2026-11-10 00:30:57,820 [ERROR] schema-retrieval: Error searching mdf_schema_chunks in Milvus: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>
+2026-11-10 00:30:58,175 [INFO] schema-retrieval: RAG retrieved 6 chunks for query 'how many vehicles are there?':
+2026-11-10 00:30:58,175 [INFO] schema-retrieval:   [1] Table: vahan_ap_mdf_schema.vh_alt | Similarity Score: 0.6000
+2026-11-10 00:30:58,175 [INFO] schema-retrieval:   [2] Table: vahan_ap_mdf_schema.vh_fitness | Similarity Score: 0.6000
+2026-11-10 00:30:58,175 [INFO] schema-retrieval:   [3] Table: vahan_ap_mdf_schema.vm_dealer_other_details | Similarity Score: 0.6000
+2026-11-10 00:30:58,175 [INFO] schema-retrieval:   [4] Table: vahan_ap_mdf_schema.vm_maker | Similarity Score: 0.6000
+2026-11-10 00:30:58,175 [INFO] schema-retrieval:   [5] Table: vahan_ap_mdf_schema.vt_aadhaar_authentication | Similarity Score: 0.6000
+2026-11-10 00:30:58,175 [INFO] schema-retrieval:   [6] Table: vahan_ap_mdf_schema.vt_fitness | Similarity Score: 0.6000
+2026-11-10 00:30:58,175 [INFO] schema-retrieval: Returned 6 chunks
+2026-11-10 00:30:58.301 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL COMPLETED] retrive_schema_rag | duration=515.58ms | user=9949030496
+2026-11-10 00:31:00.068 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #1 | duration=1763.94ms | Emitted tool calls: retrive_schema_rag | user=9949030496
+2026-11-10 00:31:00.069 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #1 | duration=1765.55ms (rag_calls this turn: 1) | user=9949030496
+2026-11-10 00:31:00.072 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL START] retrive_schema_rag | Query: 'vehicle registration master table regn_no vehicle details' | top_k=8 | user=9949030496
+2026-11-10 00:31:00,075 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-10 00:31:00,075 [INFO] schema-retrieval: Query: vehicle registration master table regn_no vehicle details (department=transport)
+2026-11-10 00:31:00,085 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-10 00:31:00,102 [ERROR][_log_rpc_error]: RPC error: [search], <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>, <elapsed:2.6ms>
+Traceback:
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 518, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 565, in handler
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 456, in handler
+    raise e from e
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 419, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1461, in search
+    return self._execute_search(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1346, in _execute_search
+    check_status(response.status)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/utils.py", line 77, in check_status
+    raise MilvusException.from_status(status)
+pymilvus.exceptions.MilvusException: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>
+ (decorators.py:472)
+2026-11-10 00:31:00,102 [ERROR] schema-retrieval: Error searching mdf_schema_chunks in Milvus: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>
+2026-11-10 00:31:00,495 [INFO] schema-retrieval: RAG retrieved 8 chunks for query 'vehicle registration master table regn_no vehicle details':
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [1] Table: vahan_ap_mdf_schema.vh_alt | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [2] Table: vahan_ap_mdf_schema.vh_blacklist | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [3] Table: vahan_ap_mdf_schema.vh_block_veh | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [4] Table: vahan_ap_mdf_schema.vh_ca | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [5] Table: vahan_ap_mdf_schema.vh_conversion | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [6] Table: vahan_ap_mdf_schema.vh_dup | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [7] Table: vahan_ap_mdf_schema.vh_fitness | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval:   [8] Table: vahan_ap_mdf_schema.vh_hpt | Similarity Score: 0.6430
+2026-11-10 00:31:00,495 [INFO] schema-retrieval: Returned 8 chunks
+2026-11-10 00:31:00.661 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL COMPLETED] retrive_schema_rag | duration=588.79ms | user=9949030496
+2026-11-10 00:31:02.514 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #2 | duration=1847.96ms | Emitted tool calls: retrive_schema_rag | user=9949030496
+2026-11-10 00:31:02.514 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #2 | duration=1850.49ms (rag_calls this turn: 1) | user=9949030496
+2026-11-10 00:31:02.518 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.143.40:60178] /ws | size=279B | type=status
+2026-11-10 00:31:02.521 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL START] retrive_schema_rag | Query: 'vh_vehicle vehicle master table regn_no vch_class vch_catg' | top_k=10 | user=9949030496
+2026-11-10 00:31:02,524 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-10 00:31:02,524 [INFO] schema-retrieval: Query: vh_vehicle vehicle master table regn_no vch_class vch_catg (department=transport)
+2026-11-10 00:31:02,534 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-10 00:31:02,550 [ERROR][_log_rpc_error]: RPC error: [search], <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>, <elapsed:3.1ms>
+Traceback:
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 518, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 565, in handler
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 456, in handler
+    raise e from e
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 419, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1461, in search
+    return self._execute_search(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1346, in _execute_search
+    check_status(response.status)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/utils.py", line 77, in check_status
+    raise MilvusException.from_status(status)
+pymilvus.exceptions.MilvusException: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>
+ (decorators.py:472)
+2026-11-10 00:31:02,550 [ERROR] schema-retrieval: Error searching mdf_schema_chunks in Milvus: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "transport" or database_name == "vahan_ap_mdf_schema" or target_schema_db == "vahan_ap_mdf_schema", error: field database_name not exist: invalid parameter)>
+2026-11-10 00:31:02,839 [INFO] schema-retrieval: RAG retrieved 10 chunks for query 'vh_vehicle vehicle master table regn_no vch_class vch_catg':
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [1] Table: vahan_ap_mdf_schema.vh_conversion | Similarity Score: 0.7860
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [2] Table: vahan_ap_mdf_schema.vh_alt | Similarity Score: 0.7140
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [3] Table: vahan_ap_mdf_schema.vm_dealer_mast | Similarity Score: 0.7140
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [4] Table: vahan_ap_mdf_schema.vt_owner | Similarity Score: 0.7140
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [5] Table: vahan_ap_mdf_schema.vt_owner_temp | Similarity Score: 0.7140
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [6] Table: vahan_ap_mdf_schema.vt_tax_defaulter_n | Similarity Score: 0.7140
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [7] Table: vahan_ap_mdf_schema.vh_blacklist | Similarity Score: 0.6430
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [8] Table: vahan_ap_mdf_schema.vh_block_veh | Similarity Score: 0.6430
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [9] Table: vahan_ap_mdf_schema.vh_ca | Similarity Score: 0.6430
+2026-11-10 00:31:02,839 [INFO] schema-retrieval:   [10] Table: vahan_ap_mdf_schema.vh_dup | Similarity Score: 0.6430
+2026-11-10 00:31:02,839 [INFO] schema-retrieval: Returned 10 chunks
+2026-11-10 00:31:03.167 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL COMPLETED] retrive_schema_rag | duration=645.94ms | user=9949030496
+2026-11-10 00:31:04.756 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #3 | duration=1585.76ms | Emitted tool calls: execute_sql | user=9949030496
+2026-11-10 00:31:04.757 [INFO ] [app] ðŸ“ [GENERATED SQL] SELECT COUNT(DISTINCT regn_no) AS vehicle_count FROM vahan_ap_mdf_schema.vt_owner | user=9949030496
+2026-11-10 00:31:04.757 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #3 | duration=1588.03ms (rag_calls this turn: 0) | user=9949030496
+2026-11-10 00:31:04.761 [INFO ] [app] Ã¢Å¡â„¢Ã¯Â¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | SQL: SELECT COUNT(DISTINCT regn_no) AS vehicle_count FROM vahan_ap_mdf_schema.vt_owner | user=9949030496
+2026-11-10 00:31:04,764 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-10 00:31:04,764 [INFO] hive_executor: [execute] SELECT COUNT(DISTINCT regn_no) AS vehicle_count
+FROM vahan_ap_mdf_schema.vt_owner
+2026-11-10 00:31:04,766 [ERROR] impala.hiveserver2: Failed to open transport (tries_left=3)
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1200, in _execute
+    open_transport(transport)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/impala/hiveserver2.py", line 1264, in open_transport
+    transport.open()
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/thrift_sasl/__init__.py", line 77, in open
+    raise TTransportException(
+thrift.transport.TTransport.TTransportException: Already open!
+2026-11-10 00:31:06.126 [INFO ] [app] Ã¢Å“â€¦ [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-fn01.datalake-dev.local:21050 | duration=1365.20ms | Rows returned: 1 | user=9949030496
+2026-11-10 00:31:06.130 [INFO ] [app] Query hits for 'a1437157bb7948fa9fe201809096975a': 1.0 | user=9949030496
+2026-11-10 00:31:06.131 [INFO ] [app] Cached exact query payload to Valkey: query_cache:a1437157bb7948fa9fe201809096975a | user=9949030496
+2026-11-10 00:31:06.156 [INFO ] [app] Cached semantic query payload to Milvus | user=9949030496
+2026-11-10 00:31:06.552 [INFO ] [app] ðŸ“ [SUMMARIZATION COMPLETED] duration=423.59ms | Response (30 chars) | user=9949030496
+2026-11-10 00:31:06.555 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.143.40:60178] /ws | size=304B | type=status
+2026-11-10 00:31:06.596 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 183.83.143.40:60178] /ws | size=334B | type=status
+2026-11-10 00:31:06.596 [INFO ] [app] ======================================================================
+2026-11-10 00:31:06.597 [INFO ] [app] [worker-2 DONE] Job ID: req_1794250855157_rwbc6y | Status: COMPLETED | Total Time: 10.68s (Gen: 5.21s, Exec: 3.14s)
+2026-11-10 00:31:06.597 [INFO ] [app]    SQL Generated : SELECT COUNT(DISTINCT regn_no) AS vehicle_count
+FROM vahan_ap_mdf_schema.vt_owner
+2026-11-10 00:31:06.597 [INFO ] [app]    Result Rows   : 1
+2026-11-10 00:31:06.598 [INFO ] [app]    Queue Summary : Completed: 5 | Failed: 4 | Remaining in Queue: 0
+2026-11-10 00:31:06.598 [INFO ] [app] ======================================================================

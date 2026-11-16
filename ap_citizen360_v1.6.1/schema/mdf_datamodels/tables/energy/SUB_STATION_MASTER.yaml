@@ -1,0 +1,86 @@
+database: OMSPDB (OMSDB)
+table: SUB_STATION_MASTER
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SUB_STATION_MASTER under OMSPDB (OMSDB) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE OMSPDB (OMSDB).SUB_STATION_MASTER (\n    CIRCLE_NAME VARCHAR2(50\
+  \ BYTE),\n    CIRCLE_ID NUMBER(10,0),\n    DIVISION_NAME VARCHAR2(50 BYTE),\n  \
+  \  DIVISION_ID NUMBER(38,0),\n    SUB_DIVISION_NAME VARCHAR2(50 BYTE),\n    SUB_DIVISION_ID\
+  \ NUMBER(38,0),\n    SECTION_NAME VARCHAR2(50 BYTE),\n    SECTION_ID NUMBER(10,0),\n\
+  \    SUB_STATION_NAME VARCHAR2(200 BYTE),\n    SUB_STATION_ID NUMBER(20,0),\n  \
+  \  LATITUDE NUMBER(38,7),\n    LONGITUDE NUMBER(38,7),\n    MAIN_33KV_FEEDER_CODE\
+  \ VARCHAR2(20 BYTE),\n    MAIN_33KV_FEEDER_NAME VARCHAR2(100 BYTE),\n    ALTERNATE_33KV_FEEDER_CODE\
+  \ VARCHAR2(20 BYTE),\n    ALTERNATE_33KV_FEEDER_NAME VARCHAR2(100 BYTE)\n);"
+columns:
+- name: CIRCLE_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Unique identifier code of the 33 KV feeder
+- name: CIRCLE_ID
+  type: NUMBER(10,0)
+  nullable: true
+  description: Name of the 33 KV feeder
+- name: DIVISION_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Additional remarks related to the scheduled work request
+- name: DIVISION_ID
+  type: NUMBER(38,0)
+  nullable: true
+  description: Reason or purpose for scheduling the work
+- name: SUB_DIVISION_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Scheduled start date and time of the work or interruption
+- name: SUB_DIVISION_ID
+  type: NUMBER(38,0)
+  nullable: true
+  description: Scheduled end date and time of the work or interruption
+- name: SECTION_NAME
+  type: VARCHAR2(50 BYTE)
+  nullable: true
+  description: Date and time when the scheduled work request was created
+- name: SECTION_ID
+  type: NUMBER(10,0)
+  nullable: true
+  description: IP address from which the work request was created or submitted
+- name: SUB_STATION_NAME
+  type: VARCHAR2(200 BYTE)
+  nullable: true
+  description: Unique transaction identifier code used to track the scheduled work
+    request concatenaded string of date and time
+- name: SUB_STATION_ID
+  type: NUMBER(20,0)
+  nullable: true
+  description: Description of the work carried out
+- name: LATITUDE
+  type: NUMBER(38,7)
+  nullable: true
+  description: Date and time when the work details were updated in OMS
+- name: LONGITUDE
+  type: NUMBER(38,7)
+  nullable: true
+  description: Name of the Circle associated with the Sub Station
+- name: MAIN_33KV_FEEDER_CODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Unique identifier code of the Circle
+- name: MAIN_33KV_FEEDER_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Name of the Division associated with the Sub Station
+- name: ALTERNATE_33KV_FEEDER_CODE
+  type: VARCHAR2(20 BYTE)
+  nullable: true
+  description: Unique identifier code of the Division
+- name: ALTERNATE_33KV_FEEDER_NAME
+  type: VARCHAR2(100 BYTE)
+  nullable: true
+  description: Name of the Sub Division associated with the Sub Station
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

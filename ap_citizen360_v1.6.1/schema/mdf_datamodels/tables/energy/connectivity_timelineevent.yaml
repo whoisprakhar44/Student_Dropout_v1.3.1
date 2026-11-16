@@ -1,0 +1,44 @@
+database: aptransco
+table: connectivity_timelineevent
+department: energy
+sub_department: AP TRANSCO
+description: Schema layer table connectivity_timelineevent under aptransco (AP TRANSCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE aptransco.connectivity_timelineevent (\n    id bigint,\n  \
+  \  application_id uuid,\n    stage varchar,\n    officer_name varchar,\n    officer_role\
+  \ varchar,\n    completed boolean,\n    event_at timestamp with time zone\n);"
+columns:
+- name: id
+  type: BIGINT
+  nullable: true
+  description: id field of TimelineEvent model (connectivity app)
+- name: application_id
+  type: UUID
+  nullable: true
+  description: application field of TimelineEvent model (connectivity app)
+- name: stage
+  type: VARCHAR
+  nullable: true
+  description: stage field of TimelineEvent model (connectivity app)
+- name: officer_name
+  type: VARCHAR
+  nullable: true
+  description: officer_name field of TimelineEvent model (connectivity app)
+- name: officer_role
+  type: VARCHAR
+  nullable: true
+  description: officer_role field of TimelineEvent model (connectivity app)
+- name: completed
+  type: BOOLEAN
+  nullable: true
+  description: completed field of TimelineEvent model (connectivity app)
+- name: event_at
+  type: TIMESTAMP WITH TIME ZONE
+  nullable: true
+  description: event_at field of TimelineEvent model (connectivity app)
+business_terms:
+- energy
+- electricity
+- AP TRANSCO
+- transmission
+- power_transmission

@@ -1,0 +1,64 @@
+database: BILLPDB (CPDCL)
+table: LVRDGS
+department: energy
+sub_department: APCPDCL
+description: Schema layer table LVRDGS under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).LVRDGS (\n    RDGDATE DATE,\n    FEEDERCODE\
+  \ VARCHAR2(36),\n    OPRDG NUMBER(15,4),\n    CLRDG NUMBER(15,4),\n    MF NUMBER(20,6),\n\
+  \    OPKVAH NUMBER(15,4),\n    CLKVAH NUMBER(15,4),\n    ENTRYDATE DATE,\n    ENTEREDBY\
+  \ VARCHAR2(30),\n    ENTEREDIP VARCHAR2(45),\n    REMARKS VARCHAR2(150)\n);"
+columns:
+- name: RDGDATE
+  type: DATE
+  nullable: true
+  description: Meter reading date for which the feeder readings are recorded.
+- name: FEEDERCODE
+  type: VARCHAR2(36)
+  nullable: true
+  description: Unique code identifying the feeder.
+- name: OPRDG
+  type: NUMBER(15,4)
+  nullable: true
+  description: Initial Reading (for newly charged feeder) or Auto fetch from the Previous
+    day Closing Reading
+- name: CLRDG
+  type: NUMBER(15,4)
+  nullable: true
+  description: Closing KWH reading of substation LV at the beginning of the reading
+    period.(00:00 HRS Daily reading)
+- name: MF
+  type: NUMBER(20,6)
+  nullable: true
+  description: Meter Multiplication Factor used to convert meter readings into actual
+    energy consumption.
+- name: OPKVAH
+  type: NUMBER(15,4)
+  nullable: true
+  description: Opening KVAH meter reading.
+- name: CLKVAH
+  type: NUMBER(15,4)
+  nullable: true
+  description: Closing KVAH meter reading.
+- name: ENTRYDATE
+  type: DATE
+  nullable: true
+  description: Date and time when the reading record was entered into the system.
+- name: ENTEREDBY
+  type: VARCHAR2(30)
+  nullable: true
+  description: User or system account that entered the reading.
+- name: ENTEREDIP
+  type: VARCHAR2(45)
+  nullable: true
+  description: IP address from which the reading was entered.
+- name: REMARKS
+  type: VARCHAR2(150)
+  nullable: true
+  description: Additional remarks or comments related to the meter reading.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

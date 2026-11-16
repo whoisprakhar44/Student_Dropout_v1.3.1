@@ -1,0 +1,44 @@
+database: ECET_202526
+table: otp_details
+department: higher_education
+entity: APSCHE
+description: "Otp Details of all related Table otp_details in database ECET_202526 (Human Resources (Higher Education), APSCHE)."
+source_file: "DOU Template - Human Resources (APSCHE) (2) (1).xlsx"
+also_in_databases: "AP_EAP_AGR_CET_25_26 | AP_EAPCET_25_26 | AP_PGCET_25_26 | APPECET_202526 | ICET_202526 | LAWCET_202526 | PGECET_202526 | PGECET_PHASE2_202526 | RCET_202324"
+table_type: Transaction
+incremental_column: "Insertdate,Lastupdate"
+raw_ddl: "CREATE TABLE [ECET_202526].[dbo].[otp_details] (\n    mobile_number nvarchar(50),\n    sent_otp nvarchar(50),\n    created_by nvarchar(50),\n    created_date datetime,\n    is_authenticated char(2),\n    updated_by nvarchar(max),\n    updated_date datetime,\n    type_flag nvarchar(10)\n);"
+columns:
+- name: mobile_number
+  type: NVARCHAR
+  primary_key: false
+  description: "Mobile number associated with the OTP verification"
+- name: sent_otp
+  type: NVARCHAR
+  primary_key: false
+  description: "OTP generated and sent to the registered mobile number"
+- name: created_by
+  type: NVARCHAR
+  primary_key: false
+  description: "User/application identifier that created the OTP record"
+- name: created_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the OTP record was created"
+  flag: "Indicates whether the OTP has been successfully authenticated (Y = Yes, N = No)"
+- name: is_authenticated
+  type: CHAR
+  primary_key: false
+  description: "Indicates whether the OTP has been successfully authenticated"
+- name: updated_by
+  type: NVARCHAR
+  primary_key: false
+  description: "User/application identifier that last updated the OTP record"
+- name: updated_date
+  type: DATETIME
+  primary_key: false
+  description: "Date and time when the OTP record was last updated"
+- name: type_flag
+  type: NVARCHAR
+  primary_key: false
+  description: "Flag indicating the type or purpose of the OTP/authentication record"

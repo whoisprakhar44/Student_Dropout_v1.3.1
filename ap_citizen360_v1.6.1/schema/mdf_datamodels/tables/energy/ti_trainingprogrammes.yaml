@@ -1,0 +1,53 @@
+database: in22_apgencodb
+table: ti_trainingprogrammes
+department: energy
+sub_department: AP GENCO
+description: Schema layer table ti_trainingprogrammes under in22_apgencodb (AP GENCO).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE in22_apgencodb.ti_trainingprogrammes (\n    id int,\n    name\
+  \ varchar,\n    fromDate date,\n    toDate date,\n    noOfSeats varchar,\n    availableSeats\
+  \ varchar,\n    traineeType varchar,\n    refIdxx int,\n    created_at datetime\n\
+  );"
+columns:
+- name: id
+  type: INT
+  nullable: true
+  description: Auto-increment primary key
+- name: name
+  type: VARCHAR
+  nullable: true
+  description: Person/entity name
+- name: fromDate
+  type: DATE
+  nullable: true
+  description: Programme/test start date
+- name: toDate
+  type: DATE
+  nullable: true
+  description: Programme/test end date
+- name: noOfSeats
+  type: VARCHAR
+  nullable: true
+  description: Total seats available in programme
+- name: availableSeats
+  type: VARCHAR
+  nullable: true
+  description: Remaining available seats
+- name: traineeType
+  type: VARCHAR
+  nullable: true
+  description: Trainee type — internal employee/external student
+- name: refIdxx
+  type: INT
+  nullable: true
+  description: Reference/application ID
+- name: created_at
+  type: DATETIME
+  nullable: true
+  description: Record creation timestamp
+business_terms:
+- energy
+- electricity
+- AP GENCO
+- generation
+- power_generation

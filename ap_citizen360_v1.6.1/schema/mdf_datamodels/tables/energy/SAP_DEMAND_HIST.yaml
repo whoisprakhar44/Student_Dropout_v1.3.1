@@ -1,0 +1,113 @@
+database: HTPDB (HTCPDCL)
+table: SAP_DEMAND_HIST
+department: energy
+sub_department: APCPDCL
+description: Schema layer table SAP_DEMAND_HIST under HTPDB (HTCPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE HTPDB (HTCPDCL).SAP_DEMAND_HIST (\n    ACCT_ID VARCHAR2(20),\n\
+  \    USCNO VARCHAR2(20),\n    CAT VARCHAR2(10),\n    SUBCAT VARCHAR2(10),\n    BILL_DATE\
+  \ DATE,\n    UPLOAD_DATE DATE,\n    DEM_MONTH VARCHAR2(15),\n    ASSIGNMENT1 VARCHAR2(15),\n\
+  \    GL_POS_KEY VARCHAR2(10),\n    GL_ACCT VARCHAR2(20),\n    GL_AMT NUMBER(20,2),\n\
+  \    PAY_TERM VARCHAR2(10),\n    CIRCLE_CODE VARCHAR2(10),\n    REV_POS_KEY VARCHAR2(20),\n\
+  \    REV_GL_ACT VARCHAR2(20),\n    REV_AMT NUMBER(20,2),\n    VOS VARCHAR2(20),\n\
+  \    RMD NUMBER(15,5),\n    BMD NUMBER(15,5),\n    SAP_NO VARCHAR2(20),\n    SAP_DT\
+  \ DATE,\n    BL_NO VARCHAR2(10),\n    OLD_CTUSCNO VARCHAR2(10)\n);"
+columns:
+- name: ACCT_ID
+  type: VARCHAR2(20)
+  nullable: true
+  description: Account identifier associated with the SAP demand record.
+- name: USCNO
+  type: VARCHAR2(20)
+  nullable: true
+  description: Service connection number associated with the SAP demand record.
+- name: CAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer or tariff category.
+- name: SUBCAT
+  type: VARCHAR2(10)
+  nullable: true
+  description: Consumer or tariff sub-category.
+- name: BILL_DATE
+  type: DATE
+  nullable: true
+  description: Billing date.
+- name: UPLOAD_DATE
+  type: DATE
+  nullable: true
+  description: Date on which the SAP demand data was uploaded.
+- name: DEM_MONTH
+  type: VARCHAR2(15)
+  nullable: true
+  description: Demand month.
+- name: ASSIGNMENT1
+  type: VARCHAR2(15)
+  nullable: true
+  description: SAP assignment reference.
+- name: GL_POS_KEY
+  type: VARCHAR2(10)
+  nullable: true
+  description: General ledger posting key.
+- name: GL_ACCT
+  type: VARCHAR2(20)
+  nullable: true
+  description: General ledger account.
+- name: GL_AMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: General ledger amount.
+- name: PAY_TERM
+  type: VARCHAR2(10)
+  nullable: true
+  description: Payment terms.
+- name: CIRCLE_CODE
+  type: VARCHAR2(10)
+  nullable: true
+  description: Circle code associated with the service.
+- name: REV_POS_KEY
+  type: VARCHAR2(20)
+  nullable: true
+  description: Revenue posting key.
+- name: REV_GL_ACT
+  type: VARCHAR2(20)
+  nullable: true
+  description: Revenue general ledger account.
+- name: REV_AMT
+  type: NUMBER(20,2)
+  nullable: true
+  description: Revenue amount.
+- name: VOS
+  type: VARCHAR2(20)
+  nullable: true
+  description: VOS reference or value.
+- name: RMD
+  type: NUMBER(15,5)
+  nullable: true
+  description: Recorded maximum demand.
+- name: BMD
+  type: NUMBER(15,5)
+  nullable: true
+  description: Billed maximum demand.
+- name: SAP_NO
+  type: VARCHAR2(20)
+  nullable: true
+  description: SAP document or reference number.
+- name: SAP_DT
+  type: DATE
+  nullable: true
+  description: SAP document or posting date.
+- name: BL_NO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Bill number.
+- name: OLD_CTUSCNO
+  type: VARCHAR2(10)
+  nullable: true
+  description: Previous or old consumer service connection number.
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing

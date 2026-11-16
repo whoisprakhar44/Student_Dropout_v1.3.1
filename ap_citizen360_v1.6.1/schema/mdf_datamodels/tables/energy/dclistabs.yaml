@@ -1,0 +1,70 @@
+database: BILLPDB (CPDCL)
+table: dclistabs
+department: energy
+sub_department: APCPDCL
+description: Schema layer table dclistabs under BILLPDB (CPDCL) (APCPDCL).
+source_file: all_tables_columns_ALL.csv
+raw_ddl: "CREATE TABLE BILLPDB (CPDCL).dclistabs (\n    CIRNAME VARCHAR2(15),\n  \
+  \  DIVNAME VARCHAR2(20),\n    SUBNAME VARCHAR2(30),\n    ERONAME VARCHAR2(35),\n\
+  \    SECNAME VARCHAR2(60),\n    SECCD NUMBER(5),\n    DISCDATE DATE,\n    PAACD\
+  \ VARCHAR2(9),\n    SCS NUMBER(10),\n    TOTAMOUNT NUMBER(15,2),\n    CB NUMBER(15,2),\n\
+  \    TRANDT DATE,\n    REMARKS VARCHAR2(50)\n);"
+columns:
+- name: CIRNAME
+  type: VARCHAR2(15)
+  nullable: true
+  description: Circle name
+- name: DIVNAME
+  type: VARCHAR2(20)
+  nullable: true
+  description: Division name
+- name: SUBNAME
+  type: VARCHAR2(30)
+  nullable: true
+  description: Subdivision name
+- name: ERONAME
+  type: VARCHAR2(35)
+  nullable: true
+  description: ERO name
+- name: SECNAME
+  type: VARCHAR2(60)
+  nullable: true
+  description: Section name
+- name: SECCD
+  type: NUMBER(5)
+  nullable: true
+  description: Section code
+- name: DISCDATE
+  type: DATE
+  nullable: true
+  description: Date of service disconnection
+- name: PAACD
+  type: VARCHAR2(9)
+  nullable: true
+  description: PAA code
+- name: SCS
+  type: NUMBER(10)
+  nullable: true
+  description: Number of service connections
+- name: TOTAMOUNT
+  type: NUMBER(15,2)
+  nullable: true
+  description: Total outstanding/demand amount associated with the disconnected services
+- name: CB
+  type: NUMBER(15,2)
+  nullable: true
+  description: Closing balance/outstanding balance
+- name: TRANDT
+  type: DATE
+  nullable: true
+  description: Transaction date
+- name: REMARKS
+  type: VARCHAR2(50)
+  nullable: true
+  description: Additional remarks
+business_terms:
+- energy
+- electricity
+- APCPDCL
+- distribution
+- billing
