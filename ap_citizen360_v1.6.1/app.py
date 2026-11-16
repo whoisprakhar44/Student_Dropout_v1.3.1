@@ -418,7 +418,8 @@ def _extract_sql_and_result(
             continue
 
         if payload.get("status") == "success":
-            result = payload.get("rows") or []
+            raw_rows = payload.get("rows") or []
+            result = raw_rows[:100]
             result_columns = payload.get("columns") or []
 
     # If SQL was not found, default to empty string
@@ -486,6 +487,10 @@ def _extract_sql_and_result(
                 username, pii_cols,
             )
         result = masked_rows
+
+    # Final guarantee: clamp returned result rows to 100 max
+    if result and not (len(result) == 1 and result[0].get("error")):
+        result = result[:100]
     # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     return AskResponse(sql=sql, result=result, username=username, raw_error=raw_error)

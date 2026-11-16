@@ -180,6 +180,8 @@ def _validate_query(query: str) -> tuple[bool, str]:
 #  (Name kept for backward-compatible imports; internally a pure Impala client)
 # ─────────────────────────────────────────────────────────────────────────────
 
+MAX_QUERY_ROWS: int = 100
+
 class HiveExecutor:
     """
     Production Impala query executor with Kerberos authentication.
@@ -571,12 +573,13 @@ class HiveExecutor:
 
                     description = cursor.description or []
                     columns = [col[0] for col in description]
-                    raw_rows = cursor.fetchall()
+                    # Enforce strict 100-row cap: fetch at most MAX_QUERY_ROWS (100)
+                    raw_rows = cursor.fetchmany(MAX_QUERY_ROWS)
                     cursor.close()
 
                     # Impyla returns native Python types (datetime.date,
                     # datetime.datetime, Decimal, etc.) — no post-fetch casting needed.
-                    rows = [dict(zip(columns, row)) for row in raw_rows]
+                    rows = [dict(zip(columns, row)) for row in raw_rows[:MAX_QUERY_ROWS]]
 
                     result_holder["columns"]   = columns
                     result_holder["rows"]      = rows

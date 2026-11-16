@@ -125,11 +125,27 @@ def _sanitize_impala_sql(sql: str) -> str:
     # Fix 2: AS <reserved_keyword> → AS `<reserved_keyword>`
     sql = _AS_RESERVED_RE.sub(lambda m: f"AS `{m.group(1).lower()}`", sql)
 
-    # Fix 3: Safeguard against unbounded state-wide full table scans on millions of rows
+    # Fix 3: Strict 100-row cap on queries
+    # - Clamps any LIMIT > 100 down to LIMIT 100
+    # - Appends LIMIT 100 to any query without LIMIT (including GROUP BY),
+    #   except pure single-scalar aggregates without GROUP BY.
     trimmed = sql.strip().rstrip(";")
-    if not re.search(r"\bLIMIT\b", trimmed, re.IGNORECASE):
-        if not re.search(r"\bGROUP\s+BY\b", trimmed, re.IGNORECASE) and not re.search(r"\b(COUNT|SUM|AVG|MIN|MAX)\s*\(", trimmed, re.IGNORECASE):
+    limit_match = re.search(r"\bLIMIT\s+(\d+)\b", trimmed, re.IGNORECASE)
+    if limit_match:
+        val = int(limit_match.group(1))
+        if val > 100:
+            sql = re.sub(r"\bLIMIT\s+\d+\b", "LIMIT 100", trimmed, flags=re.IGNORECASE)
+        else:
+            sql = trimmed
+    else:
+        is_scalar_agg = (
+            re.search(r"\b(COUNT|SUM|AVG|MIN|MAX)\s*\(", trimmed, re.IGNORECASE)
+            and not re.search(r"\bGROUP\s+BY\b", trimmed, re.IGNORECASE)
+        )
+        if not is_scalar_agg:
             sql = f"{trimmed} LIMIT 100"
+        else:
+            sql = trimmed
 
     return sql
 

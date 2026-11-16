@@ -160,7 +160,7 @@ STRICT RULES — follow every rule without exception:
 9. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
 10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 11. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
-12. SAFE LIMIT RULE: For any query returning individual person, student, or record rows (queries without aggregate GROUP BY / COUNT / SUM / AVG), you MUST include `LIMIT 100` at the end unless the user explicitly requested a specific number. NEVER execute an unbounded SELECT on table rows across millions of citizens.
+12. STRICT LIMIT 100 RULE: For ANY query returning individual records, citizen rows, or grouped breakdown rows, you MUST append `LIMIT 100` at the end. Even if the user asks for all records, 500 records, or 1000 records, you MUST NOT exceed `LIMIT 100`. Queries with GROUP BY that could produce many rows must also include `LIMIT 100` unless computing a single statewide/district total. NEVER execute an unbounded SELECT on table rows across millions of citizens.
 """
 
 if not _REASONING:
@@ -362,8 +362,6 @@ def _apply_pii_mask_to_payload(text_content: str, pii_access: bool, sql: str = "
         build an alias map so that prompt-injection alias bypasses
         (e.g. ``SELECT student_name AS sn``) are also masked.
     """
-    if pii_access:
-        return text_content
     try:
         payload = json.loads(text_content)
     except (json.JSONDecodeError, TypeError):
@@ -374,12 +372,25 @@ def _apply_pii_mask_to_payload(text_content: str, pii_access: bool, sql: str = "
     columns = payload.get("columns") or []
     if not rows or not columns:
         return text_content
+
+    # Strict 100-row cap on payload
+    original_row_count = len(rows)
+    if original_row_count > 100:
+        rows = rows[:100]
+
+    if pii_access:
+        if original_row_count > 100:
+            payload = {**payload, "rows": rows, "row_count": len(rows)}
+            return json.dumps(payload, default=str)
+        return text_content
+
     # Build alias map to catch prompt-injection column renames
     alias_map = extract_pii_aliases_from_sql(sql) if sql else {}
     masked_rows, pii_cols = mask_pii_rows(rows, columns, alias_map=alias_map, sql=sql)
-    if pii_cols:
-        logger.info("[PII MASKED for LLM] columns=%s", pii_cols)
-        payload = {**payload, "rows": masked_rows}
+    if pii_cols or original_row_count > 100:
+        if pii_cols:
+            logger.info("[PII MASKED for LLM] columns=%s", pii_cols)
+        payload = {**payload, "rows": masked_rows, "row_count": len(masked_rows)}
         return json.dumps(payload, default=str)
     return text_content
 
