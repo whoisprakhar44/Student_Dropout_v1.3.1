@@ -3,8 +3,15 @@ pii_masking.py
 ──────────────
 Lightweight PII column detection and row-level masking for AP Citizen 360.
 
-Column names are matched against PII_COLUMN_MARKERS using substring containment
-on the lowercased column name — no regex, no value inspection.
+Column names are matched in two stages:
+
+  1. Registry lookup (O(1) dict lookup from pii_columns.json — generated
+     offline by generate_pii_registry.py from the full YAML schema corpus).
+  2. Fallback substring markers (PII_COLUMN_MARKERS) — catches columns that
+     appear at runtime but are not yet in the schema files.
+
+A permanent exclusion set (PII_COLUMN_EXCLUSIONS) blocks columns that
+match a marker but are definitively NOT PII (false-positive suppression).
 
 Prompt-injection alias bypass is handled by ``extract_pii_aliases_from_sql``:
 if a user asks the LLM to rename ``student_name`` as ``sn``, the SQL string
@@ -28,37 +35,117 @@ raw PII for users who lack the ``pii_access`` RBAC privilege.
 
 from __future__ import annotations
 
+import json
+import logging
 import re
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+logger = logging.getLogger(__name__)
+
 # ---------------------------------------------------------------------------
-# PII column markers
+# Registry — loaded at import time from pii_columns.json
+# ---------------------------------------------------------------------------
+_REGISTRY_PATH = Path(__file__).parent / "pii_columns.json"
+
+
+def _load_registry() -> dict[str, str]:
+    """Load {col_name_lower: category} from pii_columns.json.
+
+    Returns an empty dict if the file is missing or corrupt — the fallback
+    PII_COLUMN_MARKERS list then acts as the sole detection mechanism.
+    """
+    if not _REGISTRY_PATH.exists():
+        logger.warning(
+            "pii_columns.json not found at %s. "
+            "Run generate_pii_registry.py to build the registry. "
+            "Falling back to PII_COLUMN_MARKERS only.",
+            _REGISTRY_PATH,
+        )
+        return {}
+    try:
+        with open(_REGISTRY_PATH, encoding="utf-8") as fh:
+            data = json.load(fh)
+        registry: dict[str, str] = data.get("pii_columns", {})
+        logger.debug("PII registry loaded: %d columns from %s", len(registry), _REGISTRY_PATH)
+        return registry
+    except Exception as exc:
+        logger.error("Failed to load pii_columns.json: %s. Using markers-only fallback.", exc)
+        return {}
+
+
+# Module-level registry dict: {lowercased_col_name: pii_category}
+_REGISTRY_COLUMNS: dict[str, str] = _load_registry()
+
+# ---------------------------------------------------------------------------
+# False-positive exclusions
+# ---------------------------------------------------------------------------
+# Columns whose names contain a PII marker BUT that are definitively NOT PII.
+# Checked before both registry lookup and marker scan.
+# `person_id` is not here — it's in the GLOBAL_ALLOWLIST in the registry
+# generator; at runtime we just exclude it from masking directly.
+PII_COLUMN_EXCLUSIONS: frozenset[str] = frozenset({
+    # address_type / at_address_type — classify address type (enum), not actual address
+    "address_type",
+    "at_address_type",
+    "at_address_type_id",
+    # ip_address — network address, not personal residence
+    "ip_address",
+    "assessmentipaddress",
+    "ctipaddress",
+    # dob-derived flags / age — not the birth date itself
+    "dob_flag",
+    "dob_age_flag",
+    "dob_file_status",
+    # aadhaar status / flag columns — boolean/enum, not the actual number
+    "aadhar_flag",
+    "aadhar_status",
+    "aadhar_verified",
+    "aadhar_file_type",
+    # curated ID passthrough (user decision: only person_id is allowed)
+    "person_id",
+    # registration-count / stats columns that happen to contain reg_no substring
+    "total_reg_no",
+})
+
+# ---------------------------------------------------------------------------
+# PII column markers — FALLBACK for columns not in the registry
 # ---------------------------------------------------------------------------
 # Substring markers checked against the **lowercased** column name.
-# A column is considered PII if its lowercased name *contains* any marker.
-# Deliberately specific — general tokens like "name" are avoided so that
-# columns such as district_name / scheme_name / facility_name are NOT flagged.
+# Deliberately specific to avoid false positives. The registry (pii_columns.json)
+# is the primary source; these markers are the safety net for new/unknown columns.
 PII_COLUMN_MARKERS: Tuple[str, ...] = (
     # Identity documents / identifiers
-    "aadhaar", "voter_id", "driving_license", "driving_licence",
+    "aadhaar", "aadhar",
+    "voter_id", "driving_license", "driving_licence",
     "identifier_value", "ration_card_no", "ration_card",
     "bank_account", "pan_number", "pan_no",
+    "cfms_id", "cfmsid", "hrms_id",
+    # UID-based identifiers (uid_no, uid_number, citizen_uid, child_uid…)
+    "uid_no", "uid_num", "uid_number", "uidnumber", "uidnum",
     # Contact
     "phone", "mobile", "email",
-    # Address / precise location
-    "address", "door_no", "latitude", "longitude", "pincode", "pin_code",
-    # Family / person names (deliberately specific — excludes place/entity
-    # names like district_name, scheme_name, facility_name)
-    "person_name", "father_name", "mother_name", "husband_name", "wife_name",
+    # Precise personal location (bare "address" removed — too broad)
+    "door_no", "latitude", "longitude", "pincode", "pin_code",
+    "applicant_address", "communication_address", "correspondence_address",
+    "permanent_address", "residential_address", "present_address",
+    "alt_address", "comm_address", "corr_address",
+    # Person names (deliberately specific — excludes place/entity names
+    # like district_name, scheme_name, facility_name)
+    "person_name", "citizen_name", "citizenname",
+    "father_name", "mother_name", "husband_name", "wife_name",
     "guardian_name", "applicant_name", "beneficiary_name", "nominee_name",
-    "student_name", "spouse_name",
+    "student_name", "spouse_name", "child_name", "childname",
+    "ben_name", "candidate_name", "volunteer_name",
+    "account_holder_name", "aadhar_name", "aadharname",
+    "applicant_surname", "surname",
     # Date of birth
     "date_of_birth", "dob",
     # Vehicle / document registration numbers
     "chassis_no", "engine_no", "reg_no", "policy_no",
     # Health identifiers
-    "abha_address", "abdm_id", "aarogyasri_card_no", "pmjay_beneficiary_id",
-    "pmjay_family_id", "hmis_facility_code", "nin",
+    "abha_address", "abha_id", "abdm_id", "aarogyasri_card_no",
+    "pmjay_beneficiary_id", "pmjay_family_id",
     # Misc certificate numbers
     "caste_base_certificate_no",
 )
@@ -100,9 +187,44 @@ _AGGREGATE_FUNC_RE = re.compile(
 # ---------------------------------------------------------------------------
 
 def is_pii_column(col_name: str) -> bool:
-    """Return True if *col_name* contains any PII marker substring (case-insensitive)."""
-    lower = col_name.lower()
+    """Return True if *col_name* is a PII column (case-insensitive).
+
+    Detection order:
+      1. PII_COLUMN_EXCLUSIONS — always returns False (definite non-PII).
+      2. Registry (_REGISTRY_COLUMNS from pii_columns.json) — O(1) dict lookup;
+         covers all 498+ columns identified from the full YAML schema corpus.
+      3. PII_COLUMN_MARKERS fallback — substring scan for columns not yet in
+         the schema files (new tables, ad-hoc queries, etc.).
+    """
+    lower = col_name.lower().strip()
+
+    # 1. Hard exclusions — definitively not PII
+    if lower in PII_COLUMN_EXCLUSIONS:
+        return False
+
+    # 2. Registry lookup (primary — O(1))
+    if lower in _REGISTRY_COLUMNS:
+        return True
+
+    # 3. Marker fallback (catches runtime columns absent from schema files)
     return any(marker in lower for marker in PII_COLUMN_MARKERS)
+
+
+def get_pii_category(col_name: str) -> str | None:
+    """Return the PII category string for *col_name*, or None if not PII.
+
+    Uses the registry for known columns; returns ``'unknown'`` for columns
+    detected only via the marker fallback. Returns None for non-PII columns.
+    Useful for audit logging.
+    """
+    lower = col_name.lower().strip()
+    if lower in PII_COLUMN_EXCLUSIONS:
+        return None
+    if lower in _REGISTRY_COLUMNS:
+        return _REGISTRY_COLUMNS[lower]
+    if any(marker in lower for marker in PII_COLUMN_MARKERS):
+        return "unknown"
+    return None
 
 
 def is_aggregate_value(value: Any) -> bool:
@@ -161,8 +283,10 @@ def get_aggregate_aliases_from_sql(sql: str) -> frozenset:
         func_call = m.group(0)
         paren_start = func_call.index("(")
         paren_end   = func_call.rindex(")")
-        inner = func_call[paren_start + 1 : paren_end].lower()
-        if any(marker in inner for marker in PII_COLUMN_MARKERS):
+        inner = func_call[paren_start + 1 : paren_end].strip()
+        # Extract the bare column name from inside the parens (strip DISTINCT, table.)
+        inner_col = re.sub(r"(?i)^distinct\s+", "", inner).split(".")[-1].strip()
+        if is_pii_column(inner_col):
             aggregate_aliases.add(alias)
 
     # Also catch  AGG_FUNC(pii_col)  without an explicit alias — the DB driver
