@@ -1,7 +1,7 @@
 """
 AP Citizen 360 — Role-Based Access Control (RBAC) & SDUI Governance Manager
-Persists RBAC configuration, roles, users, and audit logs to PostgreSQL 16
-(citizen360 database) on Server 30, with automatic SQLite fallback for local offline development.
+Persists RBAC configuration, roles, users, and audit logs exclusively to PostgreSQL 16
+(citizen360 database) on Server 30.
 """
 
 from __future__ import annotations
@@ -9,10 +9,6 @@ from __future__ import annotations
 import os
 import re
 import json
-try:
-    import sqlite3
-except (ImportError, Exception):
-    sqlite3 = None
 import threading
 import logging
 from datetime import datetime, timedelta, timezone
@@ -44,7 +40,6 @@ except ImportError:
 
 # Paths & Settings
 DB_DIR = Path(__file__).resolve().parent
-RBAC_DB_PATH = DB_DIR / "rbac.db"
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "ap-citizen360-rbac-super-secret-key-2026")
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
@@ -313,90 +308,18 @@ class PGConnectionWrapper:
         self.conn.close()
 
 
-class SQLiteCursorWrapper:
-    """Wraps sqlite3 cursor, converting PostgreSQL %s placeholders to ? and stripping PostgreSQL type casts."""
-    def __init__(self, cur):
-        self.cur = cur
-
-    def _convert_sql(self, sql: str) -> str:
-        # Strip PostgreSQL ::text, ::jsonb, ::int etc. casts for SQLite compatibility
-        return re.sub(r"::\w+", "", sql).replace("%s", "?")
-
-    def execute(self, sql: str, params: Optional[Any] = None):
-        sqlite_sql = self._convert_sql(sql)
-        if params is not None:
-            return self.cur.execute(sqlite_sql, tuple(params))
-        statements = [s.strip() for s in sqlite_sql.split(";") if s.strip()]
-        if len(statements) > 1:
-            return self.cur.executescript(sqlite_sql)
-        return self.cur.execute(sqlite_sql)
-
-    def executescript(self, sql_script: str):
-        sqlite_sql = self._convert_sql(sql_script)
-        return self.cur.executescript(sqlite_sql)
-
-    def executemany(self, sql: str, seq_of_params):
-        sqlite_sql = self._convert_sql(sql)
-        return self.cur.executemany(sqlite_sql, seq_of_params)
-
-    def fetchone(self) -> Optional[SmartRow]:
-        row = self.cur.fetchone()
-        if row is None:
-            return None
-        return SmartRow(dict(row), tuple(row))
-
-    def fetchall(self) -> List[SmartRow]:
-        rows = self.cur.fetchall()
-        return [SmartRow(dict(r), tuple(r)) for r in rows]
-
-    @property
-    def rowcount(self) -> int:
-        return self.cur.rowcount
-
-    @property
-    def description(self):
-        return self.cur.description
-
-
-class SQLiteConnectionWrapper:
-    def __init__(self, conn):
-        self.conn = conn
-
-    def cursor(self) -> SQLiteCursorWrapper:
-        return SQLiteCursorWrapper(self.conn.cursor())
-
-    def commit(self):
-        self.conn.commit()
-
-    def rollback(self):
-        self.conn.rollback()
-
-    def close(self):
-        self.conn.close()
-
-
 class DBConnectionContext:
-    """Context manager yielding a database connection wrapper."""
-    def __init__(self, backend: str, pg_url: Optional[str] = None, sqlite_path: Optional[Path] = None):
+    """Context manager yielding a PostgreSQL database connection wrapper."""
+    def __init__(self, backend: str = "postgres", pg_url: Optional[str] = None):
         self.backend = backend
         self.pg_url = pg_url
-        self.sqlite_path = sqlite_path
         self.conn = None
 
     def __enter__(self):
-        if self.backend == "postgres":
-            if not PSYCOPG_AVAILABLE:
-                raise RuntimeError("psycopg driver is required for PostgreSQL RBAC backend.")
-            self.conn = psycopg.connect(self.pg_url, connect_timeout=5)
-            return PGConnectionWrapper(self.conn)
-        else:
-            if sqlite3 is None:
-                raise RuntimeError("SQLite is not available in this environment. Please configure and rely on PostgreSQL.")
-            self.conn = sqlite3.connect(str(self.sqlite_path), timeout=20.0)
-            self.conn.row_factory = sqlite3.Row
-            self.conn.execute("PRAGMA journal_mode=WAL;")
-            self.conn.execute("PRAGMA foreign_keys=ON;")
-            return SQLiteConnectionWrapper(self.conn)
+        if not PSYCOPG_AVAILABLE:
+            raise RuntimeError("psycopg driver is required for PostgreSQL RBAC backend.")
+        self.conn = psycopg.connect(self.pg_url, connect_timeout=5)
+        return PGConnectionWrapper(self.conn)
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.conn:
@@ -416,7 +339,7 @@ class DBConnectionContext:
 class RBACManager:
     """
     Singleton manager for Role-Based Access Control, Universal Controls, and Audit Logs.
-    Persists data to PostgreSQL 16 (citizen360) on Server 30, with graceful SQLite fallback.
+    Persists data exclusively to PostgreSQL 16 (citizen360) on Server 30.
     """
 
     _instance: Optional[RBACManager] = None
@@ -424,8 +347,8 @@ class RBACManager:
     def __new__(cls, db_path: Optional[Path] = None) -> RBACManager:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
-            cls._instance._db_path = db_path or RBAC_DB_PATH
-            cls._instance._backend = "sqlite"
+            cls._instance._db_path = None
+            cls._instance._backend = "postgres"
             cls._instance._init_db()
         return cls._instance
 
@@ -438,222 +361,138 @@ class RBACManager:
         return DBConnectionContext(
             backend=self._backend,
             pg_url=POSTGRES_URL,
-            sqlite_path=self._db_path,
         )
 
     def _init_db(self) -> None:
         """
         Check database connectivity, create RBAC tables if not available,
-        migrate existing SQLite data if fresh PostgreSQL, and ensure default admin/admin.
+        and ensure default admin/admin in PostgreSQL.
         """
         with _lock:
-            # 1. Determine storage backend: PostgreSQL first, SQLite fallback
-            if USE_POSTGRES_FOR_RBAC and PSYCOPG_AVAILABLE:
+            # 1. Determine storage backend: PostgreSQL exclusively
+            if not PSYCOPG_AVAILABLE:
+                logger.error("[RBAC] psycopg driver is not available. Please install psycopg/psycopg2.")
+                self._backend = "postgres"
+                return
+
+            try:
+                # Provision target database if needed
                 try:
-                    # Provision target database if needed
-                    try:
-                        admin_conn = psycopg.connect(
-                            host=POSTGRES_HOST,
-                            port=POSTGRES_PORT,
-                            user=POSTGRES_USER,
-                            password=POSTGRES_PASSWORD,
-                            dbname=POSTGRES_ADMIN_DB,
-                            connect_timeout=3,
-                        )
-                        admin_conn.autocommit = True
-                        with admin_conn.cursor() as cur:
-                            cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (POSTGRES_DB,))
-                            if not cur.fetchone():
-                                cur.execute(f'CREATE DATABASE "{POSTGRES_DB}";')
-                                logger.info(f"[RBAC] Created PostgreSQL database '{POSTGRES_DB}'")
-                        admin_conn.close()
-                    except Exception as adm_err:
-                        logger.debug(f"[RBAC] Admin DB check: {adm_err}")
-
-                    # Test target citizen360 database
-                    test_conn = psycopg.connect(POSTGRES_URL, connect_timeout=4)
-                    test_conn.close()
-                    self._backend = "postgres"
-                    logger.info(f"[RBAC] Using PostgreSQL storage at {POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}")
-                except Exception as pg_err:
-                    self._backend = "sqlite"
-                    logger.warning(
-                        f"[RBAC] PostgreSQL unavailable ({pg_err}). Falling back to local SQLite: {self._db_path}"
+                    admin_conn = psycopg.connect(
+                        host=POSTGRES_HOST,
+                        port=POSTGRES_PORT,
+                        user=POSTGRES_USER,
+                        password=POSTGRES_PASSWORD,
+                        dbname=POSTGRES_ADMIN_DB,
+                        connect_timeout=3,
                     )
-            else:
-                self._backend = "sqlite"
+                    admin_conn.autocommit = True
+                    with admin_conn.cursor() as cur:
+                        cur.execute("SELECT 1 FROM pg_database WHERE datname = %s;", (POSTGRES_DB,))
+                        if not cur.fetchone():
+                            cur.execute(f'CREATE DATABASE "{POSTGRES_DB}";')
+                            logger.info(f"[RBAC] Created PostgreSQL database '{POSTGRES_DB}'")
+                    admin_conn.close()
+                except Exception as adm_err:
+                    logger.debug(f"[RBAC] Admin DB check: {adm_err}")
 
-            if self._backend == "sqlite":
-                os.makedirs(self._db_path.parent, exist_ok=True)
+                # Test target citizen360 database
+                test_conn = psycopg.connect(POSTGRES_URL, connect_timeout=4)
+                test_conn.close()
+                self._backend = "postgres"
+                logger.info(f"[RBAC] Using PostgreSQL storage at {POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}")
+            except Exception as pg_err:
+                self._backend = "postgres"
+                logger.error(
+                    f"[RBAC] PostgreSQL connection to {POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB} failed: {pg_err}. "
+                    "Local SQLite fallback has been removed; ensure PostgreSQL is running."
+                )
 
             # 2. Provision Schema
             with self._get_connection() as conn:
                 cursor = conn.cursor()
 
-                if self._backend == "postgres":
-                    # PostgreSQL Schema
-                    cursor.execute("""
-                        CREATE TABLE IF NOT EXISTS admin_users (
-                            id SERIAL PRIMARY KEY,
-                            username VARCHAR(255) UNIQUE NOT NULL,
-                            password_hash TEXT NOT NULL,
-                            full_name TEXT,
-                            role VARCHAR(64) DEFAULT 'admin',
-                            is_active INTEGER DEFAULT 1,
-                            created_at TEXT NOT NULL,
-                            last_login TEXT
-                        );
+                # PostgreSQL Schema
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS admin_users (
+                        id SERIAL PRIMARY KEY,
+                        username VARCHAR(255) UNIQUE NOT NULL,
+                        password_hash TEXT NOT NULL,
+                        full_name TEXT,
+                        role VARCHAR(64) DEFAULT 'admin',
+                        is_active INTEGER DEFAULT 1,
+                        created_at TEXT NOT NULL,
+                        last_login TEXT
+                    );
 
-                        CREATE TABLE IF NOT EXISTS universal_controls (
-                            privilege_key VARCHAR(128) PRIMARY KEY,
-                            name VARCHAR(255) NOT NULL,
-                            category VARCHAR(128) NOT NULL,
-                            description TEXT,
-                            is_enabled INTEGER DEFAULT 1,
-                            updated_at TEXT NOT NULL,
-                            updated_by VARCHAR(255) DEFAULT 'admin'
-                        );
+                    CREATE TABLE IF NOT EXISTS universal_controls (
+                        privilege_key VARCHAR(128) PRIMARY KEY,
+                        name VARCHAR(255) NOT NULL,
+                        category VARCHAR(128) NOT NULL,
+                        description TEXT,
+                        is_enabled INTEGER DEFAULT 1,
+                        updated_at TEXT NOT NULL,
+                        updated_by VARCHAR(255) DEFAULT 'admin'
+                    );
 
-                        CREATE TABLE IF NOT EXISTS roles (
-                            id SERIAL PRIMARY KEY,
-                            name VARCHAR(255) UNIQUE NOT NULL,
-                            description TEXT,
-                            is_system INTEGER DEFAULT 0,
-                            is_active INTEGER DEFAULT 1,
-                            created_at TEXT NOT NULL,
-                            updated_at TEXT NOT NULL
-                        );
+                    CREATE TABLE IF NOT EXISTS roles (
+                        id SERIAL PRIMARY KEY,
+                        name VARCHAR(255) UNIQUE NOT NULL,
+                        description TEXT,
+                        is_system INTEGER DEFAULT 0,
+                        is_active INTEGER DEFAULT 1,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
 
-                        CREATE TABLE IF NOT EXISTS role_privileges (
-                            role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-                            privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
-                            is_enabled INTEGER DEFAULT 1,
-                            PRIMARY KEY (role_id, privilege_key)
-                        );
+                    CREATE TABLE IF NOT EXISTS role_privileges (
+                        role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+                        privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+                        is_enabled INTEGER DEFAULT 1,
+                        PRIMARY KEY (role_id, privilege_key)
+                    );
 
-                        CREATE TABLE IF NOT EXISTS users (
-                            username VARCHAR(255) PRIMARY KEY,
-                            display_name TEXT,
-                            email TEXT,
-                            role_id INTEGER NOT NULL REFERENCES roles(id),
-                            is_active INTEGER DEFAULT 1,
-                            token_data TEXT,
-                            is_deleted INTEGER DEFAULT 0,
-                            deleted_at TEXT,
-                            delete_reason TEXT,
-                            created_at TEXT NOT NULL,
-                            updated_at TEXT NOT NULL
-                        );
+                    CREATE TABLE IF NOT EXISTS users (
+                        username VARCHAR(255) PRIMARY KEY,
+                        display_name TEXT,
+                        email TEXT,
+                        role_id INTEGER NOT NULL REFERENCES roles(id),
+                        is_active INTEGER DEFAULT 1,
+                        token_data TEXT,
+                        is_deleted INTEGER DEFAULT 0,
+                        deleted_at TEXT,
+                        delete_reason TEXT,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
 
-                        CREATE TABLE IF NOT EXISTS user_privileges (
-                            username VARCHAR(255) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
-                            privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
-                            is_enabled INTEGER NOT NULL,
-                            updated_at TEXT NOT NULL,
-                            updated_by VARCHAR(255) DEFAULT 'admin',
-                            PRIMARY KEY (username, privilege_key)
-                        );
+                    CREATE TABLE IF NOT EXISTS user_privileges (
+                        username VARCHAR(255) NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+                        privilege_key VARCHAR(128) NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
+                        is_enabled INTEGER NOT NULL,
+                        updated_at TEXT NOT NULL,
+                        updated_by VARCHAR(255) DEFAULT 'admin',
+                        PRIMARY KEY (username, privilege_key)
+                    );
 
-                        CREATE TABLE IF NOT EXISTS audit_logs (
-                            id SERIAL PRIMARY KEY,
-                            timestamp TEXT NOT NULL,
-                            admin_username VARCHAR(255) NOT NULL,
-                            action VARCHAR(128) NOT NULL,
-                            target_type VARCHAR(128) NOT NULL,
-                            target_id TEXT,
-                            details TEXT
-                        );
+                    CREATE TABLE IF NOT EXISTS audit_logs (
+                        id SERIAL PRIMARY KEY,
+                        timestamp TEXT NOT NULL,
+                        admin_username VARCHAR(255) NOT NULL,
+                        action VARCHAR(128) NOT NULL,
+                        target_type VARCHAR(128) NOT NULL,
+                        target_id TEXT,
+                        details TEXT
+                    );
 
-                        CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);
-                        CREATE INDEX IF NOT EXISTS idx_users_is_deleted ON users(is_deleted);
-                        CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp DESC);
-                        CREATE INDEX IF NOT EXISTS idx_role_privileges_role_id ON role_privileges(role_id);
-                        CREATE INDEX IF NOT EXISTS idx_user_privileges_username ON user_privileges(username);
-                    """)
-                else:
-                    # SQLite Schema
-                    cursor.execute("""
-                        CREATE TABLE IF NOT EXISTS admin_users (
-                            id INTEGER PRIMARY KEY AUTOINCREMENT,
-                            username TEXT UNIQUE NOT NULL,
-                            password_hash TEXT NOT NULL,
-                            full_name TEXT,
-                            role TEXT DEFAULT 'admin',
-                            is_active INTEGER DEFAULT 1,
-                            created_at TEXT NOT NULL,
-                            last_login TEXT
-                        );
-
-                        CREATE TABLE IF NOT EXISTS universal_controls (
-                            privilege_key TEXT PRIMARY KEY,
-                            name TEXT NOT NULL,
-                            category TEXT NOT NULL,
-                            description TEXT,
-                            is_enabled INTEGER DEFAULT 1,
-                            updated_at TEXT NOT NULL,
-                            updated_by TEXT DEFAULT 'admin'
-                        );
-
-                        CREATE TABLE IF NOT EXISTS roles (
-                            id INTEGER PRIMARY KEY AUTOINCREMENT,
-                            name TEXT UNIQUE NOT NULL,
-                            description TEXT,
-                            is_system INTEGER DEFAULT 0,
-                            is_active INTEGER DEFAULT 1,
-                            created_at TEXT NOT NULL,
-                            updated_at TEXT NOT NULL
-                        );
-
-                        CREATE TABLE IF NOT EXISTS role_privileges (
-                            role_id INTEGER NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-                            privilege_key TEXT NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
-                            is_enabled INTEGER DEFAULT 1,
-                            PRIMARY KEY (role_id, privilege_key)
-                        );
-
-                        CREATE TABLE IF NOT EXISTS users (
-                            username TEXT PRIMARY KEY,
-                            display_name TEXT,
-                            email TEXT,
-                            role_id INTEGER NOT NULL REFERENCES roles(id),
-                            is_active INTEGER DEFAULT 1,
-                            token_data TEXT,
-                            is_deleted INTEGER DEFAULT 0,
-                            deleted_at TEXT,
-                            delete_reason TEXT,
-                            created_at TEXT NOT NULL,
-                            updated_at TEXT NOT NULL
-                        );
-
-                        CREATE TABLE IF NOT EXISTS user_privileges (
-                            username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
-                            privilege_key TEXT NOT NULL REFERENCES universal_controls(privilege_key) ON DELETE CASCADE,
-                            is_enabled INTEGER NOT NULL,
-                            updated_at TEXT NOT NULL,
-                            updated_by TEXT DEFAULT 'admin',
-                            PRIMARY KEY (username, privilege_key)
-                        );
-
-                        CREATE TABLE IF NOT EXISTS audit_logs (
-                            id INTEGER PRIMARY KEY AUTOINCREMENT,
-                            timestamp TEXT NOT NULL,
-                            admin_username TEXT NOT NULL,
-                            action TEXT NOT NULL,
-                            target_type TEXT NOT NULL,
-                            target_id TEXT,
-                            details TEXT
-                        );
-                    """)
+                    CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);
+                    CREATE INDEX IF NOT EXISTS idx_users_is_deleted ON users(is_deleted);
+                    CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp DESC);
+                    CREATE INDEX IF NOT EXISTS idx_role_privileges_role_id ON role_privileges(role_id);
+                    CREATE INDEX IF NOT EXISTS idx_user_privileges_username ON user_privileges(username);
+                """)
 
                 conn.commit()
-
-                # 3. If PostgreSQL and newly created, migrate existing SQLite rbac.db data
-                if self._backend == "postgres":
-                    cursor.execute("SELECT COUNT(*) FROM roles")
-                    role_cnt = cursor.fetchone()[0]
-                    if role_cnt == 0 and RBAC_DB_PATH.exists():
-                        self._migrate_sqlite_to_postgres(cursor)
-                        conn.commit()
 
                 # 4. Guarantee Default Admin (admin / admin) for Dashboard Access
                 self.ensure_default_admin(cursor)
@@ -737,129 +576,6 @@ class RBACManager:
                         )
 
                 conn.commit()
-
-    def _migrate_sqlite_to_postgres(self, pg_cursor) -> None:
-        """Migrate all data from SQLite rbac.db into PostgreSQL if SQLite is available."""
-        if sqlite3 is None or not RBAC_DB_PATH.exists():
-            return
-        try:
-            logger.info(f"[RBAC] Migrating data from SQLite ({RBAC_DB_PATH}) to PostgreSQL...")
-            s_conn = sqlite3.connect(str(RBAC_DB_PATH))
-            s_conn.row_factory = sqlite3.Row
-            s_cur = s_conn.cursor()
-
-            # 1. Admin Users
-            s_cur.execute("SELECT id, username, password_hash, full_name, role, is_active, created_at, last_login FROM admin_users")
-            for r in s_cur.fetchall():
-                pg_cursor.execute(
-                    """
-                    INSERT INTO admin_users (id, username, password_hash, full_name, role, is_active, created_at, last_login)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (username) DO NOTHING
-                    """,
-                    (r["id"], r["username"], r["password_hash"], r["full_name"], r["role"], r["is_active"], r["created_at"], r["last_login"]),
-                )
-
-            # 2. Universal Controls
-            s_cur.execute("SELECT privilege_key, name, category, description, is_enabled, updated_at, updated_by FROM universal_controls")
-            for r in s_cur.fetchall():
-                pg_cursor.execute(
-                    """
-                    INSERT INTO universal_controls (privilege_key, name, category, description, is_enabled, updated_at, updated_by)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (privilege_key) DO UPDATE SET
-                        is_enabled = EXCLUDED.is_enabled,
-                        updated_at = EXCLUDED.updated_at
-                    """,
-                    (r["privilege_key"], r["name"], r["category"], r["description"], r["is_enabled"], r["updated_at"], r["updated_by"]),
-                )
-
-            # 3. Roles
-            s_cur.execute("SELECT id, name, description, is_system, is_active, created_at, updated_at FROM roles")
-            for r in s_cur.fetchall():
-                pg_cursor.execute(
-                    """
-                    INSERT INTO roles (id, name, description, is_system, is_active, created_at, updated_at)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (id) DO NOTHING
-                    """,
-                    (r["id"], r["name"], r["description"], r["is_system"], r["is_active"], r["created_at"], r["updated_at"]),
-                )
-
-            # Reset serial sequence for roles
-            pg_cursor.execute("SELECT setval(pg_get_serial_sequence('roles', 'id'), COALESCE((SELECT MAX(id) FROM roles), 1));")
-            pg_cursor.execute("SELECT setval(pg_get_serial_sequence('admin_users', 'id'), COALESCE((SELECT MAX(id) FROM admin_users), 1));")
-
-            # 4. Role Privileges
-            s_cur.execute("SELECT role_id, privilege_key, is_enabled FROM role_privileges")
-            for r in s_cur.fetchall():
-                pg_cursor.execute(
-                    """
-                    INSERT INTO role_privileges (role_id, privilege_key, is_enabled)
-                    VALUES (%s, %s, %s)
-                    ON CONFLICT (role_id, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
-                    """,
-                    (r["role_id"], r["privilege_key"], r["is_enabled"]),
-                )
-
-            # 5. Users
-            s_cur.execute("PRAGMA table_info(users)")
-            u_cols = {col["name"] for col in s_cur.fetchall()}
-            has_is_deleted = "is_deleted" in u_cols
-            has_token_data = "token_data" in u_cols
-
-            if has_is_deleted and has_token_data:
-                s_cur.execute("SELECT username, display_name, email, role_id, is_active, token_data, is_deleted, deleted_at, delete_reason, created_at, updated_at FROM users")
-                for r in s_cur.fetchall():
-                    pg_cursor.execute(
-                        """
-                        INSERT INTO users (username, display_name, email, role_id, is_active, token_data, is_deleted, deleted_at, delete_reason, created_at, updated_at)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                        ON CONFLICT (username) DO NOTHING
-                        """,
-                        (r["username"], r["display_name"], r["email"], r["role_id"], r["is_active"], r["token_data"], r["is_deleted"], r["deleted_at"], r["delete_reason"], r["created_at"], r["updated_at"]),
-                    )
-            else:
-                s_cur.execute("SELECT username, display_name, email, role_id, is_active, created_at, updated_at FROM users")
-                for r in s_cur.fetchall():
-                    pg_cursor.execute(
-                        """
-                        INSERT INTO users (username, display_name, email, role_id, is_active, is_deleted, created_at, updated_at)
-                        VALUES (%s, %s, %s, %s, %s, 0, %s, %s)
-                        ON CONFLICT (username) DO NOTHING
-                        """,
-                        (r["username"], r["display_name"], r["email"], r["role_id"], r["is_active"], r["created_at"], r["updated_at"]),
-                    )
-
-            # 6. User Privileges
-            s_cur.execute("SELECT username, privilege_key, is_enabled, updated_at, updated_by FROM user_privileges")
-            for r in s_cur.fetchall():
-                pg_cursor.execute(
-                    """
-                    INSERT INTO user_privileges (username, privilege_key, is_enabled, updated_at, updated_by)
-                    VALUES (%s, %s, %s, %s, %s)
-                    ON CONFLICT (username, privilege_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled
-                    """,
-                    (r["username"], r["privilege_key"], r["is_enabled"], r["updated_at"], r["updated_by"]),
-                )
-
-            # 7. Audit Logs
-            s_cur.execute("SELECT id, timestamp, admin_username, action, target_type, target_id, details FROM audit_logs")
-            for r in s_cur.fetchall():
-                pg_cursor.execute(
-                    """
-                    INSERT INTO audit_logs (id, timestamp, admin_username, action, target_type, target_id, details)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (id) DO NOTHING
-                    """,
-                    (r["id"], r["timestamp"], r["admin_username"], r["action"], r["target_type"], r["target_id"], r["details"]),
-                )
-
-            pg_cursor.execute("SELECT setval(pg_get_serial_sequence('audit_logs', 'id'), COALESCE((SELECT MAX(id) FROM audit_logs), 1));")
-            s_conn.close()
-            logger.info("[RBAC] Successfully migrated SQLite RBAC data to PostgreSQL.")
-        except Exception as mig_err:
-            logger.error(f"[RBAC] Error migrating SQLite data to PostgreSQL: {mig_err}")
 
     def ensure_default_admin(self, cursor=None) -> None:
         """Ensure default administrator user 'admin' exists with password 'admin' and active status."""
@@ -1967,23 +1683,16 @@ class RBACManager:
             return 0
 
     def sync_users_from_chat_history(
-        self, chat_history_db_path: Path, default_role_name: str = "Department Officer"
+        self, chat_history_db_path: Optional[Path] = None, default_role_name: str = "Department Officer"
     ) -> int:
-        """Scan sessions table in PostgreSQL or legacy chat history and register new users into RBAC."""
+        """Scan sessions table in PostgreSQL and register new users into RBAC."""
         synced_count = 0
         session_users = []
         try:
-            if self._backend == "postgres":
-                with self._get_connection() as conn:
-                    cursor = conn.cursor()
-                    cursor.execute("SELECT DISTINCT username FROM sessions WHERE username IS NOT NULL AND TRIM(username) != ''")
-                    session_users = [r["username"].strip() for r in cursor.fetchall() if r.get("username")]
-            elif sqlite3 is not None and chat_history_db_path.exists():
-                h_conn = sqlite3.connect(str(chat_history_db_path))
-                h_cursor = h_conn.cursor()
-                h_cursor.execute("SELECT DISTINCT username FROM sessions WHERE username IS NOT NULL AND TRIM(username) != ''")
-                session_users = [r[0].strip() for r in h_cursor.fetchall() if r[0]]
-                h_conn.close()
+            with self._get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT DISTINCT username FROM sessions WHERE username IS NOT NULL AND TRIM(username) != ''")
+                session_users = [r["username"].strip() for r in cursor.fetchall() if r.get("username")]
 
             if not session_users:
                 return 0
@@ -2260,8 +1969,8 @@ rbac_manager = RBACManager()
 def init_rbac_database(ensure_admin: bool = True) -> bool:
     """
     Idempotent check and provisioner for RBAC database.
-    Checks if PostgreSQL/SQLite tables are available, creates them if not,
-    migrates SQLite data if PostgreSQL is fresh, and verifies default admin/admin.
+    Checks if PostgreSQL tables are available, creates them if not,
+    and verifies default admin/admin.
     """
     try:
         manager = RBACManager()

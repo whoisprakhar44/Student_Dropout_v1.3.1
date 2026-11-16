@@ -1,0 +1,245 @@
+2026-11-16 15:32:25.045 [INFO ] [app] ============================================================
+2026-11-16 15:32:25.046 [INFO ] [app] Ã¢Å¡Â¡ [WS QUERY RECEIVED]
+2026-11-16 15:32:25.046 [INFO ] [app]    User:       9949030496
+2026-11-16 15:32:25.046 [INFO ] [app]    Session:    session_1792843340391_iir44
+2026-11-16 15:32:25.046 [INFO ] [app]    Request ID: req_1794823344906_c5u3zg
+2026-11-16 15:32:25.046 [INFO ] [app]    Question:   Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking
+2026-11-16 15:32:25.047 [INFO ] [app] ============================================================
+2026-11-16 15:32:26.168 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=230B | type=status
+2026-11-16 15:32:26.173 [INFO ] [app] [QUEUE ENQUEUE] Job ID: req_1794823344906_c5u3zg | User: '9949030496' | Queue Length: 1 | Question: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026)...'
+2026-11-16 15:32:26.180 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=342B | type=status
+2026-11-16 15:32:26.183 [INFO ] [app] ----------------------------------------------------------------------
+2026-11-16 15:32:26.183 [INFO ] [app] [worker-1 START] Job ID: req_1794823344906_c5u3zg | User: '9949030496' | Wait in Queue: 0.01s | Active Workers: 1/3 | Remaining: 0
+2026-11-16 15:32:26.183 [INFO ] [app]    Question: Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking
+2026-11-16 15:32:26.183 [INFO ] [app] ----------------------------------------------------------------------
+2026-11-16 15:32:26.214 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=283B | type=status
+2026-11-16 15:32:27.240 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=303B | type=status
+
+===========================================================================
+[CACHE HIT DISABLED] Evaluating query: "Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking"
+  * Tier 1 Valkey Exact Match: NONE (Hash: 5356399a67f554dc31ee787bc53f198b)
+  * Tier 2 Milvus Semantic Candidates & Distances (threshold=0.97):
+    [1] Distance: 0.9995 | Similarity: 0.9997 | [EXCEEDS THRESHOLD - WOULD HIT] | Candidate Query: "Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking."
+    [2] Distance: 0.7943 | Similarity: 0.8971 | [BELOW THRESHOLD] | Candidate Query: "How many children aged between 5 and 16 years as of August 31, 2026, are registered in the CRS birth registry and linked to Gram/Ward Secretariats via volunteer mapping? Please ensure at least one family member has a valid 12-digit Aadhaar, deduplicate multiple birth certificates per mother and birth date keeping the latest registration, and give me the total records, unique children, unique fathers, and children with their own Aadhaar."
+    [3] Distance: 0.7883 | Similarity: 0.8942 | [BELOW THRESHOLD] | Candidate Query: "count of all children who are 5 years old as of August 31, 2025, using CRS birth records. Include children born between September 1, 2019 and August 31, 2020, having a valid 12-digit child, mother, or father UID. Provide their child, parent, age, gender, DOB, district, mandal, and secretariat details."
+  [!] force miss cache turned off - proceeding to generate sql next node
+===========================================================================
+
+2026-11-16 15:32:27.286 [INFO ] [app] [FORCE MISS] Cache hit disabled by administrator for query: "Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking". force miss cache turned off - proceeding to generate sql next node.
+2026-11-16 15:32:27.288 [INFO ] [app] valkey_cache_check_node: Cache hit switch is OFF. Forcing cache miss and routing to intent_node to generate fresh SQL.
+2026-11-16 15:32:27.288 [INFO ] [app] valkey_cache_check_node: CACHE MISS for query in 0.03s
+2026-11-16 15:32:28.800 [INFO ] [app] ðŸŽ¯ [INTENT CLASSIFIED] Intent: 'gsws_case_load' | Type: 'data_query' | Scope: ['school_education'] | duration=1509.59ms | user=9949030496
+2026-11-16 15:32:28.806 [INFO ] [app] ðŸŽ¯ [FAST PATH] Initiating exact few-shot match check for: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' (dept: 'school_education')
+2026-11-16 15:32:28.808 [INFO ] [app] Ã°Å¸Å½Â¯ [RETRIEVAL START] search_exact_fewshot | Query: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' | user=9949030496
+2026-11-16 15:32:28,812 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:32:28,812 [INFO] schema-retrieval: search_exact_fewshot query: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' (threshold=0.99, department=school_education)
+2026-11-16 15:32:29,286 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-16 15:32:29,294 [INFO] schema-retrieval: DEBUG: search_exact_fewshot result: data: [[]]
+2026-11-16 15:32:29.299 [INFO ] [app] Ã°Å¸Å½Â¯ [RETRIEVAL COMPLETED] search_exact_fewshot | duration=490.43ms | Status: Found exact template match | user=9949030496
+2026-11-16 15:32:29.301 [INFO ] [app] âš¡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.
+2026-11-16 15:32:29.303 [INFO ] [app] ðŸš€ [PIPELINE INITIALIZED] Query: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' | Intent: 'gsws_case_load' | Scoped Departments: ['school_education'] | Target Dept: 'school_education'
+2026-11-16 15:32:29.304 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL START] retrive_schema_rag | Query: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' | top_k=6 | user=9949030496
+2026-11-16 15:32:29,307 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:32:29,307 [INFO] schema-retrieval: Query: Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking (department=school_education)
+2026-11-16 15:32:29,317 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-16 15:32:29,337 [ERROR][_log_rpc_error]: RPC error: [search], <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>, <elapsed:3.3ms>
+Traceback:
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 518, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 565, in handler
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 456, in handler
+    raise e from e
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 419, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1461, in search
+    return self._execute_search(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1346, in _execute_search
+    check_status(response.status)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/utils.py", line 77, in check_status
+    raise MilvusException.from_status(status)
+pymilvus.exceptions.MilvusException: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+ (decorators.py:472)
+2026-11-16 15:32:29,337 [ERROR] schema-retrieval: Error searching mdf_schema_chunks in Milvus: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+2026-11-16 15:32:30.700 [INFO ] [app] -> INCOMING WS MSG [167.103.25.78:41196 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:32:30.701 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:41196] /ws | size=116B | type=pong
+2026-11-16 15:32:31.175 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=279B | type=status
+2026-11-16 15:32:31,951 [INFO] schema-retrieval: RAG retrieved 6 chunks for query 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking':
+2026-11-16 15:32:31,951 [INFO] schema-retrieval:   [1] Table: sims_schattd_mdf_schema.eismaster_deo | Similarity Score: 0.5790
+2026-11-16 15:32:31,951 [INFO] schema-retrieval:   [2] Table: sims_schattd_mdf_schema.ap_school_mst | Similarity Score: 0.5700
+2026-11-16 15:32:31,951 [INFO] schema-retrieval:   [3] Table: sims_schattd_mdf_schema.student_registry_ap | Similarity Score: 0.5700
+2026-11-16 15:32:31,951 [INFO] schema-retrieval:   [4] Table: sims_schattd_mdf_schema.ems_cca_sa_marks | Similarity Score: 0.5440
+2026-11-16 15:32:31,951 [INFO] schema-retrieval:   [5] Table: sims_schattd_mdf_schema.ems_school_section_medium_teacher_map | Similarity Score: 0.5440
+2026-11-16 15:32:31,951 [INFO] schema-retrieval:   [6] Table: sims_schattd_mdf_schema.sims_ptm_conduct_details | Similarity Score: 0.5440
+2026-11-16 15:32:31,951 [INFO] schema-retrieval: Returned 6 chunks
+2026-11-16 15:32:33.306 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL COMPLETED] retrive_schema_rag | duration=4002.24ms | user=9949030496
+2026-11-16 15:32:58.032 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #1 | duration=24721.98ms | Emitted tool calls: execute_sql | user=9949030496
+2026-11-16 15:32:58.033 [INFO ] [app] ðŸ“ [GENERATED SQL]  | user=9949030496
+2026-11-16 15:32:58.033 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #1 | duration=24724.16ms (rag_calls this turn: 0) | user=9949030496
+2026-11-16 15:32:58.034 [INFO ] [app] -> INCOMING WS MSG [167.103.25.78:57154 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:32:58.037 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=116B | type=pong
+2026-11-16 15:32:58.037 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=279B | type=status
+2026-11-16 15:32:58.039 [INFO ] [app] Ã¢Å¡â„¢Ã¯Â¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | SQL:  | user=9949030496
+2026-11-16 15:32:58,042 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:32:58.044 [INFO ] [app] Ã¢Å“â€¦ [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | duration=4.42ms | user=9949030496
+2026-11-16 15:32:58.046 [WARN ] [app] âš–ï¸  [VERIFY RETRY] SQL error (Unknown execution error) | duration=1.02ms | Forcing targeted RAG re-retrieval | user=9949030496
+2026-11-16 15:32:58.048 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL START] retrive_schema_rag | Query: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' | top_k=6 | user=9949030496
+2026-11-16 15:32:58,050 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:32:58,051 [INFO] schema-retrieval: Query: Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking (department=school_education)
+2026-11-16 15:32:58,063 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-16 15:32:58,081 [ERROR][_log_rpc_error]: RPC error: [search], <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>, <elapsed:3.2ms>
+Traceback:
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 518, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 565, in handler
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 456, in handler
+    raise e from e
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 419, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1461, in search
+    return self._execute_search(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1346, in _execute_search
+    check_status(response.status)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/utils.py", line 77, in check_status
+    raise MilvusException.from_status(status)
+pymilvus.exceptions.MilvusException: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+ (decorators.py:472)
+2026-11-16 15:32:58,081 [ERROR] schema-retrieval: Error searching mdf_schema_chunks in Milvus: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+2026-11-16 15:33:00,567 [INFO] schema-retrieval: RAG retrieved 6 chunks for query 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking':
+2026-11-16 15:33:00,567 [INFO] schema-retrieval:   [1] Table: sims_schattd_mdf_schema.eismaster_deo | Similarity Score: 0.5790
+2026-11-16 15:33:00,567 [INFO] schema-retrieval:   [2] Table: sims_schattd_mdf_schema.ap_school_mst | Similarity Score: 0.5700
+2026-11-16 15:33:00,567 [INFO] schema-retrieval:   [3] Table: sims_schattd_mdf_schema.student_registry_ap | Similarity Score: 0.5700
+2026-11-16 15:33:00,567 [INFO] schema-retrieval:   [4] Table: sims_schattd_mdf_schema.ems_cca_sa_marks | Similarity Score: 0.5440
+2026-11-16 15:33:00,567 [INFO] schema-retrieval:   [5] Table: sims_schattd_mdf_schema.ems_school_section_medium_teacher_map | Similarity Score: 0.5440
+2026-11-16 15:33:00,567 [INFO] schema-retrieval:   [6] Table: sims_schattd_mdf_schema.sims_ptm_conduct_details | Similarity Score: 0.5440
+2026-11-16 15:33:00,567 [INFO] schema-retrieval: Returned 6 chunks
+2026-11-16 15:33:01.729 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL COMPLETED] retrive_schema_rag | duration=3681.09ms | user=9949030496
+2026-11-16 15:33:24.772 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #2 | duration=23035.25ms | Emitted tool calls: execute_sql | user=9949030496
+2026-11-16 15:33:24.773 [INFO ] [app] ðŸ“ [GENERATED SQL]  | user=9949030496
+2026-11-16 15:33:24.773 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #2 | duration=23042.04ms (rag_calls this turn: 0) | user=9949030496
+2026-11-16 15:33:24.774 [INFO ] [app] -> INCOMING WS MSG [167.103.23.22:34546 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:33:24.775 [INFO ] [app] -> INCOMING WS MSG [167.103.25.78:57154 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:33:24.778 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.23.22:34546] /ws | size=116B | type=pong
+2026-11-16 15:33:24.778 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=116B | type=pong
+2026-11-16 15:33:24.778 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=279B | type=status
+2026-11-16 15:33:24.781 [INFO ] [app] Ã¢Å¡â„¢Ã¯Â¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | SQL:  | user=9949030496
+2026-11-16 15:33:24,783 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:33:24.785 [INFO ] [app] Ã¢Å“â€¦ [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | duration=4.22ms | user=9949030496
+2026-11-16 15:33:24.787 [WARN ] [app] âš–ï¸  [VERIFY RETRY] SQL error (Unknown execution error) | duration=0.65ms | Forcing targeted RAG re-retrieval | user=9949030496
+2026-11-16 15:33:24.788 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL START] retrive_schema_rag | Query: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' | top_k=6 | user=9949030496
+2026-11-16 15:33:24,791 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:33:24,791 [INFO] schema-retrieval: Query: Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking (department=school_education)
+2026-11-16 15:33:24,803 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-16 15:33:24,821 [ERROR][_log_rpc_error]: RPC error: [search], <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>, <elapsed:3.2ms>
+Traceback:
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 518, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 565, in handler
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 456, in handler
+    raise e from e
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 419, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1461, in search
+    return self._execute_search(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1346, in _execute_search
+    check_status(response.status)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/utils.py", line 77, in check_status
+    raise MilvusException.from_status(status)
+pymilvus.exceptions.MilvusException: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+ (decorators.py:472)
+2026-11-16 15:33:24,821 [ERROR] schema-retrieval: Error searching mdf_schema_chunks in Milvus: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+2026-11-16 15:33:27,212 [INFO] schema-retrieval: RAG retrieved 6 chunks for query 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking':
+2026-11-16 15:33:27,212 [INFO] schema-retrieval:   [1] Table: sims_schattd_mdf_schema.eismaster_deo | Similarity Score: 0.5790
+2026-11-16 15:33:27,213 [INFO] schema-retrieval:   [2] Table: sims_schattd_mdf_schema.ap_school_mst | Similarity Score: 0.5700
+2026-11-16 15:33:27,213 [INFO] schema-retrieval:   [3] Table: sims_schattd_mdf_schema.student_registry_ap | Similarity Score: 0.5700
+2026-11-16 15:33:27,213 [INFO] schema-retrieval:   [4] Table: sims_schattd_mdf_schema.ems_cca_sa_marks | Similarity Score: 0.5440
+2026-11-16 15:33:27,213 [INFO] schema-retrieval:   [5] Table: sims_schattd_mdf_schema.ems_school_section_medium_teacher_map | Similarity Score: 0.5440
+2026-11-16 15:33:27,213 [INFO] schema-retrieval:   [6] Table: sims_schattd_mdf_schema.sims_ptm_conduct_details | Similarity Score: 0.5440
+2026-11-16 15:33:27,213 [INFO] schema-retrieval: Returned 6 chunks
+2026-11-16 15:33:28.380 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL COMPLETED] retrive_schema_rag | duration=3591.26ms | user=9949030496
+2026-11-16 15:33:51.422 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #3 | duration=23032.09ms | Emitted tool calls: execute_sql | user=9949030496
+2026-11-16 15:33:51.423 [INFO ] [app] ðŸ“ [GENERATED SQL]  | user=9949030496
+2026-11-16 15:33:51.423 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #3 | duration=23041.68ms (rag_calls this turn: 0) | user=9949030496
+2026-11-16 15:33:51.424 [INFO ] [app] -> INCOMING WS MSG [167.103.25.78:57154 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:33:51.425 [INFO ] [app] -> INCOMING WS MSG [167.103.25.78:41196 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:33:51.427 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=116B | type=pong
+2026-11-16 15:33:51.427 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:41196] /ws | size=116B | type=pong
+2026-11-16 15:33:51.428 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=279B | type=status
+2026-11-16 15:33:51.429 [INFO ] [app] Ã¢Å¡â„¢Ã¯Â¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | SQL:  | user=9949030496
+2026-11-16 15:33:51,432 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:33:51.433 [INFO ] [app] Ã¢Å“â€¦ [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | duration=3.84ms | user=9949030496
+2026-11-16 15:33:51.435 [WARN ] [app] âš–ï¸  [VERIFY RETRY] SQL error (Unknown execution error) | duration=0.70ms | Forcing targeted RAG re-retrieval | user=9949030496
+2026-11-16 15:33:51.437 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL START] retrive_schema_rag | Query: 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking' | top_k=6 | user=9949030496
+2026-11-16 15:33:51,439 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:33:51,439 [INFO] schema-retrieval: Query: Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking (department=school_education)
+2026-11-16 15:33:51,451 [INFO] httpx: HTTP Request: POST http://10.96.172.30:8000/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-16 15:33:51,468 [ERROR][_log_rpc_error]: RPC error: [search], <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>, <elapsed:3.3ms>
+Traceback:
+Traceback (most recent call last):
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 518, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 565, in handler
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 456, in handler
+    raise e from e
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/decorators.py", line 419, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1461, in search
+    return self._execute_search(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/grpc_handler.py", line 1346, in _execute_search
+    check_status(response.status)
+  File "/home/prakhars/ap_citizen360_v1.5.3.1/.venv/lib64/python3.11/site-packages/pymilvus/client/utils.py", line 77, in check_status
+    raise MilvusException.from_status(status)
+pymilvus.exceptions.MilvusException: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+ (decorators.py:472)
+2026-11-16 15:33:51,468 [ERROR] schema-retrieval: Error searching mdf_schema_chunks in Milvus: <MilvusException: (code=1100, message=failed to create query plan: cannot parse expression: dept_name == "school_education" or database_name == "sims_schattd_mdf_schema" or target_schema_db == "sims_schattd_mdf_schema", error: field database_name not exist: invalid parameter)>
+2026-11-16 15:33:53,959 [INFO] schema-retrieval: RAG retrieved 6 chunks for query 'Identify all children aged 5 to 14 years (as of 31-Aug-2026) who are recorded in CRS, GSWS, or Rice Card databases but are not enrolled in any government or private school in Andhra Pradesh, excluding deceased children, WDCW beneficiaries, and children studying in other states. Provide their Aadhaar details, demographic information, parent information, contact details, household location (latitude/longitude), and secretariat-wise distribution for field verification and enrollment tracking':
+2026-11-16 15:33:53,959 [INFO] schema-retrieval:   [1] Table: sims_schattd_mdf_schema.eismaster_deo | Similarity Score: 0.5790
+2026-11-16 15:33:53,959 [INFO] schema-retrieval:   [2] Table: sims_schattd_mdf_schema.ap_school_mst | Similarity Score: 0.5700
+2026-11-16 15:33:53,959 [INFO] schema-retrieval:   [3] Table: sims_schattd_mdf_schema.student_registry_ap | Similarity Score: 0.5700
+2026-11-16 15:33:53,959 [INFO] schema-retrieval:   [4] Table: sims_schattd_mdf_schema.ems_cca_sa_marks | Similarity Score: 0.5440
+2026-11-16 15:33:53,959 [INFO] schema-retrieval:   [5] Table: sims_schattd_mdf_schema.ems_school_section_medium_teacher_map | Similarity Score: 0.5440
+2026-11-16 15:33:53,959 [INFO] schema-retrieval:   [6] Table: sims_schattd_mdf_schema.sims_ptm_conduct_details | Similarity Score: 0.5440
+2026-11-16 15:33:53,959 [INFO] schema-retrieval: Returned 6 chunks
+2026-11-16 15:33:55.203 [INFO ] [app] Ã°Å¸â€ [RETRIEVAL COMPLETED] retrive_schema_rag | duration=3766.21ms | user=9949030496
+2026-11-16 15:34:18.249 [INFO ] [app] ðŸ¤– [LLM GENERATION] Turn #4 | duration=23029.59ms | Emitted tool calls: execute_sql | user=9949030496
+2026-11-16 15:34:18.250 [INFO ] [app] ðŸ“ [GENERATED SQL]  | user=9949030496
+2026-11-16 15:34:18.250 [INFO ] [app] ðŸ¤– [LLM NODE FINISHED] Turn #4 | duration=23044.57ms (rag_calls this turn: 0) | user=9949030496
+2026-11-16 15:34:18.251 [INFO ] [app] -> INCOMING WS MSG [167.103.25.78:57154 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:34:18.252 [INFO ] [app] -> INCOMING WS MSG [167.103.23.22:34546 -> uat-data.ap.gov.in:8001] /ws | size=54B | action=ws_ping
+2026-11-16 15:34:18.254 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=116B | type=pong
+2026-11-16 15:34:18.254 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.23.22:34546] /ws | size=116B | type=pong
+2026-11-16 15:34:18.255 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=279B | type=status
+2026-11-16 15:34:18.257 [INFO ] [app] Ã¢Å¡â„¢Ã¯Â¸  [TOOL INVOKE] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | SQL:  | user=9949030496
+2026-11-16 15:34:18,259 [INFO] mcp.server.lowlevel.server: Processing request of type CallToolRequest
+2026-11-16 15:34:18.261 [INFO ] [app] Ã¢Å“â€¦ [TOOL COMPLETED] execute_sql | Impala: dl-dev-cl-dn05.datalake-dev.local:21050 | duration=3.86ms | user=9949030496
+2026-11-16 15:34:18.262 [WARN ] [app] âš–ï¸  [VERIFY LIMIT] Max verification loops (3) or RAG cap reached with failed SQL | duration=0.13ms | user=9949030496
+2026-11-16 15:34:18.264 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=304B | type=status
+2026-11-16 15:34:18.348 [INFO ] [app] <- OUTGOING WS MSG [uat-data.ap.gov.in:8001 -> 167.103.25.78:57154] /ws | size=359B | type=status
+2026-11-16 15:34:18.348 [INFO ] [app] ======================================================================
+2026-11-16 15:34:18.348 [INFO ] [app] [worker-1 DONE] Job ID: req_1794823344906_c5u3zg | Status: FAILED | Total Time: 112.16s (Gen: 93.85s, Exec: 15.55s)
+2026-11-16 15:34:18.348 [INFO ] [app]    SQL Generated : None
+2026-11-16 15:34:18.349 [INFO ] [app]    Result Rows   : 1
+2026-11-16 15:34:18.350 [INFO ] [app]    Queue Summary : Completed: 0 | Failed: 1 | Remaining in Queue: 0
+2026-11-16 15:34:18.350 [INFO ] [app] ======================================================================

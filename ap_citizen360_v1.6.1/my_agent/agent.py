@@ -300,6 +300,8 @@ async def build_graph():
             args = tc.get("args", {})
             if name == "execute_sql":
                 sql_preview = (args.get("sql") or args.get("query") or "").strip().replace("\n", " ")
+                if not sql_preview:
+                    logger.warning("⚠️  [TOOL INVOKE] execute_sql called with EMPTY SQL query! Args: %s", args)
                 logger.info(f"âš™ï¸  [TOOL INVOKE] execute_sql | Impala: {IMPALA_HOST}:{IMPALA_PORT} | SQL: {sql_preview}")
                 tool_desc_list.append(f"execute_sql on Impala cluster ({IMPALA_HOST}:{IMPALA_PORT})")
             elif name in ("retrive_schema_rag", "search_documents"):
@@ -335,7 +337,22 @@ async def build_graph():
             tool_name = getattr(tm, "name", "") or "tool"
             raw_content = getattr(tm, "content", "")
             if isinstance(raw_content, list):
-                raw_content = raw_content[0].get("text", "") if raw_content else ""
+                if raw_content:
+                    first = raw_content[0]
+                    if isinstance(first, dict):
+                        raw_content = first.get("text", "")
+                    elif hasattr(first, "text"):
+                        raw_content = getattr(first, "text", "")
+                    elif hasattr(first, "content"):
+                        raw_content = getattr(first, "content", "")
+                    else:
+                        raw_content = str(first)
+                else:
+                    raw_content = ""
+            elif hasattr(raw_content, "text"):
+                raw_content = getattr(raw_content, "text", "")
+            elif hasattr(raw_content, "content"):
+                raw_content = getattr(raw_content, "content", "")
 
             if tool_name == "execute_sql":
                 try:

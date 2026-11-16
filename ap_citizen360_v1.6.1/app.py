@@ -1,11 +1,4 @@
-try:
-    import sys
-    import pysqlite3
-    sys.modules["sqlite3"] = pysqlite3
-except (ImportError, Exception):
-    pass
-
-# Patch watchfiles DefaultFilter so database writes, Excel logs, and sqlite files do not trigger uvicorn auto-reload
+# Patch watchfiles DefaultFilter so database writes, Excel logs, and temp files do not trigger uvicorn auto-reload
 try:
     import watchfiles
     _orig_watchfiles_init = watchfiles.DefaultFilter.__init__
@@ -34,10 +27,6 @@ from typing import Any, Optional, Dict, List, Union, Tuple
 import asyncio
 import json
 import os
-try:
-    import sqlite3
-except (ImportError, Exception):
-    sqlite3 = None
 import threading
 import traceback
 import uuid
@@ -154,7 +143,6 @@ from database.canonical_schema_manager import (
     get_canonical_schema,
 )
 from database.valkey_queue import ValkeyQueueManager, JobStatus
-from create_schema import create_database
 from my_agent.agent import build_graph
 from my_agent.utils.ollama_check import chat_model_name, check_ollama
 from my_agent.utils.tools import cleanup_tools
@@ -172,7 +160,6 @@ def _get_guardrail_manager() -> ContentGuardrailManager:
     return guardrail_manager
 
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "database", "schema.db")
 EXCEL_LOG_PATH = os.path.join(os.path.dirname(__file__), "database", "query_log.xlsx")
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 INDEX_HTML_PATH = TEMPLATES_DIR / "index.html"
@@ -348,29 +335,8 @@ class SessionDetail(BaseModel):
 
 
 def init_database() -> None:
-    """Initialize curated sample database if missing or still on the old schema."""
-    if sqlite3 is None:
-        logger.info("SQLite not available or disabled; application relies on PostgreSQL exclusively.")
-        return
-    should_create = not os.path.exists(DB_PATH)
-    if not should_create:
-        try:
-            conn = sqlite3.connect(DB_PATH)
-            tables = {
-                row[0]
-                for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
-            }
-            conn.close()
-            should_create = "citizen_student" not in tables or "students" in tables
-        except Exception:
-            should_create = True
-
-    if should_create:
-        try:
-            create_database(DB_PATH, replace=True)
-            logger.info("Curated database initialized at %s", DB_PATH)
-        except Exception as e:
-            logger.warning("Could not initialize local SQLite curated database: %s", e)
+    """No-op: local SQLite has been removed; the application relies exclusively on Impala and PostgreSQL."""
+    pass
 
 
 

@@ -137,11 +137,10 @@ else:
         num_predict=int(os.getenv("OLLAMA_DOC_NUM_PREDICT", "256")),
     )
 
-_HIVE_ENABLED = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
+_HIVE_ENABLED = os.getenv("HIVE_MCP_ENABLED", "true").strip().lower() in ("true", "1", "yes")
 _RAG_TOP_K = int(os.getenv("RAG_TOP_K", "15"))
 
-if _HIVE_ENABLED:
-    SYSTEM_PROMPT = """You are a data and document assistant for the ap_citizen360 data model.
+SYSTEM_PROMPT = """You are a data and document assistant for the ap_citizen360 data model.
 
 Available tools:
 - retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
@@ -162,27 +161,6 @@ STRICT RULES — follow every rule without exception:
 10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 11. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
 12. SAFE LIMIT RULE: For any query returning individual person, student, or record rows (queries without aggregate GROUP BY / COUNT / SUM / AVG), you MUST include `LIMIT 100` at the end unless the user explicitly requested a specific number. NEVER execute an unbounded SELECT on table rows across millions of citizens.
-"""
-else:
-    SYSTEM_PROMPT = """You are a data and document assistant for the ap_citizen360 data model.
-
-Available tools:
-- retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
-- execute_sql: execute read-only SQLite SELECT queries against the sample database.
-- search_documents: search policy documents, circulars, and guidelines (PDF/DOCX/TXT) for rules, procedures, or explanations.
-- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, academic years, genders, statuses, date formats). First checks schema metadata; if not present, queries the live database table directly. Supports optional 'pattern' argument to filter values.
-
-STRICT RULES — follow every rule without exception:
-1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — the final data answer MUST be produced by executing SQL using execute_sql.
-2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag. NEVER guess, invent, or assume any table names, column names, or join relations. If you lack the DDL context or column definitions for a table, you MUST call retrive_schema_rag to retrieve it. Do not attempt to guess or invent columns/tables under any circumstances.
-3. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
-4. NEVER answer without calling execute_sql for data questions.
-5. After execute_sql returns rows, summarize the result in plain language.
-6. The database is SQLite - use SQLite-compatible SQL only. All tables are in the main schema with no prefix (e.g. write `dim_person` instead of `ap_citizen360.dim_person`, or `dim_facility_electricity_epdcl` instead of `ap_community360.dim_facility_electricity_epdcl`).
-7. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
-8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
-9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
-10. SAFE LIMIT RULE: For any query returning individual person, student, or record rows (queries without aggregate GROUP BY / COUNT / SUM / AVG), you MUST include `LIMIT 100` at the end unless the user explicitly requested a specific number. NEVER execute an unbounded SELECT on table rows across millions of citizens.
 """
 
 if not _REASONING:
@@ -248,8 +226,6 @@ STRICT RULES — follow every rule without exception:
             "`pensionap_mdf_schema.PAYORDER_INFO_GSWS`, "
             "`pensionap_mdf_schema.SSP_REALTIME_TRANSACTIONS`, "
             "`pensionap_mdf_schema.UNPAID_PENSIONERS_DETAILS`). Never use `dbo.` or bare table names."
-            if _HIVE_ENABLED
-            else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
         )
         prompt = f"""You are a data assistant for the Andhra Pradesh NTR Pension (pensionap_mdf_schema) data model.
 
@@ -283,8 +259,6 @@ STRICT RULES — follow every rule without exception:
         dialect_hint = (
             f"The database is Impala, and the database name is `{db_name}`. "
             f"You MUST prefix every {dept_name} table name with `{db_name}.` (for example: {sample_str}). Never use `dbo.` or bare table names."
-            if _HIVE_ENABLED
-            else "The database is SQLite - use SQLite-compatible SQL only. Use the exact table names from the retrieved DDLs."
         )
         prompt = f"""You are a data assistant for the Andhra Pradesh {dept_name} ({db_name}) data model.
 
@@ -357,8 +331,20 @@ def _extract_tool_content(content: Any) -> str | None:
         for item in content:
             if isinstance(item, str):
                 return item
-            if isinstance(item, dict) and item.get("type") == "text":
-                return item.get("text")
+            if isinstance(item, dict):
+                if item.get("type") == "text" and "text" in item:
+                    return item.get("text")
+                if "text" in item:
+                    return item["text"]
+            # Support Pydantic models (e.g. TextContent from LangChain/FastMCP)
+            if hasattr(item, "text"):
+                return getattr(item, "text")
+            if hasattr(item, "content"):
+                return getattr(item, "content")
+    if hasattr(content, "text"):
+        return getattr(content, "text")
+    if hasattr(content, "content"):
+        return getattr(content, "content")
     return str(content)
 
 
@@ -752,7 +738,7 @@ def llm_node(state: AgentState) -> dict:
         #   "SCHEMA DDLs"            — authoritative table/column names
         # The LLM must use ONLY table and column names from the SCHEMA DDLs section.
         # It may call retrive_schema_rag again if it needs schema for a different table.
-        dialect_name = "Hive SQL" if _HIVE_ENABLED else "SQLite SQL"
+        dialect_name = "Hive SQL"
         if current_rag_calls >= _MAX_RAG_CALLS:
             # RAG call budget exhausted — stop asking for more schema retrieval.
             logger.warning(
@@ -854,7 +840,7 @@ def llm_node(state: AgentState) -> dict:
         and not getattr(response, "tool_calls", None)
         and _needs_data_tool(state["user_query"])
     ):
-        db_type = "Hive" if _HIVE_ENABLED else "SQLite"
+        db_type = "Hive"
         error_hint = (
             f" The previous SQL failed: {last_sql_error}."
             " Use the exact column names from the schema you just retrieved."
@@ -1170,6 +1156,21 @@ def verify_node(state: AgentState) -> dict:
                 "must be backtick-escaped. Also note: Impala requires `current_date()` "
                 "(with parentheses), not bare `current_date`."
             )
+        elif not (sql or "").strip() or error_msg in ("Empty query", "Query is empty after stripping comments"):
+            if verify_calls >= 1:
+                verify_duration_ms = (time.perf_counter() - t0) * 1000
+                logger.warning("⚖️  [VERIFY LIMIT] LLM emitted empty SQL repeatedly; stopping verify loop | duration=%.2fms", verify_duration_ms)
+                return {
+                    "messages": [AIMessage(content="I do not have sufficient database schema or tables present in the database to formulate a SQL query for this question.")],
+                    "verify_calls": verify_calls + 1,
+                    "verified": True,
+                }
+            rag_query = f"{state['user_query']} tables schemas and columns"
+            correction_hint = (
+                "You called execute_sql with an empty query. "
+                "If the required database tables or columns are not in the SCHEMA DDLs above, call retrive_schema_rag with a query describing the specific tables you need. "
+                "Do NOT call execute_sql with a blank or empty query."
+            )
 
         target_dept = state.get("department")
         layer = state.get("layer") or "curated"
@@ -1427,6 +1428,27 @@ def _parse_intent_response(raw: str) -> tuple[str, str]:
         return "general_query", "data_query"
 
 
+def _detect_query_cross_departments(query: str) -> list[str]:
+    """Detect department slugs explicitly referenced in cross-department or dropout queries."""
+    q = query.lower()
+    detected = []
+    if any(k in q for k in ("crs", "birth registry", "birth_data", "birth registration", "births", "death", "deaths", "public health", "health")):
+        detected.append("public_health")
+    if any(k in q for k in ("rice card", "rice_card", "ration card", "civil supplies", "cs_public")):
+        detected.append("civil_supplies_pdsrcms")
+    if any(k in q for k in ("gsws", "sachivalayam", "volunteer mapping", "volunteer_mapping", "secretariat")):
+        detected.append("gsws")
+    if any(k in q for k in ("wdcw", "anganwadi", "women development", "child welfare")):
+        detected.append("women_development_and_child_welfare")
+    if any(k in q for k in ("school", "schools", "enrolled", "not enrolled", "dropout", "out of school", "student registry", "sims_schattd")):
+        detected.append("school_education")
+    if any(k in q for k in ("vahan", "vehicle registration", "driving licence", "permit")):
+        detected.append("transport")
+    if any(k in q for k in ("apcpdcl", "apspdcl", "electricity bill", "substation")):
+        detected.append("energy")
+    return detected
+
+
 def intent_node(state: AgentState) -> dict:
     """
     LangGraph node: classify intent and query_type from user_query.
@@ -1545,6 +1567,16 @@ def intent_node(state: AgentState) -> dict:
         department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
         if not department_scope:
             department_scope = ["ap_citizen360", "ap_community360"]
+
+    # Cross-department auto-expansion: if the query explicitly mentions multiple
+    # domain registries (e.g. CRS birth records, Rice Card, GSWS, and School Education),
+    # expand department_scope so RAG can fetch tables across all required departments.
+    cross_depts = _detect_query_cross_departments(user_query)
+    if len(cross_depts) >= 2:
+        for cd in cross_depts:
+            if cd not in department_scope:
+                department_scope.append(cd)
+        intent = "multi_department_analysis"
 
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info(

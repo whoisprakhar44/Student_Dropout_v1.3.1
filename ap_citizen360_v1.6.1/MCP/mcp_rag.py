@@ -1,10 +1,3 @@
-try:
-    import sys
-    import pysqlite3
-    sys.modules["sqlite3"] = pysqlite3
-except (ImportError, Exception):
-    pass
-
 import re
 
 import sys
@@ -303,8 +296,12 @@ class VectorDB:
                             "column_count", "columns_summary", "schema_layer"
                         ],
                         "search_params": {"metric_type": "COSINE"},
-                        "partition_names": ["mdf_store"],
                     }
+                    try:
+                        if self.client.has_partition(collection_name=self.mdf_collection, partition_name="mdf_store"):
+                            mdf_kwargs["partition_names"] = ["mdf_store"]
+                    except Exception:
+                        pass
                     if filter_expr:
                         mdf_kwargs["filter"] = filter_expr
 
@@ -647,63 +644,6 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
     for idx, hit in enumerate(results):
         logger.info(f"  [{idx+1}] Table: {hit['database_name']}.{hit['table_name']} | Similarity Score: {hit['score']:.4f}")
     
-    hive_enabled = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
-    if not hive_enabled:
-        import re
-        for hit in results:
-            # 1. Clean raw_ddl
-            ddl = hit.get("raw_ddl", "")
-            if ddl:
-                ddl = ddl.replace("ap_citizen360.", "")
-                ddl = ddl.replace("CREATE EXTERNAL TABLE", "CREATE TABLE")
-                for term in ["USING ICEBERG", "PARTITIONED BY", "LOCATION", "TBLPROPERTIES"]:
-                    idx = ddl.find(term)
-                    if idx != -1:
-                        prefix = ddl[:idx].rstrip()
-                        if prefix.endswith(")"):
-                            ddl = prefix + ";"
-                        else:
-                            last_paren = prefix.rfind(")")
-                            if last_paren != -1:
-                                ddl = prefix[:last_paren+1] + ";"
-                        break
-                ddl = re.sub(r"\bSTRING\b", "TEXT", ddl, flags=re.IGNORECASE)
-                ddl = re.sub(r"\bBIGINT\b", "INTEGER", ddl, flags=re.IGNORECASE)
-                ddl = re.sub(r"\bDECIMAL\(\d+,\s*\d+\)", "REAL", ddl, flags=re.IGNORECASE)
-                ddl = re.sub(r"\bTIMESTAMP\b", "TEXT", ddl, flags=re.IGNORECASE)
-                hit["raw_ddl"] = ddl
-
-            # 2. Clean embedding_text
-            emb_text = hit.get("embedding_text", "")
-            if emb_text:
-                emb_text = emb_text.replace("Database: ap_citizen360", "Database: SQLite")
-                emb_text = emb_text.replace("ap_citizen360.", "")
-                emb_text = re.sub(r"\bSTRING\b", "TEXT", emb_text)
-                emb_text = re.sub(r"\bBIGINT\b", "INTEGER", emb_text)
-                emb_text = re.sub(r"\bDECIMAL\(\d+,\s*\d+\)", "REAL", emb_text)
-                emb_text = re.sub(r"\bTIMESTAMP\b", "TEXT", emb_text)
-                if "DDL:" in emb_text:
-                    parts = emb_text.split("DDL:")
-                    main_part = parts[0]
-                    ddl_part = parts[1]
-                    ddl_part = ddl_part.replace("CREATE EXTERNAL TABLE", "CREATE TABLE")
-                    for term in ["USING ICEBERG", "PARTITIONED BY", "LOCATION", "TBLPROPERTIES"]:
-                        idx = ddl_part.find(term)
-                        if idx != -1:
-                            prefix = ddl_part[:idx].rstrip()
-                            if prefix.endswith(")"):
-                                ddl_part = prefix + ";"
-                            else:
-                                last_paren = ddl_part.rfind(")")
-                                if last_paren != -1:
-                                    ddl_part = ddl_part[:last_paren+1] + ";"
-                            break
-                    emb_text = main_part + "DDL:\n" + ddl_part.strip()
-                hit["embedding_text"] = emb_text
-
-            # 3. Clean database_name
-            hit["database_name"] = "SQLite"
-
     logger.info(f"Returned {len(results)} chunks")
 
     # Format output as a structured string so the LLM clearly distinguishes
@@ -797,49 +737,16 @@ def _get_hive_executor():
     global _hive_executor_instance
     if _hive_executor_instance is None:
         try:
-            from hive_executor import HiveExecutor
+            try:
+                from hive_executor import HiveExecutor
+            except ImportError:
+                from MCP.hive_executor import HiveExecutor
             config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hive_config.yaml")
             _hive_executor_instance = HiveExecutor(config_path)
             logger.info("HiveExecutor (Impala) connected for distinct value lookup.")
         except Exception as exc:
             logger.warning("Failed to initialize HiveExecutor for distinct value lookup: %s", exc)
     return _hive_executor_instance
-
-
-def _query_sqlite_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
-    """Execute a distinct query against the local SQLite database if available."""
-    try:
-        import sqlite3
-    except (ImportError, Exception):
-        return []
-    clean_table = table.split(".")[-1]
-    db_path = os.getenv("SQLITE_DATABASE_PATH") or os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "database", "schema.db"
-    )
-    if not os.path.exists(db_path):
-        return []
-    try:
-        conn = sqlite3.connect(db_path)
-        cur = conn.cursor()
-        if pattern:
-            clean_pat = pattern.replace("'", "''").strip()
-            sql = (
-                f'SELECT DISTINCT "{column}" FROM "{clean_table}" '
-                f'WHERE "{column}" IS NOT NULL AND LOWER(CAST("{column}" AS TEXT)) LIKE LOWER(\'%{clean_pat}%\') '
-                f'LIMIT {limit};'
-            )
-        else:
-            sql = (
-                f'SELECT "{column}", COUNT(*) AS cnt FROM "{clean_table}" '
-                f'WHERE "{column}" IS NOT NULL GROUP BY "{column}" ORDER BY cnt DESC LIMIT {limit};'
-            )
-        cur.execute(sql)
-        rows = cur.fetchall()
-        conn.close()
-        return [str(r[0]) for r in rows if r[0] is not None]
-    except Exception as exc:
-        logger.warning("SQLite distinct query failed for %s.%s: %s", table, column, exc)
-        return []
 
 
 def _query_impala_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
@@ -881,7 +788,7 @@ def _query_impala_distinct(table: str, column: str, pattern: str = "", limit: in
 
 
 def _execute_live_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
-    """Execute a live distinct query against Impala or SQLite with identifier sanitization."""
+    """Execute a live distinct query against Impala with identifier sanitization."""
     # Sanitize table and column names to prevent SQL injection
     if not re.match(r"^[a-zA-Z0-9_\.]+$", table):
         logger.warning("Invalid table identifier: %s", table)
@@ -890,11 +797,7 @@ def _execute_live_distinct(table: str, column: str, pattern: str = "", limit: in
         logger.warning("Invalid column identifier: %s", column)
         return []
 
-    hive_enabled = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
-    if hive_enabled:
-        return _query_impala_distinct(table, column, pattern, limit)
-    else:
-        return _query_sqlite_distinct(table, column, pattern, limit)
+    return _query_impala_distinct(table, column, pattern, limit)
 
 
 @mcp.tool()
@@ -953,7 +856,7 @@ def get_column_values(table: str, column: str, pattern: str = "") -> str:
     if res:
         return f"Values for {table}.{column}:\n" + "\n".join(res)
 
-    # 2. Fallback: Query live database (Impala or SQLite)
+    # 2. Fallback: Query live database (Impala)
     logger.info("get_column_values: No YAML values for %s.%s, querying live database (pattern='%s')...", table, column, pattern)
     live_vals = _execute_live_distinct(table, column, pattern=pattern, limit=25)
     if live_vals:
@@ -1094,6 +997,11 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
             search_kwargs["filter"] = 'database_name == "ap_citizen360"'
         elif dept_norm in ("curated", "combined"):
             search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
+        elif dept_norm in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
+            search_kwargs["filter"] = 'database_name in ["school_education", "sims_schattd_mdf_schema", "student_dropout"]'
+        elif dept_norm and "," in dept_norm:
+            tokens = [t.strip() for t in dept_norm.split(",") if t.strip()]
+            search_kwargs["filter"] = f'database_name in {json.dumps(tokens)}'
         elif dept_norm and dept_norm != "all":
             search_kwargs["filter"] = f'database_name == "{dept_norm}"'
         else:

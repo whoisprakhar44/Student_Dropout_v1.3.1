@@ -47,14 +47,7 @@ async def _pipe_mcp_stderr(stream: asyncio.StreamReader, prefix: str) -> None:
 
 RAG_SERVER_PATH  = os.path.join(BASE_DIR, "MCP", "mcp_rag.py")
 RAG_CONFIG_PATH  = os.path.join(BASE_DIR, "MCP", "mcp_rag.yaml")
-
-HIVE_ENABLED = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
-if HIVE_ENABLED:
-    TOOL_SERVER_PATH = os.path.join(BASE_DIR, "MCP", "mcp_hive_execution.py")
-else:
-    TOOL_SERVER_PATH = os.path.join(BASE_DIR, "MCP", "mcp_sql_execution.py")
-
-SQLITE_DB_PATH   = os.path.join(BASE_DIR, "database", "schema.db")
+TOOL_SERVER_PATH = os.path.join(BASE_DIR, "MCP", "mcp_hive_execution.py")
 
 RAG_SERVER_CONFIG = {
     "rag": {
@@ -75,7 +68,6 @@ TOOL_SERVER_CONFIG = {
         "transport": "stdio",
         "env": {
             **os.environ,
-            "SQLITE_DATABASE_PATH": SQLITE_DB_PATH,
             "RETRIEVAL_CONFIG": RAG_CONFIG_PATH,
         },
     }

@@ -64,16 +64,19 @@ if _HIVE_ENABLED:
     try:
         # HiveExecutor name is preserved for backward compatibility;
         # it connects to Impala internally via Impyla.
-        from hive_executor import HiveExecutor  # type: ignore[import]
+        try:
+            from hive_executor import HiveExecutor  # type: ignore[import]
+        except ImportError:
+            from MCP.hive_executor import HiveExecutor  # type: ignore[import]
         _executor = HiveExecutor(_CONFIG_PATH)
         logger.info("HiveExecutor (Impala) ready — MCP server active")
     except Exception as exc:
-        logger.critical("Failed to initialise HiveExecutor: %s", exc, exc_info=True)
-        sys.exit(1)   # fail fast — broken config should surface immediately
+        logger.critical("Failed to initialise HiveExecutor: %s", exc)
+        if __name__ == "__main__":
+            sys.exit(1)   # fail fast when run as standalone MCP server
 else:
     logger.info(
-        "HIVE_MCP_ENABLED is not set to true — "
-        "Impala execution disabled (local SQLite mode active)"
+        "HIVE_MCP_ENABLED is not set to true — Impala execution disabled"
     )
 
 # ─────────────────────────────────────────────────────────────────────────────
