@@ -436,15 +436,19 @@ def _summarize_sql_result(
             return f"**{val:,}** ({label})." if isinstance(val, (int, float)) else f"**{val}** ({label})."
 
     if len(rows) <= 15 and columns:
-        header = " | ".join(columns)
-        body = "\n".join(
-            " | ".join(str(row.get(column, "")) for column in columns)
-            for row in rows[:15]
-        )
+        items = []
+        for row in rows[:15]:
+            parts = [
+                f"**{col.replace('_', ' ').capitalize()}**: {row.get(col, '')}"
+                for col in columns if row.get(col) is not None
+            ]
+            if parts:
+                items.append("• " + ", ".join(parts))
+        body = "\n".join(items)
         extra = ""
         if len(rows) < payload.get("row_count", len(rows)):
-            extra = f"\n\n_Showing {len(rows)} of {payload.get('row_count', len(rows))} rows._"
-        return f"**Query results:**\n\n{header}\n{body}{extra}"
+            extra = f"\n\n_Showing {len(rows)} of {payload.get('row_count', len(rows))} records._"
+        return f"**Summary of results:**\n{body}{extra}"
 
     return (
         f"Query returned **{payload.get('row_count', len(rows))}** rows "
@@ -1207,28 +1211,87 @@ def verify_node(state: AgentState) -> dict:
         logger.warning(
             f"⚖️  [VERIFY RETRY] SQL error ({error_msg}) | duration={verify_duration_ms:.2f}ms | Forcing targeted RAG re-retrieval"
         )
-        return {
-            "messages": [forced_rag_msg],
-            "verify_calls": verify_calls + 1,
-            "rag_calls": state.get("rag_calls", 0) + 1,
-            "verified": False,
-        }
 
-    last_result_msg = successful[-1]
-    _last_sql = _sql_for_tool_message(history, last_result_msg)
-    result_table = _result_table_str(last_result_msg.content, pii_access=pii_access, sql=_last_sql)
-    summary = _summarize_sql_result(state["user_query"], last_result_msg.content, pii_access,
-                                    sql=_last_sql)
-    _record_query_cache_safely(state, _last_sql)
 
-    verify_duration_ms = (time.perf_counter() - t0) * 1000
-    logger.info(
-        f"⚖️  [VERIFY RESULT] Query executed successfully — VERIFIED | duration={verify_duration_ms:.2f}ms"
-    )
-    return {
-        "verify_calls": verify_calls + 1,
-        "verified": True,
-    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1836,6 +1899,36 @@ def synthesize_node(state: AgentState) -> dict:
         "llm_calls": state.get("llm_calls", 0) + 1,
     }
 
+def _clean_markdown_tables(text: str) -> str:
+    """
+    Remove or convert markdown table artifacts (| and - decorations) from summary text
+    to guarantee pure text formatting.
+    """
+    if not text or "|" not in text:
+        return text
+    lines = text.split("\n")
+    cleaned_lines = []
+    for line in lines:
+        stripped = line.strip()
+        # Skip markdown table separator lines like |---|---| or |:---:|
+        if re.match(r"^\|?\s*[-:]+[-| :]*\|?$", stripped) and "-" in stripped:
+            continue
+        # Convert table row like | Col1 | Col2 | into clean bullet point text
+        if stripped.startswith("|") and stripped.endswith("|") and stripped.count("|") >= 2:
+            cells = [c.strip() for c in stripped.split("|")[1:-1] if c.strip()]
+            if cells:
+                cleaned_lines.append("• " + " — ".join(cells))
+            continue
+        # If line contains stray pipe separators between values, convert to clean separators
+        if stripped.count("|") >= 2 and not stripped.startswith("http"):
+            parts = [p.strip() for p in stripped.split("|") if p.strip()]
+            if parts and len(parts) >= 2:
+                cleaned_lines.append("• " + " — ".join(parts))
+                continue
+        cleaned_lines.append(line)
+    return "\n".join(cleaned_lines).strip()
+
+
 def summarization_node(state: AgentState) -> dict:
     """LLM call to summarize the SQL result based on the user query."""
     if state.get("username"):
@@ -1880,19 +1973,25 @@ def summarization_node(state: AgentState) -> dict:
         result_table = result_table[:max_table_chars] + "\n...(truncated for context limit)"
 
     system_prompt = (
-        "You are an AI assistant. Summarize the following database query results in short based on the user's query.\n"
-        "Do not explain the SQL query. Just provide a concise summary of the data table returned."
+        "You are an expert data analysis assistant. Your task is to provide a clear, concise natural language text summary answering the user's question based strictly on the query result table.\n\n"
+        "STRICT FORMATTING RULES:\n"
+        "1. TEXT SUMMARY ONLY: Provide only narrative text, key takeaways, and bullet points. Do NOT create, output, or format any markdown tables, ASCII tables, or tabular structures.\n"
+        "2. NO TABLE DECORATIONS: Do NOT use pipe characters ('|') or dashes/hyphens ('---', '|---|') to build table columns or grids. The user interface already displays the structured data table separately, so tables in your response are completely redundant and forbidden.\n"
+        "3. TEXT DECORATIONS ARE ENCOURAGED: You may freely use text styling such as **bold** (for numbers, totals, metrics, key entities), *italics* (for emphasis or labels), and clean bullet points ('•' or '-') for multi-part breakdowns.\n"
+        "4. DIRECT & CONCISE: Answer the question directly without explaining the SQL query, technical database jargon, or query execution steps."
     )
 
     messages_for_llm = [
         SystemMessage(content=system_prompt),
-        HumanMessage(content=f"User question: {state['user_query']}\n\nQuery result table:\n{result_table}")
+        HumanMessage(content=f"User question: {state['user_query']}\n\nQuery result data:\n{result_table}\n\nReminder: Provide a text-only summary. Do not output any tables or '|' characters.")
     ]
 
     model = _summarize_model
     response = model.invoke(_sanitize_messages_for_llm(messages_for_llm))
     if response.content:
         response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()
+        # Clean any accidental table artifacts (| and - decorations)
+        response.content = _clean_markdown_tables(response.content)
 
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info("📝 [SUMMARIZATION COMPLETED] duration=%.2fms | Response (%d chars)", duration_ms, len(response.content or ""))
