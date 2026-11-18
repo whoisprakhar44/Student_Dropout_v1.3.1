@@ -762,13 +762,20 @@ async def _execute_graph_query(job: dict) -> dict:
         "total_time": round(total_time, 2)
     }
 
-    # Extract verbal assistant summary
+    # Extract verbal assistant summary.
+    # NOTE: is_user_friendly() rejects multi-line strings, but _summarize_sql_result()
+    # deliberately returns multi-line markdown tables.  We therefore accept any non-empty
+    # AIMessage that has no raw stack-trace / exception markers, regardless of line count.
+    _RE_STACK_TRACE = re.compile(
+        r"(traceback \(most recent call last\)|\.py\", line \d+|exception:\s|caused by:)",
+        re.IGNORECASE,
+    )
     response_text = ""
     for msg in reversed(state.get("messages", [])):
         if msg.__class__.__name__ == "AIMessage" or getattr(msg, "type", None) == "ai":
             if not getattr(msg, "tool_calls", None) and getattr(msg, "content", ""):
                 candidate = str(msg.content).strip()
-                if is_user_friendly(candidate):
+                if candidate and not _RE_STACK_TRACE.search(candidate):
                     response_text = candidate
                     break
     if not response_text:
@@ -2168,8 +2175,16 @@ async def ask(payload: AskRequest, request: Request):
                         first_row = res["result"][0]
                         if isinstance(first_row, dict) and first_row.get("error"):
                             first_row["error"] = sanitize_user_error(first_row["error"])
-                        if res.get("summary") and not is_user_friendly(res.get("summary", "")):
-                            res["summary"] = sanitize_user_error(res["summary"])
+                        # Only sanitize the summary if it looks like a raw stack trace.
+                        # is_user_friendly() rejects multi-line markdown, so we use a
+                        # narrower check here to avoid overwriting table summaries.
+                        _summary_candidate = res.get("summary", "")
+                        if _summary_candidate and re.search(
+                            r"(traceback \(most recent call last\)|\.py\", line \d+|exception:\s|caused by:)",
+                            _summary_candidate,
+                            re.IGNORECASE,
+                        ):
+                            res["summary"] = sanitize_user_error(_summary_candidate)
                     yield json.dumps(res).encode()
                 elif job.get("error"):
                     sanitized_err = sanitize_user_error(job["error"])
