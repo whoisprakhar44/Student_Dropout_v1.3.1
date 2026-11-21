@@ -98,20 +98,33 @@ class ChatWebSocketService {
     let url = resolveWebSocketUrl();
     const rawToken = getAuthToken();
     const cleanToken = cleanTokenString(rawToken);
-    if (cleanToken) {
-      const sep = url.includes('?') ? '&' : '?';
-      url = `${url}${sep}token=${encodeURIComponent(cleanToken)}&ssoAccessToken=${encodeURIComponent(cleanToken)}`;
-    }
+    // CWE-598 remediation: Do not expose tokens in WebSocket URL query strings.
     this.wsUrl = url;
     this._setStatus(WS_CONNECTION_STATUS.CONNECTING);
 
     try {
-      this.ws = new WebSocket(this.wsUrl);
+      // Pass token via Sec-WebSocket-Protocol or authenticate via initial frame
+      const subprotocols = cleanToken ? ['bearer', cleanToken] : [];
+      try {
+        this.ws = subprotocols.length ? new WebSocket(this.wsUrl, subprotocols) : new WebSocket(this.wsUrl);
+      } catch (protoErr) {
+        this.ws = new WebSocket(this.wsUrl);
+      }
 
       this.ws.onopen = () => {
         this.reconnectAttempts = 0;
         this._setStatus(WS_CONNECTION_STATUS.CONNECTED);
         this._startHeartbeat();
+        // Send initial auth message if token present (CWE-598 safe)
+        if (cleanToken && this.ws && this.ws.readyState === WebSocket.OPEN) {
+          try {
+            this.ws.send(JSON.stringify({
+              action: 'auth',
+              token: cleanToken,
+              ssoAccessToken: cleanToken,
+            }));
+          } catch (_) {}
+        }
       };
 
       this.ws.onmessage = (event) => {

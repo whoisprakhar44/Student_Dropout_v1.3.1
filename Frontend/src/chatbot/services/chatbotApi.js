@@ -646,21 +646,41 @@ export const chatbotApi = {
       }
     }
 
-    // 2. HTTP Dedicated Endpoint: GET /api/sdui/config?username=...&userId=...
+    // 2. HTTP Dedicated Endpoint: POST /api/sdui/config (secure body, CWE-598 compliant)
     const baseUrl = getApiBaseUrl();
     if (!baseUrl) return null;
 
     try {
       const hostUrl = baseUrl.replace(/\/ask\/?$/, '');
-      const getRes = await apiFetch(`${hostUrl}/api/sdui/config?username=${encodeURIComponent(username)}&name=${encodeURIComponent(name)}&userId=${encodeURIComponent(cfmsId || username)}&user_id=${encodeURIComponent(cfmsId || username)}&cfmsId=${encodeURIComponent(cfmsId || '')}&cfms_id=${encodeURIComponent(cfmsId || '')}`, {
-        method: 'GET',
+      const configRes = await apiFetch(`${hostUrl}/api/sdui/config`, {
+        method: 'POST',
         headers: getAuthHeaders(),
+        body: JSON.stringify({
+          username,
+          name: name || undefined,
+          userId: cfmsId || username,
+          user_id: cfmsId || username,
+          cfmsId: cfmsId || undefined,
+          cfms_id: cfmsId || undefined,
+        }),
       });
 
-      if (getRes.ok) {
-        const data = await getRes.json();
+      if (configRes.ok) {
+        const data = await configRes.json();
         if (data && (data.status === 'success' || data.username || data.role)) {
           return data;
+        }
+      } else if (configRes.status === 405 || configRes.status === 404) {
+        // Fallback for older servers only supporting GET without URL query exposure
+        const getRes = await apiFetch(`${hostUrl}/api/sdui/config`, {
+          method: 'GET',
+          headers: getAuthHeaders(),
+        });
+        if (getRes.ok) {
+          const data = await getRes.json();
+          if (data && (data.status === 'success' || data.username || data.role)) {
+            return data;
+          }
         }
       }
     } catch (getErr) {

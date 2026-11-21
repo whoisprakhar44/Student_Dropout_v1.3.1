@@ -147,6 +147,8 @@ export const getEffectiveUsername = () => {
  */
 export const getAuthHeaders = (extraHeaders = {}) => {
     const cleanToken = getAuthToken();
+    const userName = getUserName();
+    const cfmsId = getCmfsId();
     const headers = {
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -155,6 +157,12 @@ export const getAuthHeaders = (extraHeaders = {}) => {
 
     if (cleanToken) {
         headers['Authorization'] = `Bearer ${cleanToken}`;
+    }
+    if (userName) {
+        headers['X-Username'] = encodeURIComponent(userName);
+    }
+    if (cfmsId) {
+        headers['X-User-Id'] = encodeURIComponent(cfmsId);
     }
 
     return headers;

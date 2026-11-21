@@ -84,12 +84,32 @@ export const schemaService = {
       console.warn('POST /ask (schema_meta) failed, trying GET /api/schema/meta:', err);
     }
 
-    // Fallback: dedicated GET endpoint
+    // Fallback: dedicated endpoint (POST with secure body, falling back to clean GET without URL query exposure)
     try {
       const base = getApiBaseUrl().replace(/\/ask\/?$/, '');
-      const res = await apiFetch(`${base}/api/schema/meta?username=${encodeURIComponent(username)}&name=${encodeURIComponent(name)}&userId=${encodeURIComponent(cfmsId || username)}&user_id=${encodeURIComponent(cfmsId || username)}&cmfs_id=${encodeURIComponent(cfmsId || username)}`, {
-        method: 'GET'
+      const metaPayload = {
+        username,
+        name: name || undefined,
+        userId: cfmsId || username,
+        user_id: cfmsId || username,
+        cfmsId: cfmsId || undefined,
+        cfms_id: cfmsId || undefined,
+        cmfs_id: cfmsId || username,
+      };
+
+      let res = await apiFetch(`${base}/api/schema/meta`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(metaPayload),
       });
+
+      if (!res.ok && (res.status === 405 || res.status === 404)) {
+        res = await apiFetch(`${base}/api/schema/meta`, {
+          method: 'GET',
+          headers: getAuthHeaders(),
+        });
+      }
+
       if (res.ok) {
         return await res.json();
       }
@@ -97,7 +117,7 @@ export const schemaService = {
         return { restricted: true };
       }
     } catch (err) {
-      console.warn('GET /api/schema/meta fallback failed:', err);
+      console.warn('POST /api/schema/meta fallback failed:', err);
     }
 
     return null;
@@ -137,20 +157,41 @@ export const schemaService = {
       console.warn('POST /ask (canonical_schema) failed, trying GET /api/schema:', err);
     }
 
-    // Fallback: dedicated GET endpoint
+    // Fallback: dedicated endpoint (POST with secure body, falling back to clean GET without URL query exposure)
     try {
       const base = getApiBaseUrl().replace(/\/ask\/?$/, '');
-      const res = await apiFetch(`${base}/api/schema?username=${encodeURIComponent(username)}&userId=${encodeURIComponent(username)}&user_id=${encodeURIComponent(username)}&cmfs_id=${encodeURIComponent(username)}`, {
-        method: 'GET'
+      const schemaPayload = {
+        username,
+        name: name || undefined,
+        userId: cfmsId || username,
+        user_id: cfmsId || username,
+        cfmsId: cfmsId || undefined,
+        cfms_id: cfmsId || undefined,
+        cmfs_id: cfmsId || username,
+      };
+
+      let res = await apiFetch(`${base}/api/schema`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(schemaPayload),
       });
+
+      if (!res.ok && (res.status === 405 || res.status === 404)) {
+        res = await apiFetch(`${base}/api/schema`, {
+          method: 'GET',
+          headers: getAuthHeaders(),
+        });
+      }
+
       if (res.ok) {
-        return await res.json();
+        const data = await res.json();
+        return data;
       }
       if (res.status === 403) {
         return { restricted: true };
       }
     } catch (err) {
-      console.error('GET /api/schema fallback failed:', err);
+      console.error('POST /api/schema fallback failed:', err);
     }
 
     return null;
