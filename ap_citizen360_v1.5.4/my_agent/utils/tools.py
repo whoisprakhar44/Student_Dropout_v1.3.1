@@ -7,11 +7,11 @@ Initialises both MCP clients and exposes:
   - all_tools      : same list, kept for compatibility
 
 Tools loaded from mcp_rag.py:
-  retrive_schema_rag   â€” schema vector search
-  search_documents     â€” document vector search
-  get_column_values    â€” distinct column value lookup
-  search_exact_fewshot â€” exact few-shot match
-  get_current_date     â€” current date / academic year / financial year
+  retrive_schema_rag   — schema vector search
+  search_documents     — document vector search
+  get_column_values    — distinct column value lookup
+  search_exact_fewshot — exact few-shot match
+  get_current_date     — current date / academic year / financial year
 """
 
 import asyncio
@@ -81,14 +81,14 @@ TOOL_SERVER_CONFIG = {
     }
 }
 
-# â”€â”€ module-level tool lists (populated by init_tools) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── module-level tool lists (populated by init_tools) ─────────────────────────
 rag_tool: object = None
 doc_tool: object = None          # search_documents MCP tool
 execution_tools: list = []       # all tools visible to the LLM during SQL path
 doc_search_tools: list = []      # only search_documents (used during doc path)
 all_tools: list = []
 
-# â”€â”€ dedicated session-lifecycle task â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── dedicated session-lifecycle task ──────────────────────────────────────────
 # anyio cancel scopes are strictly task-local: the task that enters a scope
 # (via __aenter__ on the MCP stdio session generator) MUST be the same task
 # that exits it (__aexit__).  Running the session lifecycle in its own
@@ -139,7 +139,7 @@ async def _session_lifecycle() -> None:
     Previously the session context managers were entered in the startup
     (lifespan) task, but when a worker task was cancelled mid-query the
     ``GeneratorExit`` propagated through the shared session's async-generator
-    chain and its cleanup tried to exit those scopes from the WORKER task â€”
+    chain and its cleanup tried to exit those scopes from the WORKER task —
     producing the RuntimeError seen in the logs.
 
     Fix: keep ``__aenter__`` / ``__aexit__`` inside this single dedicated
@@ -154,7 +154,7 @@ async def _session_lifecycle() -> None:
     _rag_client  = MultiServerMCPClient(RAG_SERVER_CONFIG)
     _tool_client = MultiServerMCPClient(TOOL_SERVER_CONFIG)
 
-    # Open sessions and hold them open â€” subprocesses stay alive
+    # Open sessions and hold them open — subprocesses stay alive
     rag_session_ctx  = _rag_client.session("rag")
     tool_session_ctx = _tool_client.session("tools")
 
@@ -162,7 +162,7 @@ async def _session_lifecycle() -> None:
         rag_session  = await rag_session_ctx.__aenter__()
         tool_session = await tool_session_ctx.__aenter__()
     except BaseException as exc:
-        # __aenter__ failed â€” clean up whichever context did enter
+        # __aenter__ failed — clean up whichever context did enter
         for ctx in (rag_session_ctx, tool_session_ctx):
             try:
                 await ctx.__aexit__(None, None, None)
@@ -243,7 +243,7 @@ async def _session_lifecycle() -> None:
             _session_ready.set()
         raise
     finally:
-        # Exit the session contexts in THIS task â€” the same task that
+        # Exit the session contexts in THIS task — the same task that
         # entered them.  This is the invariant anyio requires.
         for ctx in (rag_session_ctx, tool_session_ctx):
             try:
@@ -257,7 +257,7 @@ async def init_tools() -> None:
     Starts the dedicated MCP session-lifecycle task and waits until tools
     are loaded (or raises if the MCP servers failed to start).
 
-    Safe to call from any task â€” the cancel-scope-bound work happens inside
+    Safe to call from any task — the cancel-scope-bound work happens inside
     ``_session_lifecycle``, not here.  Idempotent: a second call while the
     lifecycle task is already running simply waits for readiness.
     """
@@ -268,10 +268,10 @@ async def init_tools() -> None:
 
     async with _init_lock:
         if _session_task is not None and not _session_task.done():
-            # Already running â€” just wait for readiness below
+            # Already running — just wait for readiness below
             pass
         else:
-            # Redirect sys.stderr â†’ _LoggerWriter so MCP subprocess stderr
+            # Redirect sys.stderr -> _LoggerWriter so MCP subprocess stderr
             # lines are captured by the parent logging system.
             _mcp_writer = _LoggerWriter(_mcp_logger)
             sys.stderr = _mcp_writer  # type: ignore[assignment]
@@ -308,7 +308,7 @@ async def cleanup_tools() -> None:
     try:
         await asyncio.wait_for(asyncio.shield(task), timeout=10.0)
     except (asyncio.TimeoutError, asyncio.CancelledError, Exception):
-        # Task did not exit cleanly â€” force-cancel as a last resort
+        # Task did not exit cleanly — force-cancel as a last resort
         task.cancel()
         try:
             await task

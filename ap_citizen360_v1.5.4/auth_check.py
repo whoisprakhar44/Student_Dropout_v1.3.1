@@ -461,19 +461,30 @@ def validate_issuer(func):
         req_path = request.url.path
         logger.info(f"[AUTH] Inspecting request from {client_host} to {request.method} {req_path}")
 
-        authorization = request.headers.get("Authorization")
+        # Strict CWE-598 remediation: do not accept auth tokens from URL query parameters.
+        # Tokens must be provided via Authorization (Bearer), X-Auth-Token headers, or request payload body.
+        authorization = request.headers.get("Authorization") or request.headers.get("X-Auth-Token")
         if not authorization:
-            authorization = (
-                request.query_params.get("token")
-                or request.query_params.get("ssoAccessToken")
-                or request.headers.get("X-Auth-Token")
-            )
-            if not authorization:
-                logger.warning(f"[AUTH] Missing Authorization header for request to {req_path}")
-                raise HTTPException(
-                    status_code=401,
-                    detail="Authorization header missing"
+            payload_obj = kwargs.get("payload")
+            if payload_obj:
+                if hasattr(payload_obj, "token") and payload_obj.token:
+                    authorization = payload_obj.token
+                elif hasattr(payload_obj, "ssoAccessToken") and getattr(payload_obj, "ssoAccessToken", None):
+                    authorization = getattr(payload_obj, "ssoAccessToken")
+                elif isinstance(payload_obj, dict):
+                    authorization = payload_obj.get("token") or payload_obj.get("ssoAccessToken")
+
+        if not authorization:
+            if request.query_params.get("token") or request.query_params.get("ssoAccessToken"):
+                logger.warning(
+                    f"[AUTH] Insecure token detected in URL query parameter on {req_path}. "
+                    "Passing tokens in URLs is disallowed (CWE-598). Use Authorization header or POST body."
                 )
+            logger.warning(f"[AUTH] Missing Authorization header for request to {req_path}")
+            raise HTTPException(
+                status_code=401,
+                detail="Authorization header missing"
+            )
 
         payload = verify_token_string(authorization)
 

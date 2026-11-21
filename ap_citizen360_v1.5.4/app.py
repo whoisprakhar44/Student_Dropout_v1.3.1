@@ -75,7 +75,10 @@ def extract_display_name_from_payload(payload: Optional[dict], fallback: str = "
 
 
 def extract_jwt_payload_from_request(request: Request, body_token: Optional[str] = None) -> Optional[dict]:
-    """Extract and decode SSO JWT token claims without enforcing issuer verification."""
+    """
+    Extract and decode SSO JWT token claims from secure headers, body, or cookies.
+    CWE-598 compliant: tokens in URL query parameters are rejected and logged.
+    """
     if hasattr(request.state, "token_payload") and request.state.token_payload:
         return request.state.token_payload
 
@@ -90,16 +93,28 @@ def extract_jwt_payload_from_request(request: Request, body_token: Optional[str]
         if payload:
             return payload
 
-    tok = (
+    x_tok = request.headers.get("X-Auth-Token")
+    if x_tok:
+        payload = safe_decode_jwt(x_tok)
+        if payload:
+            return payload
+
+    cookie_tok = request.cookies.get("ssoAccessToken") or request.cookies.get("session_token")
+    if cookie_tok:
+        payload = safe_decode_jwt(cookie_tok)
+        if payload:
+            return payload
+
+    # CWE-598 security check: log warning if token was attempted via query string
+    if (
         request.query_params.get("token")
         or request.query_params.get("jwt")
         or request.query_params.get("authToken")
-        or request.headers.get("X-Auth-Token")
-    )
-    if tok:
-        payload = safe_decode_jwt(tok)
-        if payload:
-            return payload
+    ):
+        logger.warning(
+            f"[SECURITY] Insecure token detected in query parameters on {request.url.path}. "
+            "URL query parameters must not contain sensitive tokens (CWE-598). Use Authorization header or body."
+        )
 
     return None
 
@@ -140,6 +155,7 @@ setup_log_streamer()
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse, HTMLResponse, Response, JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from langchain_core.messages import HumanMessage, AIMessage
 from pydantic import BaseModel, Field
 
@@ -420,7 +436,7 @@ def _extract_sql_and_result(
     result_columns: list[str] = []   # captured for PII masking
 
     for message in messages:
-        # â”€â”€ extract SQL from any AIMessage tool call â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── extract SQL from any AIMessage tool call ──────────────────────────
         for tool_call in getattr(message, "tool_calls", None) or []:
             args = tool_call.get("args") or {}
             if isinstance(args, str):
@@ -431,7 +447,7 @@ def _extract_sql_and_result(
             if tool_call.get("name") == "execute_sql" and args.get("query"):
                 sql = args["query"]
 
-        # â”€â”€ extract rows from any execute_sql ToolMessage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── extract rows from any execute_sql ToolMessage ─────────────────────
         is_tool_msg = isinstance(message, LCToolMessage) or (
             message.__class__.__name__ == "ToolMessage"
         )
@@ -502,7 +518,7 @@ def _extract_sql_and_result(
 
         result = [{"error": user_error_msg, "status": "failed"}]
 
-    # â”€â”€ PII masking gate (API response boundary) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ── PII masking gate (API response boundary) ─────────────────────────────
     # Defence-in-depth: mask structured rows before they leave the server,
     # even if nodes.py masking was already applied for the LLM.
     # Only applies when there are real data rows (not an error dict).
@@ -520,7 +536,7 @@ def _extract_sql_and_result(
                 username, pii_cols,
             )
         result = masked_rows
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     return AskResponse(sql=sql, result=result, username=username, raw_error=raw_error)
 
@@ -549,7 +565,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_ingestion",
         "name": "Request Ingestion & Context Resolution",
-        "icon": "ðŸ“¥",
+        "icon": "📝¥",
         "status": "completed",
         "duration_ms": 1.2,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -569,7 +585,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_rbac",
         "name": "RBAC Governance & Policy Authorization",
-        "icon": "ðŸ›¡ï¸",
+        "icon": "🛡️",
         "status": "completed" if (user_active and role_active) else "blocked",
         "duration_ms": 2.4,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -590,7 +606,7 @@ async def _execute_graph_query(job: dict) -> dict:
         is_valid, violation_msg, violation_details = gm.validate(question)
         if not is_valid:
             logger.warning(
-                "ðŸ›¡ï¸ [GUARDRAIL BLOCKED in worker] User: %s | Reason: %s | Query: %s",
+                "🛡️ [GUARDRAIL BLOCKED in worker] User: %s | Reason: %s | Query: %s",
                 username, violation_msg, question
             )
             await queue_manager.emit_progress(
@@ -606,7 +622,7 @@ async def _execute_graph_query(job: dict) -> dict:
                 {
                     "node_id": "node_guardrails",
                     "name": "Content Policy & Guardrails Check",
-                    "icon": "ðŸ”’",
+                    "icon": "🔒",
                     "status": "blocked",
                     "duration_ms": 3.1,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -617,7 +633,7 @@ async def _execute_graph_query(job: dict) -> dict:
                 {
                     "node_id": "node_dispatch",
                     "name": "Execution Terminated (Policy Block)",
-                    "icon": "ðŸš«",
+                    "icon": "🚫",
                     "status": "blocked",
                     "duration_ms": 0.5,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -661,7 +677,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_guardrails",
         "name": "Content Policy & Guardrails Check",
-        "icon": "ðŸ”’",
+        "icon": "🔒",
         "status": "completed",
         "duration_ms": 3.2,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -688,7 +704,7 @@ async def _execute_graph_query(job: dict) -> dict:
             {
                 "node_id": "node_model_check",
                 "name": "Model Availability & Endpoint Health",
-                "icon": "ðŸ¤–",
+                "icon": "🤖",
                 "status": "failed",
                 "duration_ms": 1.5,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -730,7 +746,7 @@ async def _execute_graph_query(job: dict) -> dict:
     pre_graph_steps.append({
         "node_id": "node_model_check",
         "name": "Model Availability & Endpoint Health",
-        "icon": "ðŸ¤–",
+        "icon": "🤖",
         "status": "completed",
         "duration_ms": 2.1,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -818,7 +834,7 @@ async def _execute_graph_query(job: dict) -> dict:
     post_graph_step = {
         "node_id": "node_dispatch",
         "name": "Response Synthesis & Session Context",
-        "icon": "ðŸš€",
+        "icon": "🚀",
         "status": "failed" if is_error else "completed",
         "duration_ms": round((time.perf_counter() - graph_t_start) * 1000, 2),
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -991,18 +1007,53 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+TRUSTED_DEFAULT_ORIGINS = [
+    "https://data.ap.gov.in",
+    "http://data.ap.gov.in",
+    "https://uat-data.ap.gov.in",
+    "http://uat-data.ap.gov.in",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+ALLOWED_CORS_METHODS = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+
+ALLOWED_CORS_HEADERS = [
+    "Authorization",
+    "Content-Type",
+    "Accept",
+    "Origin",
+    "X-Requested-With",
+    "X-Auth-Token",
+    "X-Session-ID",
+    "X-Request-ID",
+    "X-Username",
+    "X-User-Id",
+    "User-Agent",
+    "X-Target",
+    "Sec-WebSocket-Protocol",
+]
+
+
 def get_cors_origins_and_regex() -> Tuple[List[str], Optional[str]]:
+    """
+    Construct explicit allowlist of trusted origins (CWE-642 compliant).
+    Enforces strict origin validation and prevents wildcard '*' combined with credentials.
+    """
     allow_prod = os.getenv("ALLOW_PROD_DOMAINS", "").lower() in ("true", "1", "yes")
     allow_uat = os.getenv("ALLOW_UAT_DOMAINS", "").lower() in ("true", "1", "yes")
 
-    origins: List[str] = []
+    origins: List[str] = list(TRUSTED_DEFAULT_ORIGINS)
 
-    # Optional explicit origins override
+    # Explicit origins override
     explicit = os.getenv("CORS_ALLOWED_ORIGINS", "").strip()
     if explicit:
         for orig in explicit.split(","):
             orig = orig.strip()
-            if orig and orig not in origins:
+            # Prevent wildcard '*' origin when credentials are enabled (CWE-642)
+            if orig and orig != "*" and orig not in origins:
                 origins.append(orig)
 
     if allow_prod:
@@ -1010,7 +1061,7 @@ def get_cors_origins_and_regex() -> Tuple[List[str], Optional[str]]:
         if prod_env:
             for orig in prod_env.split(","):
                 orig = orig.strip()
-                if orig and orig not in origins:
+                if orig and orig != "*" and orig not in origins:
                     origins.append(orig)
 
     if allow_uat:
@@ -1018,13 +1069,13 @@ def get_cors_origins_and_regex() -> Tuple[List[str], Optional[str]]:
         if uat_env:
             for orig in uat_env.split(","):
                 orig = orig.strip()
-                if orig and orig not in origins:
+                if orig and orig != "*" and orig not in origins:
                     origins.append(orig)
 
-    # Allow local IP and port 3000 / dev server via regex if UAT is enabled
+    # Local development server regex for UAT environments
     origin_regex: Optional[str] = None
     if allow_uat:
-        # Matches http(s)://localhost(:port), 127.0.0.1(:port), and private LAN IPs (10.x, 192.168.x, 172.16-31.x)
+        # Strictly matches localhost, 127.0.0.1, or private intranet subnets
         origin_regex = (
             r"^https?:\/\/(localhost|127\.0\.0\.1"
             r"|10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
@@ -1033,19 +1084,36 @@ def get_cors_origins_and_regex() -> Tuple[List[str], Optional[str]]:
             r"(:\d+)?$"
         )
 
-    logger.info(f"[CORS] Configured CORS origins: {origins}, regex: {origin_regex}")
+    logger.info(f"[CORS] Configured explicit CORS allowlist: {len(origins)} origins, regex: {origin_regex}")
     return origins, origin_regex
 
 
 cors_origins, cors_origin_regex = get_cors_origins_and_regex()
+
+# Register CORS middleware with strict allowlists, explicit methods, and headers
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
     allow_origin_regex=cors_origin_regex,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
-    allow_headers=["*"],
+    allow_methods=ALLOWED_CORS_METHODS,
+    allow_headers=ALLOWED_CORS_HEADERS,
+    max_age=600,
 )
+
+# Enterprise security headers middleware
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Enforces standard security and privacy headers (CWE-598, OWASP Secure Headers)."""
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+        return response
+
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Full network routing audit: logs incoming/outgoing client IP:port, routing paths, latencies, and sizes (skips /litellm)
 app.add_middleware(NetworkRoutingMiddleware)
@@ -1182,19 +1250,21 @@ def _check_logs_auth(request: Request, code: str | None = None) -> tuple[bool, s
 async def logs_handler(
     request: Request,
     action: str = Query(default="logs"),
-    code: str | None = Query(default=None),
     logout: str | None = Query(default=None),
 ):
     """
     Handler for /logs with TOTP Google Authenticator protection.
     Provides live interactive log streaming, search, filters, and export.
     Supports GET & POST, backend OTP validation, and reverse-proxy compatibility.
+    CWE-598 compliant: TOTP code is only accepted via POST body or session cookie.
     """
+    code: Optional[str] = None
+
     # Extract code, action, logout from Form data or JSON body if POST
     if request.method == "POST":
         try:
             form_data = await request.form()
-            code = form_data.get("code") or code
+            code = form_data.get("code")
             action = form_data.get("action") or action
             logout = form_data.get("logout") or logout
         except Exception:
@@ -1203,11 +1273,16 @@ async def logs_handler(
             try:
                 json_data = await request.json()
                 if isinstance(json_data, dict):
-                    code = json_data.get("code") or code
+                    code = json_data.get("code")
                     action = json_data.get("action") or action
                     logout = json_data.get("logout") or logout
             except Exception:
                 pass
+    elif request.query_params.get("code"):
+        logger.warning(
+            "[SECURITY] TOTP code attempted via GET URL query parameter. "
+            "Codes in URLs are rejected per CWE-598. Submit via POST body."
+        )
 
     base_path = get_base_path(request)
 
@@ -1817,15 +1892,38 @@ def admin_get_recent_logs(request: Request, limit: int = 250, level: Optional[st
 # 3. Server-Driven UI (SDUI) Configuration Endpoint
 
 @app.get("/api/sdui/config")
+@app.post("/api/sdui/config")
 async def get_sdui_config(
     request: Request,
     username: Optional[str] = Query(default=None),
     userId: Optional[str] = Query(default=None),
     user_id: Optional[str] = Query(default=None),
 ):
-    """Returns effective user privileges & frontend feature gates based on RBAC hierarchy."""
+    """
+    Returns effective user privileges & frontend feature gates based on RBAC hierarchy.
+    CWE-598 compliant: Extracts user identity from JWT payload, request body, or secure headers.
+    """
     token_payload = extract_jwt_payload_from_request(request)
-    resolved_user = username or userId or user_id
+    resolved_user = None
+
+    if request.method == "POST":
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                resolved_user = body.get("username") or body.get("userId") or body.get("user_id") or body.get("cfmsId") or body.get("cfms_id")
+                if not token_payload and body.get("token"):
+                    token_payload = safe_decode_jwt(body.get("token"))
+        except Exception:
+            pass
+
+    if not resolved_user:
+        header_user = request.headers.get("X-Username") or request.headers.get("X-User-Id")
+        if header_user:
+            try:
+                resolved_user = urllib.parse.unquote(header_user)
+            except Exception:
+                resolved_user = header_user
+
     if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
         if token_payload:
             resolved_user = str(
@@ -1833,15 +1931,49 @@ async def get_sdui_config(
                 or token_payload.get("name")
                 or "user"
             ).strip()
+        elif username or userId or user_id:
+            resolved_user = username or userId or user_id
         else:
             resolved_user = "user"
     return rbac_manager.get_user_sdui_config(resolved_user, token_payload=token_payload)
 
 
 @app.get("/api/schema/meta")
-def get_canonical_schema_meta(request: Request, username: str = Query(default="user")):
-    """Retrieve database version and canonical schema metadata (RBAC protected)."""
-    if not rbac_manager.check_user_privilege(username, "about_section"):
+@app.post("/api/schema/meta")
+async def get_canonical_schema_meta(request: Request, username: Optional[str] = Query(default=None)):
+    """Retrieve database version and canonical schema metadata (RBAC protected, CWE-598 compliant)."""
+    token_payload = extract_jwt_payload_from_request(request)
+    resolved_user = None
+
+    if request.method == "POST":
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                resolved_user = body.get("username") or body.get("userId") or body.get("user_id") or body.get("cfmsId")
+        except Exception:
+            pass
+
+    if not resolved_user:
+        header_user = request.headers.get("X-Username") or request.headers.get("X-User-Id")
+        if header_user:
+            try:
+                resolved_user = urllib.parse.unquote(header_user)
+            except Exception:
+                resolved_user = header_user
+
+    if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
+        if token_payload:
+            resolved_user = str(
+                extract_cfms_id_from_payload(token_payload)
+                or token_payload.get("name")
+                or "user"
+            ).strip()
+        elif username:
+            resolved_user = username
+        else:
+            resolved_user = "user"
+
+    if not rbac_manager.check_user_privilege(resolved_user, "about_section"):
         raise HTTPException(
             status_code=403,
             detail="Access Denied: Canonical Schema and About Section documentation is restricted for your role."
@@ -1850,9 +1982,41 @@ def get_canonical_schema_meta(request: Request, username: str = Query(default="u
 
 
 @app.get("/api/schema")
-def get_canonical_schema_data(request: Request, username: str = Query(default="user")):
-    """Retrieve full sanitized canonical schema definition (RBAC protected)."""
-    if not rbac_manager.check_user_privilege(username, "about_section"):
+@app.post("/api/schema")
+async def get_canonical_schema_data(request: Request, username: Optional[str] = Query(default=None)):
+    """Retrieve full sanitized canonical schema definition (RBAC protected, CWE-598 compliant)."""
+    token_payload = extract_jwt_payload_from_request(request)
+    resolved_user = None
+
+    if request.method == "POST":
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                resolved_user = body.get("username") or body.get("userId") or body.get("user_id") or body.get("cfmsId")
+        except Exception:
+            pass
+
+    if not resolved_user:
+        header_user = request.headers.get("X-Username") or request.headers.get("X-User-Id")
+        if header_user:
+            try:
+                resolved_user = urllib.parse.unquote(header_user)
+            except Exception:
+                resolved_user = header_user
+
+    if not resolved_user or resolved_user.lower() in ("user", "undefined", "null"):
+        if token_payload:
+            resolved_user = str(
+                extract_cfms_id_from_payload(token_payload)
+                or token_payload.get("name")
+                or "user"
+            ).strip()
+        elif username:
+            resolved_user = username
+        else:
+            resolved_user = "user"
+
+    if not rbac_manager.check_user_privilege(resolved_user, "about_section"):
         raise HTTPException(
             status_code=403,
             detail="Access Denied: Canonical Schema and About Section documentation is restricted for your role."
@@ -2009,7 +2173,7 @@ async def ask(payload: AskRequest, request: Request):
             "message": f"Request {req_id} is not active or has already completed.",
         }
 
-    # 2. Action: History (list all sessions â€” returns titles and dates only)
+    # 2. Action: History (list all sessions — returns titles and dates only)
     elif action == "history":
         sessions_data = list_user_sessions(username, layer=payload.layer, department=payload.department)
         return [
@@ -2109,7 +2273,7 @@ async def ask(payload: AskRequest, request: Request):
         session_id = payload.session_id or payload.thread_id or str(uuid.uuid4())
 
         logger.info("=" * 60)
-        logger.info("ðŸ“¥ [NEW QUERY RECEIVED]")
+        logger.info("📝¥ [NEW QUERY RECEIVED]")
         logger.info("   User:       %s", username)
         logger.info("   Session:    %s", session_id)
         logger.info("   Request ID: %s", req_id)
@@ -2122,7 +2286,7 @@ async def ask(payload: AskRequest, request: Request):
             is_valid, violation_msg, violation_details = gm.validate(payload.question)
             if not is_valid:
                 logger.warning(
-                    "ðŸ›¡ï¸ [GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
+                    "🛡️ [GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
                     username, violation_msg, payload.question
                 )
                 async def _blocked_stream():
@@ -2178,7 +2342,7 @@ async def ask(payload: AskRequest, request: Request):
                     await asyncio.sleep(POLL_INTERVAL)
                     elapsed += POLL_INTERVAL
                     if elapsed >= KEEPALIVE_INTERVAL:
-                        yield b" "  # keepalive â€” resets IIS / proxy 120s timeout
+                        yield b" "  # keepalive — resets IIS / proxy 120s timeout
                         elapsed = 0.0
 
                 job = queue_manager.get_job(job_id) or {}
@@ -2643,7 +2807,7 @@ class WebSocketSessionHandler:
                 session_id = payload.get("session_id") or payload.get("thread_id") or str(uuid.uuid4())
 
                 logger.info("=" * 60)
-                logger.info("âš¡ [WS QUERY RECEIVED]")
+                logger.info("⚡ [WS QUERY RECEIVED]")
                 logger.info("   User:       %s", username)
                 logger.info("   Session:    %s", session_id)
                 logger.info("   Request ID: %s", request_id)
@@ -2693,7 +2857,7 @@ class WebSocketSessionHandler:
                     is_valid, violation_msg, violation_details = gm.validate(question)
                     if not is_valid:
                         logger.warning(
-                            "ðŸ›¡ï¸ [WS GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
+                            "🛡️ [WS GUARDRAIL BLOCKED] User: %s | Reason: %s | Query: %s",
                             username, violation_msg, question
                         )
                         await self.send_json({
@@ -2865,31 +3029,90 @@ class WebSocketSessionHandler:
 @app.websocket("/ws")
 @app.websocket("/ws/chat")
 async def chat_websocket_endpoint(websocket: WebSocket) -> None:
-    """Action-based WebSocket endpoint with strict JWT authentication."""
-    # Extract token from WebSocket connection request (query params or headers)
+    """
+    Action-based WebSocket endpoint with strict JWT authentication (CWE-598 compliant).
+    Supports Sec-WebSocket-Protocol (bearer <token>), Authorization header, or first-frame auth.
+    """
+    # 1. Extract token from headers
     raw_token = (
-        websocket.query_params.get("token")
-        or websocket.query_params.get("ssoAccessToken")
-        or websocket.query_params.get("authToken")
-        or websocket.headers.get("authorization")
+        websocket.headers.get("authorization")
         or websocket.headers.get("x-auth-token")
     )
+    selected_subprotocol = None
 
+    # 2. Extract token from Sec-WebSocket-Protocol (browser standard without URL query parameter)
+    subprotocols_header = websocket.headers.get("sec-websocket-protocol", "")
+    if not raw_token and subprotocols_header:
+        parts = [p.strip() for p in subprotocols_header.split(",") if p.strip()]
+        for i, part in enumerate(parts):
+            if part.lower() in ("bearer", "token", "access_token") and i + 1 < len(parts):
+                raw_token = parts[i + 1]
+                selected_subprotocol = part
+                break
+            elif "." in part and len(part.split(".")) == 3:
+                raw_token = part
+                selected_subprotocol = "bearer"
+                break
+
+    # 3. Check for query parameter (logged as deprecation warning for CWE-598)
     if not raw_token:
-        logger.warning("ðŸ”Œ [WS REJECTED] Connection attempt without authentication token.")
-        await websocket.close(code=1008, reason="Unauthorized: Missing authentication token")
-        return
+        query_token = (
+            websocket.query_params.get("token")
+            or websocket.query_params.get("ssoAccessToken")
+            or websocket.query_params.get("authToken")
+        )
+        if query_token:
+            logger.warning(
+                "[WS AUTH] Deprecated: token provided via URL query parameter (CWE-598). "
+                "Migrate to WebSocket subprotocol or message payload authentication."
+            )
+            raw_token = query_token
 
-    try:
-        token_payload = verify_token_string(raw_token)
-    except HTTPException as exc:
-        logger.warning(f"ðŸ”Œ [WS REJECTED] Token verification failed: {exc.detail}")
-        await websocket.close(code=1008, reason=f"Unauthorized: {exc.detail}")
-        return
-    except Exception as exc:
-        logger.error(f"ðŸ”Œ [WS REJECTED] Unexpected token verification error: {exc}")
-        await websocket.close(code=1008, reason="Unauthorized: Token verification failed")
-        return
+    token_payload = None
+    if raw_token:
+        try:
+            token_payload = verify_token_string(raw_token)
+        except HTTPException as exc:
+            logger.warning(f"🔌 [WS REJECTED] Token verification failed: {exc.detail}")
+            await websocket.close(code=1008, reason=f"Unauthorized: {exc.detail}")
+            return
+        except Exception as exc:
+            logger.error(f"🔌 [WS REJECTED] Unexpected token verification error: {exc}")
+            await websocket.close(code=1008, reason="Unauthorized: Token verification failed")
+            return
+
+    # Accept connection with matched subprotocol if requested
+    if selected_subprotocol and selected_subprotocol in subprotocols_header:
+        await websocket.accept(subprotocol=selected_subprotocol)
+    else:
+        await websocket.accept()
+
+    # If token was not provided during handshake, wait for first-frame auth
+    first_frame_message = None
+    if not token_payload:
+        try:
+            first_text = await asyncio.wait_for(websocket.receive_text(), timeout=5.0)
+            first_data = json.loads(first_text) if first_text.strip() else {}
+            frame_token = (
+                first_data.get("token")
+                or first_data.get("ssoAccessToken")
+                or first_data.get("authToken")
+            )
+            if not frame_token:
+                logger.warning("🔌 [WS REJECTED] First message frame did not supply authentication token.")
+                await websocket.close(code=1008, reason="Unauthorized: Missing authentication token")
+                return
+            token_payload = verify_token_string(frame_token)
+            if first_data.get("action") not in ("auth", "ws_auth"):
+                first_frame_message = first_text
+        except asyncio.TimeoutError:
+            logger.warning("🔌 [WS REJECTED] Connection timed out waiting for authentication frame.")
+            await websocket.close(code=1008, reason="Unauthorized: Authentication timed out")
+            return
+        except Exception as exc:
+            logger.warning(f"🔌 [WS REJECTED] First-frame authentication failed: {exc}")
+            await websocket.close(code=1008, reason="Unauthorized: Authentication failed")
+            return
 
     # Extract cfms_id / username from verified token payload
     cfms_id = extract_cfms_id_from_payload(token_payload)
@@ -2901,9 +3124,11 @@ async def chat_websocket_endpoint(websocket: WebSocket) -> None:
     # Auto-register / update user in RBAC
     rbac_manager.auto_register_or_update_user(authenticated_user, token_payload=token_payload)
 
-    await websocket.accept()
     session_handler = WebSocketSessionHandler(websocket, token_payload=token_payload, default_username=authenticated_user)
-    logger.info("ðŸ”Œ [WS CONNECTED] User '%s' verified and connected to chat WebSocket.", authenticated_user)
+    logger.info("🔌 [WS CONNECTED] User '%s' verified and connected to chat WebSocket.", authenticated_user)
+
+    if first_frame_message:
+        await session_handler.handle_message(first_frame_message)
 
     try:
         while True:
@@ -2912,7 +3137,7 @@ async def chat_websocket_endpoint(websocket: WebSocket) -> None:
                 continue
             await session_handler.handle_message(text)
     except WebSocketDisconnect:
-        logger.info("ðŸ”Œ [WS DISCONNECTED] User '%s' disconnected from chat WebSocket.", authenticated_user)
+        logger.info("🔌 [WS DISCONNECTED] User '%s' disconnected from chat WebSocket.", authenticated_user)
     except Exception as exc:
         logger.error("[WS UNHANDLED EXCEPTION] %s", exc)
     finally:

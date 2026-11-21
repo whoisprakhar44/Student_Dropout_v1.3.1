@@ -125,8 +125,24 @@ async def pipe(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
             pass
 
 
-async def handle_router_health(writer: asyncio.StreamWriter):
-    """Serve self-diagnostics for router port 8000."""
+async def handle_router_health(writer: asyncio.StreamWriter, method: str = "GET", origin: str = "*"):
+    """Serve self-diagnostics for router port 8000 with CORS support."""
+    if method == "OPTIONS":
+        header = (
+            b"HTTP/1.1 204 No Content\r\n"
+            b"Access-Control-Allow-Origin: " + origin.encode("latin1") + b"\r\n"
+            b"Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+            b"Access-Control-Allow-Headers: Authorization, Content-Type, Accept, X-Target\r\n"
+            b"Access-Control-Max-Age: 600\r\n"
+            b"Content-Length: 0\r\n"
+            b"Connection: close\r\n\r\n"
+        )
+        writer.write(header)
+        await writer.drain()
+        writer.close()
+        await writer.wait_closed()
+        return
+
     status = {
         "status": "active",
         "service": "server30_port8000_multiplexer",
@@ -143,6 +159,9 @@ async def handle_router_health(writer: asyncio.StreamWriter):
     header = (
         b"HTTP/1.1 200 OK\r\n"
         b"Content-Type: application/json\r\n"
+        b"Access-Control-Allow-Origin: " + origin.encode("latin1") + b"\r\n"
+        b"Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+        b"Access-Control-Allow-Headers: Authorization, Content-Type, Accept, X-Target\r\n"
         b"Content-Length: " + str(len(body)).encode("utf-8") + b"\r\n"
         b"Connection: close\r\n\r\n"
     )
@@ -194,9 +213,11 @@ async def handle_client(client_reader: asyncio.StreamReader, client_writer: asyn
                 method, path = "UNKNOWN", "/"
 
             # Health check on router itself
-            if path in ("/router/status", "/router/health", "/healthz") and method == "GET":
-                logger.info(f"[{client_addr}] Router self-diagnostic request: {path}")
-                await handle_router_health(client_writer)
+            if path in ("/router/status", "/router/health", "/healthz") and method in ("GET", "OPTIONS"):
+                origin_match = re.search(rb"(?i)\r\norigin:\s*([^\r\n]+)", initial_data)
+                origin_val = origin_match.group(1).decode("latin1").strip() if origin_match else "*"
+                logger.info(f"[{client_addr}] Router self-diagnostic request: {method} {path}")
+                await handle_router_health(client_writer, method=method, origin=origin_val)
                 return
 
             # Check for explicit routing header

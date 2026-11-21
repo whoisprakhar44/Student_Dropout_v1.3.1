@@ -74,7 +74,28 @@ LEVEL_COLORS = {
 
 # Query-parameter keys whose values must never appear in logs.
 _SENSITIVE_PARAMS: frozenset = frozenset(
-    {"jwt", "token", "authtoken", "auth_token", "access_token", "refresh_token"}
+    {
+        "jwt",
+        "token",
+        "authtoken",
+        "auth_token",
+        "access_token",
+        "refresh_token",
+        "ssoaccesstoken",
+        "code",
+        "totp",
+        "otp",
+        "password",
+        "secret",
+        "key",
+        "access_key",
+        "cfms_id",
+        "cfmsid",
+        "cmfs_id",
+        "user_id",
+        "userid",
+        "username",
+    }
 )
 
 _BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9\-_\.]+", re.IGNORECASE)

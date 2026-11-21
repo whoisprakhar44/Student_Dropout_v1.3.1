@@ -284,7 +284,6 @@ STRICT RULES — follow every rule without exception:
     return SYSTEM_PROMPT
 
 
-
 def _get_model():
     global _model_with_tools
     if _model_with_tools is None:
@@ -497,7 +496,7 @@ def _parse_text_tool_calls(content: str) -> tuple[list[dict], str]:
     cleaned_content = content
 
     tool_blocks = list(re.finditer(r'<tool_call>(.*?)(?:</tool_call>|$)', content, re.DOTALL))
-    
+
     if tool_blocks:
         for tb in tool_blocks:
             raw_block = tb.group(0)
@@ -780,7 +779,7 @@ def llm_node(state: AgentState) -> dict:
             ))
     t_llm = time.perf_counter()
     model = _get_model()
-        
+
     response = model.invoke(_sanitize_messages_for_llm(messages_for_llm))
     response = _normalize_llm_response(response)
     llm_duration_ms = (time.perf_counter() - t_llm) * 1000
@@ -1098,9 +1097,9 @@ def verify_node(state: AgentState) -> dict:
             error_msg = payload.get("error_msg") or "Unknown execution error"
         except (json.JSONDecodeError, TypeError, ValueError):
             error_msg = "Unknown execution error"
-            
+
         sql = _extract_sql_from_history(history)
-        
+
         if verify_calls >= _MAX_VERIFY_LOOPS or state.get("rag_calls", 0) >= _MAX_RAG_CALLS:
             verify_duration_ms = (time.perf_counter() - t0) * 1000
             logger.warning(
@@ -1112,7 +1111,7 @@ def verify_node(state: AgentState) -> dict:
                 "verify_calls": verify_calls + 1,
                 "verified": True,
             }
-        
+
         # Extract a targeted search term from the error so the forced RAG
         # re-retrieval is more specific than the original query.
         # Handles three Impala error classes:
@@ -1242,12 +1241,6 @@ def verify_node(state: AgentState) -> dict:
         "verified": True,
     }
 
-
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Intent Classification & Entity Extraction (v1.4 Feature)
-# ─────────────────────────────────────────────────────────────────────────────
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Intent Classification & Entity Extraction (v1.4 Feature)
@@ -1687,7 +1680,7 @@ def deterministic_search_node(state: AgentState) -> dict:
     """Force-calls the search_exact_fewshot MCP tool to check for a 0.95+ cosine match."""
     import uuid
     tool_call_id = f"call_{uuid.uuid4().hex}"
-    
+
     target_dept = state.get("department")
     layer = state.get("layer") or "curated"
     if not target_dept:
@@ -1698,7 +1691,7 @@ def deterministic_search_node(state: AgentState) -> dict:
             target_dept = "school_education"
         else:
             target_dept = "curated"
-    
+
     logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept or "ALL")
     args: dict[str, Any] = {
         "query": state["user_query"],
@@ -1715,7 +1708,7 @@ def deterministic_search_node(state: AgentState) -> dict:
             "args": args,
         }]
     )
-    
+
     return {
         "messages": [forced_tool_call_msg],
         "llm_calls": 0,
@@ -1726,14 +1719,14 @@ def valkey_cache_check_node(state: AgentState) -> dict:
     """Checks Valkey exact match and Milvus semantic match before intent node."""
     t0 = time.perf_counter()
     user_query = state.get("user_query", "")
-    
+
     try:
         from database.valkey_cache import ValkeyCacheManager
         cache_mgr = ValkeyCacheManager()
         hit = cache_mgr.check_cache(user_query)
         if hit and hit.get("sql"):
             logger.info("valkey_cache_check_node: CACHE HIT for query in %.2fs", time.perf_counter() - t0)
-            
+
             import uuid
             tool_call_id = f"call_{uuid.uuid4().hex}"
             forced_execute_msg = AIMessage(
@@ -1746,14 +1739,14 @@ def valkey_cache_check_node(state: AgentState) -> dict:
                     }
                 }]
             )
-            
+
             dept_scope = []
             if hit.get("department_scope"):
                 try:
                     dept_scope = json.loads(hit["department_scope"])
                 except Exception:
                     dept_scope = [hit["department_scope"]]
-                    
+
             return {
                 "messages": [forced_execute_msg],
                 "fast_sql": hit["sql"],
@@ -1766,7 +1759,7 @@ def valkey_cache_check_node(state: AgentState) -> dict:
                 logger.info("valkey_cache_check_node: Cache hit switch is OFF. Forcing cache miss and routing to intent_node to generate fresh SQL.")
     except Exception as e:
         logger.error(f"valkey_cache_check_node failed: {e}")
-        
+
     logger.info("valkey_cache_check_node: CACHE MISS for query in %.2fs", time.perf_counter() - t0)
     return {}
 
@@ -1778,24 +1771,24 @@ def eval_fast_path_node(state: AgentState) -> dict:
     """
     import uuid
     history = state.get("messages", [])
-    
+
     results = _tool_messages(history, "search_exact_fewshot")
     if not results:
         logger.info("⚡ [FAST PATH MISS] No exact match results found. Proceeding to schema RAG.")
         return {"fast_sql": None}
-        
+
     try:
         content = _extract_tool_content(results[-1].content)
         payload = json.loads(content)
     except Exception:
         payload = {"matched": False}
-        
+
     if payload.get("matched") and payload.get("sql"):
         sql = payload["sql"]
         tool_call_id = f"call_{uuid.uuid4().hex}"
         sql_preview = sql.strip().replace("\n", " ")
         logger.info("⚡ [FAST PATH HIT] Exact match found! Bypassing LLM generation. SQL: %s", sql_preview)
-        
+
         forced_execute_msg = AIMessage(
             content="I found an exact match for your query. Executing now.",
             tool_calls=[{
@@ -1811,7 +1804,7 @@ def eval_fast_path_node(state: AgentState) -> dict:
             "fast_sql": sql,
             "query_type": "fast_path"
         }
-        
+
     logger.info("⚡ [FAST PATH MISS] Cosine similarity below threshold. Proceeding to standard schema RAG pipeline.")
     return {"fast_sql": None}
 
@@ -1819,7 +1812,7 @@ def doc_search_node(state: AgentState) -> dict:
     """Force-calls the document search MCP tool."""
     import uuid
     tool_call_id = f"call_{uuid.uuid4().hex}"
-    
+
     logger.info("📚 [DOC SEARCH] Initiating document search for: '%s'", state["user_query"])
     forced_tool_call_msg = AIMessage(
         content="",
@@ -1832,7 +1825,7 @@ def doc_search_node(state: AgentState) -> dict:
             }
         }]
     )
-    
+
     return {
         "messages": [forced_tool_call_msg],
         "llm_calls": 0,
@@ -1842,7 +1835,7 @@ def synthesize_node(state: AgentState) -> dict:
     """LLM call to synthesize document passages into a coherent answer."""
     t0 = time.perf_counter()
     history = state.get("messages", [])
-    
+
     # Extract the passages returned by the search_documents tool
     doc_results = _tool_messages(history, "search_documents")
     if doc_results:
@@ -1852,7 +1845,7 @@ def synthesize_node(state: AgentState) -> dict:
             doc_content = doc_content[:max_doc_chars]
     else:
         doc_content = "No document passages were found."
-    
+
     system_prompt = (
         "You are an assistant answering questions based on policy documents, circulars, and guidelines. "
         "Use ONLY the provided DOCUMENT PASSAGES to answer the user's question. "
@@ -1860,20 +1853,20 @@ def synthesize_node(state: AgentState) -> dict:
         "When answering, cite the source document name and location. "
         "Summarize key points clearly and use bullet points for multi-part answers."
     )
-    
+
     messages_for_llm = [
         SystemMessage(content=system_prompt),
         HumanMessage(content=f"User question: {state['user_query']}\n\n{doc_content}")
     ]
-    
+
     model = _doc_synthesize_model  # Lightweight model with small context for doc synthesis
     response = model.invoke(_sanitize_messages_for_llm(messages_for_llm))
     if response.content:
         response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()
-    
+
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info("📝 [DOC SYNTHESIS COMPLETED] duration=%.2fms | Response (%d chars)", duration_ms, len(response.content or ""))
-    
+
     return {
         "messages": [response],
         "llm_calls": state.get("llm_calls", 0) + 1,
