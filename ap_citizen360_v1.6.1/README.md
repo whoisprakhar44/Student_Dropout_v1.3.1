@@ -109,7 +109,7 @@ High-integrity, analytically curated domain tables with join relationships:
 | Domain | Directory | Tables | Description |
 |---|---|---|---|
 | **Citizen 360** | `ap_citizen360/` | 38 tables | Core citizen identity (`dim_person`, `dim_student`, `dim_household`), welfare entitlements, land, agriculture, assets, and event registries |
-| **Community 360** | `community360/` | 33 tables | Public infrastructure and facility access (schools, anganwadis, PHCs, FPS ration shops, electricity, water reservoirs) |
+| **Community 360** | `community360/` | 43 tables | Public infrastructure and facility access (schools, anganwadis, hospitals, PHCs, police stations, fire stations, dams, reservoirs, overhead water tanks, storm-water drains, community hostels, FPS, blood banks, RBKs, parks, worship, electricity) |
 | **SSP Pension** | `pension/` | 5 tables | Monthly additions, deletions, payorder disbursements, and realtime DBT transaction logs |
 
 Curated table schemas are indexed into the Milvus Standalone `schema_chunks` collection (partition `schema_store`).
@@ -815,9 +815,9 @@ ap_citizen360_v1.5.4/
 │   ├── curated_datamodels/         # Curated consumption layer (Gold analytical marts)
 │   │   ├── database.yaml           # Database-level metadata
 │   │   ├── joins/                  # Cross-table join definitions
-│   │   └── tables/                 # 76 per-table YAML schemas
+│   │   └── tables/                 # 86 per-table YAML schemas
 │   │       ├── ap_citizen360/      # 38 tables (Curated Citizen 360)
-│   │       ├── community360/       # 33 tables (Curated Community 360)
+│   │       ├── community360/       # 43 tables (Curated Community 360)
 │   │       └── pension/            # 5 tables (Curated SSP Pension)
 │   └── mdf_datamodels/             # MDF source relational layer (2,123 tables)
 │       └── tables/                 # Generated per-table YAML schemas with column metadata

@@ -1,0 +1,128 @@
+database: ap_community360
+table: dim_facility_over_head_water_tank
+department: ap_community360
+description: 'Over-Head water Tank (OHT) attributes: tank number and type, storage / operational capacity, heights, source,
+  pipeline diameters, distribution zone, connection capacity, chlorination and level-sensor availability. 1:1 with dim_facility.
+  Grain: one row per OHT.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_over_head_water_tank
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_over_head_water_tank`(\n    `canonical_facility_id` STRING,\n\
+  \    `oht_number` STRING,\n    `tank_type` STRING,\n    `storage_capacity_litres` DECIMAL(18,2),\n    `operational_capacity_litres`\
+  \ DECIMAL(18,2),\n    `staging_height_m` DECIMAL(10,2),\n    `tank_height_m` DECIMAL(10,2),\n    `source_type` STRING,\n\
+  \    `source_facility_key` STRING,\n    `inlet_pipeline_diameter_mm` DECIMAL(10,2),\n    `outlet_pipeline_diameter_mm` DECIMAL(10,2),\n\
+  \    `distribution_zone_code` STRING,\n    `household_connection_capacity` BIGINT,\n    `chlorination_available` BOOLEAN,\n\
+  \    `water_level_sensor_available` BOOLEAN,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\
+  \ WITH LOCAL TIME ZONE,\n    `updated_ts` TIMESTAMP WITH LOCAL TIME ZONE,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
+- name: oht_number
+  type: STRING
+  nullable: true
+  description: Over Head Tank (OHT) identifier.
+- name: tank_type
+  type: STRING
+  nullable: true
+  description: Type of over-head water tank.
+- name: storage_capacity_litres
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Total storage capacity in litres.
+- name: operational_capacity_litres
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Operational storage capacity in litres.
+- name: staging_height_m
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Staging height in meters.
+- name: tank_height_m
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Tank height in meters.
+- name: source_type
+  type: STRING
+  nullable: true
+  description: Water source type.
+- name: source_facility_key
+  type: STRING
+  nullable: true
+  description: Reference to the source facility feeding the tank (logical reference to dim_facility).
+- name: inlet_pipeline_diameter_mm
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Inlet pipeline diameter in millimeters.
+- name: outlet_pipeline_diameter_mm
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Outlet pipeline diameter in millimeters.
+- name: distribution_zone_code
+  type: STRING
+  nullable: true
+  description: Distribution zone code.
+- name: household_connection_capacity
+  type: BIGINT
+  nullable: true
+  description: Maximum household connection capacity.
+- name: chlorination_available
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether chlorination facility is available.
+- name: water_level_sensor_available
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether water level sensor is available.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+- name: load_ts
+  type: TIMESTAMP WITH LOCAL TIME ZONE
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+- name: updated_ts
+  type: TIMESTAMP WITH LOCAL TIME ZONE
+  nullable: true
+  description: Timestamp of the last update to the record (audit column).
+- name: record_status
+  type: STRING
+  nullable: true
+  description: Record status.
+primary_key:
+- canonical_facility_id
+relationships:
+- ap_community360.dim_facility_over_head_water_tank.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_over_head_water_tank.source_facility_key joins to dim_facility.canonical_facility_id. (Typically
+  the reservoir / water source feeding the tank (dim_facility_reservoir).)
+business_terms:
+- overhead water tank
+- oht
+- drinking water
+- water storage
+- chlorination
+- water level sensor
+- distribution zone
+- pipeline
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_over_head_water_tank with dim_facility on canonical_facility_id
+- join dim_facility_over_head_water_tank with dim_facility on source_facility_key to trace feeding reservoir
+- aggregate storage_capacity_litres and operational_capacity_litres by district or distribution_zone_code

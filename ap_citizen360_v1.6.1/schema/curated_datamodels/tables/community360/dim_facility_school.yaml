@@ -1,8 +1,8 @@
 database: ap_community360
 table: dim_facility_school
 department: ap_community360
-description: Subtype dimension (1:1 with dim_facility) containing education-specific attributes aligned with UDISE+ for all
-  schools in Andhra Pradesh.
+description: 'School-specific attributes (UDISE+ aligned): management, category, classes, enrolment, teachers, classrooms
+  and infrastructure amenities. 1:1 with dim_facility. Grain: one row per school.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_school
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_school`(\n    `canonical_facility_id` STRING,\n    `udise_plus_code`\
   \ STRING,\n    `school_management` STRING,\n    `school_category` STRING,\n    `lowest_class` INT,\n    `highest_class`\
   \ INT,\n    `board_affiliation` STRING,\n    `medium_of_instruction` STRING,\n    `gender_type` STRING,\n    `total_students`\
@@ -29,256 +29,258 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: PK / FK -> dim_facility (1:1)
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
   sample_values:
   - FAC-SCH-001
 - name: udise_plus_code
   type: STRING
   nullable: true
-  description: UDISE+ school code (natural key)
+  description: UDISE+ code of the school (natural key).
   sample_values:
   - '28130100101'
 - name: school_management
   type: STRING
   nullable: true
-  description: GOVERNMENT / AIDED / PRIVATE_UNAIDED / CENTRAL / MODEL / RESIDENTIAL
+  description: School management type (GOVERNMENT / AIDED / PRIVATE_UNAIDED / CENTRAL / MODEL / RESIDENTIAL).
   sample_values:
   - GOVERNMENT
   - PRIVATE_UNAIDED
 - name: school_category
   type: STRING
   nullable: true
-  description: PRIMARY / UPPER_PRIMARY / SECONDARY / HIGHER_SECONDARY / COMPOSITE
+  description: School category (PRIMARY / UPPER_PRIMARY / SECONDARY / HIGHER_SECONDARY / COMPOSITE).
   sample_values:
   - SECONDARY
   - PRIMARY
 - name: lowest_class
   type: INT
   nullable: true
-  description: Lowest class taught (e.g. 1 or 6)
+  description: Lowest class taught in the school.
   sample_values:
   - 1
   - 6
 - name: highest_class
   type: INT
   nullable: true
-  description: Highest class taught (e.g. 5, 10, 12)
+  description: Highest class taught in the school.
   sample_values:
   - 10
   - 12
 - name: board_affiliation
   type: STRING
   nullable: true
-  description: SSC / CBSE / ICSE / STATE_OPEN
+  description: Board affiliation (SSC / CBSE / ICSE / STATE_OPEN).
   sample_values:
   - SSC
   - CBSE
 - name: medium_of_instruction
   type: STRING
   nullable: true
-  description: TELUGU / ENGLISH / URDU / BILINGUAL
+  description: Medium of instruction (TELUGU / ENGLISH / URDU / BILINGUAL).
   sample_values:
   - ENGLISH
   - TELUGU
 - name: gender_type
   type: STRING
   nullable: true
-  description: BOYS / GIRLS / CO_ED
+  description: Gender type of the school (BOYS / GIRLS / CO_ED).
   sample_values:
   - CO_ED
   - GIRLS
 - name: total_students
   type: INT
   nullable: true
-  description: Total enrolled students count
+  description: Total number of students enrolled.
   sample_values:
   - 450
   - 820
 - name: total_boys
   type: INT
   nullable: true
-  description: Enrolled boys count
+  description: Total number of boys enrolled.
   sample_values:
   - 220
   - 410
 - name: total_girls
   type: INT
   nullable: true
-  description: Enrolled girls count
+  description: Total number of girls enrolled.
   sample_values:
   - 230
   - 410
 - name: total_teachers
   type: INT
   nullable: true
-  description: Total active teachers count
+  description: Total number of teachers working in the school.
   sample_values:
   - 18
   - 32
 - name: sanctioned_teachers
   type: INT
   nullable: true
-  description: Sanctioned teacher posts
+  description: Number of teacher posts sanctioned for the school.
   sample_values:
   - 20
   - 35
 - name: student_teacher_ratio
   type: DECIMAL(6,2)
   nullable: true
-  description: Student to teacher ratio (STR)
+  description: Student-to-teacher ratio.
   sample_values:
   - 25.0
   - 23.4
 - name: total_classrooms
   type: INT
   nullable: true
-  description: Total classrooms count
+  description: Total number of classrooms.
   sample_values:
   - 15
   - 25
 - name: classrooms_good_condition
   type: INT
   nullable: true
-  description: Classrooms in good condition
+  description: Number of classrooms in good condition.
   sample_values:
   - 12
   - 22
 - name: building_status
   type: STRING
   nullable: true
-  description: PUCCA / SEMI_PUCCA / KUTCHA / NO_BUILDING
+  description: Building status (PUCCA / SEMI_PUCCA / KUTCHA / NO_BUILDING).
   sample_values:
   - PUCCA
 - name: has_electricity
   type: BOOLEAN
   nullable: true
-  description: Electricity available flag
+  description: Indicates whether an electricity connection is available.
   sample_values:
   - true
   - false
 - name: has_drinking_water
   type: BOOLEAN
   nullable: true
-  description: Drinking water available flag
+  description: Indicates whether drinking water facility is available.
   sample_values:
   - true
   - false
 - name: has_boys_toilet
   type: BOOLEAN
   nullable: true
-  description: Boys toilet available flag
+  description: Indicates whether the school has boys toilet.
   sample_values:
   - true
   - false
 - name: has_girls_toilet
   type: BOOLEAN
   nullable: true
-  description: Girls toilet available flag
+  description: Indicates whether the school has girls toilet.
   sample_values:
   - true
   - false
 - name: has_cwsn_toilet
   type: BOOLEAN
   nullable: true
-  description: Toilet for children with special needs flag
+  description: Indicates whether a toilet for children with special needs (CWSN) is available.
   sample_values:
   - true
   - false
 - name: has_ramp
   type: BOOLEAN
   nullable: true
-  description: Disability ramp available flag
+  description: Indicates whether the school has ramp.
   sample_values:
   - true
   - false
 - name: has_library
   type: BOOLEAN
   nullable: true
-  description: Library available flag
+  description: Indicates whether the school has library.
   sample_values:
   - true
   - false
 - name: has_computer_lab
   type: BOOLEAN
   nullable: true
-  description: Computer lab available flag
+  description: Indicates whether the school has computer lab.
   sample_values:
   - true
   - false
 - name: has_smart_classroom
   type: BOOLEAN
   nullable: true
-  description: Smart/digital classroom available flag
+  description: Indicates whether the school has smart classroom.
   sample_values:
   - true
   - false
 - name: has_playground
   type: BOOLEAN
   nullable: true
-  description: Playground available flag
+  description: Indicates whether the school has playground.
   sample_values:
   - true
   - false
 - name: has_boundary_wall
   type: BOOLEAN
   nullable: true
-  description: Boundary wall available flag
+  description: Indicates whether the school has boundary wall.
   sample_values:
   - true
   - false
 - name: has_midday_meal
   type: BOOLEAN
   nullable: true
-  description: Midday meal (Jagananna Gorumudha) served flag
+  description: Indicates whether the school provides the mid-day meal.
   sample_values:
   - true
   - false
 - name: internet_available
   type: BOOLEAN
   nullable: true
-  description: Internet connectivity available flag
+  description: Indicates whether internet connectivity is available.
   sample_values:
   - true
   - false
 - name: academic_session
   type: STRING
   nullable: true
-  description: Academic session year (e.g. 2025-26)
+  description: Academic session of the record (e.g. 2025-26).
   sample_values:
   - 2025-26
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - UDISE_PLUS
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:
+- ap_community360.dim_facility_school.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_school canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_school relates to ap_citizen360.dim_student via udise_plus_code or school_name.
 - ap_community360.dim_facility_school joins with dim_facility and dim_geography to analyze education infrastructure by district

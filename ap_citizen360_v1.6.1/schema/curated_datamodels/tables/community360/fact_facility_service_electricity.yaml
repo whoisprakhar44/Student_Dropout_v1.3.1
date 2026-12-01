@@ -1,10 +1,10 @@
 database: ap_community360
 table: fact_facility_service_electricity
 department: ap_community360
-description: Fact table capturing periodic operational service performance, feeder line lengths, telemetry availability, SCADA monitoring flags, and smart metering enablement for electricity distribution facilities under EPDCL.
+description: 'Electricity asset service fact: feeder length and daily flags for metering, remote monitoring, SCADA, smart
+  meter and active service. Grain: one electricity asset × service date.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_electricity
-partitioned_by: months(service_date)
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,84 +14,74 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: DDL Community360.docx
-raw_ddl: |
-  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_electricity`(
-    `facility_service_id` BIGINT,
-    `canonical_facility_id` STRING,
-    `service_date` DATE,
-    `feeder_length_km` DECIMAL(18,2),
-    `metering_available_flag` BOOLEAN,
-    `remote_monitoring_available_flag` BOOLEAN,
-    `scada_enabled_flag` BOOLEAN,
-    `smart_meter_enabled_flag` BOOLEAN,
-    `active_service_flag` BOOLEAN,
-    `source_system` STRING,
-    `batch_id` STRING,
-    `load_ts` TIMESTAMP,
-    `updated_ts` TIMESTAMP,
-    `record_status` STRING
-  )
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+partitioned_by: months(service_date)
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_electricity`(\n    `facility_service_id` BIGINT,\n\
+  \    `canonical_facility_id` STRING,\n    `service_date` DATE,\n    `feeder_length_km` DECIMAL(18,2),\n    `metering_available_flag`\
+  \ BOOLEAN,\n    `remote_monitoring_available_flag` BOOLEAN,\n    `scada_enabled_flag` BOOLEAN,\n    `smart_meter_enabled_flag`\
+  \ BOOLEAN,\n    `active_service_flag` BOOLEAN,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n\
+  \    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )\n  PARTITIONED BY (`months(service_date)`)"
 columns:
 - name: facility_service_id
   type: BIGINT
   nullable: false
-  description: Canonical unique identifier for the periodic facility service record.
+  description: PK — Surrogate primary key of the facility service / utilisation record.
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: Foreign key referencing ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
 - name: service_date
   type: DATE
   nullable: true
-  description: Date for which this feeder service status and telemetry snapshot was recorded.
+  description: Date of the service / transaction record.
 - name: feeder_length_km
   type: DECIMAL(18,2)
   nullable: true
-  description: Total route length of the electricity feeder line in kilometers.
+  description: Length of the feeder in km.
 - name: metering_available_flag
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if energy metering hardware is active and operational on this service date.
+  description: Flag indicating metering available.
 - name: remote_monitoring_available_flag
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if automated remote monitoring telemetry was transmitting data on this service date.
+  description: Flag indicating remote monitoring available.
 - name: scada_enabled_flag
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if SCADA network control and monitoring was enabled for this facility on this service date.
+  description: Flag indicating SCADA enabled.
 - name: smart_meter_enabled_flag
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if smart meters (AMI/AMR) were enabled and active on this feeder.
+  description: Flag indicating smart meter enabled.
 - name: active_service_flag
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if the feeder was actively providing electricity service without prolonged outage.
+  description: Flag indicating active service.
 - name: source_system
   type: STRING
   nullable: true
-  description: Source operational system (e.g. EPDCL_MDM, EPDCL_SCADA).
+  description: Name of the source system / department application from which the record was loaded (audit column).
 - name: batch_id
   type: STRING
   nullable: true
-  description: Ingestion batch identifier.
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Ingestion timestamp into the data lake.
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Timestamp when the service record was last updated.
+  description: Timestamp of the last update to the record (audit column).
 - name: record_status
   type: STRING
   nullable: true
-  description: Operational record status.
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
 primary_key:
 - facility_service_id
 relationships:
+- ap_community360.fact_facility_service_electricity.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.fact_facility_service_electricity.canonical_facility_id is a foreign key to ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
 business_terms:
 - community360

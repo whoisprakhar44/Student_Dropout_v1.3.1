@@ -1,0 +1,104 @@
+database: ap_community360
+table: fact_facility_access_fire_station
+department: ap_community360
+description: 'Household-level access to fire stations: distance, travel time, nearest-station and within-norm indicators.
+  Grain: one household × fire station. WARNING: column data types in the DDL do not match the column names (see DDL Observations).
+  SQL WARNING: Join keys have mismatched DDL types — use CAST(canonical_facility_id AS STRING) for dim_facility and CAST(geography_id
+  AS BIGINT) for dim_geography.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_fire_station
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_fire_station`(\n    `facility_access_id` BIGINT,\n\
+  \    `household_id` BIGINT,\n    `geography_id` STRING,\n    `canonical_facility_id` INT,\n    `facility_type_id` DECIMAL(7,3),\n\
+  \    `distance_km` DECIMAL(7,2),\n    `travel_time_min` BOOLEAN,\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance`\
+  \ BIGINT,\n    `computed_date` BIGINT,\n    `source_system` DATE,\n    `batch_id` BIGINT,\n    `load_ts` BIGINT\n  )"
+columns:
+- name: facility_access_id
+  type: BIGINT
+  nullable: false
+  description: PK — Surrogate primary key of the facility access (catchment) record.
+- name: household_id
+  type: BIGINT
+  nullable: true
+  description: Identifier of the household for which fire-station accessibility is computed. (FK -> dim_household (Citizen
+    360 — not in this DDL).household_id)
+- name: geography_id
+  type: STRING
+  nullable: true
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
+- name: canonical_facility_id
+  type: INT
+  nullable: true
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+- name: facility_type_id
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+- name: distance_km
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Distance in kilometres between the habitation / household and the facility.
+- name: travel_time_min
+  type: BOOLEAN
+  nullable: true
+  description: Estimated travel time in minutes from the habitation / household to the facility.
+- name: is_nearest_of_type
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether this is the nearest facility of its type for the habitation / household.
+- name: within_norm_distance
+  type: BIGINT
+  nullable: true
+  description: Indicates whether the distance meets the service norm radius defined for this facility type.
+- name: computed_date
+  type: BIGINT
+  nullable: true
+  description: Date on which the accessibility metrics were computed.
+- name: source_system
+  type: DATE
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: batch_id
+  type: BIGINT
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+- name: load_ts
+  type: BIGINT
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+primary_key:
+- facility_access_id
+relationships:
+- 'ap_community360.fact_facility_access_fire_station.canonical_facility_id joins to dim_facility.canonical_facility_id. (DATA
+  TYPE MISMATCH: fact_facility_access_fire_station.canonical_facility_id is INT but dim_facility.canonical_facility_id is
+  STRING.)'
+- 'ap_community360.fact_facility_access_fire_station.facility_type_id joins to dim_facility_type.facility_type_id. (DATA TYPE
+  MISMATCH: fact_facility_access_fire_station.facility_type_id is DECIMAL(7,3) but dim_facility_type.facility_type_id is INT.)'
+- 'ap_community360.fact_facility_access_fire_station.geography_id joins to dim_geography.geography_id. (DATA TYPE MISMATCH:
+  fact_facility_access_fire_station.geography_id is STRING but dim_geography.geography_id is BIGINT.)'
+- ap_community360.fact_facility_access_fire_station.household_id joins to ap_citizen360.dim_household.household_id. (Parent
+  table is outside this DDL; type check not possible.)
+business_terms:
+- fire station
+- fire safety
+- emergency access
+- household access
+- nearest fire station
+- within norm
+- fact
+- access
+- Iceberg
+common_operations:
+- join fact_facility_access_fire_station with dim_facility using CAST(canonical_facility_id AS STRING) = f.canonical_facility_id
+- join fact_facility_access_fire_station with dim_geography using CAST(geography_id AS BIGINT) = g.geography_id
+- join fact_facility_access_fire_station with ap_citizen360.dim_household on household_id

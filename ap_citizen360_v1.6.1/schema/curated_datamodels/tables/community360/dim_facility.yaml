@@ -1,8 +1,9 @@
 database: ap_community360
 table: dim_facility
 department: ap_community360
-description: Central conformed supertype spine representing every physical community facility in Andhra Pradesh with canonical
-  persistent ID, category, location, and operational attributes.
+description: 'Conformed facility supertype — the master record for every physical community facility. One facility = one canonical_facility_id.
+  SCD2 versioned (valid_from / valid_to / is_current); holds common attributes: type, name, ownership, status, location, contact,
+  condition and verification. Grain: one row per facility (version).'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility
 tblproperties:
@@ -14,7 +15,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility`(\n    `canonical_facility_id` STRING,\n    `facility_type_id`\
   \ INT,\n    `facility_category` STRING,\n    `facility_name` STRING,\n    `facility_short_name` STRING,\n    `ownership_type`\
   \ STRING,\n    `managing_authority` STRING,\n    `operational_status` STRING,\n    `established_date` DATE,\n    `geography_id`\
@@ -28,14 +29,15 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: PK — persistent non-reversible surrogate minted once (e.g. FAC-01H...)
+  description: Primary key — persistent, non-reversible surrogate of the facility (e.g. FAC-01H...), minted once and never
+    re-derived.
   sample_values:
   - FAC-00101
   - FAC-00102
 - name: facility_type_id
   type: INT
   nullable: true
-  description: FK -> dim_facility_type.facility_type_id
+  description: Foreign key to dim_facility_type.facility_type_id — the type of the facility.
   sample_values:
   - 1
   - 2
@@ -43,220 +45,222 @@ columns:
 - name: facility_category
   type: STRING
   nullable: true
-  description: 'Denormalised category from type: EDUCATION, HEALTH, WELFARE, COMMERCE, RECREATION'
+  description: Denormalised facility category from the type taxonomy (EDUCATION / HEALTH / ...), for fast filtering.
   sample_values:
   - EDUCATION
   - HEALTH
 - name: facility_name
   type: STRING
   nullable: true
-  description: Official name of the facility
+  description: Official facility name.
   sample_values:
   - Zilla Parishad High School
   - Primary Health Centre Anandapuram
 - name: facility_short_name
   type: STRING
   nullable: true
-  description: Abbreviated name
+  description: Short or abbreviated name of the facility.
   sample_values:
   - ZPHS Anandapuram
   - PHC Anandapuram
 - name: ownership_type
   type: STRING
   nullable: true
-  description: GOVERNMENT / PRIVATE / AIDED / TRUST / PPP / COMMUNITY
+  description: Ownership type of the facility (GOVERNMENT / PRIVATE / AIDED / TRUST / PPP / COMMUNITY).
   sample_values:
   - GOVERNMENT
   - AIDED
 - name: managing_authority
   type: STRING
   nullable: true
-  description: Department / ULB / Panchayat / Trust operating the facility
+  description: Department / ULB / panchayat / trust operating the facility.
   sample_values:
   - School Education Dept
   - HM&FW Dept
 - name: operational_status
   type: STRING
   nullable: true
-  description: OPERATIONAL / NON_OPERATIONAL / UNDER_CONSTRUCTION / CLOSED
+  description: Operational status of the facility (OPERATIONAL / NON_OPERATIONAL / UNDER_CONSTRUCTION / CLOSED).
   sample_values:
   - OPERATIONAL
   - CLOSED
 - name: established_date
   type: DATE
   nullable: true
-  description: Date facility was established
+  description: Date on which the facility was established.
   sample_values:
   - '1985-06-15'
   - '2010-08-20'
 - name: geography_id
   type: BIGINT
   nullable: true
-  description: FK -> dim_geography.geography_id (location bridge)
+  description: Foreign key to dim_geography.geography_id — location of the facility (the citizen–place bridge).
   sample_values:
   - 101001
   - 101002
 - name: address_line
   type: STRING
   nullable: true
-  description: Street address
+  description: Street / address line of the facility.
   sample_values:
   - Main Road, Anandapuram
 - name: locality
   type: STRING
   nullable: true
-  description: Locality or landmark
+  description: Locality or neighbourhood of the facility.
   sample_values:
   - Near Bus Stand
 - name: pincode
   type: STRING
   nullable: true
-  description: Postal pincode
+  description: PIN code of the facility address.
   sample_values:
   - '530001'
   - '531163'
 - name: latitude
   type: DOUBLE
   nullable: true
-  description: GPS latitude coordinate
+  description: Latitude of the facility point location.
   sample_values:
   - 17.7231
   - 17.8921
 - name: longitude
   type: DOUBLE
   nullable: true
-  description: GPS longitude coordinate
+  description: Longitude of the facility point location.
   sample_values:
   - 83.3012
   - 83.412
 - name: geohash
   type: STRING
   nullable: true
-  description: Geohash for proximity joins
+  description: Geohash of the facility location for spatial bucketing and proximity joins.
   sample_values:
   - tg4v5b
 - name: h3_index
   type: STRING
   nullable: true
-  description: Uber H3 spatial cell index
+  description: Uber H3 cell index of the facility location.
   sample_values:
   - 8860b1341ffffff
 - name: boundary_wkt
   type: STRING
   nullable: true
-  description: Footprint polygon as WKT
+  description: Optional facility footprint polygon in WKT format.
   sample_values:
   - POLYGON((...))
 - name: contact_phone
   type: STRING
   nullable: true
-  description: Phone number
+  description: Contact phone number of the facility.
   sample_values:
   - 0891-252525
 - name: contact_email
   type: STRING
   nullable: true
-  description: Email address
+  description: Contact e-mail address of the facility.
   sample_values:
   - phc.anandapuram@ap.gov.in
 - name: website
   type: STRING
   nullable: true
-  description: Official website
+  description: Website URL of the facility.
   sample_values:
   - https://school.ap.gov.in
 - name: verification_status
   type: STRING
   nullable: true
-  description: VERIFIED / UNVERIFIED (eKYC parallel for facilities)
+  description: Verification status of the facility record (VERIFIED / UNVERIFIED).
   sample_values:
   - VERIFIED
   - UNVERIFIED
 - name: golden_source
   type: STRING
   nullable: true
-  description: Authoritative source that supplied survived record
+  description: Authoritative source system that supplied the surviving (golden) record.
   sample_values:
   - UDISE_PLUS
   - HMIS
 - name: valid_from
   type: TIMESTAMP
   nullable: true
-  description: SCD2 effective start timestamp
+  description: SCD2 effective-from timestamp of this version of the facility record.
   sample_values:
   - '2020-01-01 00:00:00'
 - name: valid_to
   type: TIMESTAMP
   nullable: true
-  description: SCD2 effective end timestamp (NULL if current)
+  description: SCD2 effective-to timestamp (NULL = current version).
   sample_values:
   - null
 - name: is_current
   type: BOOLEAN
   nullable: true
-  description: SCD2 current row flag
+  description: 'SCD2 flag: TRUE for the current version of the facility record.'
   sample_values:
   - true
   - false
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - COMMUNITY_SPINE
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the facility record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / MERGED / QUARANTINED
+  description: Record status of the facility row (ACTIVE / MERGED / QUARANTINED).
   sample_values:
   - ACTIVE
 - name: condition_grade
   type: STRING
   nullable: true
-  description: Facility condition assessment grade (A/B/C/D)
+  description: Facility condition assessment grade.
   sample_values:
   - A
   - B
 - name: construction_year
   type: INT
   nullable: true
-  description: Year of construction
+  description: Year in which the facility was constructed.
   sample_values:
   - 1995
   - 2012
 - name: last_inspection_date
   type: DATE
   nullable: true
-  description: Date of most recent inspection
+  description: Date of the most recent facility inspection.
   sample_values:
   - '2025-11-10'
 - name: estimated_replacement_cost_inr
   type: DECIMAL(18,2)
   nullable: true
-  description: Estimated replacement/reconstruction cost in INR
+  description: Estimated replacement / reconstruction cost of the facility in INR.
   sample_values:
   - 25000000.0
 primary_key:
 - canonical_facility_id
 relationships:
+- ap_community360.dim_facility.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.dim_facility.geography_id joins to dim_geography.geography_id.
 - ap_community360.dim_facility canonical_facility_id is the primary key and 1:1 parent for all dim_facility_<subtype> tables.
 - ap_community360.dim_facility joins to dim_facility_type via facility_type_id.
 - ap_community360.dim_facility joins to dim_geography via geography_id.

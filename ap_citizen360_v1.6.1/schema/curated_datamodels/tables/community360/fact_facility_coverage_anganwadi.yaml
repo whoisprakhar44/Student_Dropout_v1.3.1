@@ -1,0 +1,152 @@
+database: ap_community360
+table: fact_facility_coverage_anganwadi
+department: ap_community360
+description: 'Anganwadi coverage snapshot: households and population served, population inside / outside travel threshold,
+  average / maximum distance and coverage percentage. Grain: one Anganwadi facility × geography × snapshot date. SQL NOTE:
+  coverage percentage column is named phc_service_coverage_percentage in the DDL.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_coverage_anganwadi
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_coverage_anganwadi`(\n    `facility_coverage_id` BIGINT,\n\
+  \    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `snapshot_date` DATE,\n\
+  \    `households_served` BIGINT,\n    `population_served` BIGINT,\n    `population_within_travel_threshold` BIGINT,\n  \
+  \  `population_outside_travel_threshold` BIGINT,\n    `average_delivery_distance_km` DECIMAL(8,3),\n    `average_delivery_time_minutes`\
+  \ DECIMAL(8,2),\n    `max_distance_km` DECIMAL(8,3),\n    `phc_service_coverage_percentage` DECIMAL(6,2),\n    `source_system`\
+  \ STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_coverage_id
+  type: BIGINT
+  nullable: false
+  description: PK — Surrogate primary key of the facility coverage snapshot record.
+  sample_values:
+  - 301001
+  - 301002
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+  sample_values:
+  - FAC-AWC-001
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+  sample_values:
+  - 3
+  - 4
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
+  sample_values:
+  - 101001
+  - 101002
+- name: snapshot_date
+  type: DATE
+  nullable: true
+  description: Date of the snapshot to which the metrics relate.
+  sample_values:
+  - '2026-01-01'
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Number of households mapped to (served by) the facility.
+  sample_values:
+  - 320
+  - 540
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Population mapped to (served by) the facility.
+  sample_values:
+  - 1200
+  - 2100
+- name: population_within_travel_threshold
+  type: BIGINT
+  nullable: true
+  description: Population living within the prescribed travel-distance / time threshold of the facility.
+  sample_values:
+  - 1150
+  - 1980
+- name: population_outside_travel_threshold
+  type: BIGINT
+  nullable: true
+  description: Population living outside the prescribed travel-distance / time threshold of the facility.
+  sample_values:
+  - 50
+  - 120
+- name: average_delivery_distance_km
+  type: DECIMAL(8,3)
+  nullable: true
+  description: Average distance (km) over which the service is delivered to the population in the catchment.
+  sample_values:
+  - 0.65
+  - 0.85
+- name: average_delivery_time_minutes
+  type: DECIMAL(8,2)
+  nullable: true
+  description: Average time (minutes) taken to reach / deliver the service across the catchment.
+  sample_values:
+  - 8.5
+  - 12.0
+- name: max_distance_km
+  type: DECIMAL(8,3)
+  nullable: true
+  description: Maximum distance (km) between the facility and any population mapped to it.
+  sample_values:
+  - 1.8
+  - 2.4
+- name: phc_service_coverage_percentage
+  type: DECIMAL(6,2)
+  nullable: true
+  description: 'Service coverage percentage of the catchment. Note: column is named phc_… in the Anganwadi table (likely copied
+    from the PHC coverage table).'
+  sample_values:
+  - 95.8
+  - 92.4
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+  sample_values:
+  - AWC_COVERAGE_ENGINE
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+  sample_values:
+  - BATCH_2026_01
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+  sample_values:
+  - '2026-01-01 00:00:00'
+primary_key:
+- facility_coverage_id
+relationships:
+- ap_community360.fact_facility_coverage_anganwadi.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_coverage_anganwadi.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_coverage_anganwadi.geography_id joins to dim_geography.geography_id.
+- ap_community360.fact_facility_coverage_anganwadi joins to dim_facility via canonical_facility_id.
+- ap_community360.fact_facility_coverage_anganwadi joins to dim_geography via geography_id.
+business_terms:
+- awc_coverage
+- population_served
+- households_served
+- coverage_percentage
+- fact
+- Iceberg
+common_operations:
+- join fact_facility_coverage_anganwadi with dim_facility on canonical_facility_id
+- calculate average coverage percentage across districts

@@ -1,8 +1,8 @@
 database: ap_community360
 table: fact_facility_service_reservoir
 department: ap_community360
-description: Drinking water supply scheme and reservoir expenditure fact table recording sanctions, estimated costs, expenditure,
-  and project completion status.
+description: 'Water-supply scheme fact for reservoirs / sources: scheme name, type, category, sanction year, estimated cost,
+  expenditure, cost-utilisation percentage and completion date. Note: carries no canonical_facility_id in the DDL.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_reservoir
 tblproperties:
@@ -14,9 +14,9 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_reservoir`(\n    `facility_service_id` BIGINT,\n \
-  \   `service_date` STRING,\n    `scheme_name` STRING,\n    `scheme_type` STRING,\n    `scheme_category` STRING,\n    `sanction_year`\
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_reservoir`(\n    `facility_service_id` BIGINT,\n\
+  \    `service_date` STRING,\n    `scheme_name` STRING,\n    `scheme_type` STRING,\n    `scheme_category` STRING,\n    `sanction_year`\
   \ STRING,\n    `estimated_cost` DECIMAL(18,2),\n    `expenditure` DECIMAL(18,2),\n    `cost_utilization_percentage` DECIMAL(10,2),\n\
   \    `completion_date` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts`\
   \ TIMESTAMP,\n    `record_status` STRING\n  )"
@@ -24,98 +24,99 @@ columns:
 - name: facility_service_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate key
+  description: 'PK — Surrogate primary key of the reservoir scheme / service record. Note: no canonical_facility_id in this
+    table, so the link to dim_facility is not explicit.'
   sample_values:
   - 21001
   - 21002
 - name: service_date
   type: STRING
   nullable: true
-  description: Service/transaction reporting date
+  description: Service date (stored as STRING).
   sample_values:
   - '2026-01-01'
 - name: scheme_name
   type: STRING
   nullable: true
-  description: Scheme name (Jal Jeevan Mission, RWS Piped Water Scheme)
+  description: Name of the water-supply scheme.
   sample_values:
   - Jal Jeevan Mission
   - NABARD RIDF
 - name: scheme_type
   type: STRING
   nullable: true
-  description: CPWS / MVS / SVS / SOLAR_PUMP
+  description: Type of the scheme.
   sample_values:
   - CPWS
   - MVS
 - name: scheme_category
   type: STRING
   nullable: true
-  description: RURAL_DRINKING_WATER / URBAN_WATER_SUPPLY
+  description: Category of the scheme.
   sample_values:
   - RURAL_DRINKING_WATER
 - name: sanction_year
   type: STRING
   nullable: true
-  description: Financial sanction year (e.g. 2023-24)
+  description: Year in which the scheme was sanctioned (stored as STRING).
   sample_values:
   - 2023-24
   - 2024-25
 - name: estimated_cost
   type: DECIMAL(18,2)
   nullable: true
-  description: Administrative sanction cost in INR
+  description: Estimated cost of the scheme.
   sample_values:
   - 45000000.0
   - 120000000.0
 - name: expenditure
   type: DECIMAL(18,2)
   nullable: true
-  description: Cumulative expenditure incurred in INR
+  description: Expenditure incurred on the scheme.
   sample_values:
   - 38000000.0
   - 95000000.0
 - name: cost_utilization_percentage
   type: DECIMAL(10,2)
   nullable: true
-  description: Fund utilization percentage
+  description: Percentage of the estimated cost utilised (expenditure ÷ estimated cost).
   sample_values:
   - 84.44
   - 79.17
 - name: completion_date
   type: STRING
   nullable: true
-  description: Target or actual project completion date
+  description: Scheme completion date (stored as STRING).
   sample_values:
   - '2025-12-31'
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - RWS_WORKS_ACCOUNTING
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / COMPLETED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:

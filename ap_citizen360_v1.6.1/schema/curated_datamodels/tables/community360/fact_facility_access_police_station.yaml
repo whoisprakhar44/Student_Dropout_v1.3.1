@@ -1,0 +1,141 @@
+database: ap_community360
+table: fact_facility_access_police_station
+department: ap_community360
+description: 'Police station access fact: access metrics plus jurisdiction villages and population, villages within threshold,
+  remote and vulnerable areas, response-route distance, patrol and emergency-access coverage and nearest outpost distance.
+  Grain: one geography × police station.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_police_station
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_police_station`(\n    `facility_access_id` BIGINT,\n\
+  \    `geography_id` BIGINT,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `distance_km` DECIMAL(7,3),\n\
+  \    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n    `population_served`\
+  \ BIGINT,\n    `households_served` BIGINT,\n    `computed_date` DATE,\n    `jurisdiction_village_count` BIGINT,\n    `jurisdiction_population`\
+  \ BIGINT,\n    `village_within_threshold_count` BIGINT,\n    `remote_village_count` BIGINT,\n    `average_response_route_km`\
+  \ DECIMAL(7,3),\n    `vulnerable_area_count` BIGINT,\n    `patrol_route_coverage_percentage` DECIMAL(5,2),\n    `emergency_access_percentage`\
+  \ DECIMAL(5,2),\n    `nearest_outpost_distance_km` DECIMAL(7,3),\n    `source_system` STRING,\n    `batch_id` STRING,\n\
+  \    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_access_id
+  type: BIGINT
+  nullable: false
+  description: PK — Surrogate primary key of the facility access (catchment) record.
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+- name: distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance to police station in KM.
+- name: travel_time_min
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Estimated travel time in minutes.
+- name: is_nearest_of_type
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether facility is the nearest police station.
+- name: within_norm_distance
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether facility is within prescribed access norm.
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Population served.
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Households served.
+- name: computed_date
+  type: DATE
+  nullable: true
+  description: Date on which accessibility metrics were computed.
+- name: jurisdiction_village_count
+  type: BIGINT
+  nullable: true
+  description: Number of villages in the police jurisdiction.
+- name: jurisdiction_population
+  type: BIGINT
+  nullable: true
+  description: Population covered by the police jurisdiction.
+- name: village_within_threshold_count
+  type: BIGINT
+  nullable: true
+  description: Villages within the prescribed accessibility threshold.
+- name: remote_village_count
+  type: BIGINT
+  nullable: true
+  description: Remote villages within the jurisdiction.
+- name: average_response_route_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Average police response route distance in km.
+- name: vulnerable_area_count
+  type: BIGINT
+  nullable: true
+  description: Number of vulnerable areas.
+- name: patrol_route_coverage_percentage
+  type: DECIMAL(5,2)
+  nullable: true
+  description: Patrol route coverage percentage.
+- name: emergency_access_percentage
+  type: DECIMAL(5,2)
+  nullable: true
+  description: Emergency access coverage percentage.
+- name: nearest_outpost_distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance in km to the nearest police outpost.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+primary_key:
+- facility_access_id
+relationships:
+- ap_community360.fact_facility_access_police_station.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_access_police_station.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_access_police_station.geography_id joins to dim_geography.geography_id.
+business_terms:
+- police station access
+- jurisdiction population
+- response route
+- patrol coverage
+- emergency access
+- vulnerable areas
+- outpost distance
+- fact
+- access
+- Iceberg
+common_operations:
+- join fact_facility_access_police_station with dim_facility and dim_facility_police_station on canonical_facility_id
+- join fact_facility_access_police_station with dim_geography on geography_id
+- evaluate patrol_route_coverage_percentage, emergency_access_percentage, and remote_village_count

@@ -1,0 +1,157 @@
+database: ap_community360
+table: fact_facility_service_police_station
+department: ap_community360
+description: 'Police station service fact: footfall, complaints, FIRs, cases registered / disposed / pending, emergency calls
+  and responses, response time, patrols, outreach, women help-desk cases and staff on duty. Grain: one police station × period.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_police_station
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_police_station`(\n    `facility_service_id` BIGINT,\n\
+  \    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `period_date` DATE,\n\
+  \    `period_grain` STRING,\n    `footfall` BIGINT,\n    `beneficiaries_served` BIGINT,\n    `throughput_units` BIGINT,\n\
+  \    `occupancy_pct` DECIMAL(5,2),\n    `revenue_amount` DECIMAL(16,2),\n    `utilization_index` DECIMAL(6,3),\n    `complaint_count`\
+  \ INT,\n    `fir_registered_count` INT,\n    `case_registered_count` INT,\n    `case_disposed_count` INT,\n    `case_pending_count`\
+  \ INT,\n    `emergency_call_count` INT,\n    `emergency_response_count` INT,\n    `average_response_time_minutes` DECIMAL(10,2),\n\
+  \    `patrol_count` INT,\n    `community_outreach_count` INT,\n    `women_help_desk_case_count` INT,\n    `staff_on_duty_count`\
+  \ INT,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP WITH LOCAL TIME ZONE\n  )"
+columns:
+- name: facility_service_id
+  type: BIGINT
+  nullable: false
+  description: PK — Surrogate primary key of the facility service / utilisation record.
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
+- name: period_date
+  type: DATE
+  nullable: true
+  description: Period start date.
+- name: period_grain
+  type: STRING
+  nullable: true
+  description: Period grain.
+- name: footfall
+  type: BIGINT
+  nullable: true
+  description: Visitors during the period.
+- name: beneficiaries_served
+  type: BIGINT
+  nullable: true
+  description: Citizens served during the period.
+- name: throughput_units
+  type: BIGINT
+  nullable: true
+  description: Facility specific service volume.
+- name: occupancy_pct
+  type: DECIMAL(5,2)
+  nullable: true
+  description: Occupancy percentage.
+- name: revenue_amount
+  type: DECIMAL(16,2)
+  nullable: true
+  description: Revenue amount.
+- name: utilization_index
+  type: DECIMAL(6,3)
+  nullable: true
+  description: Actual vs capacity (0-1+).
+- name: complaint_count
+  type: INT
+  nullable: true
+  description: Total complaints received.
+- name: fir_registered_count
+  type: INT
+  nullable: true
+  description: Number of FIRs registered.
+- name: case_registered_count
+  type: INT
+  nullable: true
+  description: Number of cases registered.
+- name: case_disposed_count
+  type: INT
+  nullable: true
+  description: Number of cases disposed.
+- name: case_pending_count
+  type: INT
+  nullable: true
+  description: Number of pending cases.
+- name: emergency_call_count
+  type: INT
+  nullable: true
+  description: Number of emergency calls received.
+- name: emergency_response_count
+  type: INT
+  nullable: true
+  description: Number of emergency responses attended.
+- name: average_response_time_minutes
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Average response time in minutes.
+- name: patrol_count
+  type: INT
+  nullable: true
+  description: Number of patrols conducted.
+- name: community_outreach_count
+  type: INT
+  nullable: true
+  description: Number of community outreach programs.
+- name: women_help_desk_case_count
+  type: INT
+  nullable: true
+  description: Number of cases handled by women help desk.
+- name: staff_on_duty_count
+  type: INT
+  nullable: true
+  description: Number of staff on duty.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+- name: load_ts
+  type: TIMESTAMP WITH LOCAL TIME ZONE
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+primary_key:
+- facility_service_id
+relationships:
+- ap_community360.fact_facility_service_police_station.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_service_police_station.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_service_police_station.geography_id joins to dim_geography.geography_id.
+business_terms:
+- police station service
+- fir
+- complaints
+- cases registered
+- cases disposed
+- cases pending
+- emergency calls
+- women help desk
+- patrols
+- fact
+- Iceberg
+common_operations:
+- join fact_facility_service_police_station with dim_facility and dim_facility_police_station on canonical_facility_id
+- join fact_facility_service_police_station with dim_geography on geography_id
+- aggregate fir_registered_count, case_disposed_count, case_pending_count, and women_help_desk_case_count by period_date

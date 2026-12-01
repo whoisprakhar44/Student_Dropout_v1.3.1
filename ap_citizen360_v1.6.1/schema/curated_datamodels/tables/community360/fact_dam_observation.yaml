@@ -1,0 +1,121 @@
+database: ap_community360
+table: fact_dam_observation
+department: ap_community360
+description: 'Dam observation fact: designed vs observed storage, units, catchment area, pump capacity, ayacut, GIS area,
+  capacity-utilisation percentage and available storage balance. Grain: one dam × observation date.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_dam_observation
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_dam_observation`(\n    `dam_fact_id` BIGINT,\n    `canonical_facility_id`\
+  \ STRING,\n    `observation_date` TIMESTAMP,\n    `iwm_wcs_id` STRING,\n    `wc_structure_id` STRING,\n    `storage_capacity`\
+  \ DOUBLE,\n    `storage_capacity_unit` STRING,\n    `catchment_area_sq_km` DOUBLE,\n    `pump_capacity` DOUBLE,\n    `total_ayacut`\
+  \ DOUBLE,\n    `observed_storage` DOUBLE,\n    `observed_storage_unit` STRING,\n    `gis_area` DOUBLE,\n    `gis_area_unit`\
+  \ STRING,\n    `capacity_utilization_pct` DOUBLE,\n    `available_storage_balance` DOUBLE,\n    `load_ts` TIMESTAMP,\n \
+  \   `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: dam_fact_id
+  type: BIGINT
+  nullable: false
+  description: Primary key — surrogate key of the dam observation.
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+- name: observation_date
+  type: TIMESTAMP
+  nullable: true
+  description: Date and time of the observation.
+- name: iwm_wcs_id
+  type: STRING
+  nullable: true
+  description: IWM water-conservation structure identifier.
+- name: wc_structure_id
+  type: STRING
+  nullable: true
+  description: Water-conservation (WC) structure identifier from the water-resources source system. (FK -> dim_facility_dam.wc_structure_id)
+- name: storage_capacity
+  type: DOUBLE
+  nullable: true
+  description: Designed storage capacity of the dam.
+- name: storage_capacity_unit
+  type: STRING
+  nullable: true
+  description: Unit of the storage capacity (e.g. TMC / MCM).
+- name: catchment_area_sq_km
+  type: DOUBLE
+  nullable: true
+  description: Catchment area in sq. km.
+- name: pump_capacity
+  type: DOUBLE
+  nullable: true
+  description: Pump capacity.
+- name: total_ayacut
+  type: DOUBLE
+  nullable: true
+  description: Total ayacut (command / irrigated area) served.
+- name: observed_storage
+  type: DOUBLE
+  nullable: true
+  description: Observed storage at the time of observation.
+- name: observed_storage_unit
+  type: STRING
+  nullable: true
+  description: Unit of the observed storage.
+- name: gis_area
+  type: DOUBLE
+  nullable: true
+  description: Area computed from GIS data.
+- name: gis_area_unit
+  type: STRING
+  nullable: true
+  description: Unit of the GIS area.
+- name: capacity_utilization_pct
+  type: DOUBLE
+  nullable: true
+  description: Capacity utilisation percentage (observed ÷ designed storage).
+- name: available_storage_balance
+  type: DOUBLE
+  nullable: true
+  description: Available storage balance.
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp of the last update to the record (audit column).
+- name: record_status
+  type: STRING
+  nullable: true
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
+primary_key:
+- dam_fact_id
+relationships:
+- ap_community360.fact_dam_observation.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_dam_observation.wc_structure_id joins to dim_facility_dam.wc_structure_id. (Alternative join to dim_facility_dam
+  when canonical_facility_id is not populated.)
+business_terms:
+- dam observation
+- reservoir storage
+- water level
+- capacity utilization
+- ayacut
+- catchment area
+- pump capacity
+- gis area
+- fact
+- Iceberg
+common_operations:
+- join fact_dam_observation with dim_facility_dam on canonical_facility_id (or wc_structure_id fallback)
+- join fact_dam_observation with dim_facility and dim_geography to aggregate storage by district or basin
+- analyze capacity_utilization_pct and available_storage_balance by observation_date

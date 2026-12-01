@@ -185,7 +185,7 @@ MARKER_RULES: list[MarkerRule] = [
     MarkerRule("account_no",      "financial", ["type", "flag"]),
     MarkerRule("account_number",  "financial", ["type", "flag"]),
     MarkerRule("ifsc",            "financial", ["type", "flag"]),
-    MarkerRule("micr",            "financial", []),
+    MarkerRule("micr",            "financial", ["microbasin"]),
 
     # ── Vehicle / registration ───────────────────────────────────────────────
     MarkerRule("chassis_no",      "vehicle",  []),

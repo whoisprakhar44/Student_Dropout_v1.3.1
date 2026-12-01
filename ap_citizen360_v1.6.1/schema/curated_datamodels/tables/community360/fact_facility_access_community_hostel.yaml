@@ -1,0 +1,148 @@
+database: ap_community360
+table: fact_facility_access_community_hostel
+department: ap_community360
+description: 'Hostel access fact: access metrics plus eligible student population, applications, students inside / outside
+  travel threshold, school / college distance, transport availability, seat-access percentage and alternative hostels. Grain:
+  one geography × hostel.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_community_hostel
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_community_hostel`(\n    `facility_access_id` BIGINT,\n\
+  \    `geography_id` BIGINT,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `distance_km` DECIMAL(7,3),\n\
+  \    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n    `population_served`\
+  \ BIGINT,\n    `households_served` BIGINT,\n    `computed_date` DATE,\n    `eligible_student_population` BIGINT,\n    `application_count`\
+  \ BIGINT,\n    `students_within_travel_threshold` BIGINT,\n    `students_outside_travel_threshold` BIGINT,\n    `school_distance_km`\
+  \ DECIMAL(7,3),\n    `college_distance_km` DECIMAL(7,3),\n    `public_transport_available` BOOLEAN,\n    `remote_area_student_count`\
+  \ BIGINT,\n    `hostel_seat_access_percentage` DECIMAL(5,2),\n    `alternative_hostel_count` BIGINT,\n    `nearest_alternative_hostel_km`\
+  \ DECIMAL(7,3),\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP WITH LOCAL TIME ZONE\n  )"
+columns:
+- name: facility_access_id
+  type: BIGINT
+  nullable: false
+  description: PK — Surrogate primary key of the facility access (catchment) record.
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: Foreign key to dim_geography.geography_id — conformed geography shared with Citizen 360.
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: Foreign key to dim_facility_type.facility_type_id — facility type taxonomy.
+- name: distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance in kilometres between the habitation / geography and the facility.
+- name: travel_time_min
+  type: DECIMAL(7,2)
+  nullable: true
+  description: Estimated travel time in minutes between the habitation / geography and the facility.
+- name: is_nearest_of_type
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether this is the nearest facility of its type for the geography.
+- name: within_norm_distance
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether the distance meets the prescribed service-norm radius.
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Population mapped to (served by) the facility.
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Number of households mapped to (served by) the facility.
+- name: computed_date
+  type: DATE
+  nullable: true
+  description: Date on which the accessibility metrics were computed.
+- name: eligible_student_population
+  type: BIGINT
+  nullable: true
+  description: Eligible student population in the catchment.
+- name: application_count
+  type: BIGINT
+  nullable: true
+  description: Number of hostel applications received.
+- name: students_within_travel_threshold
+  type: BIGINT
+  nullable: true
+  description: Students living within the travel-distance threshold.
+- name: students_outside_travel_threshold
+  type: BIGINT
+  nullable: true
+  description: Students living outside the travel-distance threshold.
+- name: school_distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance in km to the school.
+- name: college_distance_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance in km to the college.
+- name: public_transport_available
+  type: BOOLEAN
+  nullable: true
+  description: Indicates whether public transport is available.
+- name: remote_area_student_count
+  type: BIGINT
+  nullable: true
+  description: Number of students from remote areas.
+- name: hostel_seat_access_percentage
+  type: DECIMAL(5,2)
+  nullable: true
+  description: Percentage of hostel seats accessible to the eligible students.
+- name: alternative_hostel_count
+  type: BIGINT
+  nullable: true
+  description: Number of alternative hostels available in the catchment.
+- name: nearest_alternative_hostel_km
+  type: DECIMAL(7,3)
+  nullable: true
+  description: Distance in km to the nearest alternative hostel.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+- name: load_ts
+  type: TIMESTAMP WITH LOCAL TIME ZONE
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+primary_key:
+- facility_access_id
+relationships:
+- ap_community360.fact_facility_access_community_hostel.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_access_community_hostel.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_access_community_hostel.geography_id joins to dim_geography.geography_id.
+business_terms:
+- community hostel
+- student hostel
+- hostel access
+- travel threshold
+- eligible students
+- hostel applications
+- seat access
+- fact
+- access
+- Iceberg
+common_operations:
+- join fact_facility_access_community_hostel with dim_facility and dim_facility_community_hostel on canonical_facility_id
+- join fact_facility_access_community_hostel with dim_geography on geography_id
+- compare eligible_student_population, application_count, and students_outside_travel_threshold

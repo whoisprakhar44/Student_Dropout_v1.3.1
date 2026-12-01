@@ -1,8 +1,8 @@
 database: ap_community360
 table: dim_facility_park
 department: ap_community360
-description: Subtype dimension (1:1 with dim_facility) representing public parks, botanical gardens, and recreational open
-  spaces in urban and rural habitations.
+description: 'Park attributes: type, area, maintenance agency, amenities (walking track, play area, gym, lighting, toilets,
+  parking), tree count, entry fee and opening hours. 1:1 with dim_facility. Grain: one row per park.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_park
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_park`(\n    `canonical_facility_id` STRING,\n    `park_type`\
   \ STRING,\n    `area_acres` DECIMAL(10,2),\n    `maintained_by` STRING,\n    `has_walking_track` BOOLEAN,\n    `has_childrens_play_area`\
   \ BOOLEAN,\n    `has_open_gym` BOOLEAN,\n    `has_seating` BOOLEAN,\n    `has_lighting` BOOLEAN,\n    `has_toilets` BOOLEAN,\n\
@@ -25,153 +25,155 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: PK / FK -> dim_facility (1:1)
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
   sample_values:
   - FAC-PRK-001
 - name: park_type
   type: STRING
   nullable: true
-  description: NEIGHBORHOOD_PARK / URBAN_PARK / BOTANICAL_GARDEN / PLAYGROUND
+  description: Park type.
   sample_values:
   - URBAN_PARK
   - NEIGHBORHOOD_PARK
 - name: area_acres
   type: DECIMAL(10,2)
   nullable: true
-  description: Park area in acres
+  description: Area of the park in acres.
   sample_values:
   - 4.5
   - 12.8
 - name: maintained_by
   type: STRING
   nullable: true
-  description: ULB / Forest Dept / VMRDA / Panchayat
+  description: Agency / authority maintaining the park.
   sample_values:
   - GVMC
   - VMRDA
 - name: has_walking_track
   type: BOOLEAN
   nullable: true
-  description: Walking track available flag
+  description: Indicates whether the park has walking track.
   sample_values:
   - true
   - false
 - name: has_childrens_play_area
   type: BOOLEAN
   nullable: true
-  description: Children play equipment present flag
+  description: Indicates whether a children's play area is available.
   sample_values:
   - true
   - false
 - name: has_open_gym
   type: BOOLEAN
   nullable: true
-  description: Outdoor fitness gym present flag
+  description: Indicates whether the park has open gym.
   sample_values:
   - true
   - false
 - name: has_seating
   type: BOOLEAN
   nullable: true
-  description: Benches/seating present flag
+  description: Indicates whether the park has seating.
   sample_values:
   - true
   - false
 - name: has_lighting
   type: BOOLEAN
   nullable: true
-  description: Night lighting installed flag
+  description: Indicates whether the park has lighting.
   sample_values:
   - true
   - false
 - name: has_toilets
   type: BOOLEAN
   nullable: true
-  description: Public toilets available flag
+  description: Indicates whether toilet facilities are available.
   sample_values:
   - true
   - false
 - name: has_drinking_water
   type: BOOLEAN
   nullable: true
-  description: Drinking water RO/tap available flag
+  description: Indicates whether drinking water facility is available.
   sample_values:
   - true
   - false
 - name: has_parking
   type: BOOLEAN
   nullable: true
-  description: Parking area available flag
+  description: Indicates whether parking is available.
   sample_values:
   - true
   - false
 - name: has_water_body
   type: BOOLEAN
   nullable: true
-  description: Pond, lake, or fountain present flag
+  description: Indicates whether the park has water body.
   sample_values:
   - true
   - false
 - name: tree_count
   type: INT
   nullable: true
-  description: Count of mature trees
+  description: Number of trees in the park.
   sample_values:
   - 150
   - 480
 - name: is_free_entry
   type: BOOLEAN
   nullable: true
-  description: Free public entry flag
+  description: Indicates whether entry to the park is free.
   sample_values:
   - true
   - false
 - name: entry_fee
   type: DECIMAL(8,2)
   nullable: true
-  description: Entry fee per person in INR
+  description: Entry fee charged (INR) where entry is not free.
   sample_values:
   - 0.0
   - 20.0
 - name: opening_hours
   type: STRING
   nullable: true
-  description: Timings (e.g. 5:00 AM - 9:00 PM)
+  description: Opening hours of the park.
   sample_values:
   - 5:00 AM - 9:00 PM
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - MAUD_GREEN_PORTAL
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:
+- ap_community360.dim_facility_park.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_park canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_park joins with dim_facility and dim_geography to calculate recreational green cover.
 business_terms:

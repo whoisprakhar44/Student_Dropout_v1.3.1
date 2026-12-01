@@ -384,7 +384,7 @@ class VectorDB:
                     dept_tokens = ["civil_supplies_pdsrcms"]
                 elif any(k in q_lower for k in ("birth", "death", "crs", "public_health", "health")):
                     dept_tokens = ["public_health"]
-                elif any(k in q_lower for k in ("infrastructure", "water", "drainage", "facility", "community360")):
+                elif any(k in q_lower for k in ("infrastructure", "water", "drainage", "drain", "facility", "community360", "police", "fire station", "dam", "reservoir", "overhead tank", "oht", "hostel", "blood bank", "park", "worship", "temple", "rbk", "phc")):
                     dept_tokens = ["ap_community360"]
                 else:
                     dept_tokens = ["school_education"]
@@ -435,6 +435,12 @@ class VectorDB:
                 else:
                     filter_expr = f'database_name in {json.dumps(deduped_dbs)}'
 
+                schema_filter_expr = (
+                    f'({filter_expr} or table_name == "__join_relations__")'
+                    if "ap_community360" in schema_selected and "ap_citizen360" not in schema_selected
+                    else filter_expr
+                )
+
                 try:
                     schema_kwargs = {
                         "collection_name": self.collection,
@@ -443,7 +449,7 @@ class VectorDB:
                         "output_fields": ["database_name", "table_name", "raw_ddl", "embedding_text"],
                         "search_params": {"metric_type": "COSINE"},
                         "partition_names": ["schema_store"],
-                        "filter": filter_expr,
+                        "filter": schema_filter_expr,
                     }
                     schema_res = self.client.search(**schema_kwargs)
                     schema_hits = [

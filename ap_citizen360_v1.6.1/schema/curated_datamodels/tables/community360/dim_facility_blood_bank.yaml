@@ -1,8 +1,9 @@
 database: ap_community360
 table: dim_facility_blood_bank
 department: ap_community360
-description: Subtype dimension (1:1 with dim_facility) for blood banks and component separation facilities providing life-saving
-  blood supply across Andhra Pradesh.
+description: 'Blood bank attributes: licence, type, parent hospital, storage and cold-storage capacity, component separation,
+  testing lab, mobile collection, apheresis, accreditation and 24x7 / emergency service. 1:1 with dim_facility. Grain: one
+  row per blood bank.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_blood_bank
 tblproperties:
@@ -14,7 +15,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_blood_bank`(\n    `canonical_facility_id` STRING,\n    `blood_bank_id`\
   \ STRING,\n    `blood_bank_license_number` STRING,\n    `blood_bank_type` STRING,\n    `parent_hospital_key` STRING,\n \
   \   `storage_capacity_units` DECIMAL(12,2),\n    `component_separation_available` BOOLEAN,\n    `blood_component_types`\
@@ -26,142 +27,146 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: PK / FK -> dim_facility (1:1)
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
   sample_values:
   - FAC-BLD-001
 - name: blood_bank_id
   type: STRING
   nullable: true
-  description: Blood Bank natural identifier
+  description: Identifier of the blood bank.
   sample_values:
   - BB-AP-010
 - name: blood_bank_license_number
   type: STRING
   nullable: true
-  description: Drug Control Administration license number
+  description: Blood bank license number.
   sample_values:
   - LIC-BB-28-091
 - name: blood_bank_type
   type: STRING
   nullable: true
-  description: GOVT_HOSPITAL / RED_CROSS / TRUST / PRIVATE_HOSPITAL
+  description: Blood bank type.
   sample_values:
   - GOVT_HOSPITAL
   - RED_CROSS
 - name: parent_hospital_key
   type: STRING
   nullable: true
-  description: Associated hospital canonical_facility_id if hospital-based
+  description: Key of the parent hospital associated with the blood bank (logical reference to dim_facility_hospital / dim_facility).
   sample_values:
   - FAC-HOS-001
 - name: storage_capacity_units
   type: DECIMAL(12,2)
   nullable: true
-  description: Total blood storage unit capacity
+  description: Blood storage capacity in units.
   sample_values:
   - 500.0
   - 1200.0
 - name: component_separation_available
   type: BOOLEAN
   nullable: true
-  description: Component separation facility present flag
+  description: Indicates whether component separation facility is available.
   sample_values:
   - true
   - false
 - name: blood_component_types
   type: STRING
   nullable: true
-  description: Supported blood components (PRBC, FFP, PLATELETS, CRYOPRECIPITATE)
+  description: Supported blood components.
   sample_values:
   - PRBC,FFP,PLATELETS
 - name: cold_storage_available
   type: BOOLEAN
   nullable: true
-  description: Deep freezer/cold storage available flag
+  description: Indicates whether cold storage facility is available.
   sample_values:
   - true
   - false
 - name: cold_storage_capacity_units
   type: DECIMAL(12,2)
   nullable: true
-  description: Cold storage capacity in units
+  description: Cold storage capacity in units.
   sample_values:
   - 800.0
   - 2000.0
 - name: testing_lab_available
   type: BOOLEAN
   nullable: true
-  description: Testing laboratory available flag
+  description: Indicates whether testing laboratory is available.
   sample_values:
   - true
   - false
 - name: mobile_collection_unit_available
   type: BOOLEAN
   nullable: true
-  description: Mobile blood donation van available flag
+  description: Indicates whether mobile collection unit is available.
   sample_values:
   - true
   - false
 - name: apheresis_available
   type: BOOLEAN
   nullable: true
-  description: Plateletpheresis/Apheresis machine available flag
+  description: Indicates whether apheresis facility is available.
   sample_values:
   - true
   - false
 - name: accreditation_code
   type: STRING
   nullable: true
-  description: NABH accreditation code
+  description: Accreditation Code.
   sample_values:
   - NABH-BB-2024
 - name: emergency_service_available
   type: BOOLEAN
   nullable: true
-  description: 24/7 Emergency blood issue available flag
+  description: Indicates whether emergency service is available.
   sample_values:
   - true
   - false
 - name: operating_24x7_indicator
   type: BOOLEAN
   nullable: true
-  description: 24x7 continuous operation flag
+  description: Indicates whether blood bank operates 24x7.
   sample_values:
   - true
   - false
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - E_RAKTAKOSH_AP
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Record Status.
   sample_values:
   - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:
+- ap_community360.dim_facility_blood_bank.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_blood_bank.parent_hospital_key joins to dim_facility_hospital.canonical_facility_id. (Key format
+  not defined in DDL; assumed to hold the hospital canonical_facility_id.)
 - ap_community360.dim_facility_blood_bank canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_blood_bank parent_hospital_key relates to dim_facility_hospital.canonical_facility_id.
 - ap_community360.dim_facility_blood_bank connects to fact_facility_access_blood_bank via canonical_facility_id.

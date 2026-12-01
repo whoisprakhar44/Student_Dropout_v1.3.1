@@ -1,7 +1,8 @@
 database: ap_community360
 table: fact_facility_anganwadi_service
 department: ap_community360
-description: Daily and monthly nutritional supplementation and preschool education delivery fact table for Anganwadi centres.
+description: 'Anganwadi service / nutrition fact: quantities of rice, dal, oil, ragi, jaggery etc., PSE supplementary nutrition,
+  and preschool / THR / PSE beneficiary counts with derived totals. Grain: one Anganwadi facility × snapshot date.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_anganwadi_service
 tblproperties:
@@ -13,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_anganwadi_service`(\n    `canonical_facility_id` STRING,\n\
   \    `snapshot_date` DATE,\n    `rice_qty` DECIMAL(18,3),\n    `dal_qty` DECIMAL(18,3),\n    `oil_qty` DECIMAL(18,3),\n\
   \    `ragi_flour_qty` DECIMAL(18,3),\n    `multigrain_atta_qty` DECIMAL(18,3),\n    `jaggery_qty` DECIMAL(18,3),\n    `groundnut_chikki_qty`\
@@ -30,253 +31,254 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: FK -> dim_facility.canonical_facility_id
+  description: Foreign key to dim_facility.canonical_facility_id — the Anganwadi facility (part of the grain with snapshot_date).
   sample_values:
   - FAC-AWC-001
 - name: snapshot_date
   type: DATE
   nullable: false
-  description: Service reporting date
+  description: 'Snapshot date of the Anganwadi service / nutrition record (grain: facility × snapshot_date).'
   sample_values:
   - '2026-01-01'
 - name: rice_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Raw rice distributed in kilograms
+  description: Quantity of rice supplied / distributed.
   sample_values:
   - 120.5
   - 240.0
 - name: dal_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Dal distributed in kilograms
+  description: Quantity of dal supplied / distributed.
   sample_values:
   - 35.2
   - 68.0
 - name: oil_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Cooking oil distributed in litres
+  description: Quantity of oil supplied / distributed.
   sample_values:
   - 15.0
   - 30.0
 - name: ragi_flour_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Ragi flour distributed in kilograms
+  description: Quantity of ragi flour supplied / distributed.
   sample_values:
   - 25.0
   - 50.0
 - name: multigrain_atta_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Multigrain flour distributed in kilograms
+  description: Quantity of multigrain atta supplied / distributed.
   sample_values:
   - 20.0
   - 40.0
 - name: jaggery_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Jaggery distributed in kilograms
+  description: Quantity of jaggery supplied / distributed.
   sample_values:
   - 12.0
   - 25.0
 - name: groundnut_chikki_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Chikki distributed in kilograms
+  description: Quantity of groundnut chikki supplied / distributed.
   sample_values:
   - 18.5
   - 36.0
 - name: dry_dates_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Dry dates distributed in kilograms
+  description: Quantity of dry dates supplied / distributed.
   sample_values:
   - 10.0
   - 20.0
 - name: rice_flakes_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Rice flakes / poha in kilograms
+  description: Quantity of rice flakes supplied / distributed.
   sample_values:
   - 15.0
   - 30.0
 - name: rice_pse_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool hot meal rice in kilograms
+  description: Quantity of rice supplied for Pre-School Education (PSE) / supplementary nutrition.
   sample_values:
   - 45.0
   - 90.0
 - name: dal_pse_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool hot meal dal in kilograms
+  description: Quantity of dal supplied for PSE / supplementary nutrition.
   sample_values:
   - 12.0
   - 24.0
 - name: oil_pse_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool cooking oil in litres
+  description: Quantity of oil supplied for PSE / supplementary nutrition.
   sample_values:
   - 6.0
   - 12.0
 - name: egg_pse_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool eggs supplied count
+  description: Quantity of eggs supplied for PSE / supplementary nutrition.
   sample_values:
   - 150.0
   - 300.0
 - name: milk_pse_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool milk supplied in litres
+  description: Quantity of milk supplied for PSE / supplementary nutrition.
   sample_values:
   - 25.0
   - 50.0
 - name: pl_e1_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Pregnant women Stage 1 count
+  description: Number of Preschool (PL) beneficiaries in category E1 (category code as defined in the source).
   sample_values:
   - 8.0
   - 15.0
 - name: pl_e3_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Pregnant women Stage 3 count
+  description: Number of Preschool (PL) beneficiaries in category E3 (category code as defined in the source).
   sample_values:
   - 10.0
   - 18.0
 - name: pl_m_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Lactating mothers count
+  description: Number of Preschool (PL) beneficiaries in category M (category code as defined in the source).
   sample_values:
   - 12.0
   - 22.0
 - name: thr_e1_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Take Home Ration Stage 1 recipients
+  description: Number of Take Home Ration (THR) beneficiaries in category E1 (category code as defined in the source).
   sample_values:
   - 15.0
   - 30.0
 - name: thr_e3_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Take Home Ration Stage 3 recipients
+  description: Number of Take Home Ration (THR) beneficiaries in category E3 (category code as defined in the source).
   sample_values:
   - 18.0
   - 35.0
 - name: thr_m_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Take Home Ration lactating mothers
+  description: Number of Take Home Ration (THR) beneficiaries in category M (category code as defined in the source).
   sample_values:
   - 14.0
   - 28.0
 - name: pse_e1_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool education age 3-4 count
+  description: Number of Pre-School Education (PSE) beneficiaries in category E1 (category code as defined in the source).
   sample_values:
   - 12.0
   - 25.0
 - name: pse_e2_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool education age 4-5 count
+  description: Number of Pre-School Education (PSE) beneficiaries in category E2 (category code as defined in the source).
   sample_values:
   - 14.0
   - 28.0
 - name: pse_e3_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool education age 5-6 count
+  description: Number of Pre-School Education (PSE) beneficiaries in category E3 (category code as defined in the source).
   sample_values:
   - 16.0
   - 32.0
 - name: pse_e4_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool education advanced count
+  description: Number of Pre-School Education (PSE) beneficiaries in category E4 (category code as defined in the source).
   sample_values:
   - 5.0
   - 10.0
 - name: pse_m_count
   type: DECIMAL(18,3)
   nullable: true
-  description: Preschool miscellaneous attendance
+  description: Number of Pre-School Education (PSE) beneficiaries in category M (category code as defined in the source).
   sample_values:
   - 2.0
   - 4.0
 - name: total_food_qty
   type: DECIMAL(18,3)
   nullable: true
-  description: Total food commodities distributed in kilograms
+  description: 'Derived KPI: total quantity of food items supplied.'
   sample_values:
   - 320.0
   - 650.0
 - name: total_thr_beneficiaries
   type: DECIMAL(18,3)
   nullable: true
-  description: Total Take Home Ration beneficiaries count
+  description: 'Derived KPI: total Take Home Ration (THR) beneficiaries.'
   sample_values:
   - 47.0
   - 93.0
 - name: total_pse_beneficiaries
   type: DECIMAL(18,3)
   nullable: true
-  description: Total preschool beneficiaries attending
+  description: 'Derived KPI: total PSE beneficiaries.'
   sample_values:
   - 49.0
   - 99.0
 - name: total_preschool_beneficiaries
   type: DECIMAL(18,3)
   nullable: true
-  description: Total preschool children registered
+  description: 'Derived KPI: total preschool beneficiaries.'
   sample_values:
   - 52.0
   - 105.0
 - name: total_nutrition_beneficiaries
   type: DECIMAL(18,3)
   nullable: true
-  description: Total nutrition beneficiaries served
+  description: 'Derived KPI: total nutrition beneficiaries across all categories.'
   sample_values:
   - 99.0
   - 198.0
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - POSHAN_TRACKER_AP
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:
 - canonical_facility_id
 - snapshot_date
 relationships:
+- ap_community360.fact_facility_anganwadi_service.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.fact_facility_anganwadi_service joins to dim_facility via canonical_facility_id.
 - ap_community360.fact_facility_anganwadi_service joins to dim_facility_anganwadi via canonical_facility_id.
 business_terms:

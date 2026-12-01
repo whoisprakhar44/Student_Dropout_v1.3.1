@@ -1,8 +1,8 @@
 database: ap_community360
 table: fact_facility_access_phc
 department: ap_community360
-description: Accessibility catchment fact table for Primary Health Centres (PHC) evaluating travel distance, travel time,
-  and population served.
+description: 'PHC / UPHC accessibility fact: distance and travel time from a village / household to the PHC, nearest-PHC and
+  within-norm indicators with population and households served. Grain: one geography × PHC.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_phc
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_phc`(\n    `facility_access_id` BIGINT,\n    `geography_id`\
   \ BIGINT,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `distance_km` DECIMAL(7,3),\n    `travel_time_min`\
   \ DECIMAL(7,2),\n    `is_nearest_phc` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n    `population_served` BIGINT,\n \
@@ -24,99 +24,103 @@ columns:
 - name: facility_access_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate key
+  description: PK — Surrogate primary key of the facility access (catchment) record.
   sample_values:
   - 101001
   - 101002
 - name: geography_id
   type: BIGINT
   nullable: true
-  description: FK -> dim_geography (Village served)
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
   sample_values:
   - 101001
   - 101002
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: FK -> dim_facility
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
   sample_values:
   - FAC-PHC-001
 - name: facility_type_id
   type: INT
   nullable: true
-  description: FK -> dim_facility_type
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
   sample_values:
   - 2
   - 3
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
-  description: Distance from household/village centroid to nearest PHC
+  description: Distance from household centroid to nearest PHC/UPHC.
   sample_values:
   - 2.5
   - 6.2
 - name: travel_time_min
   type: DECIMAL(7,2)
   nullable: true
-  description: Estimated travel time in minutes
+  description: Estimated travel time.
   sample_values:
   - 18.0
   - 42.0
 - name: is_nearest_phc
   type: BOOLEAN
   nullable: true
-  description: Nearest PHC/UPHC indicator for habitation
+  description: Indicates whether this is the nearest PHC / UPHC for the household / habitation.
   sample_values:
   - true
   - false
 - name: within_norm_distance
   type: BOOLEAN
   nullable: true
-  description: Within healthcare service radius threshold (5 KM)
+  description: Within service radius threshold.
   sample_values:
   - true
   - false
 - name: population_served
   type: BIGINT
   nullable: true
-  description: Population mapped to this PHC
+  description: Population mapped to facility.
   sample_values:
   - 15000
   - 28000
 - name: households_served
   type: BIGINT
   nullable: true
-  description: Households mapped to this PHC
+  description: Households mapped to facility.
   sample_values:
   - 3800
   - 7200
 - name: computed_date
   type: DATE
   nullable: true
-  description: Access computation date
+  description: Access computation date.
   sample_values:
   - '2026-01-01'
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - PHC_GIS_ENGINE
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 primary_key:
 - facility_access_id
 relationships:
+- ap_community360.fact_facility_access_phc.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_access_phc.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_access_phc.geography_id joins to dim_geography.geography_id.
 - ap_community360.fact_facility_access_phc joins to dim_facility via canonical_facility_id.
 - ap_community360.fact_facility_access_phc joins to dim_geography via geography_id.
 business_terms:

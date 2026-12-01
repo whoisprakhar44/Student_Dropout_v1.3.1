@@ -1,8 +1,8 @@
 database: ap_community360
 table: dim_facility_phc
 department: ap_community360
-description: Subtype dimension (1:1 with dim_facility) for Primary Health Centres (PHC) and Urban Primary Health Centres (UPHC)
-  covering outpatient, delivery, diagnostic, and emergency services.
+description: 'Primary Health Centre (PHC / UPHC) attributes: PHC code and type, service availability (OPD, IPD, delivery,
+  emergency, pharmacy, ambulance) and building / ward / bed facilities. 1:1 with dim_facility. Grain: one row per PHC.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_phc
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_phc`(\n    `canonical_facility_id` STRING,\n    `phc_code`\
   \ STRING,\n    `phc_type` STRING,\n    `ambulance_available` STRING,\n    `pharmacy_available` STRING,\n    `delivery_services_available`\
   \ STRING,\n    `emergency_services_available` STRING,\n    `inpatient_services_available` STRING,\n    `outpatient_services_available`\
@@ -26,145 +26,147 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: PK / FK -> dim_facility (1:1)
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
   sample_values:
   - FAC-PHC-001
 - name: phc_code
   type: STRING
   nullable: true
-  description: PHC facility code
+  description: PHC code.
   sample_values:
   - PHC-280101
 - name: phc_type
   type: STRING
   nullable: true
-  description: PHC / UPHC / CHC
+  description: Type of PHC (e.g. PHC / UPHC).
   sample_values:
   - PHC
   - UPHC
 - name: ambulance_available
   type: STRING
   nullable: true
-  description: Ambulance availability flag (YES/NO)
+  description: Indicates availability of ambulance.
   sample_values:
   - 'YES'
   - 'NO'
 - name: pharmacy_available
   type: STRING
   nullable: true
-  description: Pharmacy availability flag (YES/NO)
+  description: Indicates availability of pharmacy.
   sample_values:
   - 'YES'
   - 'NO'
 - name: delivery_services_available
   type: STRING
   nullable: true
-  description: Maternal delivery services available (YES/NO)
+  description: Indicates availability of delivery services.
   sample_values:
   - 'YES'
   - 'NO'
 - name: emergency_services_available
   type: STRING
   nullable: true
-  description: Emergency services available (YES/NO)
+  description: Indicates availability of emergency services.
   sample_values:
   - 'YES'
   - 'NO'
 - name: inpatient_services_available
   type: STRING
   nullable: true
-  description: Inpatient bed facility available (YES/NO)
+  description: Indicates availability of inpatient services.
   sample_values:
   - 'YES'
   - 'NO'
 - name: outpatient_services_available
   type: STRING
   nullable: true
-  description: Outpatient doctor consultation available (YES/NO)
+  description: Indicates availability of outpatient services.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_doctor_facility
   type: STRING
   nullable: true
-  description: Doctor stationed at facility (YES/NO)
+  description: Indicator whether a doctor is available at the PHC (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_diagnostic_service
   type: STRING
   nullable: true
-  description: Diagnostic/lab services available (YES/NO)
+  description: Indicator whether diagnostic services are available at the PHC (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_bed_facility
   type: STRING
   nullable: true
-  description: Inpatient beds present (YES/NO)
+  description: Indicator whether the PHC has beds (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_ward_facility
   type: STRING
   nullable: true
-  description: Separate wards available (YES/NO)
+  description: Indicator whether the PHC has ward(s) (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_block_facility
   type: STRING
   nullable: true
-  description: Multiple clinical blocks present (YES/NO)
+  description: Indicator whether the PHC has separate building block(s) (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_multifloor_facility
   type: STRING
   nullable: true
-  description: Multi-floor building (YES/NO)
+  description: Indicator whether the PHC building has multiple floors (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: operational_status
   type: STRING
   nullable: true
-  description: OPERATIONAL / NON_OPERATIONAL
+  description: Current operational status of the facility.
   sample_values:
   - OPERATIONAL
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - HMIS_PHC_PORTAL
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:
+- ap_community360.dim_facility_phc.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_phc canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_phc joins to fact_facility_service_phc via canonical_facility_id.
 - ap_community360.dim_facility_phc joins to fact_facility_access_phc via canonical_facility_id.

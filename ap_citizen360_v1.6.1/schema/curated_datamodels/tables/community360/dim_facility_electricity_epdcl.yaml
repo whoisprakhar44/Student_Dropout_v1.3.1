@@ -1,10 +1,11 @@
 database: ap_community360
 table: dim_facility_electricity_epdcl
 department: ap_community360
-description: Dimension table representing electricity facilities, distribution infrastructure, substations, and feeders managed by EPDCL (Eastern Power Distribution Company of AP Limited). Carries feeder technical characteristics, SCADA capabilities, metering flags, DISCOM administrative hierarchy (circle, division, subdivision, section, ERO), and geographic location (district and mandal).
+description: 'Electricity network asset attributes from EPDCL: feeder / sub-station details, DISCOM-circle-division-subdivision-section-ERO
+  hierarchy, area type and SCADA / smart-meter / remote-monitoring indicators. 1:1 with dim_facility. Grain: one row per electricity
+  asset.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_electricity_epdcl
-partitioned_by: district_name
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,61 +15,32 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: DDL Community360.docx
-raw_ddl: |
-  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_electricity_epdcl`(
-    `canonical_facility_id` STRING,
-    `electricity_asset_code` STRING,
-    `electricity_asset_type` STRING,
-    `asset_level` STRING,
-    `asset_category` STRING,
-    `feeder_name` STRING,
-    `feeder_number` STRING,
-    `feeder_type` STRING,
-    `feeder_type_code` STRING,
-    `sub_station_name` STRING,
-    `fdr_class` STRING,
-    `discom_code` STRING,
-    `discom_name` STRING,
-    `circle_code` STRING,
-    `circle_name` STRING,
-    `division_code` STRING,
-    `division_name` STRING,
-    `subdivision_code` STRING,
-    `subdivision_name` STRING,
-    `section_code` STRING,
-    `section_name` STRING,
-    `ero_code` STRING,
-    `ero_name` STRING,
-    `district_name` STRING,
-    `mandal_name` STRING,
-    `area_type` STRING,
-    `is_active` BOOLEAN,
-    `is_town_feeder` BOOLEAN,
-    `is_scada_enabled` BOOLEAN,
-    `is_smart_meter_integrated` BOOLEAN,
-    `is_remote_monitoring_available` BOOLEAN,
-    `has_metering` BOOLEAN,
-    `record_status_source` STRING,
-    `source_system` STRING,
-    `batch_id` STRING,
-    `load_ts` TIMESTAMP,
-    `updated_ts` TIMESTAMP,
-    `record_status` STRING
-  )
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+partitioned_by: district_name
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_electricity_epdcl`(\n    `canonical_facility_id` STRING,\n\
+  \    `electricity_asset_code` STRING,\n    `electricity_asset_type` STRING,\n    `asset_level` STRING,\n    `asset_category`\
+  \ STRING,\n    `feeder_name` STRING,\n    `feeder_number` STRING,\n    `feeder_type` STRING,\n    `feeder_type_code` STRING,\n\
+  \    `sub_station_name` STRING,\n    `fdr_class` STRING,\n    `discom_code` STRING,\n    `discom_name` STRING,\n    `circle_code`\
+  \ STRING,\n    `circle_name` STRING,\n    `division_code` STRING,\n    `division_name` STRING,\n    `subdivision_code` STRING,\n\
+  \    `subdivision_name` STRING,\n    `section_code` STRING,\n    `section_name` STRING,\n    `ero_code` STRING,\n    `ero_name`\
+  \ STRING,\n    `district_name` STRING,\n    `mandal_name` STRING,\n    `area_type` STRING,\n    `is_active` BOOLEAN,\n \
+  \   `is_town_feeder` BOOLEAN,\n    `is_scada_enabled` BOOLEAN,\n    `is_smart_meter_integrated` BOOLEAN,\n    `is_remote_monitoring_available`\
+  \ BOOLEAN,\n    `has_metering` BOOLEAN,\n    `record_status_source` STRING,\n    `source_system` STRING,\n    `batch_id`\
+  \ STRING,\n    `load_ts` TIMESTAMP,\n    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )\n  PARTITIONED BY (`district_name`)"
 columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: Canonical unique identifier for the electricity facility, feeder, or substation asset.
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
 - name: electricity_asset_code
   type: STRING
   nullable: true
-  description: Official asset code assigned to the electricity asset in EPDCL asset registry.
+  description: Code of the electricity asset (e.g. feeder / sub-station).
 - name: electricity_asset_type
   type: STRING
   nullable: true
-  description: 'Type of electricity asset. [Value Examples: ''FEEDER'', ''SUBSTATION'', ''TRANSFORMER'', ''SWITCHYARD'']'
+  description: Type of electricity asset.
   distinct:
   - FEEDER
   - SUBSTATION
@@ -77,23 +49,23 @@ columns:
 - name: asset_level
   type: STRING
   nullable: true
-  description: Operational hierarchy level of the asset (e.g. 33KV, 11KV, LT).
+  description: Network level of the asset.
 - name: asset_category
   type: STRING
   nullable: true
-  description: Category classification of the electricity asset.
+  description: Category of the asset.
 - name: feeder_name
   type: STRING
   nullable: true
-  description: Display name of the electricity feeder line.
+  description: Name of the feeder.
 - name: feeder_number
   type: STRING
   nullable: true
-  description: Feeder identification number or code.
+  description: Feeder number.
 - name: feeder_type
   type: STRING
   nullable: true
-  description: 'Classification of the feeder. [Value Examples: ''AGRICULTURAL'', ''INDUSTRIAL'', ''DOMESTIC'', ''MIXED'', ''COMMERCIAL'']'
+  description: Feeder type.
   distinct:
   - AGRICULTURAL
   - INDUSTRIAL
@@ -103,33 +75,33 @@ columns:
 - name: feeder_type_code
   type: STRING
   nullable: true
-  description: System code representing the feeder classification type.
+  description: Code of the feeder type.
 - name: sub_station_name
   type: STRING
   nullable: true
-  description: Name of the electrical substation from which the feeder originates.
+  description: Name of the sub station.
 - name: fdr_class
   type: STRING
   nullable: true
-  description: Feeder voltage and reliability class (e.g., 11KV Urban, 11KV Rural, 33KV Express).
+  description: Feeder class.
 - name: discom_code
   type: STRING
   nullable: true
-  description: 'Code of the electricity distribution company (e.g. ''EPDCL'').'
+  description: Code of the electricity distribution company (DISCOM), e.g. EPDCL.
 - name: discom_name
   type: STRING
   nullable: true
-  description: 'Name of the electricity distribution company. [Value Examples: ''EPDCL'']'
+  description: Name of the electricity distribution company (DISCOM).
   distinct:
   - EPDCL
 - name: circle_code
   type: STRING
   nullable: true
-  description: Operating circle code within EPDCL jurisdiction.
+  description: Code of the circle.
 - name: circle_name
   type: STRING
   nullable: true
-  description: 'Name of the operating circle. [Value Examples: ''VISAKHAPATNAM'', ''VIZIANAGARAM'', ''SRIKAKULAM'', ''RAJAHMUNDRY'', ''ELURU'']'
+  description: Name of the administrative circle.
   distinct:
   - VISAKHAPATNAM
   - VIZIANAGARAM
@@ -139,31 +111,31 @@ columns:
 - name: division_code
   type: STRING
   nullable: true
-  description: Division operational code within the electricity circle.
+  description: Code of the division.
 - name: division_name
   type: STRING
   nullable: true
-  description: Division name in the DISCOM hierarchy.
+  description: Name of the division.
 - name: subdivision_code
   type: STRING
   nullable: true
-  description: Subdivision code within the electricity division.
+  description: Code of the subdivision.
 - name: subdivision_name
   type: STRING
   nullable: true
-  description: Name of the operational subdivision.
+  description: Name of the sub-division.
 - name: section_code
   type: STRING
   nullable: true
-  description: Electricity distribution section code responsible for local line maintenance.
+  description: Code of the section.
 - name: section_name
   type: STRING
   nullable: true
-  description: Section office name.
+  description: Name of the section.
 - name: ero_code
   type: STRING
   nullable: true
-  description: Electricity Revenue Office (ERO) code managing billing for this asset.
+  description: Code of the Electricity Revenue Office (ERO).
 - name: ero_name
   type: STRING
   nullable: true
@@ -171,7 +143,7 @@ columns:
 - name: district_name
   type: STRING
   nullable: true
-  description: 'Name of the administrative district. Joins to ap_citizen360.dim_district.district_name. [Value Examples: ''VISAKHAPATNAM'', ''EAST GODAVARI'', ''ANAKAPALLI'', ''ALLURI SITHARAMA RAJU'', ''SRIKAKULAM'', ''VIZIANAGARAM'', ''KAKINADA'', ''KONASEEMA'', ''ELURU'']'
+  description: Name of the district.
   distinct:
   - VISAKHAPATNAM
   - EAST GODAVARI
@@ -185,66 +157,68 @@ columns:
 - name: mandal_name
   type: STRING
   nullable: true
-  description: Name of the administrative mandal. Joins to ap_citizen360.dim_mandal.mandal_name.
+  description: Name of the mandal.
 - name: area_type
   type: STRING
   nullable: true
-  description: 'Urban or Rural classification of the facility service area. [Value Examples: ''URBAN'', ''RURAL'']'
+  description: Area type served (e.g. urban / rural).
   distinct:
   - URBAN
   - RURAL
 - name: is_active
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if the electricity facility/feeder is currently operational and in service.
+  description: Indicates whether the record / entity is active.
 - name: is_town_feeder
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if the feeder serves designated municipality or town urban areas.
+  description: Indicates whether the feeder is a town feeder.
 - name: is_scada_enabled
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if the feeder is integrated with SCADA (Supervisory Control and Data Acquisition) system.
+  description: Indicates whether the asset is SCADA enabled.
 - name: is_smart_meter_integrated
   type: BOOLEAN
   nullable: true
-  description: Flag indicating whether smart meters and AMR/AMI are integrated on this asset.
+  description: Indicates whether smart meters are integrated.
 - name: is_remote_monitoring_available
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if real-time telemetry and remote monitoring is enabled.
+  description: Indicates whether remote monitoring is available.
 - name: has_metering
   type: BOOLEAN
   nullable: true
-  description: Flag indicating if boundary/feeder metering hardware is installed.
+  description: Indicates whether metering is available.
 - name: record_status_source
   type: STRING
   nullable: true
-  description: Source record status in the EPDCL operational database.
+  description: Record status as reported by the source system.
 - name: source_system
   type: STRING
   nullable: true
-  description: Source operational system (e.g. EPDCL_GIS, EPDCL_SCADA).
+  description: Name of the source system / department application from which the record was loaded (audit column).
 - name: batch_id
   type: STRING
   nullable: true
-  description: Ingestion batch identifier.
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Ingestion timestamp into data lake.
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Timestamp when the record was last updated.
+  description: Timestamp of the last update to the record (audit column).
 - name: record_status
   type: STRING
   nullable: true
-  description: Record audit status.
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
 primary_key:
 - canonical_facility_id
 relationships:
-- ap_community360.dim_facility_electricity_epdcl is the primary dimension for fact_facility_access_electricity_infra and fact_facility_service_electricity via canonical_facility_id.
+- ap_community360.dim_facility_electricity_epdcl.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.dim_facility_electricity_epdcl is the primary dimension for fact_facility_access_electricity_infra and fact_facility_service_electricity
+  via canonical_facility_id.
 - ap_community360.dim_facility_electricity_epdcl joins to ap_citizen360.dim_district via district_name.
 - ap_community360.dim_facility_electricity_epdcl joins to ap_citizen360.dim_mandal via mandal_name.
 - ap_community360.dim_facility_electricity_epdcl relates to ap_citizen360.dim_utility_connection via discom_name.

@@ -1264,7 +1264,10 @@ _DOMAIN_KEYWORDS = {
     "avg", "sum", "total", "details", "info", "table", "sql", "data",
     "pension", "pensioner", "pensioners", "ssp", "transport", "vahan", "permit", "rc",
     "electricity", "power", "energy", "billing", "consumer", "apcpdcl", "apspdcl",
-    "aptransco", "apgenco", "transco", "genco", "nredcap", "tariff", "meter"
+    "aptransco", "apgenco", "transco", "genco", "nredcap", "tariff", "meter",
+    "police", "fire", "dam", "dams", "drain", "drainage", "reservoir", "tank", "oht",
+    "hostel", "anganwadi", "phc", "rbk", "blood", "park", "temple", "worship",
+    "facility", "facilities", "infrastructure", "community360"
 }
 
 
@@ -1357,7 +1360,7 @@ INTENT_DESCRIPTIONS = """
 - gsws_case_load: GSWS secretariat / gram sachivalayam caseload or mapping analysis
 - household_poverty_risk: ration card / poverty household analysis linked to students
 - citizen_socioeconomic_profile: citizen asset, land, property, utility, socioeconomic profiling
-- community_infrastructure: electricity infrastructure, feeders, substations, transformers, SCADA, smart meters, household electrification access & coverage
+- community_infrastructure: community facilities & public infrastructure (schools, hospitals, PHCs, anganwadis, police stations, fire stations, dams, reservoirs, overhead water tanks, storm-water drains, community hostels, FPS ration shops, blood banks, RBKs, parks, community centers, worship places, electricity feeders, substations, transformers, SCADA, smart meters)
 - pension_analysis: social security pensions (SSP), NTR Bharosa, YSR Pension Kanuka, pensioner payments, monthly additions, monthly deletions, realtime transactions, DBT disbursements, pensioner counts, pension schemes, pension amounts
 - transport_analysis: vehicle registrations, transport permits, RC status, fitness certificates, tax defaulters, vehicle categories, dealer details, transport enforcement
 - energy_analysis: electricity billing, power distribution, power transmission, power generation, consumer connections, tariff, meter readings, substations, DISCOMs (APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP)

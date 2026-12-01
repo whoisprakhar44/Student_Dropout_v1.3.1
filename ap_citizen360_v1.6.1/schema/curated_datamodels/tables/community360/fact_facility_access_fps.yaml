@@ -1,8 +1,8 @@
 database: ap_community360
 table: fact_facility_access_fps
 department: ap_community360
-description: Accessibility catchment fact table linking households to nearest Fair Price Shops (FPS / Ration Shops) for PDS
-  commodity collection.
+description: 'Household-level access to Fair Price Shops: distance, travel time, nearest-FPS and within-norm indicators. Grain:
+  one household × FPS.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_fps
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_fps`(\n    `facility_access_id` BIGINT,\n    `household_id`\
   \ STRING,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `distance_km`\
   \ DECIMAL(7,3),\n    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance` BOOLEAN,\n\
@@ -23,91 +23,98 @@ columns:
 - name: facility_access_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate key
+  description: PK — Surrogate primary key of the facility access (catchment) record.
   sample_values:
   - 71001
   - 71002
 - name: household_id
   type: STRING
   nullable: true
-  description: FK -> dim_household.household_id in ap_citizen360
+  description: Identifier of the household (Citizen 360 household entity) for which accessibility is computed. (FK -> dim_household
+    (Citizen 360 — not in this DDL).household_id)
   sample_values:
   - HH-AP-00101
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: FK -> dim_facility.canonical_facility_id
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
   sample_values:
   - FAC-FPS-001
 - name: facility_type_id
   type: INT
   nullable: true
-  description: FK -> dim_facility_type
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
   sample_values:
   - 7
   - 8
 - name: geography_id
   type: BIGINT
   nullable: true
-  description: FK -> dim_geography.geography_id
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
   sample_values:
   - 101001
   - 101002
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
-  description: Distance from household to nearest FPS
+  description: Distance in kilometres between the habitation / household and the facility.
   sample_values:
   - 0.85
   - 1.95
 - name: travel_time_min
   type: DECIMAL(7,2)
   nullable: true
-  description: Estimated walking travel time in minutes
+  description: Estimated travel time in minutes from the habitation / household to the facility.
   sample_values:
   - 10.0
   - 22.0
 - name: is_nearest_of_type
   type: BOOLEAN
   nullable: true
-  description: Nearest FPS indicator for household
+  description: Indicates whether this is the nearest facility of its type for the habitation / household.
   sample_values:
   - true
   - false
 - name: within_norm_distance
   type: BOOLEAN
   nullable: true
-  description: Within norm distance (<= 2 KM) flag
+  description: Indicates whether the distance meets the service norm radius defined for this facility type.
   sample_values:
   - true
   - false
 - name: computed_date
   type: DATE
   nullable: true
-  description: Accessibility computation date
+  description: Date on which the accessibility metrics were computed.
   sample_values:
   - '2026-01-01'
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - FPS_GIS_ENGINE
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 primary_key:
 - facility_access_id
 relationships:
+- ap_community360.fact_facility_access_fps.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_access_fps.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_access_fps.geography_id joins to dim_geography.geography_id.
+- ap_community360.fact_facility_access_fps.household_id joins to ap_citizen360.dim_household.household_id. (Parent table is
+  outside this DDL; type check not possible.)
 - ap_community360.fact_facility_access_fps household_id joins to ap_citizen360.dim_household.household_id.
 - ap_community360.fact_facility_access_fps joins to dim_facility via canonical_facility_id.
 - ap_community360.fact_facility_access_fps joins to dim_geography via geography_id.

@@ -1,0 +1,113 @@
+database: ap_community360
+table: fact_facility_coverage_fire_station
+department: ap_community360
+description: 'Fire-station coverage snapshot: households and population served, fire incidents served, population inside /
+  outside the response threshold, average response distance / time, maximum distance and service-coverage percentage. Grain:
+  one fire station × geography × snapshot date.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_coverage_fire_station
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_coverage_fire_station`(\n    `facility_coverage_id` BIGINT,\n\
+  \    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `snapshot_date` DATE,\n\
+  \    `households_served` BIGINT,\n    `population_served` BIGINT,\n    `fire_incidents_served` BIGINT,\n    `population_within_response_threshold`\
+  \ BIGINT,\n    `population_outside_response_threshold` BIGINT,\n    `average_response_distance_km` DECIMAL(10,2),\n    `average_response_time_minutes`\
+  \ DECIMAL(10,2),\n    `max_distance_km` DECIMAL(10,2),\n    `fire_service_coverage_percentage` DECIMAL(5,2),\n    `source_system`\
+  \ STRING,\n    `batch_id` BIGINT,\n    `load_ts` TIMESTAMP\n  )"
+columns:
+- name: facility_coverage_id
+  type: BIGINT
+  nullable: false
+  description: PK — Surrogate primary key of the facility coverage snapshot record.
+- name: canonical_facility_id
+  type: STRING
+  nullable: true
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+- name: facility_type_id
+  type: INT
+  nullable: true
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+- name: geography_id
+  type: BIGINT
+  nullable: true
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
+- name: snapshot_date
+  type: DATE
+  nullable: true
+  description: Date of the snapshot to which the metrics relate.
+- name: households_served
+  type: BIGINT
+  nullable: true
+  description: Number of households mapped to (served by) the facility.
+- name: population_served
+  type: BIGINT
+  nullable: true
+  description: Population mapped to (served by) the facility.
+- name: fire_incidents_served
+  type: BIGINT
+  nullable: true
+  description: Number of fire incidents attended by the fire station.
+- name: population_within_response_threshold
+  type: BIGINT
+  nullable: true
+  description: Population within the prescribed fire-response distance / time threshold.
+- name: population_outside_response_threshold
+  type: BIGINT
+  nullable: true
+  description: Population outside the prescribed fire-response distance / time threshold.
+- name: average_response_distance_km
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Average response distance in km from the fire station to the served population.
+- name: average_response_time_minutes
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Average fire-response time in minutes.
+- name: max_distance_km
+  type: DECIMAL(10,2)
+  nullable: true
+  description: Maximum distance (km) between the facility and any population mapped to it.
+- name: fire_service_coverage_percentage
+  type: DECIMAL(5,2)
+  nullable: true
+  description: Percentage of the catchment population covered by the fire-station service.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: batch_id
+  type: BIGINT
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+primary_key:
+- facility_coverage_id
+relationships:
+- ap_community360.fact_facility_coverage_fire_station.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_coverage_fire_station.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_coverage_fire_station.geography_id joins to dim_geography.geography_id.
+business_terms:
+- fire station coverage
+- fire incidents
+- response time
+- response threshold
+- fire service coverage
+- fact
+- coverage
+- Iceberg
+common_operations:
+- join fact_facility_coverage_fire_station with dim_facility on canonical_facility_id
+- join fact_facility_coverage_fire_station with dim_geography on geography_id
+- analyze fire_incidents_served, average_response_time_minutes, and fire_service_coverage_percentage

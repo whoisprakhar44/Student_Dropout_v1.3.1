@@ -1,8 +1,8 @@
 database: ap_community360
 table: fact_facility_service_phc
 department: ap_community360
-description: Clinical and infrastructure capacity utilization fact table for Primary Health Centres (PHC), tracking doctor
-  staffing, bed availability, and ward occupancy.
+description: 'PHC capacity / service fact: doctor count, beds, wards, blocks, floors and bed-per-doctor ratio. Grain: one
+  PHC facility (service record). SQL NOTE: facility_type_id is BIGINT (cast to INT when joining dim_facility_type).'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_phc
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_phc`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
   \ STRING,\n    `facility_type_id` BIGINT,\n    `geography_id` BIGINT,\n    `doctor_count` BIGINT,\n    `total_beds` BIGINT,\n\
   \    `ward_count` BIGINT,\n    `block_count` BIGINT,\n    `floor_count` BIGINT,\n    `bed_per_doctor_ratio` DECIMAL(18,2),\n\
@@ -23,93 +23,98 @@ columns:
 - name: facility_service_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate
+  description: PK — Surrogate primary key of the facility service / utilisation record.
   sample_values:
   - 201001
   - 201002
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: FK -> dim_facility.canonical_facility_id
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
   sample_values:
   - FAC-PHC-001
 - name: facility_type_id
   type: BIGINT
   nullable: true
-  description: FK -> dim_facility_type
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
   sample_values:
   - 2
   - 3
 - name: geography_id
   type: BIGINT
   nullable: true
-  description: FK -> dim_geography
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
   sample_values:
   - 101001
   - 101002
 - name: doctor_count
   type: BIGINT
   nullable: true
-  description: Active duty doctors count
+  description: Number of doctors at the PHC.
   sample_values:
   - 3
   - 6
 - name: total_beds
   type: BIGINT
   nullable: true
-  description: Total inpatient beds
+  description: Total number of beds at the PHC.
   sample_values:
   - 12
   - 30
 - name: ward_count
   type: BIGINT
   nullable: true
-  description: Number of functional wards
+  description: Number of wards at the PHC.
   sample_values:
   - 2
   - 5
 - name: block_count
   type: BIGINT
   nullable: true
-  description: Number of functional clinical blocks
+  description: Number of building blocks at the PHC.
   sample_values:
   - 1
   - 3
 - name: floor_count
   type: BIGINT
   nullable: true
-  description: Number of building floors
+  description: Number of floors in the PHC building.
   sample_values:
   - 1
   - 2
 - name: bed_per_doctor_ratio
   type: DECIMAL(18,2)
   nullable: true
-  description: Beds per doctor staffing ratio
+  description: Derived ratio of beds per doctor.
   sample_values:
   - 4.0
   - 5.0
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - HMIS_PHC_CLINICAL
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 primary_key:
 - facility_service_id
 relationships:
+- ap_community360.fact_facility_service_phc.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- 'ap_community360.fact_facility_service_phc.facility_type_id joins to dim_facility_type.facility_type_id. (DATA TYPE MISMATCH:
+  fact_facility_service_phc.facility_type_id is BIGINT but dim_facility_type.facility_type_id is INT.)'
+- ap_community360.fact_facility_service_phc.geography_id joins to dim_geography.geography_id.
 - ap_community360.fact_facility_service_phc joins to dim_facility via canonical_facility_id.
 - ap_community360.fact_facility_service_phc joins to dim_facility_phc via canonical_facility_id.
 - ap_community360.fact_facility_service_phc joins to dim_geography via geography_id.

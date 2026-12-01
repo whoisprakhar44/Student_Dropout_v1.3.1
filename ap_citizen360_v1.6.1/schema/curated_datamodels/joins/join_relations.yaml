@@ -471,8 +471,8 @@ joins:
   to_table: dim_district
   to_column: district_name
   cardinality: many_to_one
-  usage: Join ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_district via district_name to correlate electricity
-    infrastructure with district administrative profiles.
+  usage: Join ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_district via district_name to correlate
+    electricity infrastructure with district administrative profiles.
 - name: dim_facility_electricity_epdcl_to_dim_mandal
   from_table: dim_facility_electricity_epdcl
   from_column: mandal_name
@@ -495,8 +495,8 @@ joins:
   to_table: dim_utility_connection
   to_column: discom_name
   cardinality: one_to_many
-  usage: Relate ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_utility_connection via discom_name to trace
-    distribution company utility service connections to citizen meters.
+  usage: Relate ap_community360.dim_facility_electricity_epdcl to ap_citizen360.dim_utility_connection via discom_name to
+    trace distribution company utility service connections to citizen meters.
 - name: dim_facility_to_dim_facility_type
   from_table: dim_facility
   from_column: facility_type_id
@@ -623,20 +623,20 @@ joins:
   to_column: canonical_facility_id
   cardinality: many_to_one
   usage: Join fact_facility_anganwadi_service to dim_facility via canonical_facility_id to resolve Anganwadi facility profile.
-- name: fact_facility_angwanwadi_access_to_dim_facility
-  from_table: fact_facility_angwanwadi_access
+- name: fact_facility_anganwadi_access_to_dim_facility
+  from_table: fact_facility_anganwadi_access
   from_column: canonical_facility_id
   to_table: dim_facility
   to_column: canonical_facility_id
   cardinality: many_to_one
-  usage: Join fact_facility_angwanwadi_access to dim_facility via canonical_facility_id to analyze Anganwadi catchment.
-- name: fact_facility_coverage_angwanwadi_to_dim_facility
-  from_table: fact_facility_coverage_angwanwadi
+  usage: Join fact_facility_anganwadi_access to dim_facility via canonical_facility_id to analyze Anganwadi catchment.
+- name: fact_facility_coverage_anganwadi_to_dim_facility
+  from_table: fact_facility_coverage_anganwadi
   from_column: canonical_facility_id
   to_table: dim_facility
   to_column: canonical_facility_id
   cardinality: many_to_one
-  usage: Join fact_facility_coverage_angwanwadi to dim_facility via canonical_facility_id to resolve Anganwadi coverage.
+  usage: Join fact_facility_coverage_anganwadi to dim_facility via canonical_facility_id to resolve Anganwadi coverage.
 - name: fact_facility_service_phc_to_dim_facility
   from_table: fact_facility_service_phc
   from_column: canonical_facility_id
@@ -721,20 +721,20 @@ joins:
   to_column: geography_id
   cardinality: many_to_one
   usage: Join fact_facility_access_rbk to dim_geography via geography_id to evaluate farmer distance to RBK.
-- name: fact_facility_angwanwadi_access_to_dim_geography
-  from_table: fact_facility_angwanwadi_access
+- name: fact_facility_anganwadi_access_to_dim_geography
+  from_table: fact_facility_anganwadi_access
   from_column: geography_id
   to_table: dim_geography
   to_column: geography_id
   cardinality: many_to_one
-  usage: Join fact_facility_angwanwadi_access to dim_geography via geography_id to evaluate village nutrition accessibility.
-- name: fact_facility_coverage_angwanwadi_to_dim_geography
-  from_table: fact_facility_coverage_angwanwadi
+  usage: Join fact_facility_anganwadi_access to dim_geography via geography_id to evaluate village nutrition accessibility.
+- name: fact_facility_coverage_anganwadi_to_dim_geography
+  from_table: fact_facility_coverage_anganwadi
   from_column: geography_id
   to_table: dim_geography
   to_column: geography_id
   cardinality: many_to_one
-  usage: Join fact_facility_coverage_angwanwadi to dim_geography via geography_id to aggregate Anganwadi coverage geographically.
+  usage: Join fact_facility_coverage_anganwadi to dim_geography via geography_id to aggregate Anganwadi coverage geographically.
 - name: fact_facility_service_phc_to_dim_geography
   from_table: fact_facility_service_phc
   from_column: geography_id
@@ -797,8 +797,8 @@ joins:
   to_table: dim_district
   to_column: district_name
   cardinality: many_to_one
-  usage: Join ap_community360.dim_geography to ap_citizen360.dim_district via district_name to bridge community places to citizen
-    administrative districts.
+  usage: Join ap_community360.dim_geography to ap_citizen360.dim_district via district_name to bridge community places to
+    citizen administrative districts.
 - name: dim_geography_to_dim_mandal
   from_table: dim_geography
   from_column: mandal_name
@@ -815,13 +815,13 @@ joins:
   cardinality: one_to_one
   usage: Join ap_community360.dim_geography to ap_citizen360.dim_village via geography_id / village_id to establish the shared
     conformed place bridge.
-- name: fact_facility_angwanwadi_access_to_dim_household
-  from_table: fact_facility_angwanwadi_access
+- name: fact_facility_anganwadi_access_to_dim_household
+  from_table: fact_facility_anganwadi_access
   from_column: household_id
   to_table: dim_household
   to_column: household_id
   cardinality: many_to_one
-  usage: Join ap_community360.fact_facility_angwanwadi_access to ap_citizen360.dim_household via household_id to connect citizen
+  usage: Join ap_community360.fact_facility_anganwadi_access to ap_citizen360.dim_household via household_id to connect citizen
     families with their assigned Anganwadi centre.
 - name: fact_facility_access_fps_to_dim_household
   from_table: fact_facility_access_fps
@@ -837,8 +837,8 @@ joins:
   to_table: dim_household
   to_column: household_id
   cardinality: many_to_one
-  usage: Join ap_community360.fact_facility_access_blood_bank to ap_citizen360.dim_household via household_id to evaluate household
-    transit time to emergency blood banks.
+  usage: Join ap_community360.fact_facility_access_blood_bank to ap_citizen360.dim_household via household_id to evaluate
+    household transit time to emergency blood banks.
 - name: fact_facility_service_fps_to_dim_person
   from_table: fact_facility_service_fps
   from_column: beneficiary_id
@@ -853,5 +853,374 @@ joins:
   to_table: dim_scheme
   to_column: scheme_id
   cardinality: many_to_one
-  usage: Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_scheme via scheme_id to resolve welfare scheme details
-    for subsidized commodities.
+  usage: Join ap_community360.fact_facility_service_fps to ap_citizen360.dim_scheme via scheme_id to resolve welfare scheme
+    details for subsidized commodities.
+- name: dim_facility_electricity_epdcl_to_dim_facility
+  from_table: dim_facility_electricity_epdcl
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join ap_community360.dim_facility_electricity_epdcl to ap_community360.dim_facility via canonical_facility_id = canonical_facility_id
+    (Subtype → Spine).
+- name: fact_facility_access_electricity_infra_to_dim_facility
+  from_table: fact_facility_access_electricity_infra
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_electricity_infra to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Fact → Spine).
+- name: fact_facility_service_electricity_to_dim_facility
+  from_table: fact_facility_service_electricity
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service_electricity to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Fact → Spine).
+- name: fact_facility_access_community_hostel_to_dim_facility
+  from_table: fact_facility_access_community_hostel
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_community_hostel to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Fact → Spine).
+- name: dim_facility_storm_water_drain_to_dim_facility
+  from_table: dim_facility_storm_water_drain
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join ap_community360.dim_facility_storm_water_drain to ap_community360.dim_facility via canonical_facility_id = canonical_facility_id
+    (Subtype → Spine).
+- name: dim_facility_police_station_to_dim_facility
+  from_table: dim_facility_police_station
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join ap_community360.dim_facility_police_station to ap_community360.dim_facility via canonical_facility_id = canonical_facility_id
+    (Subtype → Spine).
+- name: fact_facility_access_police_station_to_dim_facility
+  from_table: fact_facility_access_police_station
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_police_station to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Fact → Spine).
+- name: fact_facility_service_police_station_to_dim_facility
+  from_table: fact_facility_service_police_station
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service_police_station to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Fact → Spine).
+- name: dim_facility_over_head_water_tank_to_dim_facility
+  from_table: dim_facility_over_head_water_tank
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join ap_community360.dim_facility_over_head_water_tank to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Subtype → Spine).
+- name: fact_facility_coverage_fire_station_to_dim_facility
+  from_table: fact_facility_coverage_fire_station
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_coverage_fire_station to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Fact → Spine).
+- name: fact_facility_access_fire_station_to_dim_facility
+  from_table: fact_facility_access_fire_station
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.fact_facility_access_fire_station to ap_community360.dim_facility via canonical_facility_id
+    = canonical_facility_id (Fact → Spine). Note: DATA TYPE MISMATCH: fact_facility_access_fire_station.canonical_facility_id
+    is INT but dim_facility.canonical_facility_id is STRING.'
+- name: fact_dam_observation_to_dim_facility
+  from_table: fact_dam_observation
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_dam_observation to ap_community360.dim_facility via canonical_facility_id = canonical_facility_id
+    (Fact → Spine).
+- name: dim_facility_dam_to_dim_facility
+  from_table: dim_facility_dam
+  from_column: canonical_facility_id
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: one_to_one
+  usage: Join ap_community360.dim_facility_dam to ap_community360.dim_facility via canonical_facility_id = canonical_facility_id
+    (Subtype → Spine).
+- name: dim_facility_type_to_dim_facility_type
+  from_table: dim_facility_type
+  from_column: parent_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.dim_facility_type to ap_community360.dim_facility_type via parent_type_id = facility_type_id
+    (Self-reference (hierarchy)).
+- name: fact_facility_service_to_dim_facility_type
+  from_table: fact_facility_service
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_access_to_dim_facility_type
+  from_table: fact_facility_access
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_anganwadi_access_to_dim_facility_type
+  from_table: fact_facility_anganwadi_access
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_anganwadi_access to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_coverage_anganwadi_to_dim_facility_type
+  from_table: fact_facility_coverage_anganwadi
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_coverage_anganwadi to ap_community360.dim_facility_type via facility_type_id =
+    facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_service_phc_to_dim_facility_type
+  from_table: fact_facility_service_phc
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.fact_facility_service_phc to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference). Note: DATA TYPE MISMATCH: fact_facility_service_phc.facility_type_id is BIGINT but dim_facility_type.facility_type_id
+    is INT.'
+- name: fact_facility_access_phc_to_dim_facility_type
+  from_table: fact_facility_access_phc
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_phc to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_coverage_phc_to_dim_facility_type
+  from_table: fact_facility_coverage_phc
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_coverage_phc to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_access_fps_to_dim_facility_type
+  from_table: fact_facility_access_fps
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_fps to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_coverage_fps_to_dim_facility_type
+  from_table: fact_facility_coverage_fps
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_coverage_fps to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_access_blood_bank_to_dim_facility_type
+  from_table: fact_facility_access_blood_bank
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_blood_bank to ap_community360.dim_facility_type via facility_type_id =
+    facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_coverage_blood_bank_to_dim_facility_type
+  from_table: fact_facility_coverage_blood_bank
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_coverage_blood_bank to ap_community360.dim_facility_type via facility_type_id
+    = facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_access_electricity_infra_to_dim_facility_type
+  from_table: fact_facility_access_electricity_infra
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_electricity_infra to ap_community360.dim_facility_type via facility_type_id
+    = facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_access_community_hostel_to_dim_facility_type
+  from_table: fact_facility_access_community_hostel
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_community_hostel to ap_community360.dim_facility_type via facility_type_id
+    = facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_access_police_station_to_dim_facility_type
+  from_table: fact_facility_access_police_station
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_police_station to ap_community360.dim_facility_type via facility_type_id
+    = facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_service_police_station_to_dim_facility_type
+  from_table: fact_facility_service_police_station
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service_police_station to ap_community360.dim_facility_type via facility_type_id
+    = facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_coverage_fire_station_to_dim_facility_type
+  from_table: fact_facility_coverage_fire_station
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_coverage_fire_station to ap_community360.dim_facility_type via facility_type_id
+    = facility_type_id (Fact/Spine → Reference).
+- name: fact_facility_access_fire_station_to_dim_facility_type
+  from_table: fact_facility_access_fire_station
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.fact_facility_access_fire_station to ap_community360.dim_facility_type via facility_type_id
+    = facility_type_id (Fact/Spine → Reference). Note: DATA TYPE MISMATCH: fact_facility_access_fire_station.facility_type_id
+    is DECIMAL(7,3) but dim_facility_type.facility_type_id is INT.'
+- name: fact_facility_service_rbk_to_dim_facility_type
+  from_table: fact_facility_service_rbk
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service_rbk to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_access_rbk_to_dim_facility_type
+  from_table: fact_facility_access_rbk
+  from_column: facility_type_id
+  to_table: dim_facility_type
+  to_column: facility_type_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_rbk to ap_community360.dim_facility_type via facility_type_id = facility_type_id
+    (Fact/Spine → Reference).
+- name: fact_facility_access_electricity_infra_to_dim_geography
+  from_table: fact_facility_access_electricity_infra
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_electricity_infra to ap_community360.dim_geography via geography_id = geography_id
+    (Dimension/Fact → Conformed Dimension).
+- name: fact_facility_access_community_hostel_to_dim_geography
+  from_table: fact_facility_access_community_hostel
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_community_hostel to ap_community360.dim_geography via geography_id = geography_id
+    (Dimension/Fact → Conformed Dimension).
+- name: fact_facility_access_police_station_to_dim_geography
+  from_table: fact_facility_access_police_station
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_access_police_station to ap_community360.dim_geography via geography_id = geography_id
+    (Dimension/Fact → Conformed Dimension).
+- name: fact_facility_service_police_station_to_dim_geography
+  from_table: fact_facility_service_police_station
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_service_police_station to ap_community360.dim_geography via geography_id = geography_id
+    (Dimension/Fact → Conformed Dimension).
+- name: fact_facility_coverage_fire_station_to_dim_geography
+  from_table: fact_facility_coverage_fire_station
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: Join ap_community360.fact_facility_coverage_fire_station to ap_community360.dim_geography via geography_id = geography_id
+    (Dimension/Fact → Conformed Dimension).
+- name: fact_facility_access_fire_station_to_dim_geography
+  from_table: fact_facility_access_fire_station
+  from_column: geography_id
+  to_table: dim_geography
+  to_column: geography_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.fact_facility_access_fire_station to ap_community360.dim_geography via geography_id = geography_id
+    (Dimension/Fact → Conformed Dimension). Note: DATA TYPE MISMATCH: fact_facility_access_fire_station.geography_id is STRING
+    but dim_geography.geography_id is BIGINT.'
+- name: dim_facility_blood_bank_to_dim_facility_hospital
+  from_table: dim_facility_blood_bank
+  from_column: parent_hospital_key
+  to_table: dim_facility_hospital
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.dim_facility_blood_bank to ap_community360.dim_facility_hospital via parent_hospital_key =
+    canonical_facility_id (Logical reference). Note: Key format not defined in DDL; assumed to hold the hospital canonical_facility_id.'
+- name: dim_facility_community_hostel_to_dim_facility
+  from_table: dim_facility_community_hostel
+  from_column: nearest_school_or_college_key
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.dim_facility_community_hostel to ap_community360.dim_facility via nearest_school_or_college_key
+    = canonical_facility_id (Logical reference). Note: Could point to dim_facility_school / a college facility; key format
+    not defined in DDL.'
+- name: dim_facility_over_head_water_tank_to_dim_facility
+  from_table: dim_facility_over_head_water_tank
+  from_column: source_facility_key
+  to_table: dim_facility
+  to_column: canonical_facility_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.dim_facility_over_head_water_tank to ap_community360.dim_facility via source_facility_key =
+    canonical_facility_id (Logical reference). Note: Typically the reservoir / water source feeding the tank (dim_facility_reservoir).'
+- name: fact_facility_access_fire_station_to_dim_household
+  from_table: fact_facility_access_fire_station
+  from_column: household_id
+  to_table: dim_household
+  to_column: household_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.fact_facility_access_fire_station to ap_citizen360.dim_household via household_id = household_id
+    (External model reference). Note: Parent table is outside this DDL; type check not possible.'
+- name: fact_dam_observation_to_dim_facility_dam
+  from_table: fact_dam_observation
+  from_column: wc_structure_id
+  to_table: dim_facility_dam
+  to_column: wc_structure_id
+  cardinality: many_to_one
+  usage: 'Join ap_community360.fact_dam_observation to ap_community360.dim_facility_dam via wc_structure_id = wc_structure_id
+    (Logical reference (natural key)). Note: Alternative join to dim_facility_dam when canonical_facility_id is not populated.'
+strict_rules:
+- Prefix Citizen 360 tables with ap_citizen360. and Community 360 tables with ap_community360. in every SQL query.
+- 'fact_facility_access_fire_station has mismatched DDL key types: join using CAST(canonical_facility_id AS STRING) = dim_facility.canonical_facility_id,
+  CAST(geography_id AS BIGINT) = dim_geography.geography_id, and CAST(facility_type_id AS INT) = dim_facility_type.facility_type_id.'
+- fact_facility_service_phc.facility_type_id is BIGINT while dim_facility_type.facility_type_id is INT; cast if joining on
+  facility_type_id.
+- dim_facility_hospital.specialties and dim_facility_community_center.amenities are ARRAY<STRING>; use ARRAY_CONTAINS(col,
+  'VALUE') or LATERAL VIEW EXPLODE(...) in Hive/Impala instead of LIKE.
+- fact_dam_observation can join dim_facility_dam via canonical_facility_id, or via wc_structure_id when canonical_facility_id
+  is null.
+- fact_facility_service_reservoir has no canonical_facility_id column in the DDL.
+- fact_facility_coverage_anganwadi stores its coverage percentage in column phc_service_coverage_percentage.

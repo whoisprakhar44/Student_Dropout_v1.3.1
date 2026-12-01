@@ -1,8 +1,9 @@
 database: ap_community360
 table: dim_geography
 department: ap_community360
-description: Conformed geography spine shared between Citizen 360 and Community 360, representing administrative hierarchy
-  from State down to Village and Habitation.
+description: 'Conformed geography spine (state → district → revenue division → mandal → GP/ward → village/habitation) with
+  LGD codes, constituencies, centroid and boundary. Shared by Citizen 360 and Community 360 so people and places can be joined.
+  Grain: one row per geography unit.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_geography
 tblproperties:
@@ -14,9 +15,9 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_geography`(\n    `geography_id` BIGINT,\n    `geo_level` STRING,\n \
-  \   `state_name` STRING,\n    `district_name` STRING,\n    `revenue_division` STRING,\n    `mandal_name` STRING,\n    `gram_panchayat`\
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_geography`(\n    `geography_id` BIGINT,\n    `geo_level` STRING,\n\
+  \    `state_name` STRING,\n    `district_name` STRING,\n    `revenue_division` STRING,\n    `mandal_name` STRING,\n    `gram_panchayat`\
   \ STRING,\n    `ward_name` STRING,\n    `village_habitation` STRING,\n    `ulb_name` STRING,\n    `ulb_type` STRING,\n \
   \   `pincode` STRING,\n    `lgd_state_code` STRING,\n    `lgd_district_code` STRING,\n    `lgd_mandal_code` STRING,\n  \
   \  `lgd_village_code` STRING,\n    `assembly_constituency` STRING,\n    `parliament_constituency` STRING,\n    `latitude`\
@@ -27,14 +28,14 @@ columns:
 - name: geography_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate SHARED conformed key across Citizen and Community
+  description: Primary key — surrogate key of the geography; shared conformed key across Citizen 360 and Community 360.
   sample_values:
   - 101001
   - 101002
 - name: geo_level
   type: STRING
   nullable: true
-  description: 'Administrative level: STATE / DISTRICT / REVENUE_DIVISION / MANDAL / GP_WARD / VILLAGE / HABITATION'
+  description: Level of the geography row (STATE / DISTRICT / REVENUE_DIVISION / MANDAL / GP_WARD / VILLAGE / HABITATION).
   sample_values:
   - DISTRICT
   - MANDAL
@@ -42,13 +43,13 @@ columns:
 - name: state_name
   type: STRING
   nullable: true
-  description: State name
+  description: Name of the state.
   sample_values:
   - Andhra Pradesh
 - name: district_name
   type: STRING
   nullable: true
-  description: District name
+  description: Name of the district.
   sample_values:
   - Visakhapatnam
   - Krishna
@@ -56,170 +57,170 @@ columns:
 - name: revenue_division
   type: STRING
   nullable: true
-  description: Revenue division name
+  description: Name of the revenue division.
   sample_values:
   - Visakhapatnam
   - Vijayawada
 - name: mandal_name
   type: STRING
   nullable: true
-  description: Mandal name
+  description: Name of the mandal.
   sample_values:
   - Anandapuram
   - Gajuwaka
 - name: gram_panchayat
   type: STRING
   nullable: true
-  description: Gram Panchayat name
+  description: Name of the gram panchayat.
   sample_values:
   - Anandapuram GP
 - name: ward_name
   type: STRING
   nullable: true
-  description: Urban ward name if applicable
+  description: Name of the ward.
   sample_values:
   - Ward 12
 - name: village_habitation
   type: STRING
   nullable: true
-  description: Village or habitation name
+  description: Name of the village / habitation.
   sample_values:
   - Gambheeram
 - name: ulb_name
   type: STRING
   nullable: true
-  description: Urban local body name if urban
+  description: Name of the urban local body (if urban).
   sample_values:
   - GVMC
   - VMC
 - name: ulb_type
   type: STRING
   nullable: true
-  description: MUNICIPAL_CORPORATION / MUNICIPALITY / NAGAR_PANCHAYAT / GRAM_PANCHAYAT
+  description: Type of urban local body (MUNICIPAL_CORPORATION / MUNICIPALITY / NAGAR_PANCHAYAT / GRAM_PANCHAYAT).
   sample_values:
   - MUNICIPAL_CORPORATION
   - GRAM_PANCHAYAT
 - name: pincode
   type: STRING
   nullable: true
-  description: Postal pincode
+  description: PIN code of the geography.
   sample_values:
   - '530001'
   - '520001'
 - name: lgd_state_code
   type: STRING
   nullable: true
-  description: LGD state code
+  description: LGD (Local Government Directory) state code, for interoperability.
   sample_values:
   - '28'
 - name: lgd_district_code
   type: STRING
   nullable: true
-  description: LGD district code
+  description: LGD district code.
   sample_values:
   - '510'
 - name: lgd_mandal_code
   type: STRING
   nullable: true
-  description: LGD mandal code
+  description: LGD mandal code.
   sample_values:
   - '4890'
 - name: lgd_village_code
   type: STRING
   nullable: true
-  description: LGD village code
+  description: LGD village code.
   sample_values:
   - '586001'
 - name: assembly_constituency
   type: STRING
   nullable: true
-  description: Assembly constituency name
+  description: Name of the assembly constituency.
   sample_values:
   - Bheemili
   - Gajuwaka
 - name: parliament_constituency
   type: STRING
   nullable: true
-  description: Parliament constituency name
+  description: Name of the parliament constituency.
   sample_values:
   - Visakhapatnam
   - Anakapalli
 - name: latitude
   type: DOUBLE
   nullable: true
-  description: Geographic latitude coordinate
+  description: Latitude of the geography centroid.
   sample_values:
   - 17.6868
   - 16.5062
 - name: longitude
   type: DOUBLE
   nullable: true
-  description: Geographic longitude coordinate
+  description: Longitude of the geography centroid.
   sample_values:
   - 83.2185
   - 80.648
 - name: boundary_wkt
   type: STRING
   nullable: true
-  description: Polygon boundary in WKT format
+  description: Polygon boundary as WKT (store WKB/GeoParquet for heavy geo ops).
   sample_values:
   - POLYGON((...))
 - name: population
   type: BIGINT
   nullable: true
-  description: Census or registered population
+  description: Population of the geography.
   sample_values:
   - 54200
   - 120500
 - name: households
   type: BIGINT
   nullable: true
-  description: Count of households in geography
+  description: Number of households in the geography.
   sample_values:
   - 12500
   - 28400
 - name: area_sqkm
   type: DECIMAL(12,3)
   nullable: true
-  description: Geographic area in square kilometers
+  description: Area of the geography in square kilometres.
   sample_values:
   - 45.25
   - 112.4
 - name: source_system
   type: STRING
   nullable: true
-  description: Source registry system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - REVENUE_LGD
   - PANCHAYAT_PORTAL
 - name: batch_id
   type: STRING
   nullable: true
-  description: Data pipeline batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Record load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Record update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 - name: geo_business_key
   type: STRING
   nullable: true
-  description: Natural business key for geography
+  description: Business (natural) key of the geography record used for matching / lookups during loading.
   sample_values:
   - GEO_AP_510_4890
 primary_key:

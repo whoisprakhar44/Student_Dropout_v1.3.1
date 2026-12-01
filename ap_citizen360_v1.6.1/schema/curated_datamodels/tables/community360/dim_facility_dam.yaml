@@ -1,0 +1,164 @@
+database: ap_community360
+table: dim_facility_dam
+department: ap_community360
+description: 'Dam attributes: dam code and type, basin / minor basin / micro-basin hierarchy, village-mandal-district, census
+  codes, NRSC grid identifiers, catchment and display settings. 1:1 with dim_facility. Grain: one row per dam. (No batch /
+  load audit columns in the DDL.)'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_dam
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_dam`(\n    `canonical_facility_id` STRING,\n    `dam_code`\
+  \ STRING,\n    `dam_type` STRING,\n    `dam_type_code` STRING,\n    `basin_code` STRING,\n    `basin_type` STRING,\n   \
+  \ `basin_name` STRING,\n    `minor_basin_code` STRING,\n    `minor_basin_name` STRING,\n    `basin_location_id` STRING,\n\
+  \    `external_basin_code` STRING,\n    `basin_display_name` STRING,\n    `dmv_code` STRING,\n    `village_name` STRING,\n\
+  \    `mandal_name` STRING,\n    `district_name` STRING,\n    `census_district_code_1991` STRING,\n    `census_mandal_code_1991`\
+  \ STRING,\n    `nrsc_grid_id` STRING,\n    `display_flag` STRING,\n    `minimum_zoom_level` INT,\n    `wc_structure_id`\
+  \ STRING,\n    `external_structure_id` STRING,\n    `microbasin_id` STRING,\n    `catchment_uuid` STRING,\n    `nrsc_2_grid_id`\
+  \ STRING,\n    `nrsc_5_grid_id` STRING,\n    `source_system` STRING,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
+- name: dam_code
+  type: STRING
+  nullable: true
+  description: Dam code.
+- name: dam_type
+  type: STRING
+  nullable: true
+  description: Type of dam.
+- name: dam_type_code
+  type: STRING
+  nullable: true
+  description: Code of the dam type.
+- name: basin_code
+  type: STRING
+  nullable: true
+  description: Basin code.
+- name: basin_type
+  type: STRING
+  nullable: true
+  description: Basin type.
+- name: basin_name
+  type: STRING
+  nullable: true
+  description: Basin name.
+- name: minor_basin_code
+  type: STRING
+  nullable: true
+  description: Minor basin code.
+- name: minor_basin_name
+  type: STRING
+  nullable: true
+  description: Minor basin name.
+- name: basin_location_id
+  type: STRING
+  nullable: true
+  description: Identifier of the basin location.
+- name: external_basin_code
+  type: STRING
+  nullable: true
+  description: Basin code in the external source system.
+- name: basin_display_name
+  type: STRING
+  nullable: true
+  description: Display name of the basin.
+- name: dmv_code
+  type: STRING
+  nullable: true
+  description: District-Mandal-Village (DMV) code.
+- name: village_name
+  type: STRING
+  nullable: true
+  description: Name of the village.
+- name: mandal_name
+  type: STRING
+  nullable: true
+  description: Name of the mandal.
+- name: district_name
+  type: STRING
+  nullable: true
+  description: Name of the district.
+- name: census_district_code_1991
+  type: STRING
+  nullable: true
+  description: Census 1991 district code.
+- name: census_mandal_code_1991
+  type: STRING
+  nullable: true
+  description: Census 1991 mandal code.
+- name: nrsc_grid_id
+  type: STRING
+  nullable: true
+  description: NRSC grid identifier.
+- name: display_flag
+  type: STRING
+  nullable: true
+  description: Flag controlling display of the dam in map layers.
+- name: minimum_zoom_level
+  type: INT
+  nullable: true
+  description: Minimum map zoom level at which the dam is displayed.
+- name: wc_structure_id
+  type: STRING
+  nullable: true
+  description: Water-conservation (WC) structure identifier from the water-resources source system.
+- name: external_structure_id
+  type: STRING
+  nullable: true
+  description: Structure identifier in the external source system.
+- name: microbasin_id
+  type: STRING
+  nullable: true
+  description: Micro-basin identifier.
+- name: catchment_uuid
+  type: STRING
+  nullable: true
+  description: UUID of the catchment.
+- name: nrsc_2_grid_id
+  type: STRING
+  nullable: true
+  description: NRSC 2-km grid identifier.
+- name: nrsc_5_grid_id
+  type: STRING
+  nullable: true
+  description: NRSC 5-km grid identifier.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: record_status
+  type: STRING
+  nullable: true
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
+primary_key:
+- canonical_facility_id
+relationships:
+- ap_community360.dim_facility_dam.canonical_facility_id joins to dim_facility.canonical_facility_id.
+business_terms:
+- dam
+- irrigation
+- water resources
+- basin
+- minor basin
+- microbasin
+- catchment
+- wc_structure_id
+- nrsc
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_dam with dim_facility on canonical_facility_id
+- join dim_facility_dam with fact_dam_observation on canonical_facility_id or wc_structure_id
+- filter dams by district_name, mandal_name, basin_name, or dam_type

@@ -1,8 +1,8 @@
 database: ap_community360
 table: dim_facility_reservoir
 department: ap_community360
-description: Subtype dimension (1:1 with dim_facility) representing drinking water reservoirs, surface water sources, overhead
-  tanks, and piped water supply infrastructure.
+description: 'Reservoir / drinking-water source attributes: source type and sub-type, habitation, population benefited, water
+  quality, yield, condition, status and location. 1:1 with dim_facility. Grain: one row per water source.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_reservoir
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_reservoir`(\n    `canonical_facility_id` STRING,\n    `reservoir_code`\
   \ STRING,\n    `source_type_code` BIGINT,\n    `subsource_type_code` BIGINT,\n    `source_type_name` STRING,\n    `sub_source_type_name`\
   \ STRING,\n    `habitation_code` STRING,\n    `population_benefited` BIGINT,\n    `water_quality` STRING,\n    `yield_lpd`\
@@ -25,141 +25,143 @@ columns:
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: PK / FK -> dim_facility (1:1)
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
   sample_values:
   - FAC-RES-001
 - name: reservoir_code
   type: STRING
   nullable: true
-  description: Natural reservoir or water source code
+  description: Code of the reservoir / water source.
   sample_values:
   - RES-RWS-01
 - name: source_type_code
   type: BIGINT
   nullable: true
-  description: Source type numeric code
+  description: Code of the water-source type.
   sample_values:
   - 1
   - 2
 - name: subsource_type_code
   type: BIGINT
   nullable: true
-  description: Sub-source type numeric code
+  description: Code of the water-source sub-type.
   sample_values:
   - 101
   - 102
 - name: source_type_name
   type: STRING
   nullable: true
-  description: SURFACE / GROUND / OVERHEAD_TANK / GLSR / BOREWELL
+  description: Name of the source type.
   sample_values:
   - SURFACE
   - OVERHEAD_TANK
 - name: sub_source_type_name
   type: STRING
   nullable: true
-  description: RIVER / CANAL / RESERVOIR / OPEN_WELL
+  description: Name of the sub source type.
   sample_values:
   - CANAL
   - RESERVOIR
 - name: habitation_code
   type: STRING
   nullable: true
-  description: LGD / RWS habitation code served
+  description: Code of the habitation served by the source.
   sample_values:
   - '281301001'
 - name: population_benefited
   type: BIGINT
   nullable: true
-  description: Count of citizens benefiting from this water source
+  description: Population benefited by the source.
   sample_values:
   - 4500
   - 12000
 - name: water_quality
   type: STRING
   nullable: true
-  description: POTABLE / NON_POTABLE / SALINE / FLUORIDE_AFFECTED
+  description: Water-quality status of the source.
   sample_values:
   - POTABLE
 - name: yield_lpd
   type: STRING
   nullable: true
-  description: Yield in litres per day (LPD)
+  description: Yield of the source in litres per day (LPD).
   sample_values:
   - '500000'
 - name: source_condition
   type: STRING
   nullable: true
-  description: GOOD / REPAIRABLE / DEFIBRILLATING / ABANDONED
+  description: Physical condition of the source.
   sample_values:
   - GOOD
 - name: source_status
   type: STRING
   nullable: true
-  description: FUNCTIONAL / NON_FUNCTIONAL / SEASONAL
+  description: Status of the source.
   sample_values:
   - FUNCTIONAL
 - name: safe_lpd
   type: BIGINT
   nullable: true
-  description: Safe drinking water volume in litres per day
+  description: Safe water supplied in litres per day (LPD).
   sample_values:
   - 450000
   - 1100000
 - name: unsafe_lpd
   type: BIGINT
   nullable: true
-  description: Unsafe/brackish water volume in litres per day
+  description: Unsafe water supplied in litres per day (LPD).
   sample_values:
   - 0
   - 50000
 - name: latitude
   type: DOUBLE
   nullable: true
-  description: Latitude
+  description: Latitude of the water source.
   sample_values:
   - 17.8102
   - 17.92
 - name: longitude
   type: DOUBLE
   nullable: true
-  description: Longitude
+  description: Longitude of the water source.
   sample_values:
   - 83.3501
   - 83.421
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - RWS_WATER_PORTAL
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:
+- ap_community360.dim_facility_reservoir.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_reservoir canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_reservoir connects to fact_facility_service_reservoir via scheme expenditure.
 business_terms:

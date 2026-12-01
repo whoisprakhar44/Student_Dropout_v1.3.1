@@ -1,8 +1,9 @@
 database: ap_community360
 table: dim_facility_type
 department: ap_community360
-description: Reference taxonomy of community facility types governing classification, ownership, service norms, and owning
-  departments.
+description: 'Reference taxonomy of community facility types (school, hospital, park, shop, worship, etc.). Governs which
+  subtype table holds type-specific detail and the service-norm radius used for accessibility analysis. Grain: one row per
+  facility type.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_type
 tblproperties:
@@ -14,7 +15,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_type`(\n    `facility_type_id` INT,\n    `type_code` STRING,\n\
   \    `type_name` STRING,\n    `type_category` STRING,\n    `sector` STRING,\n    `parent_type_id` INT,\n    `subtype_table`\
   \ STRING,\n    `governing_department` STRING,\n    `service_norm_radius_km` DECIMAL(6,2),\n    `description` STRING,\n \
@@ -24,7 +25,7 @@ columns:
 - name: facility_type_id
   type: INT
   nullable: false
-  description: PK — surrogate type key
+  description: Primary key — surrogate key of the facility type.
   sample_values:
   - 1
   - 2
@@ -32,7 +33,7 @@ columns:
 - name: type_code
   type: STRING
   nullable: true
-  description: 'Short code: SCHOOL, HOSPITAL, PARK, SHOP, WORSHIP, GOVT_OFFICE, AWC, PHC, RBK'
+  description: Code of the facility type (e.g. SCHOOL, HOSPITAL, PARK, SHOP, WORSHIP, GOVT_OFFICE).
   sample_values:
   - SCHOOL
   - HOSPITAL
@@ -40,7 +41,7 @@ columns:
 - name: type_name
   type: STRING
   nullable: true
-  description: Human-readable facility type name
+  description: Human-readable type name.
   sample_values:
   - Primary Health Centre
   - Government School
@@ -48,7 +49,7 @@ columns:
 - name: type_category
   type: STRING
   nullable: true
-  description: 'Category: EDUCATION, HEALTH, RECREATION, COMMERCE, RELIGIOUS, ADMIN, WELFARE'
+  description: Category of the facility type (EDUCATION / HEALTH / RECREATION / COMMERCE / RELIGIOUS / ADMIN / WELFARE).
   sample_values:
   - HEALTH
   - EDUCATION
@@ -56,14 +57,15 @@ columns:
 - name: sector
   type: STRING
   nullable: true
-  description: PUBLIC / PRIVATE / MIXED
+  description: Sector of the facility type (PUBLIC / PRIVATE / MIXED).
   sample_values:
   - PUBLIC
   - PRIVATE
 - name: parent_type_id
   type: INT
   nullable: true
-  description: FK self -> dim_facility_type (hierarchy), NULL if top level
+  description: Foreign key (self-reference) to dim_facility_type.facility_type_id for the type hierarchy; NULL for top-level
+    types.
   sample_values:
   - null
   - 1
@@ -71,21 +73,21 @@ columns:
 - name: subtype_table
   type: STRING
   nullable: true
-  description: Name of the 1:1 subtype dimension holding specific attributes
+  description: Name of the 1:1 subtype dimension holding type-specific attributes.
   sample_values:
   - dim_facility_school
   - dim_facility_hospital
 - name: governing_department
   type: STRING
   nullable: true
-  description: Owning department (School Education, HM&FW, MA&UD, Endowments, etc.)
+  description: Owning department (e.g. School Education, HM&FW, MA&UD, Endowments).
   sample_values:
   - HM&FW
   - School Education
 - name: service_norm_radius_km
   type: DECIMAL(6,2)
   nullable: true
-  description: 'Planning norm: max distance a citizen should travel to this facility type'
+  description: 'Planning norm: maximum distance (km) a citizen should have to travel to reach this facility type.'
   sample_values:
   - 2.0
   - 5.0
@@ -93,52 +95,53 @@ columns:
 - name: description
   type: STRING
   nullable: true
-  description: Detailed description of facility type
+  description: Free-text description of the facility type.
   sample_values:
   - Primary healthcare facility
   - State run school
 - name: is_active
   type: BOOLEAN
   nullable: true
-  description: Active status flag
+  description: Indicates whether the facility type is active in the taxonomy.
   sample_values:
   - true
   - false
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system name
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - AP_PORTAL
   - DEPT_REGISTRY
 - name: batch_id
   type: STRING
   nullable: true
-  description: Data pipeline batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Timestamp when record was loaded
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Timestamp when record was last updated
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: 'Record status; values: ACTIVE / RETIRED.'
   sample_values:
   - ACTIVE
   - RETIRED
 primary_key:
 - facility_type_id
 relationships:
+- ap_community360.dim_facility_type.parent_type_id joins to dim_facility_type.facility_type_id.
 - ap_community360.dim_facility_type is referenced by ap_community360.dim_facility via facility_type_id.
 - ap_community360.dim_facility_type parent_type_id references dim_facility_type.facility_type_id.
 - ap_community360.dim_facility_type is referenced by fact tables via facility_type_id.

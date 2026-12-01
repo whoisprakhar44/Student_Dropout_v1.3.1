@@ -1,8 +1,8 @@
 database: ap_community360
 table: dim_facility_anganwadi
 department: ap_community360
-description: Subtype dimension (1:1 with dim_facility) for Anganwadi Centres (AWC) providing integrated child development
-  services (ICDS), preschool, and nutrition.
+description: 'Anganwadi Centre attributes: AWC code, ICDS project / sector, building, registered beneficiaries, service availability
+  and Anganwadi worker details. 1:1 with dim_facility. Grain: one row per Anganwadi centre.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_anganwadi
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_anganwadi`(\n    `facility_id` BIGINT,\n    `canonical_facility_id`\
   \ STRING,\n    `awc_code` STRING,\n    `project_code` STRING,\n    `project_name` STRING,\n    `sector_code` STRING,\n \
   \   `sector_name` STRING,\n    `center_type` STRING,\n    `building_type` STRING,\n    `total_registered_beneficiaries`\
@@ -29,239 +29,241 @@ columns:
 - name: facility_id
   type: BIGINT
   nullable: true
-  description: Source internal facility numeric identifier
+  description: Surrogate numeric identifier of the Anganwadi facility record in the source data.
   sample_values:
   - 80101
   - 80102
 - name: canonical_facility_id
   type: STRING
   nullable: false
-  description: PK / FK -> dim_facility (1:1)
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
   sample_values:
   - FAC-AWC-001
 - name: awc_code
   type: STRING
   nullable: true
-  description: Anganwadi centre code
+  description: Anganwadi Centre (AWC) code.
   sample_values:
   - AWC280101
 - name: project_code
   type: STRING
   nullable: true
-  description: ICDS Project code
+  description: Code of the ICDS project under which the Anganwadi centre falls.
   sample_values:
   - ICDS-01
 - name: project_name
   type: STRING
   nullable: true
-  description: ICDS Project name
+  description: Name of the ICDS project.
   sample_values:
   - Anandapuram Urban
 - name: sector_code
   type: STRING
   nullable: true
-  description: ICDS Sector code
+  description: Code of the ICDS sector (supervisor circle).
   sample_values:
   - SEC-04
 - name: sector_name
   type: STRING
   nullable: true
-  description: ICDS Sector name
+  description: Name of the ICDS sector.
   sample_values:
   - Bheemili Sector
 - name: center_type
   type: STRING
   nullable: true
-  description: MAIN / MINI
+  description: Type of Anganwadi centre (e.g. main / mini).
   sample_values:
   - MAIN
   - MINI
 - name: building_type
   type: STRING
   nullable: true
-  description: GOVT_OWNED / RENTED / COMMUNITY_BUILDING / SCHOOL
+  description: Type of building in which the Anganwadi centre operates.
   sample_values:
   - GOVT_OWNED
   - RENTED
 - name: total_registered_beneficiaries
   type: BIGINT
   nullable: true
-  description: Total registered children, pregnant and lactating mothers
+  description: Total beneficiaries registered at the Anganwadi centre.
   sample_values:
   - 85
   - 120
 - name: registered_children
   type: BIGINT
   nullable: true
-  description: Registered preschool and infant children
+  description: Number of children registered.
   sample_values:
   - 50
   - 75
 - name: registered_pregnant_women
   type: BIGINT
   nullable: true
-  description: Registered pregnant women
+  description: Number of pregnant women registered.
   sample_values:
   - 18
   - 22
 - name: registered_lactating_mothers
   type: BIGINT
   nullable: true
-  description: Registered lactating mothers
+  description: Number of lactating mothers registered.
   sample_values:
   - 17
   - 23
 - name: worker_present
   type: STRING
   nullable: true
-  description: Anganwadi worker availability (YES/NO)
+  description: Indicator whether the Anganwadi worker is present (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: helper_present
   type: STRING
   nullable: true
-  description: Anganwadi helper availability (YES/NO)
+  description: Indicator whether the Anganwadi helper is present (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: serves_hot_meal
   type: STRING
   nullable: true
-  description: Serves hot cooked meal flag (YES/NO)
+  description: Indicator whether the centre serves a hot cooked meal (stored as STRING).
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_toilet
   type: STRING
   nullable: true
-  description: Toilet facility available (YES/NO)
+  description: Indicates whether the Anganwadi centre has toilet. Stored as STRING.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_drinking_water
   type: STRING
   nullable: true
-  description: Drinking water facility available (YES/NO)
+  description: Indicates whether drinking water facility is available.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_electricity
   type: STRING
   nullable: true
-  description: Electricity connection available (YES/NO)
+  description: Indicates whether an electricity connection is available.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_kitchen
   type: STRING
   nullable: true
-  description: Dedicated kitchen available (YES/NO)
+  description: Indicates whether a kitchen is available.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_preschool_kit
   type: STRING
   nullable: true
-  description: Preschool learning kit available (YES/NO)
+  description: Indicates whether the Anganwadi centre has preschool kit. Stored as STRING.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_milk_supply
   type: STRING
   nullable: true
-  description: Milk supply regular (YES/NO)
+  description: Indicates whether the Anganwadi centre has milk supply. Stored as STRING.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_egg_supply
   type: STRING
   nullable: true
-  description: Egg supply regular (YES/NO)
+  description: Indicates whether the Anganwadi centre has egg supply. Stored as STRING.
   sample_values:
   - 'YES'
   - 'NO'
 - name: has_supplementary_nutrition
   type: STRING
   nullable: true
-  description: Supplementary nutrition provided (YES/NO)
+  description: Indicates whether the Anganwadi centre has supplementary nutrition. Stored as STRING.
   sample_values:
   - 'YES'
   - 'NO'
 - name: aww_employee_id
   type: STRING
   nullable: true
-  description: Anganwadi worker employee ID
+  description: Employee ID of the Anganwadi worker (AWW).
   sample_values:
   - AWW-9812
 - name: aww_employee_name
   type: STRING
   nullable: true
-  description: Anganwadi worker name
+  description: Name of the Anganwadi worker (AWW). Personal data.
   sample_values:
   - Lakshmi Devi
 - name: aww_position
   type: STRING
   nullable: true
-  description: Worker position designation
+  description: Position / designation of the Anganwadi worker.
   sample_values:
   - Anganwadi Worker
 - name: aww_mobile
   type: STRING
   nullable: true
-  description: Worker contact mobile
+  description: Mobile number of the Anganwadi worker. Personal data.
   sample_values:
   - '9876543210'
 - name: aww_experience
   type: STRING
   nullable: true
-  description: Worker years of experience
+  description: Experience of the Anganwadi worker.
   sample_values:
   - 8 Years
 - name: aww_qualification
   type: STRING
   nullable: true
-  description: Worker educational qualification
+  description: Educational qualification of the Anganwadi worker.
   sample_values:
   - Intermediate
   - Graduate
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - POSHAN_TRACKER
   - WDCW_PORTAL
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / RETIRED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:
+- ap_community360.dim_facility_anganwadi.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_anganwadi canonical_facility_id joins 1:1 to dim_facility.canonical_facility_id.
 - ap_community360.dim_facility_anganwadi joins to fact_facility_anganwadi_service via canonical_facility_id.
-- ap_community360.dim_facility_anganwadi joins to fact_facility_angwanwadi_access via canonical_facility_id.
+- ap_community360.dim_facility_anganwadi joins to fact_facility_anganwadi_access via canonical_facility_id.
 business_terms:
 - anganwadi
 - awc

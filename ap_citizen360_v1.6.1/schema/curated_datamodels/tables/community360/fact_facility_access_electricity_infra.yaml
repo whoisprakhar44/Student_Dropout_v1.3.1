@@ -1,10 +1,11 @@
 database: ap_community360
 table: fact_facility_access_electricity_infra
 department: ap_community360
-description: Fact table capturing community-level electricity infrastructure access, distance and travel time to substations/transformers, population and household electrification coverage, and connection breakdowns (consumer, agricultural, institutional).
+description: 'Electricity infrastructure access / coverage fact: access metrics plus household electrification, connection
+  counts by consumer type, three-phase coverage, vulnerable feeder areas, nearest transformer distance and network-covered
+  area. Grain: one geography × electricity asset.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_electricity_infra
-partitioned_by: months(computed_date)
 tblproperties:
   engine.hive.enabled: 'true'
   external: 'true'
@@ -14,145 +15,131 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: DDL Community360.docx
-raw_ddl: |
-  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_electricity_infra`(
-    `facility_access_id` STRING,
-    `geography_id` BIGINT,
-    `canonical_facility_id` STRING,
-    `facility_type_id` INT,
-    `distance_km` DECIMAL(7,3),
-    `travel_time_min` DECIMAL(7,2),
-    `is_nearest_of_type` STRING,
-    `within_norm_distance` STRING,
-    `population_served` BIGINT,
-    `households_served` BIGINT,
-    `computed_date` DATE,
-    `total_household_count` BIGINT,
-    `electrified_household_count` BIGINT,
-    `unelectrified_household_count` BIGINT,
-    `consumer_connection_count` BIGINT,
-    `agricultural_connection_count` BIGINT,
-    `institutional_connection_count` BIGINT,
-    `three_phase_coverage_count` BIGINT,
-    `vulnerable_feeder_area_count` BIGINT,
-    `electricity_household_coverage_percentage` DECIMAL(10,2),
-    `nearest_transformer_distance_km` DECIMAL(7,3),
-    `network_covered_area_sq_km` DOUBLE,
-    `source_system` STRING,
-    `batch_id` STRING,
-    `load_ts` TIMESTAMP
-  )
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+partitioned_by: months(computed_date)
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_electricity_infra`(\n    `facility_access_id` STRING,\n\
+  \    `geography_id` BIGINT,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `distance_km` DECIMAL(7,3),\n\
+  \    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` STRING,\n    `within_norm_distance` STRING,\n    `population_served`\
+  \ BIGINT,\n    `households_served` BIGINT,\n    `computed_date` DATE,\n    `total_household_count` BIGINT,\n    `electrified_household_count`\
+  \ BIGINT,\n    `unelectrified_household_count` BIGINT,\n    `consumer_connection_count` BIGINT,\n    `agricultural_connection_count`\
+  \ BIGINT,\n    `institutional_connection_count` BIGINT,\n    `three_phase_coverage_count` BIGINT,\n    `vulnerable_feeder_area_count`\
+  \ BIGINT,\n    `electricity_household_coverage_percentage` DECIMAL(10,2),\n    `nearest_transformer_distance_km` DECIMAL(7,3),\n\
+  \    `network_covered_area_sq_km` DOUBLE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n\
+  \  )\n  PARTITIONED BY (`months(computed_date)`)"
 columns:
 - name: facility_access_id
   type: STRING
   nullable: false
-  description: Canonical unique identifier for the facility access metric record.
+  description: PK — Surrogate identifier of the electricity infrastructure access record (STRING in this table).
 - name: geography_id
   type: BIGINT
   nullable: true
-  description: Unique identifier of the geographical area (habitation, village, or administrative unit). Joins to ap_citizen360 geography identifiers.
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: Foreign key referencing ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
 - name: facility_type_id
   type: INT
   nullable: true
-  description: Numerical identifier denoting the specific type of electrical facility.
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
-  description: Physical distance in kilometers from the community/habitation center to the nearest electricity facility.
+  description: Distance in kilometres between the habitation / household and the facility.
 - name: travel_time_min
   type: DECIMAL(7,2)
   nullable: true
-  description: Estimated travel time in minutes to reach the electricity facility.
+  description: Estimated travel time in minutes from the habitation / household to the facility.
 - name: is_nearest_of_type
   type: STRING
   nullable: true
-  description: 'Indicator of whether this facility is the nearest asset of its type to the community. [Value Examples: ''Y'', ''N'']'
+  description: Indicates whether this is the nearest facility of its type for the habitation / household.
   distinct:
-  - 'Y'
-  - 'N'
+  - Y
+  - N
 - name: within_norm_distance
   type: STRING
   nullable: true
-  description: 'Indicator of whether access is within the government mandated service norm distance. [Value Examples: ''Y'', ''N'']'
+  description: Indicates whether the distance meets the service norm radius defined for this facility type.
   distinct:
-  - 'Y'
-  - 'N'
+  - Y
+  - N
 - name: population_served
   type: BIGINT
   nullable: true
-  description: Total population residing within the coverage radius of this facility.
+  description: Population mapped to (served by) the facility.
 - name: households_served
   type: BIGINT
   nullable: true
-  description: Total number of households served by this electricity facility.
+  description: Number of households mapped to (served by) the facility.
 - name: computed_date
   type: DATE
   nullable: true
-  description: Snapshot computation date for this access and coverage record.
+  description: Date on which the accessibility metrics were computed.
 - name: total_household_count
   type: BIGINT
   nullable: true
-  description: Total household count in the service geography.
+  description: Total number of households in the area served.
 - name: electrified_household_count
   type: BIGINT
   nullable: true
-  description: Number of households that have active, connected domestic electricity connections.
+  description: Number of electrified households.
 - name: unelectrified_household_count
   type: BIGINT
   nullable: true
-  description: Number of households in the area currently lacking electricity connections.
+  description: Number of un-electrified households.
 - name: consumer_connection_count
   type: BIGINT
   nullable: true
-  description: Total number of active consumer (domestic/commercial) service connections.
+  description: Number of consumer connections.
 - name: agricultural_connection_count
   type: BIGINT
   nullable: true
-  description: Total number of dedicated agricultural / borewell / pump electricity connections.
+  description: Number of agricultural connections.
 - name: institutional_connection_count
   type: BIGINT
   nullable: true
-  description: Total number of connections serving schools, health centers, and government institutions.
+  description: Number of institutional connections.
 - name: three_phase_coverage_count
   type: BIGINT
   nullable: true
-  description: Number of three-phase power supply delivery points or connections in the area.
+  description: Number of three-phase connections / coverage points.
 - name: vulnerable_feeder_area_count
   type: BIGINT
   nullable: true
-  description: Count of areas or habitations exposed to vulnerable or frequent tripping feeder lines.
+  description: Number of vulnerable feeder areas.
 - name: electricity_household_coverage_percentage
   type: DECIMAL(10,2)
   nullable: true
-  description: Percentage of households in the area that are electrified (electrified_household_count / total_household_count * 100).
+  description: Percentage of households covered by electricity.
 - name: nearest_transformer_distance_km
   type: DECIMAL(7,3)
   nullable: true
-  description: Distance in kilometers to the nearest distribution transformer.
+  description: Distance in km to the nearest transformer.
 - name: network_covered_area_sq_km
   type: DOUBLE
   nullable: true
-  description: Geographical area covered by the electricity distribution network in square kilometers.
+  description: Area in sq. km covered by the electricity network.
 - name: source_system
   type: STRING
   nullable: true
-  description: Source data system (e.g. EPDCL_BILLING, AP_ENERGY_PORTAL).
+  description: Name of the source system / department application from which the record was loaded (audit column).
 - name: batch_id
   type: STRING
   nullable: true
-  description: Ingestion batch identifier.
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Timestamp when the record was ingested into the data lake.
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
 primary_key:
 - facility_access_id
 relationships:
+- ap_community360.fact_facility_access_electricity_infra.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_access_electricity_infra.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_access_electricity_infra.geography_id joins to dim_geography.geography_id.
 - ap_community360.fact_facility_access_electricity_infra.canonical_facility_id is a foreign key to ap_community360.dim_facility_electricity_epdcl.canonical_facility_id.
 - ap_community360.fact_facility_access_electricity_infra.geography_id joins to ap_citizen360.dim_village.village_id.
 business_terms:

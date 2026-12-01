@@ -1,8 +1,8 @@
 database: ap_community360
 table: fact_facility_access_blood_bank
 department: ap_community360
-description: Accessibility catchment fact table linking households and healthcare units to blood banks, measuring transit
-  distances and emergency response time.
+description: 'Household-level access to blood banks: distance, travel time, nearest-blood-bank and within-norm indicators.
+  Grain: one household × blood bank.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_access_blood_bank
 tblproperties:
@@ -14,100 +14,107 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_blood_bank`(\n    `facility_access_id` BIGINT,\n  \
-  \  `household_id` STRING,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n\
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_access_blood_bank`(\n    `facility_access_id` BIGINT,\n\
+  \    `household_id` STRING,\n    `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n\
   \    `distance_km` DECIMAL(7,3),\n    `travel_time_min` DECIMAL(7,2),\n    `is_nearest_of_type` BOOLEAN,\n    `within_norm_distance`\
   \ BOOLEAN,\n    `computed_date` DATE,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n  )"
 columns:
 - name: facility_access_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate key
+  description: PK — Surrogate primary key of the facility access (catchment) record.
   sample_values:
   - 41001
   - 41002
 - name: household_id
   type: STRING
   nullable: true
-  description: FK -> dim_household.household_id in ap_citizen360
+  description: Identifier of the household (Citizen 360 household entity) for which accessibility is computed. (FK -> dim_household
+    (Citizen 360 — not in this DDL).household_id)
   sample_values:
   - HH-AP-00101
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: FK -> dim_facility.canonical_facility_id
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
   sample_values:
   - FAC-BLD-001
 - name: facility_type_id
   type: INT
   nullable: true
-  description: FK -> dim_facility_type
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
   sample_values:
   - 9
   - 10
 - name: geography_id
   type: BIGINT
   nullable: true
-  description: FK -> dim_geography
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
   sample_values:
   - 101001
   - 101002
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
-  description: Distance to nearest blood bank in kilometers
+  description: Distance in km from the household to the nearest blood bank.
   sample_values:
   - 4.5
   - 12.8
 - name: travel_time_min
   type: DECIMAL(7,2)
   nullable: true
-  description: Estimated vehicular transit time in minutes
+  description: 'Estimated travel time in minutes (DDL comment: computed at 5 km/hr).'
   sample_values:
   - 12.0
   - 30.0
 - name: is_nearest_of_type
   type: BOOLEAN
   nullable: true
-  description: Nearest blood bank indicator
+  description: Indicates whether this is the nearest blood bank to the household.
   sample_values:
   - true
   - false
 - name: within_norm_distance
   type: BOOLEAN
   nullable: true
-  description: Within norm distance (<= 15 KM / 45 min) flag
+  description: TRUE when the distance is within the 3 km norm (per DDL comment).
   sample_values:
   - true
   - false
 - name: computed_date
   type: DATE
   nullable: true
-  description: Accessibility computation date
+  description: Accessibility computation date.
   sample_values:
   - '2026-01-01'
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - BLOOD_BANK_GIS
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 primary_key:
 - facility_access_id
 relationships:
+- ap_community360.fact_facility_access_blood_bank.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_access_blood_bank.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_access_blood_bank.geography_id joins to dim_geography.geography_id.
+- ap_community360.fact_facility_access_blood_bank.household_id joins to ap_citizen360.dim_household.household_id. (Parent
+  table is outside this DDL; type check not possible.)
 - ap_community360.fact_facility_access_blood_bank household_id joins to ap_citizen360.dim_household.household_id.
 - ap_community360.fact_facility_access_blood_bank joins to dim_facility via canonical_facility_id.
 - ap_community360.fact_facility_access_blood_bank joins to dim_geography via geography_id.

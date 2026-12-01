@@ -1,8 +1,8 @@
 database: ap_community360
 table: fact_facility_service_fps
 department: ap_community360
-description: Transaction-level public distribution service (PDS) fact table recording ration commodity disbursement to beneficiaries
-  at Fair Price Shops.
+description: 'Fair Price Shop transaction / service fact: scheme, beneficiary, commodity quantity and value, transaction and
+  subsidy amounts, status, distribution mode and authentication type. Grain: one FPS service / transaction record.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_service_fps
 tblproperties:
@@ -14,7 +14,7 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
+source_file: AP_Community360_Data_Dictionary v1.xlsx
 raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_service_fps`(\n    `facility_service_id` BIGINT,\n    `canonical_facility_id`\
   \ STRING,\n    `service_date` DATE,\n    `scheme_id` STRING,\n    `beneficiary_id` STRING,\n    `commodity_code` STRING,\n\
   \    `commodity_quantity` DECIMAL(12,2),\n    `transaction_amount` DECIMAL(16,2),\n    `subsidy_amount` DECIMAL(16,2),\n\
@@ -26,141 +26,142 @@ columns:
 - name: facility_service_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate key
+  description: PK — Surrogate primary key of the facility service / utilisation record.
   sample_values:
   - 61001
   - 61002
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: FK -> dim_facility.canonical_facility_id
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
   sample_values:
   - FAC-FPS-001
 - name: service_date
   type: DATE
   nullable: true
-  description: Commodity disbursement transaction date
+  description: Date of the service / transaction record.
   sample_values:
   - '2026-01-10'
 - name: scheme_id
   type: STRING
   nullable: true
-  description: FK -> dim_scheme.scheme_id in ap_citizen360 (e.g. NFSA / PMGKAY / STATE_PDS)
+  description: Identifier of the scheme under which the commodity was distributed.
   sample_values:
   - SCHEME-PDS-01
 - name: beneficiary_id
   type: STRING
   nullable: true
-  description: FK -> dim_person.person_id in ap_citizen360
+  description: Identifier of the beneficiary (ration card / member).
   sample_values:
   - AP-CIT-00101
 - name: commodity_code
   type: STRING
   nullable: true
-  description: 'Commodity code: RICE, SUGAR, DAL, KEROSENE, WHEAT'
+  description: Code of the commodity distributed.
   sample_values:
   - RICE
   - SUGAR
 - name: commodity_quantity
   type: DECIMAL(12,2)
   nullable: true
-  description: Quantity disbursed in kilograms or litres
+  description: Quantity of the commodity distributed.
   sample_values:
   - 25.0
   - 1.0
 - name: transaction_amount
   type: DECIMAL(16,2)
   nullable: true
-  description: Amount paid by beneficiary in INR
+  description: Transaction amount collected.
   sample_values:
   - 0.0
   - 17.0
 - name: subsidy_amount
   type: DECIMAL(16,2)
   nullable: true
-  description: Government subsidy amount in INR
+  description: Subsidy amount provided.
   sample_values:
   - 925.0
   - 25.0
 - name: household_units
   type: INT
   nullable: true
-  description: Number of family units on ration card
+  description: Number of household units served in the transaction.
   sample_values:
   - 4
   - 5
 - name: carry_forward_quantity
   type: DECIMAL(12,2)
   nullable: true
-  description: Balance quantity carried forward
+  description: Quantity carried forward to the next period.
   sample_values:
   - 0.0
 - name: commodity_value
   type: DECIMAL(16,2)
   nullable: true
-  description: Total economic value of disbursed goods
+  description: Value of the commodity distributed.
   sample_values:
   - 925.0
   - 42.0
 - name: transaction_count
   type: INT
   nullable: true
-  description: Transaction sequence number
+  description: Number of transactions.
   sample_values:
   - 1
   - 2
 - name: service_status
   type: STRING
   nullable: true
-  description: DISBURSED / PARTIAL / FAILED
+  description: Status of the service / transaction.
   sample_values:
   - DISBURSED
 - name: distribution_mode
   type: STRING
   nullable: true
-  description: BIOMETRIC / IRIS / OTP / MANUAL_OVERRIDE
+  description: Mode of distribution (e.g. at shop / doorstep).
   sample_values:
   - BIOMETRIC
   - IRIS
 - name: authentication_type
   type: STRING
   nullable: true
-  description: AADHAAR_FP / AADHAAR_IRIS / FACIAL_RECOGNITION
+  description: Type of beneficiary authentication used (e.g. biometric / OTP).
   sample_values:
   - AADHAAR_FP
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - EPOS_TRANSACTIONS
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: updated_ts
   type: TIMESTAMP
   nullable: true
-  description: Update timestamp
+  description: Timestamp of the last update to the record (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 - name: record_status
   type: STRING
   nullable: true
-  description: ACTIVE / REVERSED
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
   - ACTIVE
 primary_key:
 - facility_service_id
 relationships:
+- ap_community360.fact_facility_service_fps.canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.fact_facility_service_fps canonical_facility_id joins to dim_facility.canonical_facility_id.
 - ap_community360.fact_facility_service_fps beneficiary_id joins to ap_citizen360.dim_person.person_id.
 - ap_community360.fact_facility_service_fps scheme_id joins to ap_citizen360.dim_scheme.scheme_id.

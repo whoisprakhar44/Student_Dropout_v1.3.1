@@ -1,0 +1,117 @@
+database: ap_community360
+table: dim_facility_storm_water_drain
+department: ap_community360
+description: 'Storm-water drain asset attributes: drain id, name, type, category, dimensions, construction type, connectivity,
+  outfall, ownership and status. 1:1 with dim_facility. Grain: one row per drain.'
+table_format: ICEBERG
+location: hdfs://ap-datalake/CURATED/ap_community360/dim_facility_storm_water_drain
+tblproperties:
+  engine.hive.enabled: 'true'
+  external: 'true'
+  parquet.compression: SNAPPY
+  table_type: ICEBERG
+  write.delete.mode: merge-on-read
+  write.format.default: parquet
+  write.merge.mode: merge-on-read
+  write.update.mode: merge-on-read
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`dim_facility_storm_water_drain`(\n    `canonical_facility_id` STRING,\n\
+  \    `drain_id` STRING,\n    `drain_name` STRING,\n    `drain_type` STRING,\n    `drain_category` STRING,\n    `drain_length_meters`\
+  \ DECIMAL(18,2),\n    `drain_width_meters` DECIMAL(18,2),\n    `drain_depth_meters` DECIMAL(18,2),\n    `construction_type`\
+  \ STRING,\n    `connectivity_details` STRING,\n    `outfall_details` STRING,\n    `ownership_type` STRING,\n    `managing_authority`\
+  \ STRING,\n    `operational_status` STRING,\n    `source_system` STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP,\n\
+  \    `updated_ts` TIMESTAMP,\n    `record_status` STRING\n  )"
+columns:
+- name: canonical_facility_id
+  type: STRING
+  nullable: false
+  description: Primary key and foreign key (1:1) to dim_facility.canonical_facility_id — the facility to which these type-specific
+    attributes belong.
+- name: drain_id
+  type: STRING
+  nullable: true
+  description: Identifier of the storm-water drain.
+- name: drain_name
+  type: STRING
+  nullable: true
+  description: Name of the drain.
+- name: drain_type
+  type: STRING
+  nullable: true
+  description: Type of drain.
+- name: drain_category
+  type: STRING
+  nullable: true
+  description: Category of drain.
+- name: drain_length_meters
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Length of the drain in metres.
+- name: drain_width_meters
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Width of the drain in metres.
+- name: drain_depth_meters
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Depth of the drain in metres.
+- name: construction_type
+  type: STRING
+  nullable: true
+  description: Type of construction of the drain.
+- name: connectivity_details
+  type: STRING
+  nullable: true
+  description: Details of drain connectivity (inlets / connected drains).
+- name: outfall_details
+  type: STRING
+  nullable: true
+  description: Details of the outfall point.
+- name: ownership_type
+  type: STRING
+  nullable: true
+  description: Ownership type of the asset / facility (e.g. GOVERNMENT / PRIVATE / TRUST).
+- name: managing_authority
+  type: STRING
+  nullable: true
+  description: Department, ULB, panchayat or trust that manages / operates the facility.
+- name: operational_status
+  type: STRING
+  nullable: true
+  description: Current operational status of the facility.
+- name: source_system
+  type: STRING
+  nullable: true
+  description: Name of the source system / department application from which the record was loaded (audit column).
+- name: batch_id
+  type: STRING
+  nullable: true
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+- name: load_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
+- name: updated_ts
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp of the last update to the record (audit column).
+- name: record_status
+  type: STRING
+  nullable: true
+  description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
+primary_key:
+- canonical_facility_id
+relationships:
+- ap_community360.dim_facility_storm_water_drain.canonical_facility_id joins to dim_facility.canonical_facility_id.
+business_terms:
+- storm water drain
+- drainage
+- urban flooding
+- outfall
+- culvert
+- municipal infrastructure
+- dimension
+- Iceberg
+common_operations:
+- join dim_facility_storm_water_drain with dim_facility on canonical_facility_id
+- sum drain_length_meters or filter by drain_type, drain_category, and construction_type

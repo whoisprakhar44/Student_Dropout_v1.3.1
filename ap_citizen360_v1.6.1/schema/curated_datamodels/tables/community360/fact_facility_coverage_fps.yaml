@@ -1,7 +1,8 @@
 database: ap_community360
 table: fact_facility_coverage_fps
 department: ap_community360
-description: Fair Price Shop catchment population and ration card holder coverage summary table.
+description: 'FPS coverage snapshot: households, population and ration beneficiaries served, population inside / outside travel
+  threshold, average / maximum distance and FPS service-coverage percentage. Grain: one FPS × geography × snapshot date.'
 table_format: ICEBERG
 location: hdfs://ap-datalake/CURATED/ap_community360/fact_facility_coverage_fps
 tblproperties:
@@ -13,131 +14,135 @@ tblproperties:
   write.format.default: parquet
   write.merge.mode: merge-on-read
   write.update.mode: merge-on-read
-source_file: ap_community360 PDFs
-raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_coverage_fps`(\n    `facility_coverage_id` BIGINT,\n    `canonical_facility_id`\
-  \ STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `snapshot_date` DATE,\n    `households_served` BIGINT,\n\
-  \    `population_served` BIGINT,\n    `fps_beneficiaries_served` BIGINT,\n    `population_within_travel_threshold` BIGINT,\n\
-  \    `population_outside_travel_threshold` BIGINT,\n    `average_delivery_distance_km` DECIMAL(8,3),\n    `average_delivery_time_minutes`\
+source_file: AP_Community360_Data_Dictionary v1.xlsx
+raw_ddl: "  CREATE EXTERNAL TABLE `ap_community360`.`fact_facility_coverage_fps`(\n    `facility_coverage_id` BIGINT,\n  \
+  \  `canonical_facility_id` STRING,\n    `facility_type_id` INT,\n    `geography_id` BIGINT,\n    `snapshot_date` DATE,\n\
+  \    `households_served` BIGINT,\n    `population_served` BIGINT,\n    `fps_beneficiaries_served` BIGINT,\n    `population_within_travel_threshold`\
+  \ BIGINT,\n    `population_outside_travel_threshold` BIGINT,\n    `average_delivery_distance_km` DECIMAL(8,3),\n    `average_delivery_time_minutes`\
   \ DECIMAL(8,2),\n    `max_distance_km` DECIMAL(8,3),\n    `fps_service_coverage_percentage` DECIMAL(6,2),\n    `source_system`\
   \ STRING,\n    `batch_id` STRING,\n    `load_ts` TIMESTAMP\n  )"
 columns:
 - name: facility_coverage_id
   type: BIGINT
   nullable: false
-  description: PK — surrogate key
+  description: PK — Surrogate primary key of the facility coverage snapshot record.
   sample_values:
   - 51001
   - 51002
 - name: canonical_facility_id
   type: STRING
   nullable: true
-  description: FK -> dim_facility.canonical_facility_id
+  description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
   sample_values:
   - FAC-FPS-001
 - name: facility_type_id
   type: INT
   nullable: true
-  description: FK -> dim_facility_type
+  description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
   sample_values:
   - 7
   - 8
 - name: geography_id
   type: BIGINT
   nullable: true
-  description: FK -> dim_geography
+  description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
+    shared with Citizen 360.
   sample_values:
   - 101001
   - 101002
 - name: snapshot_date
   type: DATE
   nullable: true
-  description: Snapshot evaluation date
+  description: Date of the snapshot to which the metrics relate.
   sample_values:
   - '2026-01-01'
 - name: households_served
   type: BIGINT
   nullable: true
-  description: Ration card households served
+  description: Number of households mapped to (served by) the facility.
   sample_values:
   - 450
   - 820
 - name: population_served
   type: BIGINT
   nullable: true
-  description: Population served count
+  description: Population mapped to (served by) the facility.
   sample_values:
   - 1800
   - 3280
 - name: fps_beneficiaries_served
   type: BIGINT
   nullable: true
-  description: Active PDS beneficiaries served count
+  description: Number of ration-card beneficiaries served by the Fair Price Shop.
   sample_values:
   - 1750
   - 3190
 - name: population_within_travel_threshold
   type: BIGINT
   nullable: true
-  description: Population within 2km walking threshold
+  description: Population living within the prescribed travel-distance / time threshold of the facility.
   sample_values:
   - 1720
   - 3120
 - name: population_outside_travel_threshold
   type: BIGINT
   nullable: true
-  description: Population beyond 2km walking threshold
+  description: Population living outside the prescribed travel-distance / time threshold of the facility.
   sample_values:
   - 80
   - 160
 - name: average_delivery_distance_km
   type: DECIMAL(8,3)
   nullable: true
-  description: Average travel distance in kilometers
+  description: Average distance (km) over which the service is delivered to the population in the catchment.
   sample_values:
   - 0.92
   - 1.15
 - name: average_delivery_time_minutes
   type: DECIMAL(8,2)
   nullable: true
-  description: Average travel time in minutes
+  description: Average time (minutes) taken to reach / deliver the service across the catchment.
   sample_values:
   - 11.0
   - 14.5
 - name: max_distance_km
   type: DECIMAL(8,3)
   nullable: true
-  description: Maximum distance to any assigned cardholder
+  description: Maximum distance (km) between the facility and any population mapped to it.
   sample_values:
   - 2.1
   - 2.8
 - name: fps_service_coverage_percentage
   type: DECIMAL(6,2)
   nullable: true
-  description: PDS ration coverage percentage
+  description: Percentage of the catchment population covered by the Fair Price Shop service.
   sample_values:
   - 97.22
   - 97.25
 - name: source_system
   type: STRING
   nullable: true
-  description: Source system
+  description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - FPS_COVERAGE_ENGINE
 - name: batch_id
   type: STRING
   nullable: true
-  description: Batch ID
+  description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
 - name: load_ts
   type: TIMESTAMP
   nullable: true
-  description: Load timestamp
+  description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
 primary_key:
 - facility_coverage_id
 relationships:
+- ap_community360.fact_facility_coverage_fps.canonical_facility_id joins to dim_facility.canonical_facility_id.
+- ap_community360.fact_facility_coverage_fps.facility_type_id joins to dim_facility_type.facility_type_id.
+- ap_community360.fact_facility_coverage_fps.geography_id joins to dim_geography.geography_id.
 - ap_community360.fact_facility_coverage_fps joins to dim_facility via canonical_facility_id.
 - ap_community360.fact_facility_coverage_fps joins to dim_geography via geography_id.
 business_terms:
