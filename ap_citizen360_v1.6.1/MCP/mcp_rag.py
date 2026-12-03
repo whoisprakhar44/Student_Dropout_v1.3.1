@@ -973,27 +973,29 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
         }
         dept_norm = None
         q_lower = query.lower() if query else ""
-        is_pension = (
-            (department and department.lower().strip() in ("pension", "pensionap_mdf_schema"))
-            or any(k in q_lower for k in ("pension", "pensioner", "pensioners", "ssp", "ssp_", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa"))
-        )
-        if is_pension:
-            dept_norm = "pension"
-        elif department:
-            d = department.lower().strip()
-            if d in ("ap_community360", "community360", "community"):
-                dept_norm = "ap_community360"
-            elif d in ("ap_citizen360", "citizen360", "citizen"):
-                dept_norm = "ap_citizen360"
-            elif d in ("pension", "pensionap_mdf_schema"):
-                dept_norm = "pension"
-            elif d in ("curated", "combined"):
-                dept_norm = "curated"
-            elif d not in ("all", "*"):
-                dept_norm = department
+        dept_lower = department.lower().strip() if department else ""
+        if dept_lower in ("curated", "combined"):
+            dept_norm = "curated"
         else:
-            if any(k in q_lower for k in ("infrastructure", "water", "drainage", "facility", "community360")):
-                dept_norm = "ap_community360"
+            is_pension = (
+                dept_lower in ("pension", "pensionap_mdf_schema")
+                or (not dept_lower and any(k in q_lower for k in ("pension", "pensioner", "pensioners", "ssp", "ssp_", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa")))
+            )
+            if is_pension:
+                dept_norm = "pension"
+            elif department:
+                d = dept_lower
+                if d in ("ap_community360", "community360", "community"):
+                    dept_norm = "ap_community360"
+                elif d in ("ap_citizen360", "citizen360", "citizen"):
+                    dept_norm = "ap_citizen360"
+                elif d in ("pension", "pensionap_mdf_schema"):
+                    dept_norm = "pension"
+                elif d not in ("all", "*"):
+                    dept_norm = department
+            else:
+                if any(k in q_lower for k in ("infrastructure", "water", "drainage", "facility", "community360")):
+                    dept_norm = "ap_community360"
 
         if dept_norm == "pension":
             search_kwargs["filter"] = 'database_name in ["pension", "pensionap_mdf_schema"]'

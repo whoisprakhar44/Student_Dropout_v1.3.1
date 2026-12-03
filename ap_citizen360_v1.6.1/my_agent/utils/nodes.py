@@ -167,6 +167,33 @@ if not _REASONING:
     SYSTEM_PROMPT += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
 
 
+_CURATED_DEPT_ALIASES = frozenset({
+    "", "curated", "combined",
+    "ap_citizen360", "citizen360", "citizen",
+    "ap_community360", "community360", "community",
+})
+
+
+def _resolve_target_dept(state: AgentState) -> str:
+    """Resolve the target department string for prompts and RAG retrieval.
+
+    In curated mode, always return 'curated' (searching both ap_citizen360 and
+    ap_community360) unless an explicit non-curated MDF department is selected.
+    """
+    target_dept = (state.get("department") or "").strip()
+    layer = (state.get("layer") or "curated").lower().strip()
+    if layer == "curated" and target_dept.lower() in _CURATED_DEPT_ALIASES:
+        return "curated"
+    if target_dept:
+        return target_dept
+    dept_scope = state.get("department_scope") or []
+    if dept_scope:
+        if set(dept_scope) == {"ap_citizen360", "ap_community360"}:
+            return "curated"
+        return ",".join(dept_scope)
+    return "school_education" if layer == "schema" else "curated"
+
+
 def _get_system_prompt(department: str | None = None) -> str:
     dept = (department or "").lower().strip()
 
@@ -727,16 +754,7 @@ def llm_node(state: AgentState) -> dict:
     # Prune older turns if history exceeds the context budget (~4 chars per token)
     context_budget = _NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_NUM_CTX", "16384"))
     clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
-    target_dept = state.get("department")
-    layer = state.get("layer") or "curated"
-    if not target_dept:
-        dept_scope = state.get("department_scope") or []
-        if dept_scope:
-            target_dept = ",".join(dept_scope)
-        elif layer == "schema":
-            target_dept = "school_education"
-        else:
-            target_dept = "curated"
+    target_dept = _resolve_target_dept(state)
     system_message = SystemMessage(content=_get_system_prompt(target_dept))
     messages_for_llm = [system_message] + clean_history
 
@@ -1182,16 +1200,7 @@ def verify_node(state: AgentState) -> dict:
                 "Do NOT call execute_sql with a blank or empty query."
             )
 
-        target_dept = state.get("department")
-        layer = state.get("layer") or "curated"
-        if not target_dept:
-            dept_scope = state.get("department_scope") or []
-            if dept_scope:
-                target_dept = ",".join(dept_scope)
-            elif layer == "schema":
-                target_dept = "school_education"
-            else:
-                target_dept = "curated"
+        target_dept = _resolve_target_dept(state)
 
         rag_args = {
             "query": rag_query,
@@ -1527,9 +1536,13 @@ def intent_node(state: AgentState) -> dict:
         query_type  = "data_query"
 
     explicit_dept = state.get("department")
-    layer = state.get("layer") or "curated"
+    layer = (state.get("layer") or "curated").lower().strip()
+    explicit_norm = str(explicit_dept or "").lower().strip()
     from schema.mdf_registry import resolve_mdf_department
-    if explicit_dept:
+    if layer == "curated" and explicit_norm in _CURATED_DEPT_ALIASES:
+        # Curated selection always searches both ap_citizen360 and ap_community360
+        department_scope = ["ap_citizen360", "ap_community360"]
+    elif explicit_dept:
         tokens = [t.strip() for t in str(explicit_dept).split(",") if t.strip()]
         resolved_slugs = []
         for t in tokens:
@@ -1575,15 +1588,14 @@ def intent_node(state: AgentState) -> dict:
         if not department_scope:
             department_scope = ["ap_citizen360", "ap_community360"]
 
-    # Cross-department auto-expansion: if the query explicitly mentions multiple
-    # domain registries (e.g. CRS birth records, Rice Card, GSWS, and School Education),
-    # expand department_scope so RAG can fetch tables across all required departments.
-    cross_depts = _detect_query_cross_departments(user_query)
-    if len(cross_depts) >= 2:
-        for cd in cross_depts:
-            if cd not in department_scope:
-                department_scope.append(cd)
-        intent = "multi_department_analysis"
+    # Cross-department auto-expansion applies only outside curated mode
+    if not (layer == "curated" and explicit_norm in _CURATED_DEPT_ALIASES):
+        cross_depts = _detect_query_cross_departments(user_query)
+        if len(cross_depts) >= 2:
+            for cd in cross_depts:
+                if cd not in department_scope:
+                    department_scope.append(cd)
+            intent = "multi_department_analysis"
 
     duration_ms = (time.perf_counter() - t0) * 1000
     logger.info(
@@ -1608,16 +1620,7 @@ def initialize_node(state: AgentState) -> dict:
     raw_query    = state["user_query"]
     intent       = state.get("intent")
     dept_scope   = state.get("department_scope") or []
-    target_dept  = state.get("department")
-    layer        = state.get("layer") or "curated"
-
-    if not target_dept:
-        if dept_scope:
-            target_dept = ",".join(dept_scope)
-        elif layer == "schema":
-            target_dept = "school_education"
-        else:
-            target_dept = "curated"
+    target_dept  = _resolve_target_dept(state)
 
     # Use the RAW user query for vector search — not enriched.
     rag_query = raw_query
@@ -1684,16 +1687,7 @@ def deterministic_search_node(state: AgentState) -> dict:
     import uuid
     tool_call_id = f"call_{uuid.uuid4().hex}"
 
-    target_dept = state.get("department")
-    layer = state.get("layer") or "curated"
-    if not target_dept:
-        dept_scope = state.get("department_scope") or []
-        if dept_scope:
-            target_dept = ",".join(dept_scope)
-        elif layer == "schema":
-            target_dept = "school_education"
-        else:
-            target_dept = "curated"
+    target_dept = _resolve_target_dept(state)
 
     logger.info("🎯 [FAST PATH] Initiating exact few-shot match check for: '%s' (dept: '%s')", state["user_query"], target_dept or "ALL")
     args: dict[str, Any] = {

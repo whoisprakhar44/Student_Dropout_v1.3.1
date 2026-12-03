@@ -249,6 +249,11 @@ def resolve_layer_and_department(layer: Optional[str] = None, department: Option
             return "ap_community360"
         return d
 
+    # 0. Explicit Curated mode: always use both ap_citizen360 and ap_community360 without restricting
+    _curated_aliases = {"", "curated", "combined", "ap_citizen360", "citizen360", "citizen", "ap_community360", "community360", "community"}
+    if req_l == "curated" and req_d in _curated_aliases:
+        return "curated", "curated"
+
     # 1. Multi-department comma-separated list
     if "," in req_d:
         tokens = [t.strip() for t in req_d.split(",") if t.strip()]
