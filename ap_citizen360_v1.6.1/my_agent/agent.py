@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 logger = logging.getLogger("app")
 
-IMPALA_HOST = os.getenv("IMPALA_HOST") or os.getenv("HIVE_HOST", "dl-dev-cl-fn01.datalake-dev.local")
+IMPALA_HOST = os.getenv("IMPALA_HOST") or os.getenv("HIVE_HOST", "dl-dev-cl-dn05.datalake-dev.local")
 IMPALA_PORT = os.getenv("IMPALA_PORT") or os.getenv("HIVE_PORT", "21050")
 
 try:

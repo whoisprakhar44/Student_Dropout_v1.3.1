@@ -36,7 +36,10 @@ import sys
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 
-load_dotenv()
+_ROOT_ENV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+if os.path.isfile(_ROOT_ENV):
+    load_dotenv(_ROOT_ENV, override=False)
+load_dotenv(override=False)
 
 logging.basicConfig(
     level=logging.INFO,

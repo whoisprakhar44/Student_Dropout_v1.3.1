@@ -235,10 +235,18 @@ def run_all_checks(raise_on_failure: bool = True) -> bool:
     Returns:
         True if all checks passed, False otherwise.
     """
+    try:
+        from dotenv import load_dotenv
+        root_env = Path(__file__).resolve().parent.parent / ".env"
+        if root_env.is_file():
+            load_dotenv(root_env, override=False)
+    except ImportError:
+        pass
+
     cfg        = _load_config()
     engine_cfg = _get_engine_section(cfg)
-    host       = engine_cfg["host"]
-    port       = int(engine_cfg.get("port", 21050))
+    host       = (os.getenv("IMPALA_HOST") or os.getenv("HIVE_HOST") or engine_cfg["host"]).strip()
+    port       = int(os.getenv("IMPALA_PORT") or os.getenv("HIVE_PORT") or engine_cfg.get("port", 21050))
 
     checks = [
         ("JAVA_HOME",           lambda: check_java_home()),

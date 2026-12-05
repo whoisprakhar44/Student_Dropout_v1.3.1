@@ -52,6 +52,15 @@ import yaml
 
 logger = logging.getLogger("hive_executor")
 
+# Load project root .env (without overriding already-exported shell env vars)
+try:
+    from dotenv import load_dotenv
+    _ROOT_ENV = Path(__file__).resolve().parent.parent / ".env"
+    if _ROOT_ENV.is_file():
+        load_dotenv(_ROOT_ENV, override=False)
+except ImportError:
+    pass
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  Config
@@ -206,22 +215,42 @@ class HiveExecutor:
         self._conn     = None
         self._lock     = threading.Lock()
 
-        # Resolved connection parameters
-        self.host                 = self._eng_cfg["host"]
-        self.port                 = int(self._eng_cfg.get("port", 21050))
-        self.database             = self._eng_cfg.get("database", "ap_citizen360")
-        self.kerberos_service_name = (
-            self._eng_cfg.get("kerberos", {}).get("service_name", "impala")
+        # Resolved connection parameters (root .env / shell env vars override hive_config.yaml)
+        kerberos_cfg = self._eng_cfg.get("kerberos", {}) or {}
+        self.host = (
+            os.getenv("IMPALA_HOST")
+            or os.getenv("HIVE_HOST")
+            or self._eng_cfg["host"]
+        ).strip()
+        self.port = int(
+            os.getenv("IMPALA_PORT")
+            or os.getenv("HIVE_PORT")
+            or self._eng_cfg.get("port", 21050)
         )
+        self.database = (
+            os.getenv("IMPALA_DATABASE")
+            or os.getenv("HIVE_DATABASE")
+            or self._eng_cfg.get("database", "ap_citizen360")
+        ).strip()
+        self.kerberos_service_name = (
+            os.getenv("IMPALA_KERBEROS_SERVICE_NAME")
+            or os.getenv("KERBEROS_SERVICE_NAME")
+            or kerberos_cfg.get("service_name", "impala")
+        ).strip()
+        self.auth_mechanism = (
+            os.getenv("IMPALA_AUTH_MECHANISM")
+            or kerberos_cfg.get("auth_mechanism", "GSSAPI")
+        ).strip()
 
         # Optional Impala session SET statements (empty list = no-op)
         self._session_settings: list[str] = self._exec_cfg.get("session_settings") or []
 
         logger.info(
-            "HiveExecutor (Impala) init — host=%s port=%s kerberos_service=%s "
+            "HiveExecutor (Impala) init — host=%s port=%s auth=%s kerberos_service=%s "
             "timeout=%ss session_settings=%s",
             self.host,
             self.port,
+            self.auth_mechanism,
             self.kerberos_service_name,
             self._timeout,
             self._session_settings,
@@ -233,15 +262,16 @@ class HiveExecutor:
         from impala.dbapi import connect  # type: ignore[import]
 
         logger.info(
-            "[connect] Connecting to Impala %s:%s (auth=GSSAPI service=%s)",
+            "[connect] Connecting to Impala %s:%s (auth=%s service=%s)",
             self.host,
             self.port,
+            self.auth_mechanism,
             self.kerberos_service_name,
         )
         self._conn = connect(
             host=self.host,
             port=self.port,
-            auth_mechanism="GSSAPI",
+            auth_mechanism=self.auth_mechanism,
             kerberos_service_name=self.kerberos_service_name,
         )
         logger.info("[connect] Impala connection established")
@@ -451,7 +481,7 @@ class HiveExecutor:
             conn = connect(
                 host=self.host,
                 port=self.port,
-                auth_mechanism="GSSAPI",
+                auth_mechanism=self.auth_mechanism,
                 kerberos_service_name=self.kerberos_service_name,
             )
         except Exception as exc:
@@ -507,7 +537,7 @@ class HiveExecutor:
             conn = connect(
                 host=self.host,
                 port=self.port,
-                auth_mechanism="GSSAPI",
+                auth_mechanism=self.auth_mechanism,
                 kerberos_service_name=self.kerberos_service_name,
             )
         except Exception as exc:
