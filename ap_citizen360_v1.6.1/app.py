@@ -36,6 +36,7 @@ import re
 import httpx
 from fastapi import Request, WebSocket, WebSocketDisconnect, HTTPException, Response, UploadFile, File
 from auth_check import validate_issuer, safe_decode_jwt, verify_token_string
+from MCP.hive_executor import parse_max_query_rows
 from datetime import datetime, timezone, timedelta
 
 
@@ -390,10 +391,14 @@ def _extract_tool_content(message: Any) -> str | None:
     return str(raw)
 
 
+_UNSET_MAX_ROWS = object()
+
+
 def _extract_sql_and_result(
     messages: list[Any],
     username: str,
     pii_access: bool = False,
+    max_rows: Any = _UNSET_MAX_ROWS,
 ) -> AskResponse:
     from langchain_core.messages import ToolMessage as LCToolMessage
 
@@ -435,7 +440,8 @@ def _extract_sql_and_result(
 
         if payload.get("status") == "success":
             raw_rows = payload.get("rows") or []
-            result = raw_rows[:100]
+            effective_max = parse_max_query_rows() if max_rows is _UNSET_MAX_ROWS else max_rows
+            result = raw_rows[:effective_max] if effective_max is not None else raw_rows
             result_columns = payload.get("columns") or []
 
     # If SQL was not found, default to empty string
@@ -504,9 +510,10 @@ def _extract_sql_and_result(
             )
         result = masked_rows
 
-    # Final guarantee: clamp returned result rows to 100 max
-    if result and not (len(result) == 1 and result[0].get("error")):
-        result = result[:100]
+    # Configurable row cap from MAX_QUERY_ROWS (None = unlimited)
+    effective_max = parse_max_query_rows() if max_rows is _UNSET_MAX_ROWS else max_rows
+    if effective_max is not None and result and not (len(result) == 1 and result[0].get("error")):
+        result = result[:effective_max]
     # ─────────────────────────────────────────────────────────────────────────
 
     return AskResponse(sql=sql, result=result, username=username, raw_error=raw_error)

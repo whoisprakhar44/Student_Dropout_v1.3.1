@@ -32,6 +32,7 @@ import logging
 import os
 import re
 import sys
+from typing import Any
 
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
@@ -60,6 +61,11 @@ _CONFIG_PATH = os.path.join(_HERE, "hive_config.yaml")
 #  Conditional initialisation
 # ─────────────────────────────────────────────────────────────────────────────
 
+try:
+    from hive_executor import HiveExecutor, parse_max_query_rows  # type: ignore[import]
+except ImportError:
+    from MCP.hive_executor import HiveExecutor, parse_max_query_rows  # type: ignore[import]
+
 _HIVE_ENABLED = os.getenv("HIVE_MCP_ENABLED", "false").strip().lower() in ("true", "1", "yes")
 _executor = None
 
@@ -67,10 +73,6 @@ if _HIVE_ENABLED:
     try:
         # HiveExecutor name is preserved for backward compatibility;
         # it connects to Impala internally via Impyla.
-        try:
-            from hive_executor import HiveExecutor  # type: ignore[import]
-        except ImportError:
-            from MCP.hive_executor import HiveExecutor  # type: ignore[import]
         _executor = HiveExecutor(_CONFIG_PATH)
         logger.info("HiveExecutor (Impala) ready — MCP server active")
     except Exception as exc:
@@ -110,7 +112,10 @@ _AS_RESERVED_RE = re.compile(
 _CURRENT_DATE_RE = re.compile(r"\bcurrent_date\b(?!\s*\()", re.IGNORECASE)
 
 
-def _sanitize_impala_sql(sql: str) -> str:
+_UNSET = object()
+
+
+def _sanitize_impala_sql(sql: str, max_rows: Any = _UNSET) -> str:
     """
     Deterministically fix the most common Impala dialect/keyword errors
     that LLMs produce, before the query is sent to Impala:
@@ -121,6 +126,9 @@ def _sanitize_impala_sql(sql: str) -> str:
     2. ``AS element``, ``AS value``, ``AS date``, etc. (reserved keywords
        used as aliases) → ``AS `element```, ``AS `value```, …
        These cause ParseException because Impala reserves these tokens.
+
+    3. Optional row limit enforcement driven by ``MAX_QUERY_ROWS`` in .env
+       (None / 0 = unlimited; positive int N = clamp/append ``LIMIT N``).
     """
     # Fix 1: current_date → current_date()
     sql = _CURRENT_DATE_RE.sub("current_date()", sql)
@@ -128,16 +136,17 @@ def _sanitize_impala_sql(sql: str) -> str:
     # Fix 2: AS <reserved_keyword> → AS `<reserved_keyword>`
     sql = _AS_RESERVED_RE.sub(lambda m: f"AS `{m.group(1).lower()}`", sql)
 
-    # Fix 3: Strict 100-row cap on queries
-    # - Clamps any LIMIT > 100 down to LIMIT 100
-    # - Appends LIMIT 100 to any query without LIMIT (including GROUP BY),
-    #   except pure single-scalar aggregates without GROUP BY.
+    # Fix 3: Configurable row cap from MAX_QUERY_ROWS (None = unlimited)
+    effective_max = parse_max_query_rows() if max_rows is _UNSET else max_rows
     trimmed = sql.strip().rstrip(";")
+    if effective_max is None:
+        return trimmed
+
     limit_match = re.search(r"\bLIMIT\s+(\d+)\b", trimmed, re.IGNORECASE)
     if limit_match:
         val = int(limit_match.group(1))
-        if val > 100:
-            sql = re.sub(r"\bLIMIT\s+\d+\b", "LIMIT 100", trimmed, flags=re.IGNORECASE)
+        if val > effective_max:
+            sql = re.sub(r"\bLIMIT\s+\d+\b", f"LIMIT {effective_max}", trimmed, flags=re.IGNORECASE)
         else:
             sql = trimmed
     else:
@@ -146,7 +155,7 @@ def _sanitize_impala_sql(sql: str) -> str:
             and not re.search(r"\bGROUP\s+BY\b", trimmed, re.IGNORECASE)
         )
         if not is_scalar_agg:
-            sql = f"{trimmed} LIMIT 100"
+            sql = f"{trimmed} LIMIT {effective_max}"
         else:
             sql = trimmed
 

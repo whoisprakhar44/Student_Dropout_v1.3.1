@@ -19,6 +19,7 @@ from typing import Any
 
 from pii_masking import mask_pii_rows, extract_pii_aliases_from_sql
 from my_agent.utils.error_sanitizer import sanitize_user_error
+from MCP.hive_executor import parse_max_query_rows
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
@@ -55,9 +56,26 @@ if _BACKEND == "vllm":
     _DOC_MAX_TOKENS = int(os.getenv("VLLM_DOC_MAX_TOKENS") or os.getenv("OLLAMA_DOC_NUM_PREDICT", "512"))
     _DOC_NUM_CTX = int(os.getenv("VLLM_DOC_NUM_CTX") or os.getenv("OLLAMA_DOC_NUM_CTX", "4096"))
 
-    _REASONING = os.getenv("VLLM_REASONING", "false").strip().lower() in ("true", "1", "yes")
+    _raw_reasoning = os.getenv("VLLM_REASONING", "false").strip().lower()
+    if _raw_reasoning in ("low", "medium", "high"):
+        _REASONING = True
+        _REASONING_EFFORT: str | None = _raw_reasoning
+    elif _raw_reasoning in ("true", "1", "yes", "on"):
+        _REASONING = True
+        _effort_env = os.getenv("VLLM_REASONING_EFFORT", "").strip().lower()
+        _REASONING_EFFORT = _effort_env if _effort_env in ("low", "medium", "high") else None
+    else:
+        _REASONING = False
+        _REASONING_EFFORT = None
 
-    logger.info("vLLM model: %s  |  base_url: %s  |  context_window: %s  |  thinking=%s", _CHAT_MODEL, _VLLM_BASE_URL, _NUM_CTX, 'on' if _REASONING else 'off')
+    logger.info(
+        "vLLM model: %s  |  base_url: %s  |  context_window: %s  |  thinking=%s%s",
+        _CHAT_MODEL,
+        _VLLM_BASE_URL,
+        _NUM_CTX,
+        "on" if _REASONING else "off",
+        f" (effort={_REASONING_EFFORT})" if _REASONING_EFFORT else "",
+    )
 
     _base_extra_body = {
         "truncate_prompt_tokens": _NUM_CTX,
@@ -65,14 +83,18 @@ if _BACKEND == "vllm":
     if not _REASONING:
         _base_extra_body["chat_template_kwargs"] = {"enable_thinking": False}
 
-    _base_model = ChatOpenAI(
-        model=_CHAT_MODEL,
-        temperature=float(os.getenv("VLLM_TEMPERATURE", "0")),
-        base_url=_VLLM_BASE_URL,
-        api_key=_VLLM_API_KEY,
-        max_tokens=_MAX_TOKENS,
-        extra_body=_base_extra_body,
-    )
+    _base_model_kwargs: dict[str, Any] = {
+        "model": _CHAT_MODEL,
+        "temperature": float(os.getenv("VLLM_TEMPERATURE", "0")),
+        "base_url": _VLLM_BASE_URL,
+        "api_key": _VLLM_API_KEY,
+        "max_tokens": _MAX_TOKENS,
+        "extra_body": _base_extra_body,
+    }
+    if _REASONING_EFFORT:
+        _base_model_kwargs["reasoning_effort"] = _REASONING_EFFORT
+
+    _base_model = ChatOpenAI(**_base_model_kwargs)
     _model_with_tools = None
 
     _summarize_extra_body = {
@@ -140,7 +162,25 @@ else:
 _HIVE_ENABLED = os.getenv("HIVE_MCP_ENABLED", "true").strip().lower() in ("true", "1", "yes")
 _RAG_TOP_K = int(os.getenv("RAG_TOP_K", "15"))
 
-SYSTEM_PROMPT = """You are a data and document assistant for the ap_citizen360 data model.
+def _build_limit_rule_instruction(max_rows: int | None) -> str:
+    """Return the SQL row-limit rule matching MAX_QUERY_ROWS."""
+    if max_rows is None:
+        return (
+            "12. ROW LIMIT RULE: There is no mandatory row cap — only include a `LIMIT` "
+            "clause when the user explicitly requests a top-N or specific row count."
+        )
+    return (
+        f"12. STRICT LIMIT {max_rows} RULE: For ANY query returning individual records, citizen rows, "
+        f"or grouped breakdown rows, you MUST append `LIMIT {max_rows}` at the end. Even if the user asks "
+        f"for all records or more rows, you MUST NOT exceed `LIMIT {max_rows}`. Queries with GROUP BY "
+        f"that could produce many rows must also include `LIMIT {max_rows}` unless computing a single "
+        f"statewide/district total. NEVER execute an unbounded SELECT on table rows across millions of citizens."
+    )
+
+
+_MAX_QUERY_ROWS = parse_max_query_rows()
+
+SYSTEM_PROMPT = f"""You are a data and document assistant for the ap_citizen360 data model.
 
 Available tools:
 - retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
@@ -160,7 +200,7 @@ STRICT RULES — follow every rule without exception:
 9. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
 10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 11. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
-12. STRICT LIMIT 100 RULE: For ANY query returning individual records, citizen rows, or grouped breakdown rows, you MUST append `LIMIT 100` at the end. Even if the user asks for all records, 500 records, or 1000 records, you MUST NOT exceed `LIMIT 100`. Queries with GROUP BY that could produce many rows must also include `LIMIT 100` unless computing a single statewide/district total. NEVER execute an unbounded SELECT on table rows across millions of citizens.
+{_build_limit_rule_instruction(_MAX_QUERY_ROWS)}
 """
 
 if not _REASONING:
@@ -374,7 +414,15 @@ def _extract_tool_content(content: Any) -> str | None:
     return str(content)
 
 
-def _apply_pii_mask_to_payload(text_content: str, pii_access: bool, sql: str = "") -> str:
+_UNSET_MAX_ROWS = object()
+
+
+def _apply_pii_mask_to_payload(
+    text_content: str,
+    pii_access: bool,
+    sql: str = "",
+    max_rows: Any = _UNSET_MAX_ROWS,
+) -> str:
     """
     If ``pii_access`` is False, deserialise the execute_sql JSON payload,
     mask all PII columns in the rows, and return the re-serialised payload.
@@ -399,13 +447,15 @@ def _apply_pii_mask_to_payload(text_content: str, pii_access: bool, sql: str = "
     if not rows or not columns:
         return text_content
 
-    # Strict 100-row cap on payload
+    # Configurable row cap from MAX_QUERY_ROWS (None = unlimited)
+    effective_max = parse_max_query_rows() if max_rows is _UNSET_MAX_ROWS else max_rows
     original_row_count = len(rows)
-    if original_row_count > 100:
-        rows = rows[:100]
+    was_capped = effective_max is not None and original_row_count > effective_max
+    if was_capped:
+        rows = rows[:effective_max]
 
     if pii_access:
-        if original_row_count > 100:
+        if was_capped:
             payload = {**payload, "rows": rows, "row_count": len(rows)}
             return json.dumps(payload, default=str)
         return text_content
@@ -413,7 +463,7 @@ def _apply_pii_mask_to_payload(text_content: str, pii_access: bool, sql: str = "
     # Build alias map to catch prompt-injection column renames
     alias_map = extract_pii_aliases_from_sql(sql) if sql else {}
     masked_rows, pii_cols = mask_pii_rows(rows, columns, alias_map=alias_map, sql=sql)
-    if pii_cols or original_row_count > 100:
+    if pii_cols or was_capped:
         if pii_cols:
             logger.info("[PII MASKED for LLM] columns=%s", pii_cols)
         payload = {**payload, "rows": masked_rows, "row_count": len(masked_rows)}
@@ -928,7 +978,7 @@ def llm_node(state: AgentState) -> dict:
                 if "department" not in tc["args"] or not tc["args"]["department"]:
                     tc["args"]["department"] = target_dept
 
-    if response.content and not _REASONING:
+    if response.content:
         response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()
 
     logger.info("🤖 [LLM NODE FINISHED] Turn #%d | duration=%.2fms (rag_calls this turn: %d)", current_calls + 1, (time.perf_counter() - t0) * 1000, rag_increment)

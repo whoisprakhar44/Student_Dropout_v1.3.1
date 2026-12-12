@@ -189,7 +189,22 @@ def _validate_query(query: str) -> tuple[bool, str]:
 #  (Name kept for backward-compatible imports; internally a pure Impala client)
 # ─────────────────────────────────────────────────────────────────────────────
 
-MAX_QUERY_ROWS: int = 100
+def parse_max_query_rows(raw: str | None = None) -> int | None:
+    """Resolve the query row limit from MAX_QUERY_ROWS (None means unlimited)."""
+    val = (raw if raw is not None else os.getenv("MAX_QUERY_ROWS", "100")).strip().lower()
+    if val in ("0", "-1", "none", "unlimited", "off", "false"):
+        return None
+    if not val:
+        return 100
+    try:
+        num = int(val)
+    except ValueError:
+        logger.warning("Invalid MAX_QUERY_ROWS=%r; falling back to 100", val)
+        return 100
+    return None if num <= 0 else num
+
+
+MAX_QUERY_ROWS: int | None = parse_max_query_rows()
 
 class HiveExecutor:
     """
@@ -603,13 +618,14 @@ class HiveExecutor:
 
                     description = cursor.description or []
                     columns = [col[0] for col in description]
-                    # Enforce strict 100-row cap: fetch at most MAX_QUERY_ROWS (100)
-                    raw_rows = cursor.fetchmany(MAX_QUERY_ROWS)
+                    max_rows = parse_max_query_rows()
+                    if max_rows is not None:
+                        raw_rows = cursor.fetchmany(max_rows)
+                        rows = [dict(zip(columns, row)) for row in raw_rows[:max_rows]]
+                    else:
+                        raw_rows = cursor.fetchall()
+                        rows = [dict(zip(columns, row)) for row in raw_rows]
                     cursor.close()
-
-                    # Impyla returns native Python types (datetime.date,
-                    # datetime.datetime, Decimal, etc.) — no post-fetch casting needed.
-                    rows = [dict(zip(columns, row)) for row in raw_rows[:MAX_QUERY_ROWS]]
 
                     result_holder["columns"]   = columns
                     result_holder["rows"]      = rows
