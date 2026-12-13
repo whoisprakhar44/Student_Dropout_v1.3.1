@@ -162,15 +162,17 @@ else:
 _HIVE_ENABLED = os.getenv("HIVE_MCP_ENABLED", "true").strip().lower() in ("true", "1", "yes")
 _RAG_TOP_K = int(os.getenv("RAG_TOP_K", "15"))
 
-def _build_limit_rule_instruction(max_rows: int | None) -> str:
+def _build_limit_rule_instruction(max_rows: int | None, rule_num: int = 12) -> str:
     """Return the SQL row-limit rule matching MAX_QUERY_ROWS."""
     if max_rows is None:
         return (
-            "12. ROW LIMIT RULE: There is no mandatory row cap — only include a `LIMIT` "
-            "clause when the user explicitly requests a top-N or specific row count."
+            f"{rule_num}. ROW LIMIT RULE: There is no mandatory row cap (`MAX_QUERY_ROWS` is unlimited) — "
+            "do NOT add `LIMIT 100` or any default `LIMIT` clause, and do NOT copy `LIMIT` clauses from "
+            "previous `[SQL used: ...]` turns in chat history or reference SQL examples. Only include a "
+            "`LIMIT` clause when the current user question explicitly requests a top-N or specific row count."
         )
     return (
-        f"12. STRICT LIMIT {max_rows} RULE: For ANY query returning individual records, citizen rows, "
+        f"{rule_num}. STRICT LIMIT {max_rows} RULE: For ANY query returning individual records, citizen rows, "
         f"or grouped breakdown rows, you MUST append `LIMIT {max_rows}` at the end. Even if the user asks "
         f"for all records or more rows, you MUST NOT exceed `LIMIT {max_rows}`. Queries with GROUP BY "
         f"that could produce many rows must also include `LIMIT {max_rows}` unless computing a single "
@@ -178,9 +180,73 @@ def _build_limit_rule_instruction(max_rows: int | None) -> str:
     )
 
 
+def _user_requested_explicit_limit(user_query: str) -> bool:
+    """Return True if the user question explicitly asks for a row count or top-N subset."""
+    q = (user_query or "").strip()
+    if not q:
+        return False
+    if re.search(
+        r"\b(?:top|first|last|bottom|limit|up\s*to|at\s*most)\s+\d+\b"
+        r"|\blimit\b"
+        r"|\b\d+\s*(?:rows?|records?|results?|entries|items)\b"
+        r"|\b(?:highest|lowest|largest|smallest|longest|shortest|oldest|newest|latest|most|least)\b",
+        q,
+        re.IGNORECASE,
+    ):
+        return True
+    return False
+
+
+_TRAILING_LIMIT_RE = re.compile(r"\s+LIMIT\s+(\d+)\s*(;?)\s*$", re.IGNORECASE)
+
+
+def _strip_unrequested_default_limit(sql: str, user_query: str) -> str:
+    """In unlimited mode, strip stale default `LIMIT 100` when the user did not ask for 100 rows."""
+    if not sql:
+        return sql
+    match = _TRAILING_LIMIT_RE.search(sql)
+    if not match or int(match.group(1)) != 100:
+        return sql
+    if re.search(r"\b100\b|\bhundred\b", user_query or "", re.IGNORECASE) or _user_requested_explicit_limit(user_query):
+        return sql
+    trailing_semi = match.group(2)
+    return sql[:match.start()].rstrip() + trailing_semi
+
+
+_SQL_USED_RE = re.compile(r"(\[SQL used:\s*`)(.*?)(`\])", re.DOTALL)
+
+
+def _strip_stale_history_limits(messages: list) -> list:
+    """Remove unrequested trailing `LIMIT <N>` from `[SQL used: ...]` in history copies when unlimited."""
+    cleaned: list = []
+    last_user_query = ""
+    for msg in messages:
+        if isinstance(msg, HumanMessage) and isinstance(msg.content, str):
+            last_user_query = msg.content
+            cleaned.append(msg)
+            continue
+        if isinstance(msg, AIMessage) and isinstance(msg.content, str) and "[SQL used:" in msg.content:
+            if not _user_requested_explicit_limit(last_user_query):
+                def _clean_sql_block(m: re.Match) -> str:
+                    sql_inner = m.group(2)
+                    lim = _TRAILING_LIMIT_RE.search(sql_inner)
+                    if lim and not re.search(rf"\b{re.escape(lim.group(1))}\b", last_user_query):
+                        sql_inner = sql_inner[:lim.start()].rstrip() + lim.group(2)
+                    return f"{m.group(1)}{sql_inner}{m.group(3)}"
+
+                new_content = _SQL_USED_RE.sub(_clean_sql_block, msg.content)
+                if new_content != msg.content:
+                    msg = msg.model_copy(update={"content": new_content})
+        cleaned.append(msg)
+    return cleaned
+
+
 _MAX_QUERY_ROWS = parse_max_query_rows()
 
-SYSTEM_PROMPT = f"""You are a data and document assistant for the ap_citizen360 data model.
+
+def _build_curated_system_prompt(max_rows: int | None) -> str:
+    """Build the curated ap_citizen360 system prompt for the active MAX_QUERY_ROWS setting."""
+    prompt = f"""You are a data and document assistant for the ap_citizen360 data model.
 
 Available tools:
 - retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
@@ -200,11 +266,14 @@ STRICT RULES — follow every rule without exception:
 9. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
 10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 11. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
-{_build_limit_rule_instruction(_MAX_QUERY_ROWS)}
+{_build_limit_rule_instruction(max_rows, rule_num=12)}
 """
+    if not _REASONING:
+        prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+    return prompt
 
-if not _REASONING:
-    SYSTEM_PROMPT += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
+
+SYSTEM_PROMPT = _build_curated_system_prompt(_MAX_QUERY_ROWS)
 
 
 _CURATED_DEPT_ALIASES = frozenset({
@@ -236,6 +305,7 @@ def _resolve_target_dept(state: AgentState) -> str:
 
 def _get_system_prompt(department: str | None = None) -> str:
     dept = (department or "").lower().strip()
+    current_max_rows = parse_max_query_rows()
 
     # Multi-department handling
     if "," in dept:
@@ -279,6 +349,7 @@ STRICT RULES — follow every rule without exception:
 8. After execute_sql returns rows, summarize the result in plain language.
 9. NEVER rename or alias sensitive personal data columns using AS in your SQL.
 10. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions and executed queries. Refine or adapt them when user asks follow-up questions.
+{_build_limit_rule_instruction(current_max_rows, rule_num=11)}
 """
         if not _REASONING:
             prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
@@ -311,6 +382,7 @@ STRICT RULES — follow every rule without exception:
 7. After execute_sql returns rows, summarize the result in plain language.
 8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like uid_no, mobile_number, mobile_num, pensionid, pension_id, name, relation_name must appear using their exact original column name.
 9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question, inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+{_build_limit_rule_instruction(current_max_rows, rule_num=10)}
 """
         if not _REASONING:
             prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
@@ -344,11 +416,12 @@ STRICT RULES — follow every rule without exception:
 7. After execute_sql returns rows, summarize the result in plain language.
 8. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns like aadhaar, uid_num, phone, mobile, student_name, child_aadhar, father_aadhar, mother_aadhar must appear using their exact original column name.
 9. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question, inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
+{_build_limit_rule_instruction(current_max_rows, rule_num=10)}
 """
         if not _REASONING:
             prompt += "\nDo NOT include any chain-of-thought, internal reasoning, or <think>...</think> tags. Output only the direct response or tool call immediately.\n"
         return prompt
-    return SYSTEM_PROMPT
+    return _build_curated_system_prompt(current_max_rows)
 
 
 def _get_model():
@@ -801,12 +874,22 @@ def llm_node(state: AgentState) -> dict:
             or getattr(m, "type", "") == "system"
         )
     ]
+    effective_max = parse_max_query_rows()
     # Prune older turns if history exceeds the context budget (~4 chars per token)
     context_budget = _NUM_CTX if _BACKEND == "vllm" else int(os.getenv("OLLAMA_NUM_CTX", "16384"))
     clean_history = _prune_history_to_budget(clean_history, max_chars=max(12000, (context_budget - _MAX_TOKENS - 1500) * 4))
+    if effective_max is None:
+        clean_history = _strip_stale_history_limits(clean_history)
     target_dept = _resolve_target_dept(state)
     system_message = SystemMessage(content=_get_system_prompt(target_dept))
     messages_for_llm = [system_message] + clean_history
+
+    unlimited_nudge = (
+        " Do NOT add a default LIMIT clause (such as LIMIT 100) and do NOT copy LIMIT from prior turns "
+        "unless the user explicitly requested a top-N or specific row count."
+        if effective_max is None
+        else ""
+    )
 
     rag_results = _tool_messages(history, "retrive_schema_rag")
     if rag_results:
@@ -828,7 +911,7 @@ def llm_node(state: AgentState) -> dict:
                     "You have already retrieved schema context multiple times. "
                     "Do NOT call retrive_schema_rag again.\n"
                     "1. If the retrieved schema in the conversation above contains the tables and columns needed to answer the user question, "
-                    f"call execute_sql now with a valid {dialect_name} SELECT query.\n"
+                    f"call execute_sql now with a valid {dialect_name} SELECT query.{unlimited_nudge}\n"
                     "2. If the required data, tables, or columns are NOT present in the database to answer this question, "
                     "do NOT make up or guess tables. Answer directly stating that the data is not present in the database for this request."
                 )
@@ -842,8 +925,8 @@ def llm_node(state: AgentState) -> dict:
                     "You MUST use ONLY the exact table names and column names from the SCHEMA DDLs section. "
                     "Do NOT guess, assume, or invent any column names, table names, or joins. "
                     "If a column or table you want to query is not present in the SCHEMA DDLs section, you must call retrive_schema_rag again to fetch the correct schema instead of guessing it. "
-                    "Now call execute_sql with a correct {dialect} query."
-                ).format(dialect=dialect_name)
+                    "Now call execute_sql with a correct {dialect} query.{unlimited_nudge}"
+                ).format(dialect=dialect_name, unlimited_nudge=unlimited_nudge)
             ))
     t_llm = time.perf_counter()
     model = _get_model()
@@ -931,7 +1014,7 @@ def llm_node(state: AgentState) -> dict:
                 f"{error_hint} "
                 f"Now call execute_sql with a valid {db_type} SELECT query "
                 "using the exact column names shown in the schema. "
-                "Do NOT describe the schema — call execute_sql right now."
+                f"Do NOT describe the schema — call execute_sql right now.{unlimited_nudge}"
             )
         )
         response = _get_model().invoke(_sanitize_messages_for_llm(messages_for_llm + [sql_nudge]))
@@ -977,6 +1060,15 @@ def llm_node(state: AgentState) -> dict:
                     tc["args"] = {}
                 if "department" not in tc["args"] or not tc["args"]["department"]:
                     tc["args"]["department"] = target_dept
+            elif tc.get("name") == "execute_sql" and effective_max is None:
+                args = tc.get("args") or {}
+                for sql_key in ("query", "sql"):
+                    raw_sql = args.get(sql_key)
+                    if isinstance(raw_sql, str) and raw_sql:
+                        cleaned_sql = _strip_unrequested_default_limit(raw_sql, state.get("user_query", ""))
+                        if cleaned_sql != raw_sql:
+                            args[sql_key] = cleaned_sql
+                            logger.info("llm_node: [UNLIMITED MODE] Stripped unrequested default LIMIT 100 from generated SQL")
 
     if response.content:
         response.content = re.sub(r"<think>.*?</think>", "", response.content, flags=re.DOTALL).strip()
