@@ -465,9 +465,11 @@ class ChatWebSocketService {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
     const user =
-      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
-        ? username
-        : (name || cfmsId || chatStorage.getStoredUsername());
+      (cfmsId)
+        ? cfmsId
+        : ((username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+          ? username
+          : (name || chatStorage.getStoredUsername()));
 
     return this.sendAction('ws_ask', {
       question,
@@ -490,7 +492,7 @@ class ChatWebSocketService {
   cancel(targetRequestId) {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const user = name || cfmsId || chatStorage.getStoredUsername();
+    const user = cfmsId || name || chatStorage.getStoredUsername();
     return this.sendAction('ws_cancel', {
       target_request_id: targetRequestId,
       username: user,
@@ -503,9 +505,11 @@ class ChatWebSocketService {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
     const user =
-      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
-        ? username
-        : (name || cfmsId || chatStorage.getStoredUsername());
+      cfmsId
+        ? cfmsId
+        : ((username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+          ? username
+          : (name || chatStorage.getStoredUsername()));
 
     return this.sendAction('ws_history', {
       username: user,
@@ -523,9 +527,11 @@ class ChatWebSocketService {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
     const user =
-      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
-        ? username
-        : (name || cfmsId || chatStorage.getStoredUsername());
+      cfmsId
+        ? cfmsId
+        : ((username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+          ? username
+          : (name || chatStorage.getStoredUsername()));
 
     return this.sendAction('ws_history_session', {
       session_id: sessionId,
@@ -547,9 +553,11 @@ class ChatWebSocketService {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
     const user =
-      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
-        ? username
-        : (name || cfmsId || chatStorage.getStoredUsername());
+      cfmsId
+        ? cfmsId
+        : ((username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+          ? username
+          : (name || chatStorage.getStoredUsername()));
 
     return this.sendAction('ws_delete_session', {
       session_id: sessionId,
@@ -566,9 +574,11 @@ class ChatWebSocketService {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
     const user =
-      (username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
-        ? username
-        : (name || cfmsId || chatStorage.getStoredUsername());
+      cfmsId
+        ? cfmsId
+        : ((username && !['user', 'undefined', 'null'].includes(username.toLowerCase()))
+          ? username
+          : (name || chatStorage.getStoredUsername()));
 
     return this.sendAction('ws_clear_history', {
       username: user,

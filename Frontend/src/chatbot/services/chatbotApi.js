@@ -112,7 +112,7 @@ export const chatbotApi = {
     const reqId = requestId || `req_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const username = name || cfmsId || chatStorage.getStoredUsername();
+    const username = cfmsId || name || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket if enabled and available
     const wsAvailable = await chatWebSocketService.ensureConnected(3000);
@@ -268,7 +268,7 @@ export const chatbotApi = {
 
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const username = name || cfmsId || chatStorage.getStoredUsername();
+    const username = cfmsId || name || chatStorage.getStoredUsername();
 
     try {
       const response = await apiFetch(`${baseUrl}`, {
@@ -307,7 +307,7 @@ export const chatbotApi = {
   getChatSessions: async (layer = 'curated', department = null) => {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const username = name || cfmsId || chatStorage.getStoredUsername();
+    const username = cfmsId || name || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
     const wsAvailable = await chatWebSocketService.ensureConnected(1500);
@@ -320,6 +320,7 @@ export const chatbotApi = {
             id: s.id || s.session_id,
             title: s.title || 'Conversation',
             layer: s.layer || layer,
+            department: s.department ?? department ?? (layer === 'schema' ? null : 'curated'),
             createdAt: s.created_at || s.createdAt || new Date().toISOString(),
             updatedAt: s.updated_at || s.updatedAt || new Date().toISOString(),
             messages: [],
@@ -364,6 +365,7 @@ export const chatbotApi = {
         id: s.id || s.session_id,
         title: s.title || 'Conversation',
         layer: s.layer || layer,
+        department: s.department ?? department ?? (layer === 'schema' ? null : 'curated'),
         createdAt: s.created_at || s.createdAt || new Date().toISOString(),
         updatedAt: s.updated_at || s.updatedAt || new Date().toISOString(),
         messages: [],
@@ -387,7 +389,7 @@ export const chatbotApi = {
     if (!sessionId) return null;
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const username = name || cfmsId || chatStorage.getStoredUsername();
+    const username = cfmsId || name || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket first if connected
     const wsAvailable = await chatWebSocketService.ensureConnected(1500);
@@ -475,7 +477,7 @@ export const chatbotApi = {
     if (!sessionId) return false;
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const username = name || cfmsId || chatStorage.getStoredUsername();
+    const username = cfmsId || name || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     const wsAvailable = await chatWebSocketService.ensureConnected(1500);
@@ -525,7 +527,7 @@ export const chatbotApi = {
   clearAllHistory: async (layer = 'curated', department = null) => {
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const username = name || cfmsId || chatStorage.getStoredUsername();
+    const username = cfmsId || name || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     const wsAvailable = await chatWebSocketService.ensureConnected(1500);
@@ -577,7 +579,7 @@ export const chatbotApi = {
     if (!chartType || !data) return null;
     const name = getUserName() || chatStorage.getUserDisplayName() || '';
     const cfmsId = getCmfsId() || chatStorage.getCfmsId() || '';
-    const username = name || cfmsId || chatStorage.getStoredUsername();
+    const username = cfmsId || name || chatStorage.getStoredUsername();
 
     // 1. Try WebSocket
     if (chatWebSocketService.isConnected()) {

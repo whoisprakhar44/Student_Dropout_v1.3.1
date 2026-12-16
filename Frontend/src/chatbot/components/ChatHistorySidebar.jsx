@@ -298,7 +298,12 @@ export const ChatHistorySidebar = () => {
                   <div className="cb-session-meta">
                     {sessionIsSchema && (
                       <span className="cb-session-layer-tag" title="Schema Chat Layer">
-                        {SCHEMA_DEPARTMENTS.find(d => d.id === session.department)?.shortName || session.department || 'Schema'}
+                        {session.department
+                          ? String(session.department)
+                              .split(',')
+                              .map(id => SCHEMA_DEPARTMENTS.find(d => d.id === id.trim())?.shortName || id.trim())
+                              .join(', ')
+                          : 'Schema'}
                       </span>
                     )}
                     <span>

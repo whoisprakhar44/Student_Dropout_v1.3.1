@@ -52,6 +52,34 @@ def extract_cfms_id_from_payload(payload: Optional[dict]) -> Optional[str]:
     return None
 
 
+def _resolve_effective_username(
+    raw_username: Optional[str] = None,
+    token_payload: Optional[dict] = None,
+    body_cfms_id: Optional[str] = None,
+    default_username: Optional[str] = None,
+) -> str:
+    """Resolve one canonical username across HTTP and WebSocket query/history actions."""
+    generic = {"", "user", "undefined", "null", "none"}
+
+    cfms_id = body_cfms_id or extract_cfms_id_from_payload(token_payload)
+    if cfms_id is not None and str(cfms_id).strip().lower() not in generic:
+        return str(cfms_id).strip()
+
+    if isinstance(token_payload, dict):
+        for key in ("preferred_username", "name", "sub"):
+            val = token_payload.get(key)
+            if val is not None and str(val).strip().lower() not in generic:
+                return str(val).strip()
+
+    if raw_username is not None and str(raw_username).strip().lower() not in generic:
+        return str(raw_username).strip()
+
+    if default_username is not None and str(default_username).strip().lower() not in generic:
+        return str(default_username).strip()
+
+    return "user"
+
+
 def extract_display_name_from_payload(payload: Optional[dict], fallback: str = "User") -> str:
     """
     Extract user display name strictly from 'name' (e.g. "name": "Kishore").
@@ -2012,19 +2040,12 @@ async def get_canonical_schema_data(request: Request, username: Optional[str] = 
 async def ask(payload: AskRequest, request: Request):
 
     action = payload.action or "ask"
-    username = payload.username
     token_payload = extract_jwt_payload_from_request(request, body_token=payload.token)
-
-    # Strictly extract unique username: cfmsId / cfms_id only
-    cfms_id = (
-        payload.cfmsId
-        or payload.cfms_id
-        or extract_cfms_id_from_payload(token_payload)
+    username = _resolve_effective_username(
+        raw_username=payload.username,
+        token_payload=token_payload,
+        body_cfms_id=payload.cfmsId or payload.cfms_id,
     )
-    if cfms_id:
-        username = str(cfms_id).strip()
-    elif token_payload and (not username or username.lower() in ("user", "undefined", "null")):
-        username = "user"
 
     # Auto-register user with Default Role and save decoded SSO token properties
     rbac_manager.auto_register_or_update_user(username, token_payload=token_payload)
@@ -2230,7 +2251,7 @@ async def ask(payload: AskRequest, request: Request):
 
     # 4. Action: Clear History
     elif action == "clear_history":
-        clear_user_history(username)
+        clear_user_history(username, layer=payload.layer, department=payload.department)
         return {"status": "success", "message": "All sessions deleted successfully"}
 
     # 4b. Action: Chart (generate Vega-Lite SVG)
@@ -2500,9 +2521,17 @@ class WebSocketSessionHandler:
 
         action = str(payload.get("action", "")).strip()
         request_id = payload.get("request_id") or f"req_{uuid.uuid4().hex[:12]}"
-        username = payload.get("username") or self.default_username or "user"
-        if username in ("user", "undefined", "null") and self.default_username:
-            username = self.default_username
+        frame_tok_payload = None
+        raw_tok = payload.get("token") or payload.get("jwt") or payload.get("authToken") or payload.get("ssoAccessToken")
+        if raw_tok and isinstance(raw_tok, str):
+            frame_tok_payload = safe_decode_jwt(raw_tok)
+        effective_tok_payload = self.token_payload or frame_tok_payload
+        username = _resolve_effective_username(
+            raw_username=payload.get("username"),
+            token_payload=effective_tok_payload,
+            body_cfms_id=payload.get("cfmsId") or payload.get("cfms_id"),
+            default_username=self.default_username,
+        )
 
         # Spawn task to allow concurrent message processing (e.g. ws_cancel, ws_ping during ws_ask)
         task_name = f"ws_task_{request_id}"
@@ -2722,7 +2751,7 @@ class WebSocketSessionHandler:
 
             # 4b. Clear History
             elif action in ("ws_clear_history", "clear_history"):
-                clear_user_history(username)
+                clear_user_history(username, layer=payload.get("layer"), department=payload.get("department"))
                 await self.send_json({
                     "type": "result",
                     "action": action,
@@ -3105,12 +3134,8 @@ async def chat_websocket_endpoint(websocket: WebSocket) -> None:
             await websocket.close(code=1008, reason="Unauthorized: Authentication failed")
             return
 
-    # Extract cfms_id / username from verified token payload
-    cfms_id = extract_cfms_id_from_payload(token_payload)
-    authenticated_user = cfms_id if cfms_id else (
-        token_payload.get("name")
-        or "user"
-    )
+    # Extract canonical username from verified token payload
+    authenticated_user = _resolve_effective_username(token_payload=token_payload)
 
     # Auto-register / update user in RBAC
     rbac_manager.auto_register_or_update_user(authenticated_user, token_payload=token_payload)

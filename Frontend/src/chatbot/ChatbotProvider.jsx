@@ -25,6 +25,46 @@ import { speechService } from './services/speechService';
 
 export const ChatbotContext = createContext(null);
 
+const _mergeSessionsFromBackend = (prev, backendList, targetLayer, deptFilterList = null, inFlightMap = null) => {
+  const prevById = new Map((prev || []).map(s => [s.id, s]));
+  const backendIds = new Set(backendList.map(b => b.id));
+
+  const mergedBackend = backendList.map(bs => {
+    const existing = prevById.get(bs.id);
+    const hasLoadedMsgs = Boolean(
+      existing &&
+      Array.isArray(existing.messages) &&
+      (existing.messages.length > 1 || existing.messages.some(m => m.role === ROLES.USER))
+    );
+    return {
+      ...bs,
+      department: bs.department ?? existing?.department ?? (targetLayer === CHAT_LAYERS.SCHEMA ? null : 'curated'),
+      messages: hasLoadedMsgs ? existing.messages : bs.messages,
+    };
+  });
+
+  const retainedLocal = (prev || []).filter(s => {
+    if (backendIds.has(s.id)) return false;
+    if (inFlightMap && inFlightMap[s.id]) return true;
+    const sLayer = s.layer || CHAT_LAYERS.CURATED;
+    if (sLayer !== targetLayer) return true;
+
+    // In schema mode filtered by active departments, keep sessions belonging to other departments
+    if (targetLayer === CHAT_LAYERS.SCHEMA && Array.isArray(deptFilterList) && deptFilterList.length > 0) {
+      const sDepts = String(s.department || '').split(',').map(d => d.trim()).filter(Boolean);
+      const belongsToCurrentFilter = sDepts.length === 0 || sDepts.some(d => deptFilterList.includes(d));
+      if (!belongsToCurrentFilter) return true;
+    }
+
+    // Keep brand-new unsaved local session (welcome message only)
+    const msgs = Array.isArray(s.messages) ? s.messages : [];
+    const hasSavedTurns = msgs.some(m => m.role === ROLES.USER) || msgs.length > 1;
+    return !hasSavedTurns;
+  });
+
+  return [...mergedBackend, ...retainedLocal];
+};
+
 export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   // 1. Initial State Hydration from localStorage & Props
   const [viewMode, setViewMode] = useState(() => chatStorage.getViewMode());
@@ -322,38 +362,39 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     };
   }, [syncSduiSettings]);
 
-  // 4. Fetch Sessions & History from Backend on Mount
+  // 4. Fetch Sessions & History from Backend on Mount / Layer / Department Switch
   useEffect(() => {
     let isMounted = true;
 
     const syncWithBackend = async () => {
       try {
-        const deptForSync = activeLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : null;
+        const isSchema = activeLayer === CHAT_LAYERS.SCHEMA;
+        const deptForSync = isSchema ? activeDepartment : null;
+        const deptFilterList = isSchema ? activeDepartments : null;
         const backendSessions = await chatbotApi.getChatSessions(activeLayer, deptForSync);
 
         if (!isMounted) return;
 
         if (Array.isArray(backendSessions) && backendSessions.length > 0) {
-          // Merge sessions: update current layer backend sessions while retaining local
-          setSessions(prev => {
-            const otherLayerSessions = prev.filter(s => (s.layer || CHAT_LAYERS.CURATED) !== activeLayer);
-            return [...backendSessions, ...otherLayerSessions];
-          });
+          setSessions(prev => _mergeSessionsFromBackend(prev, backendSessions, activeLayer, deptFilterList, activeRequestsRef.current));
 
-          const currentLayerExisting = backendSessions.filter(s => (s.layer || CHAT_LAYERS.CURATED) === activeLayer);
-          const targetId = (activeSessionId && currentLayerExisting.some(s => s.id === activeSessionId))
+          const targetId = (activeSessionId && backendSessions.some(s => s.id === activeSessionId))
             ? activeSessionId
-            : currentLayerExisting[0]?.id;
+            : backendSessions[0]?.id;
 
           if (targetId) {
             setActiveSessionId(targetId);
 
             // Fetch initial message page for the active session (turn-paginated)
             const chatLimit = Number(sduiPrivileges?.chatHistoryPageLimit || sduiPrivileges?.chatPageLimit || 10);
-            const sessionDetails = await chatbotApi.getSessionHistory(targetId, activeLayer, activeDepartment, { limit: chatLimit });
-            if (isMounted && sessionDetails && Array.isArray(sessionDetails.messages)) {
+            const sessionDetails = await chatbotApi.getSessionHistory(targetId, activeLayer, deptForSync, { limit: chatLimit });
+            if (isMounted && sessionDetails && Array.isArray(sessionDetails.messages) && sessionDetails.messages.length > 0) {
               setSessions(prev =>
-                prev.map(s => (s.id === targetId ? { ...s, messages: sessionDetails.messages } : s))
+                prev.map(s => (s.id === targetId ? {
+                  ...s,
+                  department: sessionDetails.department ?? s.department,
+                  messages: sessionDetails.messages,
+                } : s))
               );
               if (sessionDetails.pagination) {
                 setSessionPagination(prev => ({
@@ -378,11 +419,21 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
               }
             }
           }
-        } else if (sessions.length === 0 || !sessions.some(s => (s.layer || CHAT_LAYERS.CURATED) === activeLayer)) {
-          // No backend sessions and no local sessions for active layer: initialize default session
-          const defaultSession = createSessionObject([], activeLayer);
-          setSessions(prev => [defaultSession, ...prev.filter(s => s.id !== defaultSession.id)]);
-          setActiveSessionId(defaultSession.id);
+        } else {
+          // Ensure at least one local session exists for current layer + department
+          setSessions(prev => {
+            const hasMatching = prev.some(s => {
+              const sLayer = s.layer || CHAT_LAYERS.CURATED;
+              if (sLayer !== activeLayer) return false;
+              if (!isSchema) return true;
+              const sDepts = String(s.department || DEFAULT_DEPARTMENT).split(',').map(d => d.trim());
+              return sDepts.some(d => activeDepartments.includes(d));
+            });
+            if (hasMatching) return prev;
+            const defaultSession = createSessionObject([], activeLayer, isSchema ? activeDepartment : 'curated');
+            setActiveSessionId(defaultSession.id);
+            return [defaultSession, ...prev];
+          });
         }
       } catch (err) {
         console.warn('Backend sync failed, continuing with cached session state:', err);
@@ -394,7 +445,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     return () => {
       isMounted = false;
     };
-  }, [activeLayer, createSessionObject]);
+  }, [activeLayer, activeDepartment, createSessionObject]);
 
   // 5. Copy Protection & DevTools Heuristic Detection
   useEffect(() => {
@@ -663,6 +714,8 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       targetSession = matchingSessions[0];
     }
 
+    const targetDeptForLayer = newLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : null;
+
     if (targetSession) {
       setActiveSessionId(targetSession.id);
       chatStorage.saveActiveSessionId(targetSession.id, newLayer);
@@ -670,9 +723,9 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       // If messages not loaded, load session history
       if (!targetSession.messages || targetSession.messages.length <= 1) {
         try {
-          const details = await chatbotApi.getSessionHistory(targetSession.id, newLayer);
+          const details = await chatbotApi.getSessionHistory(targetSession.id, newLayer, targetDeptForLayer);
           if (details && Array.isArray(details.messages) && details.messages.length > 0) {
-            setSessions(prev => prev.map(s => (s.id === targetSession.id ? { ...s, messages: details.messages } : s)));
+            setSessions(prev => prev.map(s => (s.id === targetSession.id ? { ...s, department: details.department ?? s.department, messages: details.messages } : s)));
           }
         } catch (e) {
           // ignore
@@ -680,25 +733,34 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       }
     } else {
       // Create fresh session for this layer
-      const fresh = createSessionObject([], newLayer);
+      const fresh = createSessionObject([], newLayer, newLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : 'curated');
       setSessions(prev => [fresh, ...prev]);
       setActiveSessionId(fresh.id);
       chatStorage.saveActiveSessionId(fresh.id, newLayer);
     }
 
-    // Attempt background sync for this layer from backend
+    // Attempt background sync for this layer from backend without wiping loaded messages
     try {
-      const backendHistory = await chatbotApi.getChatSessions(newLayer);
+      const backendHistory = await chatbotApi.getChatSessions(newLayer, targetDeptForLayer);
       if (Array.isArray(backendHistory) && backendHistory.length > 0) {
-        setSessions(prev => {
-          const otherLayers = prev.filter(s => (s.layer || CHAT_LAYERS.CURATED) !== newLayer);
-          return [...backendHistory, ...otherLayers];
-        });
+        const deptFilterList = newLayer === CHAT_LAYERS.SCHEMA ? activeDepartments : null;
+        setSessions(prev => _mergeSessionsFromBackend(prev, backendHistory, newLayer, deptFilterList, activeRequestsRef.current));
+        if (!targetSession || (!targetSession.messages || targetSession.messages.length <= 1)) {
+          const firstBackend = backendHistory[0];
+          if (firstBackend?.id) {
+            setActiveSessionId(firstBackend.id);
+            chatStorage.saveActiveSessionId(firstBackend.id, newLayer);
+            const details = await chatbotApi.getSessionHistory(firstBackend.id, newLayer, targetDeptForLayer);
+            if (details && Array.isArray(details.messages) && details.messages.length > 0) {
+              setSessions(prev => prev.map(s => (s.id === firstBackend.id ? { ...s, department: details.department ?? s.department, messages: details.messages } : s)));
+            }
+          }
+        }
       }
     } catch (err) {
       console.warn(`Failed to fetch chat history for layer ${newLayer}:`, err);
     }
-  }, [activeLayer, sessions, createSessionObject]);
+  }, [activeLayer, activeDepartment, activeDepartments, sessions, createSessionObject]);
 
   // Multi-Department Handlers
   const setActiveDepartment = useCallback((val) => {
@@ -728,8 +790,19 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       });
 
       if (matchingDeptSessions.length > 0) {
-        setActiveSessionId(matchingDeptSessions[0].id);
-        chatStorage.saveActiveSessionId(matchingDeptSessions[0].id, activeLayer);
+        const picked = matchingDeptSessions[0];
+        setActiveSessionId(picked.id);
+        chatStorage.saveActiveSessionId(picked.id, activeLayer);
+        if (!picked.messages || picked.messages.length <= 1) {
+          const chatLimit = Number(sduiPrivileges?.chatHistoryPageLimit || sduiPrivileges?.chatPageLimit || 10);
+          chatbotApi.getSessionHistory(picked.id, activeLayer, joined, { limit: chatLimit })
+            .then(details => {
+              if (details && Array.isArray(details.messages) && details.messages.length > 0) {
+                setSessions(prev => prev.map(s => (s.id === picked.id ? { ...s, department: details.department ?? s.department, messages: details.messages } : s)));
+              }
+            })
+            .catch(() => {});
+        }
       } else {
         const fresh = createSessionObject([], activeLayer, joined);
         setSessions(prev => [fresh, ...prev]);
@@ -737,7 +810,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         chatStorage.saveActiveSessionId(fresh.id, activeLayer);
       }
     }
-  }, [activeLayer, sessions, createSessionObject]);
+  }, [activeLayer, sessions, createSessionObject, sduiPrivileges]);
 
   const toggleDepartment = useCallback((deptId) => {
     if (!deptId) return;
@@ -1054,12 +1127,13 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     });
 
     // 2. Call backend delete action
+    const sessionDept = sessionToDelete?.department || (sessionLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : null);
     try {
-      await chatbotApi.deleteChatSession(sessionId, sessionLayer);
+      await chatbotApi.deleteChatSession(sessionId, sessionLayer, sessionDept);
     } catch (err) {
       console.warn('Backend deleteSession warning:', err);
     }
-  }, [activeSessionId, activeLayer, cancelCurrentRequest, sessions, createSessionObject]);
+  }, [activeSessionId, activeLayer, activeDepartment, cancelCurrentRequest, sessions, createSessionObject]);
 
   const clearChat = useCallback(async () => {
     if (!activeSessionId) return;
@@ -1067,6 +1141,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const currentSession = sessions.find(s => s.id === activeSessionId);
     const sessionLayer = currentSession?.layer || activeLayer;
     const isSchema = sessionLayer === CHAT_LAYERS.SCHEMA;
+    const sessionDept = currentSession?.department || (isSchema ? activeDepartment : 'curated');
     const defaultWelcome = isSchema ? INITIAL_SCHEMA_WELCOME_MESSAGE : INITIAL_WELCOME_MESSAGE;
 
     // Reset messages in local active session
@@ -1075,7 +1150,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         return {
           ...session,
           updatedAt: new Date().toISOString(),
-          messages: [{ ...defaultWelcome, id: `welcome_${Date.now()}`, sessionId: session.id, layer: sessionLayer }],
+          messages: [{ ...defaultWelcome, id: `welcome_${Date.now()}`, sessionId: session.id, layer: sessionLayer, department: sessionDept }],
         };
       }
       return session;
@@ -1083,21 +1158,22 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
 
     // Notify backend
     try {
-      await chatbotApi.deleteChatSession(activeSessionId, sessionLayer);
+      await chatbotApi.deleteChatSession(activeSessionId, sessionLayer, sessionDept);
     } catch (err) {
       console.warn('Backend clearChat warning:', err);
     }
-  }, [activeSessionId, activeLayer, sessions]);
+  }, [activeSessionId, activeLayer, activeDepartment, sessions]);
 
   const clearAllSessions = useCallback(async (layerOverride) => {
     const targetLayer = layerOverride || activeLayer;
+    const targetDept = targetLayer === CHAT_LAYERS.SCHEMA ? activeDepartment : null;
 
     // Cancel all in-flight queries across all sessions
     Object.keys(activeRequestsRef.current).forEach(sId => {
       cancelCurrentRequest(sId);
     });
 
-    const fresh = createSessionObject([], targetLayer);
+    const fresh = createSessionObject([], targetLayer, targetDept || 'curated');
     setSessions(prev => {
       const otherLayers = prev.filter(s => (s.layer || CHAT_LAYERS.CURATED) !== targetLayer);
       return [fresh, ...otherLayers];
@@ -1106,11 +1182,11 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     chatStorage.saveActiveSessionId(fresh.id, targetLayer);
 
     try {
-      await chatbotApi.clearAllHistory(targetLayer);
+      await chatbotApi.clearAllHistory(targetLayer, targetDept);
     } catch (err) {
       console.warn('Backend clearAllHistory warning:', err);
     }
-  }, [activeLayer, cancelCurrentRequest, createSessionObject]);
+  }, [activeLayer, activeDepartment, cancelCurrentRequest, createSessionObject]);
 
   // Core Send Message Handler
   const sendMessage = useCallback(async (content, targetSessionIdOverride, layerOverride) => {

@@ -15,7 +15,7 @@ import os
 import json
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Any, List, Dict, Optional
 from urllib.parse import quote_plus
 
@@ -24,14 +24,9 @@ try:
     from psycopg.rows import dict_row
     PSYCOPG_AVAILABLE = True
 except ImportError:
-    try:
-        import psycopg2 as psycopg
-        from psycopg2.extras import RealDictCursor as dict_row
-        PSYCOPG_AVAILABLE = True
-    except ImportError:
-        psycopg = None
-        dict_row = None
-        PSYCOPG_AVAILABLE = False
+    psycopg = None
+    dict_row = None
+    PSYCOPG_AVAILABLE = False
 
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -62,7 +57,7 @@ POSTGRES_URL = os.getenv("POSTGRES_URL", _DEFAULT_URL)
 def get_pg_connection(dbname: Optional[str] = None):
     """Obtain a direct connection to PostgreSQL with 3s timeout."""
     if not PSYCOPG_AVAILABLE or psycopg is None:
-        raise RuntimeError("PostgreSQL driver (psycopg or psycopg2) is not installed in the current environment.")
+        raise RuntimeError("PostgreSQL driver (psycopg) is not installed in the current environment.")
     if dbname:
         return psycopg.connect(
             host=POSTGRES_HOST,
@@ -108,7 +103,7 @@ def init_history_database() -> bool:
                     title TEXT NOT NULL,
                     username TEXT,
                     layer TEXT DEFAULT 'curated',
-                    department TEXT DEFAULT 'ap_citizen360',
+                    department TEXT DEFAULT 'curated',
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
                     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 );
@@ -128,15 +123,19 @@ def init_history_database() -> bool:
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
                 );
 
+                -- Migrations for legacy tables before indexing
+                ALTER TABLE sessions ADD COLUMN IF NOT EXISTS layer TEXT DEFAULT 'curated';
+                ALTER TABLE sessions ADD COLUMN IF NOT EXISTS department TEXT DEFAULT 'curated';
+                ALTER TABLE messages ADD COLUMN IF NOT EXISTS layer TEXT;
+                ALTER TABLE messages ADD COLUMN IF NOT EXISTS department TEXT;
+                ALTER TABLE messages ADD COLUMN IF NOT EXISTS trace_steps TEXT;
+                ALTER TABLE messages ADD COLUMN IF NOT EXISTS timings TEXT;
+                ALTER TABLE messages ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'completed';
+
                 CREATE INDEX IF NOT EXISTS idx_sessions_user_layer_dept ON sessions(username, layer, department);
                 CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id);
                 CREATE INDEX IF NOT EXISTS idx_sessions_updated_at ON sessions(updated_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_messages_role_created ON messages(role, created_at DESC);
-
-                -- Migrations for trace and status columns
-                ALTER TABLE messages ADD COLUMN IF NOT EXISTS trace_steps TEXT;
-                ALTER TABLE messages ADD COLUMN IF NOT EXISTS timings TEXT;
-                ALTER TABLE messages ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'completed';
             """)
         conn.commit()
         conn.close()
@@ -232,7 +231,7 @@ def get_session_messages(session_id: str) -> List[Any]:
                 SELECT role, content, sql 
                 FROM messages 
                 WHERE session_id = %s 
-                ORDER BY created_at DESC 
+                ORDER BY created_at DESC, CASE WHEN role = 'assistant' THEN 0 ELSE 1 END ASC, id DESC 
                 LIMIT 10
                 """,
                 (session_id,),
@@ -278,7 +277,8 @@ def save_chat_turn(
     try:
         conn = get_pg_connection()
         title = question[:60] + ("..." if len(question) > 60 else "")
-        now_dt = datetime.now(timezone.utc)
+        user_dt = datetime.now(timezone.utc)
+        assistant_dt = user_dt + timedelta(milliseconds=1)
 
         row_limit = max_stored_rows if (max_stored_rows is not None and max_stored_rows > 0) else MAX_STORED_HISTORY_ROWS
 
@@ -323,7 +323,7 @@ def save_chat_turn(
                     layer = COALESCE(EXCLUDED.layer, sessions.layer),
                     department = COALESCE(EXCLUDED.department, sessions.department)
                 """,
-                (session_id, title, username, layer, department, now_dt, now_dt),
+                (session_id, title, username, layer, department, user_dt, assistant_dt),
             )
 
             # Insert user message
@@ -332,7 +332,7 @@ def save_chat_turn(
                 INSERT INTO messages (id, session_id, role, content, layer, department, created_at)
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
                 """,
-                (user_msg_id, session_id, "user", question, layer, department, now_dt),
+                (user_msg_id, session_id, "user", question, layer, department, user_dt),
             )
 
             # Insert assistant message with execution trace and timings
@@ -341,14 +341,14 @@ def save_chat_turn(
                 INSERT INTO messages (id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, layer, department, trace_json, timings_json, status, now_dt),
+                (assistant_msg_id, session_id, "assistant", response_text, sql, result_json, layer, department, trace_json, timings_json, status, assistant_dt),
             )
         conn.commit()
         conn.close()
 
         return session_id
     except Exception as e:
-        logger.warning(f"Error saving chat turn to PostgreSQL: {e}")
+        logger.warning(f"Error saving chat turn to PostgreSQL: {e}", exc_info=True)
         return session_id
 
 
@@ -363,12 +363,31 @@ def list_user_sessions(
         with conn.cursor(row_factory=dict_row) as cur:
             query = "SELECT id, title, layer, department, created_at, updated_at FROM sessions WHERE username = %s::text"
             params: list = [username]
-            if layer:
+            req_layer = (layer or "").strip().lower()
+            if req_layer.startswith("schema"):
+                query += " AND (layer = 'schema' OR layer LIKE 'schema%%')"
+            elif req_layer == "curated":
+                query += " AND (layer = 'curated' OR layer IS NULL)"
+            elif layer:
                 query += " AND layer = %s::text"
                 params.append(layer)
+
             if department:
-                query += " AND department = %s::text"
-                params.append(department)
+                req_dept = str(department).strip().lower()
+                if req_layer == "curated" and req_dept in ("curated", "combined", "ap_citizen360", "ap_community360"):
+                    pass
+                elif req_layer.startswith("schema"):
+                    dept_tokens = [
+                        d.strip().lower()
+                        for d in req_dept.split(",")
+                        if d.strip() and d.strip() not in ("all", "schema", "curated", "none", "null")
+                    ]
+                    if dept_tokens:
+                        query += " AND (string_to_array(lower(COALESCE(department, '')), ',') && %s::text[] OR department IS NULL)"
+                        params.append(dept_tokens)
+                else:
+                    query += " AND department = %s::text"
+                    params.append(department)
             query += " ORDER BY updated_at DESC"
             cur.execute(query, tuple(params))
             rows = cur.fetchall()
@@ -426,7 +445,7 @@ def get_session_detail(
                 return None
 
             cur.execute(
-                "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC, id ASC",
+                "SELECT id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC, CASE WHEN role = 'user' THEN 0 ELSE 1 END ASC, id ASC",
                 (session_id,),
             )
             raw_msg_rows = cur.fetchall()
@@ -446,8 +465,9 @@ def get_session_detail(
                     )
                     if not has_matching:
                         job_id = active_job.get("job_id") or active_job.get("request_id") or str(uuid.uuid4())
-                        now_dt = datetime.now(timezone.utc)
-                        meta_dict = active_job.get("payload_meta") or {}
+                        user_dt = datetime.now(timezone.utc)
+                        assistant_dt = user_dt + timedelta(milliseconds=1)
+                        meta_dict = active_job.get("payload_meta") or active_job.get("meta") or {}
                         msg_rows.append({
                             "id": f"msg_user_{job_id}",
                             "role": "user",
@@ -459,7 +479,7 @@ def get_session_detail(
                             "trace_steps": None,
                             "timings": None,
                             "status": "completed",
-                            "created_at": now_dt,
+                            "created_at": user_dt,
                         })
                         msg_rows.append({
                             "id": f"msg_bot_{job_id}",
@@ -472,7 +492,7 @@ def get_session_detail(
                             "trace_steps": None,
                             "timings": None,
                             "status": active_job.get("status", "processing"),
-                            "created_at": now_dt,
+                            "created_at": assistant_dt,
                         })
             except Exception as job_err:
                 logger.debug(f"Error checking active job for session {session_id}: {job_err}")
@@ -612,13 +632,27 @@ def delete_user_session(session_id: str, username: str) -> bool:
         return False
 
 
-def clear_user_history(username: str) -> int:
-    """Clear all chat sessions and messages for a user in PostgreSQL."""
+def clear_user_history(
+    username: str,
+    layer: Optional[str] = None,
+    department: Optional[str] = None,
+) -> int:
+    """Clear chat sessions and messages for a user in PostgreSQL (scoped to layer when provided)."""
     try:
         conn = get_pg_connection()
         deleted = 0
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM sessions WHERE username = %s::text", (username,))
+            query = "DELETE FROM sessions WHERE username = %s::text"
+            params: list = [username]
+            req_layer = (layer or "").strip().lower()
+            if req_layer.startswith("schema"):
+                query += " AND (layer = 'schema' OR layer LIKE 'schema%%')"
+            elif req_layer == "curated":
+                query += " AND (layer = 'curated' OR layer IS NULL)"
+            elif layer:
+                query += " AND layer = %s::text"
+                params.append(layer)
+            cur.execute(query, tuple(params))
             deleted = cur.rowcount
         conn.commit()
         conn.close()
@@ -771,7 +805,7 @@ def get_query_trace_detail(session_id: str, query_id: Optional[str] = None) -> O
             cur.execute("SELECT id, title, username, layer, department, created_at FROM sessions WHERE id = %s::text", (session_id,))
             s_row = cur.fetchone()
             cur.execute(
-                "SELECT id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC",
+                "SELECT id, session_id, role, content, sql, result, layer, department, trace_steps, timings, status, created_at FROM messages WHERE session_id = %s::text ORDER BY created_at ASC, CASE WHEN role = 'user' THEN 0 ELSE 1 END ASC, id ASC",
                 (session_id,),
             )
             msgs = cur.fetchall()
