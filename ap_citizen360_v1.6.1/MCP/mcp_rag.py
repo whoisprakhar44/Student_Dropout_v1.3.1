@@ -438,20 +438,29 @@ class VectorDB:
                 mdf_top_k = top_k if not schema_selected else max(3, top_k // 2)
                 mdf_hits = self.search_mdf(embedding, top_k=mdf_top_k, department=mdf_selected, query=query)
                 combined_hits.extend(mdf_hits)
-                # Include pension few-shots from few_shot_store when pension MDF is selected
-                if "pension" in mdf_selected:
-                    pen_fs_limit = min(3, max(1, top_k // max(2, len(mdf_selected)))) if len(mdf_selected) > 1 else n_fewshot
+                # Search few_shot_store strictly scoped to the selected MDF department(s)
+                mdf_fs_dbs = set()
+                for dt in mdf_selected:
+                    info = resolve_mdf_department(dt)
+                    if info:
+                        mdf_fs_dbs.add(info["slug"])
+                        if info.get("database"):
+                            mdf_fs_dbs.add(info["database"])
+                    else:
+                        mdf_fs_dbs.add(dt)
+                if mdf_fs_dbs:
+                    mdf_fs_limit = min(3, max(1, top_k // max(2, len(mdf_selected)))) if len(mdf_selected) > 1 else n_fewshot
                     try:
-                        pen_fs_res = self.client.search(
+                        mdf_fs_res = self.client.search(
                             collection_name=self.collection,
                             data=[embedding],
-                            limit=pen_fs_limit,
+                            limit=mdf_fs_limit,
                             output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
                             search_params={"metric_type": "COSINE"},
                             partition_names=["few_shot_store"],
-                            filter='database_name in ["pension", "pensionap_mdf_schema"]',
+                            filter=f'database_name in {json.dumps(sorted(mdf_fs_dbs))}',
                         )
-                        pen_fs_hits = [
+                        mdf_fs_hits = [
                             {
                                 "database_name": hit["entity"]["database_name"],
                                 "table_name":    hit["entity"]["table_name"],
@@ -460,11 +469,11 @@ class VectorDB:
                                 "score":         hit["distance"],
                                 "chunk_type":    "few_shot_example",
                             }
-                            for hit in (pen_fs_res[0] if pen_fs_res else [])
+                            for hit in (mdf_fs_res[0] if mdf_fs_res else [])
                         ]
-                        combined_hits = pen_fs_hits + combined_hits
+                        combined_hits = mdf_fs_hits + combined_hits
                     except Exception as e:
-                        logger.error(f"Error searching pension few_shot_store: {e}")
+                        logger.error(f"Error searching MDF few_shot_store ({sorted(mdf_fs_dbs)}): {e}")
 
             # Search schema_store if curated departments are selected
             if schema_selected:
@@ -574,6 +583,8 @@ def dedupe(rows: List[Dict]):
     for r in rows:
         if r.get("chunk_type") == "few_shot_example":
             key = ("few_shot", r.get("embedding_text", ""))
+        elif r.get("chunk_type") == "mdf_schema_ddl":
+            key = ("mdf", r["database_name"], r["table_name"], r.get("embedding_text", ""))
         else:
             key = (r["database_name"], r["table_name"])
         if key not in seen:
@@ -1052,12 +1063,35 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
         elif dept_norm in ("curated", "combined"):
             search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
         elif dept_norm and "," in dept_norm:
-            tokens = [t.strip() for t in dept_norm.split(",") if t.strip()]
-            search_kwargs["filter"] = f'database_name in {json.dumps(tokens)}'
+            from schema.mdf_registry import resolve_mdf_department
+            expanded = set()
+            for t in dept_norm.split(","):
+                tok = t.strip()
+                if not tok:
+                    continue
+                if tok in ("ap_community360", "community360", "community"):
+                    expanded.update(["ap_community360", "community360"])
+                elif tok in ("ap_citizen360", "citizen360", "citizen"):
+                    expanded.add("ap_citizen360")
+                else:
+                    info = resolve_mdf_department(tok)
+                    if info:
+                        expanded.add(info["slug"])
+                        if info.get("database"):
+                            expanded.add(info["database"])
+                    else:
+                        expanded.add(tok)
+            search_kwargs["filter"] = f'database_name in {json.dumps(sorted(expanded))}'
         elif dept_norm and dept_norm != "all":
-            search_kwargs["filter"] = f'database_name == "{dept_norm}"'
+            from schema.mdf_registry import resolve_mdf_department
+            info = resolve_mdf_department(dept_norm)
+            if info:
+                cands = sorted({info["slug"], info["database"]} - {""})
+                search_kwargs["filter"] = f'database_name in {json.dumps(cands)}'
+            else:
+                search_kwargs["filter"] = f'database_name == "{dept_norm}"'
         else:
-            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360", "pension", "pensionap_mdf_schema"]'
+            search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
 
         res = vector_db.client.search(**search_kwargs)
         logger.info(f"DEBUG: search_exact_fewshot result: {res}")

@@ -1058,8 +1058,7 @@ def llm_node(state: AgentState) -> dict:
             if tc.get("name") in ("retrive_schema_rag", "search_exact_fewshot"):
                 if not tc.get("args"):
                     tc["args"] = {}
-                if "department" not in tc["args"] or not tc["args"]["department"]:
-                    tc["args"]["department"] = target_dept
+                tc["args"]["department"] = target_dept
             elif tc.get("name") == "execute_sql" and effective_max is None:
                 args = tc.get("args") or {}
                 for sql_key in ("query", "sql"):
