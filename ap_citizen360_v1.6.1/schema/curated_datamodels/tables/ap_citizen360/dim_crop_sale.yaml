@@ -23,7 +23,8 @@ raw_ddl: |
     `amt_paddy` DECIMAL(14,2),
     `amt_nonpaddy` DECIMAL(14,2),
     `amt_total` DECIMAL(14,2),
-    `updated_at` TIMESTAMP
+    `updated_at` TIMESTAMP,
+    `created_at` TIMESTAMP
   )
 columns:
 - name: person_id
@@ -54,6 +55,10 @@ columns:
   type: TIMESTAMP
   nullable: true
   description: Timestamp this record was last updated.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
 primary_key:
 - person_id, financial_year
 relationships:

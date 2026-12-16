@@ -1,0 +1,526 @@
+CREATE EXTERNAL TABLE ap_citizen360.dim_agriculture_profile (
+    person_id STRING,
+    farmer_id STRING,
+    farmer_type STRING,
+    total_land_acres DOUBLE,
+    irrigated_land_acres DOUBLE,
+    dry_land_acres DOUBLE,
+    primary_crop STRING,
+    secondary_crop STRING,
+    crop_season STRING,
+    crop_types ARRAY<STRING>,
+    land_reg_nos ARRAY<STRING>,,
+    soil_health_card_no STRING,
+    irrigation_source STRING,
+    pump_set_hp DOUBLE,
+    kcc_bank STRING,
+    kcc_account_no STRING,
+    kcc_limit DECIMAL(12,2),
+    pm_kisan_beneficiary BOOLEAN,
+    rythu_bharosa_beneficiary BOOLEAN,
+    pmfby_enrolled BOOLEAN,
+    market_linkage STRING,
+    fpo_name STRING,
+    last_yield_qtl_acre DOUBLE,
+    linked_scheme_ids ARRAY<STRING>,,
+    department_id STRING,
+    updated_at TIMESTAMP,
+    aadhaar_mapped STRING,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_agriculture_profile';
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_crop_sale (
+    person_id STRING,
+    financial_year STRING,
+    amt_paddy DECIMAL(14,2),
+    amt_nonpaddy DECIMAL(14,2),
+    amt_total DECIMAL(14,2),
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_crop_sale';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_health_profile (
+    person_id STRING,
+    abdm_id STRING,
+    abha_address STRING,
+    aarogyasri_card_no STRING,
+    aarogyasri_status STRING,
+    pmjay_beneficiary_id STRING,
+    pmjay_family_id STRING,
+    blood_group STRING,
+    height_cm INT,
+    weight_kg DOUBLE,
+    bmi DOUBLE,
+    conditions ARRAY<STRING>,
+    has_diabetes BOOLEAN,
+    has_hypertension BOOLEAN,
+    has_tuberculosis BOOLEAN,
+    has_hiv BOOLEAN,
+    has_cancer BOOLEAN,
+    registered_phc STRING,
+    assigned_asha_worker STRING,
+    is_pregnant BOOLEAN,
+    lmp_date DATE,
+    edd_date DATE,
+    anc_registrations INT,
+    institutional_delivery BOOLEAN,
+    covid_vaccinated BOOLEAN,
+    covid_doses INT,
+    esi_covered BOOLEAN,
+    cghs_covered BOOLEAN,
+    rsby_covered BOOLEAN,
+    has_mental_health_condition BOOLEAN,
+    mental_health_type STRING,
+    last_encounter_date DATE,
+    linked_scheme_ids ARRAY<STRING>,
+    department_id STRING,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP,
+    rch_id STRING
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_health_profile';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_vehicle (
+    vehicle_id STRING,
+    person_id STRING,
+    vehicle_type STRING,
+    vehicle_class STRING,
+    reg_no STRING,
+    make STRING,
+    model STRING,
+    year_of_manufacture INT,
+    fuel_type STRING,
+    chassis_no STRING,
+    engine_no STRING,
+    color STRING,
+    seating_capacity INT,
+    unladen_weight_kg INT,
+    laden_weight_kg INT,
+    registration_date DATE,
+    rto_office STRING,
+    owner_name STRING,
+    owner_mobile_number STRING,
+    data_source STRING,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP,
+    category STRING,
+    category_group STRING
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_vehicle';
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_vehicle_compliance (
+    person_id STRING,
+    reg_no STRING,
+    insurance_valid_to DATE,
+    insurance_company STRING,
+    policy_no STRING,
+    fitness_valid_to DATE,
+    registration_valid_to DATE,
+    puc_valid_to DATE,
+    permit_type STRING,
+    permit_valid_to DATE,
+    tax_paid_upto DATE,
+    green_tax_due BOOLEAN,
+    financer_name STRING,
+    hypothecation_status STRING,
+    loan_outstanding DECIMAL(12,2),
+    hsrp_issued BOOLEAN,
+    challan_pending BOOLEAN,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_vehicle_compliance';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_utility_connection (
+    person_id STRING,
+    gas_connection_status STRING,
+    electricity_status STRING,
+    avg_monthly_kwh INT,
+    water_connection_status STRING,
+    electricity_sc_no STRING,
+    discom_name STRING,
+    electricity_status_updated_on DATE,
+    updated_at TIMESTAMP,
+    lpg_consumer_id STRING,
+    created_at TIMESTAMP,
+    consumer_category STRING
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_utility_connection';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_epfo_contribution (
+    person_id STRING,
+    employee_contribution DECIMAL(10,0),
+    employer_contribution DECIMAL(10,0),
+    eps_contribution DECIMAL(10,0),
+    latest_contribution_date DATE,
+    secretariat_code STRING,
+    establishment_id STRING,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_epfo_contribution';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_tax_profile (
+    person_id STRING,
+    gst_paid_annual DECIMAL(38,2),
+    income_tax_paid BOOLEAN,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_tax_profile';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_district (
+    district_id STRING,
+    district_name STRING,
+    state_id STRING,
+    population BIGINT,
+    households BIGINT,
+    literacy_rate DOUBLE,
+    sex_ratio INT,
+    urbanization_pct DOUBLE,
+    ration_cards_total BIGINT,
+    ration_aay BIGINT,
+    ration_phh BIGINT,
+    ration_nphh BIGINT,
+    ration_others BIGINT,
+    vehicles BIGINT,
+    land_acres BIGINT,
+    agri_land_acres BIGINT,
+    properties BIGINT,
+    gas_connections BIGINT,
+    electricity_consumers BIGINT,
+    avg_monthly_kwh INT,
+    property_tax_coverage INT,
+    effective_from DATE,
+    effective_to DATE,
+    is_current BOOLEAN
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_district';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_mandal (
+    mandal_id STRING,
+    mandal_name STRING,
+    district_id STRING
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_mandal';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_village (
+    village_id STRING,
+    village_name STRING,
+    mandal_id STRING
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_village';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_occupation (
+    occupation_record_id BIGINT,
+    person_id STRING,
+    occupation_type STRING,
+    occupation_sector STRING,
+    employer_name STRING,
+    designation STRING,
+    employment_status STRING,
+    source STRING,
+    occupation_year STRING,
+    is_current BOOLEAN,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE 'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_occupation';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_land (
+    land_id STRING,
+    person_id STRING,
+    land_type STRING,
+    land_classification STRING,
+    acres DOUBLE,
+    survey_no STRING,
+    sub_survey_no STRING,
+    hissa_no STRING,
+    khata_no STRING,
+    location STRING,
+    district_id STRING,
+    mandal_id STRING,
+    village_name STRING,
+    revenue_circle STRING,
+    sro_office STRING,
+    registration_no STRING,
+    pattadar_passbook_no STRING,
+    registration_date DATE,
+    mutation_date DATE,
+    market_value DECIMAL(12,2),
+    guideline_value DECIMAL(12,2),
+    stamp_duty_paid DECIMAL(10,2),
+    soil_type STRING,
+    irrigation_type STRING,
+    encumbrance_status STRING,
+    mortgage_bank STRING,
+    mortgage_amount DECIMAL(12,2),
+    is_assigned_land BOOLEAN,
+    extent_wet_land DOUBLE,
+    extent_dry_land DOUBLE,
+    updated_at TIMESTAMP,
+    aadhaar_mapped STRING,
+    created_at TIMESTAMP,
+    village_code STRING,
+    district_name STRING,
+    mandal_name STRING
+)
+ROW FORMAT SERDE
+  'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY
+  'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_land';
+  
+  
+CREATE EXTERNAL TABLE ap_citizen360.dim_property (
+    property_id STRING,
+    person_id STRING,
+    property_type STRING,
+    property_sub_type STRING,
+    door_no STRING,
+    ward_no STRING,
+    block_no STRING,
+    plot_no STRING,
+    street_name STRING,
+    locality STRING,
+    location STRING,
+    pincode STRING,
+    district_id STRING,
+    area_sq_ft INT,
+    built_up_area_sq_ft INT,
+    site_area_sq_ft INT,
+    construction_type STRING,
+    roof_type STRING,
+    usage_type STRING,
+    registration_no STRING,
+    registration_date DATE,
+    market_value DECIMAL(12,2),
+    guideline_value DECIMAL(12,2),
+    ptin STRING,
+    municipal_no STRING,
+    municipal_body STRING,
+    sro_office STRING,
+    construction_year INT,
+    floor_count INT,
+    assessment_no STRING,
+    owner_name STRING,
+    plinth_area_units STRING,
+    site_extent_units STRING,
+    updated_at TIMESTAMP,
+    aadhaar_mapped STRING,
+    created_at TIMESTAMP,
+    rural_urban STRING
+)
+ROW FORMAT SERDE
+  'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY
+  'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_property';
+  
+  
+CREATE EXTERNAL TABLE ap_citizen360.dim_person (
+    person_id STRING,
+    person_name STRING,
+    age INT,
+    date_of_birth DATE,
+    gender STRING,
+    social_category STRING,
+    phone STRING,
+    income_band STRING,
+    dwelling_type STRING,
+    address STRING,
+    district_id STRING,
+    mandal_id STRING,
+    village_name STRING,
+    household_id STRING,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    religion STRING,
+    caste_name STRING,
+    caste_derived_flag BOOLEAN,
+    caste_base_certificate_no STRING,
+    door_no STRING,
+    secretariat_code STRING,
+    constituency_code STRING,
+    rural_urban_flag STRING,
+    cluster_id STRING,
+    domicile_status BOOLEAN,
+    marital_status STRING,
+    govt_employment_type STRING,
+    is_deceased STRING,
+    father_name STRING,
+    father_person_id STRING,
+    mother_name STRING,
+    mother_person_id STRING,
+    husband_name STRING,
+    husband_person_id STRING,
+    ration_card_no BIGINT,
+    disability_type STRING,
+    disability_percentage INT,
+    disability_status STRING,
+    salary DECIMAL(18,2),
+    ekyc_date DATE,
+    wife_name STRING,
+    wife_person_id STRING
+)
+ROW FORMAT SERDE
+  'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY
+  'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_person';
+  
+  
+CREATE EXTERNAL TABLE ap_citizen360.dim_household (
+    household_id STRING,
+    head_person_id STRING,
+    head_name STRING,
+    head_gender STRING,
+    members_count INT,
+    social_category STRING,
+    ration_card_no STRING,
+    ration_card_type STRING,
+    income_band STRING,
+    village_name STRING,
+    mandal_id STRING,
+    district_id STRING,
+    latitude DOUBLE,
+    longitude DOUBLE,
+    pincode STRING,
+    address STRING,
+    dwelling_type STRING,
+    phone STRING,
+    household_income_category STRING,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE
+  'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY
+  'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_household';
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_family_member (
+    family_member_id STRING,
+    person_id STRING,
+    household_id STRING,
+    member_name STRING,
+    relation STRING,
+    age INT,
+    gender STRING,
+    updated_at TIMESTAMP,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE
+  'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY
+  'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_family_member';
+
+
+
+CREATE EXTERNAL TABLE ap_citizen360.dim_student (
+    student_record_id STRING,
+    person_id STRING,
+    education_level STRING,
+    highest_qualification STRING,
+    institution_id STRING,
+    institution_code STRING,
+    school_name STRING,
+    education_board STRING,
+    class_currently_enrolled INT,
+    academic_year STRING,
+    is_current_level BOOLEAN,
+    is_dropout BOOLEAN,
+    dropout_reason STRING,
+    medium_of_instruction STRING,
+    aadhaar_seeded BOOLEAN,
+    has_apaar_id BOOLEAN,
+    apaar_id STRING,
+    student_id STRING,
+    aposs_id STRING,
+    epass_id STRING,
+    epass_amount DECIMAL(10,2),
+    thalliki_vandanam BOOLEAN,
+    ntr_vidya_deevena BOOLEAN,
+    pre_matric_scholarship BOOLEAN,
+    post_matric_scholarship BOOLEAN,
+    digital_literacy_level STRING,
+    scholarship_scheme_ids ARRAY<STRING>,
+    updated_at TIMESTAMP,
+    student_pen STRING,
+    created_at TIMESTAMP
+)
+ROW FORMAT SERDE
+  'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY
+  'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_student';
+  
+CREATE EXTERNAL TABLE ap_citizen360.dim_state (
+    state_id STRING,
+    state_name STRING,
+    population BIGINT,
+    households BIGINT,
+    literacy_rate DOUBLE,
+    sex_ratio BIGINT,
+    districts_count BIGINT,
+    mandals_count BIGINT,
+    villages_count BIGINT,
+    median_age DOUBLE,
+    urbanization_pct DOUBLE,
+    gross_state_income_cr BIGINT,
+    electricity_consumers BIGINT,
+    avg_monthly_kwh BIGINT,
+    property_tax_collected BIGINT,
+    agri_land_acres BIGINT,
+    ration_cards_total BIGINT,
+    ration_aay BIGINT,
+    ration_phh BIGINT,
+    ration_nphh BIGINT,
+    ration_others BIGINT,
+    effective_from DATE,
+    effective_to DATE,
+    is_current BOOLEAN
+)
+ROW FORMAT SERDE
+  'org.apache.iceberg.mr.hive.HiveIcebergSerDe'
+STORED BY
+  'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs:///user/CURATED/ap_citizen360/dim_state';

@@ -37,7 +37,8 @@ raw_ddl: |
     `dwelling_type` STRING,
     `phone` STRING,
     `household_income_category` STRING,
-    `updated_at` TIMESTAMP
+    `updated_at` TIMESTAMP,
+    `created_at` TIMESTAMP
   )
 columns:
 - name: household_id
@@ -160,6 +161,10 @@ columns:
   type: TIMESTAMP
   nullable: true
   description: Timestamp the household record was last updated by any source.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
 primary_key:
 - household_id
 relationships:

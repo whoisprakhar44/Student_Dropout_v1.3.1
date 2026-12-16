@@ -714,10 +714,12 @@ def build_schema_records(
             emb = [x / norm for x in emb]
         schema = yr["schema"]
         db_name = schema.get("department") or schema.get("database", "")
+        tbl_name = schema.get("table", "")
+        det_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{db_name}.{tbl_name}")) if (db_name or tbl_name) else str(uuid.uuid4())
         record = {
-            "id":             str(uuid.uuid4()),
+            "id":             det_id,
             "database_name":  db_name,
-            "table_name":     schema.get("table", ""),
+            "table_name":     tbl_name,
             "embedding_text": yr["embedding_text"],
             "raw_ddl":        schema.get("raw_ddl", ""),
             "source_file":    yr["source_file"],
@@ -749,23 +751,44 @@ def _safe_delete_partition_records(client, collection_name: str, partition_name:
         except Exception:
             pass
 
-        filt = f'database_name == "{department}"' if department else 'id != ""'
-        existing = client.query(
-            collection_name=collection_name,
-            partition_names=[partition_name],
-            filter=filt,
-            output_fields=["id"],
-            limit=10000,
-        )
-        if existing:
+        dept_field = "dept_name" if collection_name == COLLECTION_MDF else "database_name"
+        if department:
+            tokens = [t.strip() for t in str(department).split(",") if t.strip()]
+            if len(tokens) == 1:
+                filt = f'{dept_field} == "{tokens[0]}"'
+            elif tokens:
+                import json as _json
+                filt = f'{dept_field} in {_json.dumps(tokens)}'
+            else:
+                filt = 'id != ""'
+        else:
+            filt = 'id != ""'
+
+        total_deleted = 0
+        while True:
+            existing = client.query(
+                collection_name=collection_name,
+                partition_names=[partition_name],
+                filter=filt,
+                output_fields=["id"],
+                limit=2000,
+            )
+            if not existing:
+                break
             ids = [f'"{r["id"]}"' for r in existing if "id" in r]
+            if not ids:
+                break
             for i in range(0, len(ids), 100):
                 chunk = ids[i:i + 100]
                 client.delete(
                     collection_name=collection_name,
                     filter=f"id in [{','.join(chunk)}]",
                 )
-            logger.info(f"Safely cleared {len(ids)} record(s) matching '{filt}' from partition '{partition_name}'")
+            total_deleted += len(ids)
+            if len(existing) < 2000:
+                break
+        if total_deleted:
+            logger.info(f"Safely cleared {total_deleted} record(s) matching '{filt}' from partition '{partition_name}'")
     except Exception as e:
         logger.warning(f"Could not safely clear partition '{partition_name}' records: {e}")
 
@@ -810,8 +833,8 @@ def run_pipeline(config_path: str, yaml_dir_override: str | None = None, departm
     logger.info(f"Connecting to vector DB: {cfg['vector_db']['provider']}")
     vdb = VectorDBClient(cfg["vector_db"])
 
-    # If department is specified, clear only that department's prior records from schema_store
-    if vdb.provider == "milvus" and department:
+    # Clear prior records in schema_store (department-scoped or full curated refresh)
+    if vdb.provider == "milvus":
         _safe_delete_partition_records(vdb._client, vdb._collection_name, PARTITION_SCHEMA, department, logger)
 
     # Step 4 — Build and insert into schema_store partition
@@ -1240,35 +1263,49 @@ def load_mdf_yaml_schemas(
 
     yaml_files = sorted(base_dir.glob("**/*.yaml"))
     if not yaml_files:
-        raise FileNotFoundError(f"No YAML files found in {yaml_dir}")
+        return []
 
     results = []
-    d_clean = department.lower().replace("_", "").replace("-", "").replace(" ", "").strip() if department else None
+    dept_tokens = (
+        [t.lower().replace("_", "").replace("-", "").replace(" ", "").strip()
+         for t in str(department).split(",") if t.strip()]
+        if department else []
+    )
 
     for ypath in yaml_files:
         with open(ypath, "r", encoding="utf-8") as yf:
             d = yaml.safe_load(yf) or {}
 
-        tbl = d.get("table", "")
+        tbl = d.get("table", "") or ypath.stem
         target_schema = d.get("database", "")
-        dept_slug = d.get("department", "")
+        dept_slug = d.get("department", "") or ypath.parent.name
         raw_ddl = d.get("raw_ddl", "")
         cols = d.get("columns", [])
         desc = d.get("description", "")
         source_file = d.get("source_file", "")
 
-        if d_clean:
-            match = (
-                d_clean in dept_slug.lower().replace("_", "").replace("-", "").replace(" ", "")
-                or d_clean in target_schema.lower().replace("_", "").replace("-", "").replace(" ", "")
-                or d_clean in tbl.lower().replace("_", "").replace("-", "").replace(" ", "")
+        if dept_tokens:
+            slug_norm = dept_slug.lower().replace("_", "").replace("-", "").replace(" ", "")
+            db_norm = target_schema.lower().replace("_", "").replace("-", "").replace(" ", "")
+            tbl_norm = tbl.lower().replace("_", "").replace("-", "").replace(" ", "")
+            match = any(
+                tok == slug_norm or tok == db_norm or tok in slug_norm or tok in db_norm or tok == tbl_norm
+                for tok in dept_tokens
             )
             if not match:
                 continue
 
         sub_dept = d.get("sub_department", "")
-        biz_terms = d.get("business_terms", [])
-        common_ops = d.get("common_operations", [])
+        optional_list_fields = [
+            ("Business Terms", d.get("business_terms")),
+            ("Common Operations", d.get("common_operations")),
+            ("Synonyms", d.get("synonyms")),
+            ("Analytic Intents", d.get("analytic_intents")),
+            ("Usage Examples", d.get("usage_examples")),
+            ("Data Quality Notes", d.get("data_quality_notes")),
+        ]
+        grain_obj = d.get("grain")
+        fk_hints = d.get("foreign_key_hints")
 
         # Column-aware chunking for wide tables (> 35 columns by default)
         CHUNK_COL_LIMIT = int(os.getenv("MDF_CHUNK_COL_LIMIT", "35"))
@@ -1302,12 +1339,26 @@ def load_mdf_yaml_schemas(
                 parts.append(f"Sub-Department: {sub_dept}.")
             if desc:
                 parts.append(f"Description: {desc}")
-            if biz_terms:
-                terms_str = ", ".join(biz_terms) if isinstance(biz_terms, list) else str(biz_terms)
-                parts.append(f"Business Terms: {terms_str}")
-            if common_ops:
-                ops_str = ", ".join(common_ops) if isinstance(common_ops, list) else str(common_ops)
-                parts.append(f"Common Operations: {ops_str}")
+            for label, val in optional_list_fields:
+                if val:
+                    formatted = ", ".join(str(x) for x in val) if isinstance(val, list) else str(val)
+                    parts.append(f"{label}: {formatted}")
+            if isinstance(grain_obj, dict) and (grain_obj.get("columns") or grain_obj.get("note")):
+                g_cols = ", ".join(str(x) for x in (grain_obj.get("columns") or []))
+                g_note = str(grain_obj.get("note") or "").strip()
+                g_text = f"({g_cols})" if g_cols else ""
+                if g_note:
+                    g_text = f"{g_text} — {g_note}".strip(" —")
+                if g_text:
+                    parts.append(f"Grain: {g_text}")
+            if isinstance(fk_hints, list) and fk_hints:
+                fk_strs = [
+                    f"{fk.get('column')} -> {fk.get('references')}"
+                    for fk in fk_hints
+                    if isinstance(fk, dict) and fk.get("column") and fk.get("references")
+                ]
+                if fk_strs:
+                    parts.append(f"Foreign Keys: {', '.join(fk_strs)}")
 
             parts.append(f"Columns: {chunk_cols_summary}")
 

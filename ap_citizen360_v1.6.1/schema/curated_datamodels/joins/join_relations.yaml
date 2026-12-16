@@ -64,6 +64,13 @@ joins:
   to_column: person_id
   cardinality: many_to_one
   usage: Join dim_person to dim_person via husband_person_id to resolve entity attributes.
+- name: dim_person_to_dim_person
+  from_table: dim_person
+  from_column: wife_person_id
+  to_table: dim_person
+  to_column: person_id
+  cardinality: many_to_one
+  usage: Join dim_person to dim_person via wife_person_id to resolve entity attributes.
 - name: dim_household_to_dim_person
   from_table: dim_household
   from_column: head_person_id

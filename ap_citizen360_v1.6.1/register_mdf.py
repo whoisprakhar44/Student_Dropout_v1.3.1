@@ -133,7 +133,7 @@ def validate_and_normalize_yaml(
                 if not cname:
                     errors.append(f"Column #{idx+1} is missing 'name'.")
                     continue
-                ctype = col.get("type", "VARCHAR").upper()
+                ctype = str(col.get("type") or "VARCHAR").upper()
                 col["name"] = str(cname).strip()
                 col["type"] = ctype
                 col["nullable"] = col.get("nullable", True)
@@ -309,13 +309,17 @@ def main():
         return
 
     # Step 3: Embed & Ingest into Milvus Standalone (mdf_schema_chunks)
+    if not placed_files:
+        log_warn(f"No YAML files found for department '{target_dept or 'ALL'}' — registry synced, skipping Milvus indexing.")
+        return
+
     log_step("3/4", f"Embedding and indexing table schemas into Milvus Standalone ({COLLECTION_MDF})...")
     cfg = load_config(args.config)
     mdf_records = load_mdf_yaml_schemas(str(mdf_tables_root), department=target_dept)
 
     if not mdf_records:
-        log_err("No MDF table records could be loaded for indexing.")
-        sys.exit(1)
+        log_warn(f"No MDF table records found for department '{target_dept or 'ALL'}' — skipping Milvus indexing.")
+        return
 
     unique_tables = len({r["table_name"] for r in mdf_records})
     total_chunks = len(mdf_records)
@@ -326,8 +330,8 @@ def main():
 
     if vdb.provider == "milvus":
         vdb.ensure_mdf_collection(dim=dim, force_recreate=args.recreate)
-        if target_dept and not args.recreate:
-            log_step("3/4", f"Clearing previous vectors for department '{target_dept}' in partition '{PARTITION_MDF}'...")
+        if not args.recreate:
+            log_step("3/4", f"Clearing previous vectors for '{target_dept or 'ALL'}' in partition '{PARTITION_MDF}'...")
             _safe_delete_partition_records(vdb._client, COLLECTION_MDF, PARTITION_MDF, target_dept, vdb.logger)
 
     embedder = EmbeddingGenerator(cfg["embedding"])

@@ -49,7 +49,11 @@ raw_ddl: |
     `extent_wet_land` DOUBLE,
     `extent_dry_land` DOUBLE,
     `updated_at` TIMESTAMP,
-    `aadhaar_mapped` STRING
+    `aadhaar_mapped` STRING,
+    `created_at` TIMESTAMP,
+    `village_code` STRING,
+    `district_name` STRING,
+    `mandal_name` STRING
   )
 columns:
 - name: land_id
@@ -399,6 +403,22 @@ columns:
   distinct:
   - Y
   - N
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
+- name: village_code
+  type: STRING
+  nullable: true
+  description: Standardized village code for the land parcel.
+- name: district_name
+  type: STRING
+  nullable: true
+  description: Name of the district where the land parcel is located.
+- name: mandal_name
+  type: STRING
+  nullable: true
+  description: Name of the mandal where the land parcel is located.
 primary_key:
 - land_id
 relationships:

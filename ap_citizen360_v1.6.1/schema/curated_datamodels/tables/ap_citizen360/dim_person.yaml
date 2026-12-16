@@ -59,7 +59,11 @@ raw_ddl: |
     `ration_card_no` BIGINT,
     `disability_type` STRING,
     `disability_percentage` INT,
-    `disability_status` STRING
+    `disability_status` STRING,
+    `salary` DECIMAL(18,2),
+    `ekyc_date` DATE,
+    `wife_name` STRING,
+    `wife_person_id` STRING
   )
 columns:
 - name: person_id
@@ -526,6 +530,23 @@ columns:
   - Temporary for 5
   - Temporary for 3
   - Temporary for 4
+- name: salary
+  type: DECIMAL(18,2)
+  nullable: true
+  description: Recorded salary amount in INR.
+- name: ekyc_date
+  type: DATE
+  nullable: true
+  description: Date when the person's e-KYC verification was completed.
+- name: wife_name
+  type: STRING
+  nullable: true
+  description: Wife's name, where applicable.
+- name: wife_person_id
+  type: STRING
+  nullable: true
+  description: Foreign key to dim_person.person_id for the wife, when the wife is
+    also a known canonical citizen.
 primary_key:
 - person_id
 relationships:
@@ -535,6 +556,7 @@ relationships:
 - dim_person.father_person_id is a foreign key to dim_person.person_id.
 - dim_person.mother_person_id is a foreign key to dim_person.person_id.
 - dim_person.husband_person_id is a foreign key to dim_person.person_id.
+- dim_person.wife_person_id is a foreign key to dim_person.person_id.
 business_terms:
 - ap_citizen360
 - person___household___identity

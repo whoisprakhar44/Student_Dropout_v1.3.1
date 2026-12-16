@@ -305,8 +305,8 @@ class AskRequest(BaseModel):
     limit: int | None = Field(default=-1, description="Optional limit for suggestion count (-1 returns all).")
     before_id: str | None = Field(default=None, description="Optional cursor message ID to fetch older turns preceding it.")
     offset: int | None = Field(default=None, description="Optional offset turns for chat history pagination.")
-    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_pension', 'school_education', 'transport', etc.")
-    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'pension', 'school_education', 'transport', 'ap_community360', etc.")
+    layer: str | None = Field(default=None, description="Optional chat layer mode: 'curated', 'schema', 'schema_pension', 'transport', 'gsws', 'civil_supplies_pdsrcms', etc.")
+    department: str | None = Field(default=None, description="Optional department scope: 'ap_citizen360', 'ap_community360', 'pension', 'transport', 'gsws', 'civil_supplies_pdsrcms', etc.")
 
 
 class AskResponse(BaseModel):
@@ -987,7 +987,7 @@ def render_template_with_base_path(template_content: str, base_path: str) -> str
 app = FastAPI(
     title="Student Dropout Intent API",
     version="1.6.1",
-    description="API backend for natural-language SQL with Intent Classification (v1.5.4).",
+    description="API backend for natural-language SQL with Intent Classification (v1.6.1).",
     root_path=get_base_path(),
     lifespan=lifespan,
 )

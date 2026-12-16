@@ -8,7 +8,7 @@ description: Single flattened table for the APSRTC Route and Service Network dat
   service with its timings, distance and fares. Use it for questions about which services
   run, their routes, stops, departure and arrival times, distances, fares and service
   types. It holds no ticket bookings or ridership.
-source_file: apsrtc_service_networking_tab (1)
+source_file: apsrtc_service_networking_tab
 raw_ddl: "CREATE TABLE apsrtcapplusr_mdf_schema.apsrtc_service_networking_tab (\n\
   \    service_id bigint,\n    service_code varchar,\n    service_name varchar,\n\
   \    introduced_date varchar,\n    withdraw_date varchar,\n    adv_reserve_days\
@@ -1711,7 +1711,7 @@ columns:
   source_column: apsrtcapplusr_mdf_schema.oprs_service_type.avg_speed
 table_type: denormalized
 business_domain: transport_apsrtc
-data_layer: curated
+data_layer: mdf
 data_model: APSRTC Route and Service Network
 record_semantics: 'one_row_per_service_trip_stop (denormalised: a service repeats
   across its trips, halts and places)'

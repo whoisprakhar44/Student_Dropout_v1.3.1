@@ -19,7 +19,7 @@ tblproperties:
 source_file: citizen360_canonical_schema.json
 raw_ddl: |
   CREATE EXTERNAL TABLE `ap_citizen360`.`dim_occupation`(
-    `occupation_record_id` STRING,
+    `occupation_record_id` BIGINT,
     `person_id` STRING,
     `occupation_type` STRING,
     `occupation_sector` STRING,
@@ -29,11 +29,12 @@ raw_ddl: |
     `source` STRING,
     `occupation_year` STRING,
     `is_current` BOOLEAN,
-    `updated_at` TIMESTAMP
+    `updated_at` TIMESTAMP,
+    `created_at` TIMESTAMP
   )
 columns:
 - name: occupation_record_id
-  type: STRING
+  type: BIGINT
   nullable: true
   description: Canonical identifier for this occupation record.
 - name: person_id
@@ -449,6 +450,10 @@ columns:
   type: TIMESTAMP
   nullable: true
   description: Timestamp this occupation record was last updated.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
 primary_key:
 - occupation_record_id
 relationships:

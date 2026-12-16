@@ -44,8 +44,10 @@ raw_ddl: |
     `pre_matric_scholarship` BOOLEAN,
     `post_matric_scholarship` BOOLEAN,
     `digital_literacy_level` STRING,
+    `scholarship_scheme_ids` ARRAY<STRING>,
     `updated_at` TIMESTAMP,
-    `student_pen` STRING
+    `student_pen` STRING,
+    `created_at` TIMESTAMP
   )
 columns:
 - name: student_record_id
@@ -439,6 +441,10 @@ columns:
   nullable: true
   description: Self-assessed/tested digital literacy at this education level — None
     / Basic / Intermediate / Advanced.
+- name: scholarship_scheme_ids
+  type: ARRAY<STRING>
+  nullable: true
+  description: List of scholarship scheme identifiers linked to the student.
 - name: updated_at
   type: TIMESTAMP
   nullable: true
@@ -448,6 +454,10 @@ columns:
   nullable: true
   description: Permanent Education Number (PEN) assigned to the student nationally
     across registries.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
 primary_key:
 - student_record_id
 relationships:

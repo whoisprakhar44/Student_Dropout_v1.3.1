@@ -8,7 +8,7 @@ description: Single flattened table for the APSRTC Service Operations and Tracki
   sometimes per station). Use it for questions about which services were scheduled,
   started, closed or cancelled on a date and their seat capacity. The booking columns
   are empty in the lake copy, so it cannot answer ridership questions.
-source_file: apsrtc_service_networking_tab (1)
+source_file: service_operations_tracking
 raw_ddl: "CREATE TABLE apsrtcapplusr_mdf_schema.service_operations_tracking (\n  \
   \  service_id bigint,\n    service_code varchar,\n    service_name varchar,\n  \
   \  introduced_date varchar,\n    withdraw_date varchar,\n    adv_reserve_days bigint,\n\
@@ -868,7 +868,7 @@ columns:
   data_quality_note: Filled on about 1.48 million rows (the schedule rows).
 table_type: denormalized
 business_domain: transport_apsrtc
-data_layer: curated
+data_layer: mdf
 data_model: APSRTC Service Operations and Tracking
 record_semantics: 'one_row_per_service_trip_schedule_date (denormalised: service attributes
   repeat on every schedule row)'

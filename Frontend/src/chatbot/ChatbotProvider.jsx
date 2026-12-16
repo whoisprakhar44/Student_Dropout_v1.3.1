@@ -5,10 +5,10 @@ import {
   INITIAL_WELCOME_MESSAGE,
   INITIAL_SCHEMA_WELCOME_MESSAGE,
   INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE,
-  INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE,
   INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE,
-  INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE,
-  INITIAL_HIGHER_EDUCATION_SCHEMA_WELCOME_MESSAGE,
+  INITIAL_CIVIL_SUPPLIES_SCHEMA_WELCOME_MESSAGE,
+  INITIAL_GSWS_SCHEMA_WELCOME_MESSAGE,
+  INITIAL_STUDENT_DROPOUT_SCHEMA_WELCOME_MESSAGE,
   SUGGESTION_LAYOUTS,
   WS_CONNECTION_STATUS,
   CHAT_LAYERS,
@@ -33,10 +33,11 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
   });
 
   const [activeDepartments, setActiveDepartmentsState] = useState(() => {
+    const validIds = new Set(SCHEMA_DEPARTMENTS.map(d => d.id));
     const raw = chatStorage.getActiveDepartment() || DEFAULT_DEPARTMENT;
-    if (Array.isArray(raw)) return raw;
-    const split = String(raw).split(',').map(s => s.trim()).filter(Boolean);
-    return split.length > 0 ? split : [DEFAULT_DEPARTMENT];
+    const list = Array.isArray(raw) ? raw : String(raw).split(',');
+    const filtered = list.map(s => String(s).trim()).filter(s => validIds.has(s));
+    return filtered.length > 0 ? filtered : [DEFAULT_DEPARTMENT];
   });
 
   const activeDepartment = useMemo(() => activeDepartments.join(','), [activeDepartments]);
@@ -188,38 +189,29 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const newId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     const now = new Date().toISOString();
     const isSchema = layer === CHAT_LAYERS.SCHEMA || (typeof layer === 'string' && layer.startsWith('schema'));
-    const effectiveDept = department || (isSchema ? 'pension' : null);
+    const effectiveDept = department || (isSchema ? DEFAULT_DEPARTMENT : null);
     let defaultWelcome = INITIAL_WELCOME_MESSAGE;
     if (isSchema) {
-      if (effectiveDept === 'school' || effectiveDept === 'school_education') {
-        defaultWelcome = INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE;
-      } else if (effectiveDept === 'pension') {
+      if (effectiveDept === 'pension') {
         defaultWelcome = INITIAL_PENSION_SCHEMA_WELCOME_MESSAGE;
       } else if (effectiveDept === 'transport') {
         defaultWelcome = INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE;
-      } else if (effectiveDept === 'energy') {
-        defaultWelcome = INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE;
-      } else if (effectiveDept === 'higher_education' || effectiveDept === 'higher_edu') {
-        defaultWelcome = INITIAL_HIGHER_EDUCATION_SCHEMA_WELCOME_MESSAGE;
+      } else if (effectiveDept === 'civil_supplies_pdsrcms') {
+        defaultWelcome = INITIAL_CIVIL_SUPPLIES_SCHEMA_WELCOME_MESSAGE;
+      } else if (effectiveDept === 'gsws') {
+        defaultWelcome = INITIAL_GSWS_SCHEMA_WELCOME_MESSAGE;
+      } else if (effectiveDept === 'student_dropout_usecase') {
+        defaultWelcome = INITIAL_STUDENT_DROPOUT_SCHEMA_WELCOME_MESSAGE;
       } else {
         defaultWelcome = INITIAL_SCHEMA_WELCOME_MESSAGE;
       }
     }
 
+    const matchedDept = SCHEMA_DEPARTMENTS.find(d => d.id === effectiveDept);
     return {
       id: newId,
       title: isSchema
-        ? (effectiveDept === 'school' || effectiveDept === 'school_education'
-            ? 'New School Schema Query'
-            : (effectiveDept === 'pension'
-                ? 'New Pension Schema Query'
-                : (effectiveDept === 'transport'
-                    ? 'New Transport Schema Query'
-                    : (effectiveDept === 'energy'
-                        ? 'New Energy Schema Query'
-                        : (effectiveDept === 'higher_education' || effectiveDept === 'higher_edu'
-                            ? 'New Higher Education Schema Query'
-                            : 'New Schema Query')))))
+        ? (matchedDept ? `New ${matchedDept.shortName} Schema Query` : 'New Schema Query')
         : 'New Conversation',
       layer: layer || CHAT_LAYERS.CURATED,
       department: effectiveDept,
@@ -238,7 +230,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       }
       const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
       if (!isSchema) return false;
-      const sDept = s.department || (isSchema ? 'school_education' : null);
+      const sDept = s.department || (isSchema ? DEFAULT_DEPARTMENT : null);
       if (sDept === activeDepartment) return true;
       const sDepts = String(sDept).split(',').map(d => d.trim());
       return sDepts.some(d => activeDepartments.includes(d));
@@ -608,7 +600,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         const sLayer = s.layer || CHAT_LAYERS.CURATED;
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (isSchema ? 'school_education' : null);
+        const sDept = s.department || (isSchema ? DEFAULT_DEPARTMENT : null);
         if (sDept === activeDepartment) return true;
         const sDepts = String(sDept).split(',').map(d => d.trim());
         return sDepts.some(d => activeDepartments.includes(d));
@@ -619,7 +611,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         const sLayer = s.layer || CHAT_LAYERS.CURATED;
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (isSchema ? 'school_education' : null);
+        const sDept = s.department || (isSchema ? DEFAULT_DEPARTMENT : null);
         if (sDept === activeDepartment) return true;
         const sDepts = String(sDept).split(',').map(d => d.trim());
         return sDepts.some(d => activeDepartments.includes(d));
@@ -655,7 +647,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       if (newLayer === CHAT_LAYERS.SCHEMA) {
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (isSchema ? 'school_education' : null);
+        const sDept = s.department || (isSchema ? DEFAULT_DEPARTMENT : null);
         if (sDept === activeDepartment) return true;
         const sDepts = String(sDept).split(',').map(d => d.trim());
         return sDepts.some(d => activeDepartments.includes(d));
@@ -729,7 +721,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
         const sLayer = s.layer || CHAT_LAYERS.CURATED;
         const isSchema = sLayer === CHAT_LAYERS.SCHEMA || (typeof sLayer === 'string' && sLayer.startsWith('schema'));
         if (!isSchema) return false;
-        const sDept = s.department || (isSchema ? 'school_education' : null);
+        const sDept = s.department || (isSchema ? DEFAULT_DEPARTMENT : null);
         if (sDept === joined) return true;
         const sDepts = String(sDept).split(',').map(d => d.trim());
         return sDepts.some(d => nextList.includes(d));
@@ -751,27 +743,38 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     if (!deptId) return;
     setActiveDepartmentsState(prev => {
       const exists = prev.includes(deptId);
+      let updated;
       if (exists) {
         if (prev.length <= 1) {
           showSecurityToast('At least one department must remain selected.');
           return prev;
         }
-        const updated = prev.filter(d => d !== deptId);
-        chatStorage.saveActiveDepartment(updated.join(','));
-        return updated;
+        updated = prev.filter(d => d !== deptId);
       } else {
-        const updated = [...prev, deptId];
-        chatStorage.saveActiveDepartment(updated.join(','));
-        return updated;
+        updated = [...prev, deptId];
       }
+      const joined = updated.join(',');
+      chatStorage.saveActiveDepartment(joined);
+      if (activeLayer === CHAT_LAYERS.SCHEMA && activeSessionId) {
+        setSessions(prevSessions =>
+          prevSessions.map(s => (s.id === activeSessionId ? { ...s, department: joined } : s))
+        );
+      }
+      return updated;
     });
-  }, [showSecurityToast]);
+  }, [showSecurityToast, activeLayer, activeSessionId]);
 
   const selectAllDepartments = useCallback(() => {
     const allIds = SCHEMA_DEPARTMENTS.map(d => d.id);
+    const joined = allIds.join(',');
     setActiveDepartmentsState(allIds);
-    chatStorage.saveActiveDepartment(allIds.join(','));
-  }, []);
+    chatStorage.saveActiveDepartment(joined);
+    if (activeLayer === CHAT_LAYERS.SCHEMA && activeSessionId) {
+      setSessions(prevSessions =>
+        prevSessions.map(s => (s.id === activeSessionId ? { ...s, department: joined } : s))
+      );
+    }
+  }, [activeLayer, activeSessionId]);
 
   const selectSingleDepartment = useCallback((deptId) => {
     if (!deptId) return;
@@ -931,7 +934,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const currentSession = sessions.find(s => s.id === sessionId);
     const sessionLayer = currentSession?.layer || activeLayer;
     const sessionDept = (sessionLayer === CHAT_LAYERS.SCHEMA)
-      ? (currentSession?.department || activeDepartment || 'school_education')
+      ? (currentSession?.department || activeDepartment || DEFAULT_DEPARTMENT)
       : null;
 
     const chatLimit = Number(sduiPrivileges?.chatHistoryPageLimit || sduiPrivileges?.chatPageLimit || 10);
@@ -1118,7 +1121,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
     const targetSession = sessions.find(s => s.id === targetSessionId);
     const targetLayer = layerOverride || targetSession?.layer || activeLayer;
     const targetDept = (targetLayer === CHAT_LAYERS.SCHEMA)
-      ? (targetSession?.department || activeDepartment || 'school_education')
+      ? (activeDepartment || targetSession?.department || DEFAULT_DEPARTMENT)
       : 'curated';
 
     // Ensure we have an active session
@@ -1178,7 +1181,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
           ...session,
           title: newTitle,
           layer: targetLayer,
-          department: session.department || targetDept,
+          department: targetDept,
           updatedAt: now,
           messages: [...(session.messages || []), userMsg],
         };
@@ -1274,7 +1277,7 @@ export const ChatbotProvider = ({ children, initialLayer, schemaEnabled }) => {
       });
       delete activeRequestsRef.current[targetSessionId];
     }
-  }, [activeSessionId, activeLayer, sessions, loadingSessions, viewMode, createNewSession, canAccessChatbot, isChatDisabledBySecurity]);
+  }, [activeSessionId, activeLayer, activeDepartment, sessions, loadingSessions, viewMode, createNewSession, canAccessChatbot, isChatDisabledBySecurity]);
 
   const value = useMemo(() => ({
     viewMode,

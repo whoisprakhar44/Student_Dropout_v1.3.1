@@ -29,6 +29,7 @@ raw_ddl: |
     `height_cm` INT,
     `weight_kg` DOUBLE,
     `bmi` DOUBLE,
+    `conditions` ARRAY<STRING>,
     `has_diabetes` BOOLEAN,
     `has_hypertension` BOOLEAN,
     `has_tuberculosis` BOOLEAN,
@@ -49,8 +50,11 @@ raw_ddl: |
     `has_mental_health_condition` BOOLEAN,
     `mental_health_type` STRING,
     `last_encounter_date` DATE,
+    `linked_scheme_ids` ARRAY<STRING>,
     `department_id` STRING,
-    `updated_at` TIMESTAMP
+    `updated_at` TIMESTAMP,
+    `created_at` TIMESTAMP,
+    `rch_id` STRING
   )
 columns:
 - name: person_id
@@ -108,6 +112,10 @@ columns:
   type: DOUBLE
   nullable: true
   description: Body mass index, computed from the most recent height/weight.
+- name: conditions
+  type: ARRAY<STRING>
+  nullable: true
+  description: List of diagnosed medical conditions recorded for the person.
 - name: has_diabetes
   type: BOOLEAN
   nullable: true
@@ -208,6 +216,10 @@ columns:
   type: DATE
   nullable: true
   description: Date of the most recent recorded healthcare encounter of any kind.
+- name: linked_scheme_ids
+  type: ARRAY<STRING>
+  nullable: true
+  description: List of health scheme identifiers linked to the person.
 - name: department_id
   type: STRING
   nullable: true
@@ -219,6 +231,14 @@ columns:
   type: TIMESTAMP
   nullable: true
   description: Timestamp this health profile was last updated.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
+- name: rch_id
+  type: STRING
+  nullable: true
+  description: Reproductive and Child Health (RCH) beneficiary identifier.
 primary_key:
 - person_id
 relationships:

@@ -1,4 +1,4 @@
-import { STORAGE_KEYS, VIEW_MODES, CHAT_LAYERS, DEFAULT_LAYER, DEFAULT_DEPARTMENT } from '../constants/chatbotConstants';
+import { STORAGE_KEYS, VIEW_MODES, CHAT_LAYERS, DEFAULT_LAYER, DEFAULT_DEPARTMENT, SCHEMA_DEPARTMENTS } from '../constants/chatbotConstants';
 import {
   getAuthToken as getUniversalAuthToken,
   getCmfsId as getUniversalCmfsId,
@@ -67,12 +67,16 @@ export const chatStorage = {
   },
 
   /**
-   * Get active schema department ('ap_citizen360' | 'pension' | 'school' | 'transport' | 'energy')
+   * Get active schema department ('pension' | 'transport' | 'civil_supplies_pdsrcms' | 'gsws')
    */
   getActiveDepartment: () => {
     try {
       const dept = localStorage.getItem(STORAGE_KEYS.ACTIVE_DEPARTMENT);
-      if (dept) return dept;
+      if (dept) {
+        const validIds = new Set(SCHEMA_DEPARTMENTS.map(d => d.id));
+        const filtered = String(dept).split(',').map(s => s.trim()).filter(s => validIds.has(s));
+        if (filtered.length > 0) return filtered.join(',');
+      }
       return DEFAULT_DEPARTMENT;
     } catch (error) {
       return DEFAULT_DEPARTMENT;

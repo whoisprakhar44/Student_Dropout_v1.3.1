@@ -1,6 +1,15 @@
 import React from 'react';
-import { Sparkles, ArrowUpRight, Compass, Database, ShieldCheck, TableProperties, Network, Binary, GraduationCap, Car, Zap, BookOpen } from 'lucide-react';
-import { WELCOME_FAQ_QUESTIONS, WELCOME_SCHEMA_FAQ_QUESTIONS, WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS, WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS, WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS, WELCOME_ENERGY_SCHEMA_FAQ_QUESTIONS, WELCOME_HIGHER_EDUCATION_SCHEMA_FAQ_QUESTIONS, CHAT_LAYERS } from '../constants/chatbotConstants';
+import { Sparkles, ArrowUpRight, Compass, Database, ShieldCheck, TableProperties, Network, Binary, Car, ShoppingBag, Landmark, GraduationCap } from 'lucide-react';
+import {
+  WELCOME_FAQ_QUESTIONS,
+  WELCOME_SCHEMA_FAQ_QUESTIONS,
+  WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS,
+  WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS,
+  WELCOME_CIVIL_SUPPLIES_SCHEMA_FAQ_QUESTIONS,
+  WELCOME_GSWS_SCHEMA_FAQ_QUESTIONS,
+  WELCOME_STUDENT_DROPOUT_SCHEMA_FAQ_QUESTIONS,
+  CHAT_LAYERS,
+} from '../constants/chatbotConstants';
 import { useChatbot } from '../hooks/useChatbot';
 
 /**
@@ -22,19 +31,20 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
     }
   };
 
-  const isPensionMode = isSchemaMode && (activeDepartment?.includes('pension'));
-  const isSchoolMode = isSchemaMode && (activeDepartment?.includes('school_education') || activeDepartment?.includes('school'));
-  const isTransportMode = isSchemaMode && (activeDepartment?.includes('transport'));
-  const isEnergyMode = isSchemaMode && (activeDepartment?.includes('energy'));
-  const isHigherEducationMode = isSchemaMode && (activeDepartment?.includes('higher_education') || activeDepartment?.includes('higher_edu'));
-  const currentQuestions = isSchoolMode
-    ? WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS
-    : (isTransportMode
-      ? WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS
-      : (isEnergyMode
-        ? WELCOME_ENERGY_SCHEMA_FAQ_QUESTIONS
-        : (isHigherEducationMode
-          ? WELCOME_HIGHER_EDUCATION_SCHEMA_FAQ_QUESTIONS
+  const isMultiSchemaMode = isSchemaMode && String(activeDepartment || '').includes(',');
+  const isPensionMode = isSchemaMode && !isMultiSchemaMode && (activeDepartment?.includes('pension'));
+  const isTransportMode = isSchemaMode && !isMultiSchemaMode && (activeDepartment?.includes('transport'));
+  const isCivilSuppliesMode = isSchemaMode && !isMultiSchemaMode && (activeDepartment?.includes('civil_supplies'));
+  const isGswsMode = isSchemaMode && !isMultiSchemaMode && (activeDepartment?.includes('gsws'));
+  const isStudentDropoutMode = isSchemaMode && !isMultiSchemaMode && (activeDepartment?.includes('student_dropout_usecase'));
+  const currentQuestions = isTransportMode
+    ? WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS
+    : (isCivilSuppliesMode
+      ? WELCOME_CIVIL_SUPPLIES_SCHEMA_FAQ_QUESTIONS
+      : (isGswsMode
+        ? WELCOME_GSWS_SCHEMA_FAQ_QUESTIONS
+        : (isStudentDropoutMode
+          ? WELCOME_STUDENT_DROPOUT_SCHEMA_FAQ_QUESTIONS
           : (isPensionMode
             ? WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS
             : (isSchemaMode ? WELCOME_SCHEMA_FAQ_QUESTIONS : WELCOME_FAQ_QUESTIONS)))));
@@ -115,25 +125,30 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
         {/* Text Greeting */}
         <div className="cb-welcome-text-wrap">
           <div className="cb-welcome-pill-tag">
-            {isSchoolMode ? (
-              <>
-                <GraduationCap size={14} className="cb-welcome-sparkle-icon" color="#34d399" />
-                <span>School & Dropout Schema Layer</span>
-              </>
-            ) : isTransportMode ? (
+            {isTransportMode ? (
               <>
                 <Car size={14} className="cb-welcome-sparkle-icon" color="#fb923c" />
-                <span>Transport & Vahan Schema Layer</span>
+                <span>Transport & APSRTC Schema Layer</span>
               </>
-            ) : isEnergyMode ? (
+            ) : isCivilSuppliesMode ? (
               <>
-                <Zap size={14} className="cb-welcome-sparkle-icon" color="#fbbf24" />
-                <span>Energy & Electricity Schema Layer</span>
+                <ShoppingBag size={14} className="cb-welcome-sparkle-icon" color="#60a5fa" />
+                <span>Civil Supplies & PDS Schema Layer</span>
               </>
-            ) : isHigherEducationMode ? (
+            ) : isGswsMode ? (
               <>
-                <BookOpen size={14} className="cb-welcome-sparkle-icon" color="#a78bfa" />
-                <span>Higher Education & APSCHE Schema Layer</span>
+                <Landmark size={14} className="cb-welcome-sparkle-icon" color="#818cf8" />
+                <span>GSWS Sachivalayam Schema Layer</span>
+              </>
+            ) : isStudentDropoutMode ? (
+              <>
+                <GraduationCap size={14} className="cb-welcome-sparkle-icon" color="#34d399" />
+                <span>Student Dropout Usecase Schema Layer</span>
+              </>
+            ) : isMultiSchemaMode ? (
+              <>
+                <Database size={14} className="cb-welcome-sparkle-icon" color="#c084fc" />
+                <span>Multi-Department Schema Layer</span>
               </>
             ) : isPensionMode ? (
               <>
@@ -153,16 +168,18 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
             )}
           </div>
           <h2 className="cb-welcome-title">
-            {isSchoolMode
-              ? 'Query School Education MDF Data'
-              : isTransportMode
-                ? 'Query Transport & Vehicle MDF Data'
-                : isEnergyMode
-                  ? 'Query Energy & Electricity MDF Data'
-                  : isHigherEducationMode
-                    ? 'Query Higher Education, Admissions & College Data'
-                    : isPensionMode
-                      ? 'Query NTR Pension Data & Beneficiaries'
+            {isTransportMode
+              ? 'Query Transport & APSRTC MDF Data'
+              : isCivilSuppliesMode
+                ? 'Query Civil Supplies & PDS MDF Data'
+                : isGswsMode
+                  ? 'Query GSWS Sachivalayam MDF Data'
+                  : isStudentDropoutMode
+                    ? 'Query Student Dropout Usecase MDF Data'
+                    : isMultiSchemaMode
+                      ? 'Query Selected MDF Schema Datasets'
+                      : isPensionMode
+                        ? 'Query NTR Pension Data & Beneficiaries'
                     : isSchemaMode
                       ? 'Explore Database Schemas & Relations'
                       : (userDisplayName && userDisplayName !== 'User'
@@ -170,16 +187,18 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
                         : 'How can I assist you today?')}
           </h2>
           <p className="cb-welcome-desc">
-            {isSchoolMode
-              ? 'Ask natural-language questions across student_registry_ap, ap_uid_present_otherstates, enrollment, attendance, and interstate student tracking.'
-              : isTransportMode
-                ? 'Ask natural-language questions across vt_owner, vh_permit, vt_fitness, vt_tax_defaulter_n, vehicle registrations, and road tax.'
-                : isEnergyMode
-                  ? 'Ask natural-language questions across APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP, electricity billing, consumer connections, and meter readings.'
-                  : isHigherEducationMode
-                    ? 'Ask natural-language questions across APSCHE admissions, counseling allotments, candidate profiles, academic certificates, and diploma results.'
-                    : isPensionMode
-                      ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
+            {isTransportMode
+              ? 'Ask natural-language questions across apsrtc_service_networking_tab, service_operations_tracking, apsrtc_geography_organization_details, bus routes, depots, and schedules.'
+              : isCivilSuppliesMode
+                ? 'Ask natural-language questions across ration_card_master, fps, commodity allocations, and PDS distributions.'
+                : isGswsMode
+                  ? 'Ask natural-language questions across village and ward secretariats, staff, volunteer mapping, and citizen service delivery.'
+                  : isStudentDropoutMode
+                    ? 'Ask natural-language questions across the Student Dropout Usecase MDF tables once their YAML schemas are added.'
+                    : isMultiSchemaMode
+                      ? `Strictly isolated to your selected schema datasets (${activeDepartment}). Only selected departments are queried.`
+                      : isPensionMode
+                        ? 'Ask natural-language questions across MONTHLY_ADDITIONS, UNPAID_PENSIONERS_DETAILS, deletions, and realtime SSP transactions.'
                     : isSchemaMode
                       ? 'Query database entities, table definitions, foreign keys, and underlying schema models in natural language.'
                       : 'Ask queries regarding citizen demographics, welfare scheme disbursements, and policy intelligence in Andhra Pradesh.'}

@@ -52,7 +52,9 @@ raw_ddl: |
     `plinth_area_units` STRING,
     `site_extent_units` STRING,
     `updated_at` TIMESTAMP,
-    `aadhaar_mapped` STRING
+    `aadhaar_mapped` STRING,
+    `created_at` TIMESTAMP,
+    `rural_urban` STRING
   )
 columns:
 - name: property_id
@@ -246,6 +248,14 @@ columns:
   distinct:
   - N
   - Y
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
+- name: rural_urban
+  type: STRING
+  nullable: true
+  description: Rural or urban classification of the property location.
 primary_key:
 - property_id
 relationships:

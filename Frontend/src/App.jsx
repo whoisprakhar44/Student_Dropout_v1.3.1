@@ -7,9 +7,10 @@ import AccessKeyGate, { useAccessKey } from './components/AccessKeyGate';
 import {
   Sparkles,
   Database,
-  GraduationCap,
+  ShoppingBag,
   Car,
-  Zap,
+  Landmark,
+  GraduationCap,
   Layers,
   Sliders,
   Shield,
@@ -299,15 +300,15 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               }
               if (!isSchemaEnabled) setIsSchemaEnabled(true);
               setActiveLayer(CHAT_LAYERS.SCHEMA);
-              if (setActiveDepartment) setActiveDepartment('school_education');
+              if (setActiveDepartment) setActiveDepartment('civil_supplies_pdsrcms');
               openChat(VIEW_MODES.FULLSCREEN);
             }}
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('school_education') || activeDepartments?.includes('school') || activeDepartment === 'school_education' || activeDepartment === 'school')) ? 'linear-gradient(135deg, #059669, #047857)' : '#ecfdf5',
-              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('school_education') || activeDepartments?.includes('school') || activeDepartment === 'school_education' || activeDepartment === 'school')) ? '#ffffff' : '#047857',
-              border: '1px solid #34d399',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('civil_supplies_pdsrcms') || activeDepartment === 'civil_supplies_pdsrcms')) ? 'linear-gradient(135deg, #2563eb, #1d4ed8)' : '#eff6ff',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('civil_supplies_pdsrcms') || activeDepartment === 'civil_supplies_pdsrcms')) ? '#ffffff' : '#1d4ed8',
+              border: '1px solid #60a5fa',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
               fontWeight: 600,
@@ -315,13 +316,13 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('school_education') || activeDepartments?.includes('school') || activeDepartment === 'school_education' || activeDepartment === 'school')) ? '0 2px 8px rgba(5, 150, 105, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('civil_supplies_pdsrcms') || activeDepartment === 'civil_supplies_pdsrcms')) ? '0 2px 8px rgba(37, 99, 235, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}
           >
-            <GraduationCap size={15} />
-            Schema (School)
+            <ShoppingBag size={15} />
+            Schema (Civil Supplies)
           </button>
 
           <button
@@ -373,15 +374,15 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               }
               if (!isSchemaEnabled) setIsSchemaEnabled(true);
               setActiveLayer(CHAT_LAYERS.SCHEMA);
-              if (setActiveDepartment) setActiveDepartment('energy');
+              if (setActiveDepartment) setActiveDepartment('gsws');
               openChat(VIEW_MODES.FULLSCREEN);
             }}
             disabled={canAccessChatbot === false || isChatDisabledBySecurity}
             style={{
               padding: '10px 18px',
-              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('energy') || activeDepartment === 'energy')) ? 'linear-gradient(135deg, #d97706, #92400e)' : '#fffbeb',
-              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('energy') || activeDepartment === 'energy')) ? '#ffffff' : '#92400e',
-              border: '1px solid #fbbf24',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('gsws') || activeDepartment === 'gsws')) ? 'linear-gradient(135deg, #4f46e5, #4338ca)' : '#eef2ff',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('gsws') || activeDepartment === 'gsws')) ? '#ffffff' : '#4338ca',
+              border: '1px solid #818cf8',
               borderRadius: '10px',
               cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
               fontWeight: 600,
@@ -389,13 +390,50 @@ function PortalDashboard({ activeTab, setActiveTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('energy') || activeDepartment === 'energy')) ? '0 2px 8px rgba(217, 119, 6, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('gsws') || activeDepartment === 'gsws')) ? '0 2px 8px rgba(79, 70, 229, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
               opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
               transition: 'all 0.2s ease'
             }}
           >
-            <Zap size={15} />
-            Schema (Energy)
+            <Landmark size={15} />
+            Schema (GSWS)
+          </button>
+
+          <button
+            onClick={() => {
+              if (canAccessChatbot === false) {
+                showSecurityToast('🔒 Chatbot access privilege is revoked.');
+                return;
+              }
+              if (isChatDisabledBySecurity) {
+                showSecurityToast('🔒 Chat option is disabled due to DevTools security violation.');
+                return;
+              }
+              if (!isSchemaEnabled) setIsSchemaEnabled(true);
+              setActiveLayer(CHAT_LAYERS.SCHEMA);
+              if (setActiveDepartment) setActiveDepartment('student_dropout_usecase');
+              openChat(VIEW_MODES.FULLSCREEN);
+            }}
+            disabled={canAccessChatbot === false || isChatDisabledBySecurity}
+            style={{
+              padding: '10px 18px',
+              background: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('student_dropout_usecase') || activeDepartment === 'student_dropout_usecase')) ? 'linear-gradient(135deg, #059669, #047857)' : '#ecfdf5',
+              color: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('student_dropout_usecase') || activeDepartment === 'student_dropout_usecase')) ? '#ffffff' : '#047857',
+              border: '1px solid #34d399',
+              borderRadius: '10px',
+              cursor: (canAccessChatbot === false || isChatDisabledBySecurity) ? 'not-allowed' : 'pointer',
+              fontWeight: 600,
+              fontSize: '13px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              boxShadow: (activeLayer === CHAT_LAYERS.SCHEMA && (activeDepartments?.includes('student_dropout_usecase') || activeDepartment === 'student_dropout_usecase')) ? '0 2px 8px rgba(5, 150, 105, 0.25)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+              opacity: (canAccessChatbot === false || isChatDisabledBySecurity) ? 0.5 : 1,
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <GraduationCap size={15} />
+            Schema (Dropout Usecase)
           </button>
         </div>
       </div>

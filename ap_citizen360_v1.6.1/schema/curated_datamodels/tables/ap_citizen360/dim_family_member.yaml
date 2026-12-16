@@ -26,7 +26,8 @@ raw_ddl: |
     `relation` STRING,
     `age` INT,
     `gender` STRING,
-    `updated_at` TIMESTAMP
+    `updated_at` TIMESTAMP,
+    `created_at` TIMESTAMP
   )
 columns:
 - name: family_member_id
@@ -86,6 +87,10 @@ columns:
   type: TIMESTAMP
   nullable: true
   description: Timestamp this family-member record was last updated.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
 primary_key:
 - family_member_id
 relationships:

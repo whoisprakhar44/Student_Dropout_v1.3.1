@@ -28,6 +28,8 @@ raw_ddl: |
     `primary_crop` STRING,
     `secondary_crop` STRING,
     `crop_season` STRING,
+    `crop_types` ARRAY<STRING>,
+    `land_reg_nos` ARRAY<STRING>,
     `soil_health_card_no` STRING,
     `irrigation_source` STRING,
     `pump_set_hp` DOUBLE,
@@ -40,9 +42,11 @@ raw_ddl: |
     `market_linkage` STRING,
     `fpo_name` STRING,
     `last_yield_qtl_acre` DOUBLE,
+    `linked_scheme_ids` ARRAY<STRING>,
     `department_id` STRING,
     `updated_at` TIMESTAMP,
-    `aadhaar_mapped` STRING
+    `aadhaar_mapped` STRING,
+    `created_at` TIMESTAMP
   )
 columns:
 - name: person_id
@@ -489,6 +493,15 @@ columns:
   type: STRING
   nullable: true
   description: Cropping season this record reflects, e.g. 'Kharif', 'Rabi'.
+- name: crop_types
+  type: ARRAY<STRING>
+  nullable: true
+  description: List of crop types cultivated by the farmer.
+- name: land_reg_nos
+  type: ARRAY<STRING>
+  nullable: true
+  description: List of land registration numbers associated with the farmer's agricultural
+    holdings.
 - name: soil_health_card_no
   type: STRING
   nullable: true
@@ -557,6 +570,10 @@ columns:
   type: DOUBLE
   nullable: true
   description: Most recent recorded yield, in quintals per acre.
+- name: linked_scheme_ids
+  type: ARRAY<STRING>
+  nullable: true
+  description: List of agricultural scheme identifiers linked to the farmer.
 - name: department_id
   type: STRING
   nullable: true
@@ -576,6 +593,10 @@ columns:
   distinct:
   - Y
   - N
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
 primary_key:
 - person_id
 relationships:

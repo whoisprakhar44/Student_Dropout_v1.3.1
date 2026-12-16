@@ -3,7 +3,7 @@ import { Send, Mic, MicOff, Square, Plus, Database, Check, X } from 'lucide-reac
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { useSuggestions } from '../hooks/useSuggestions';
 import { useChatbot } from '../hooks/useChatbot';
-import { CHAT_LAYERS, SCHEMA_DEPARTMENTS } from '../constants/chatbotConstants';
+import { CHAT_LAYERS, DEFAULT_DEPARTMENT, SCHEMA_DEPARTMENTS } from '../constants/chatbotConstants';
 import ChatSuggestions from './ChatSuggestions';
 
 export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggestionsDisabled: propSuggestionsDisabled }) => {
@@ -20,7 +20,7 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
 
   const activeLayer = chatbotCtx?.activeLayer || CHAT_LAYERS.CURATED;
   const isSchemaMode = activeLayer === CHAT_LAYERS.SCHEMA;
-  const activeDepartments = chatbotCtx?.activeDepartments || (chatbotCtx?.activeDepartment ? [chatbotCtx.activeDepartment] : ['school_education']);
+  const activeDepartments = chatbotCtx?.activeDepartments || (chatbotCtx?.activeDepartment ? [chatbotCtx.activeDepartment] : [DEFAULT_DEPARTMENT]);
   const toggleDepartment = chatbotCtx?.toggleDepartment;
   const selectAllDepartments = chatbotCtx?.selectAllDepartments;
   const selectSingleDepartment = chatbotCtx?.selectSingleDepartment;
@@ -303,8 +303,8 @@ export const ChatInput = ({ onSend, disabled = false, suggestionLayout, suggesti
                       <button
                         type="button"
                         className="cb-schema-action-btn"
-                        onClick={() => selectSingleDepartment?.('school_education')}
-                        title="Reset to School Education"
+                        onClick={() => selectSingleDepartment?.(DEFAULT_DEPARTMENT)}
+                        title="Reset to default dataset (NTR Pension)"
                       >
                         Reset
                       </button>

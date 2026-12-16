@@ -21,24 +21,22 @@ SCHEMA_ROOT = Path(__file__).resolve().parent
 MDF_TABLES_DIR = SCHEMA_ROOT / "mdf_datamodels" / "tables"
 REGISTRY_JSON_FILE = SCHEMA_ROOT / "mdf_registry.json"
 
-# Common known alias overrides for existing departments
+# Common known alias overrides for active MDF departments
 KNOWN_ALIAS_EXTENSIONS = {
-    "school_education": ["school", "education", "schools", "sims_schattd_mdf_schema"],
-    "public_health": ["health", "medical", "crs", "birth_death", "apsrdh_mdf_schema"],
     "civil_supplies_pdsrcms": ["civil_supplies", "ration", "rice_card", "pds", "cs_public_mdf_schema"],
     "gsws": ["gram_sachivalayam", "ward_sachivalayam", "volunteer", "gswsonline_mdf_schema"],
-    "women_development_and_child_welfare": ["wdcw", "women_and_child", "anganwadi", "wdcw_mdf_schema"],
-    "transport": ["vahan", "vahan_ap", "vahan4", "permit", "vehicle", "vehicles", "vahan_ap_mdf_schema"],
-    "energy": [
-        "electricity", "power", "energy_mdf_schema",
-        "apcpdcl", "apspdcl", "aptransco", "ap_transco", "apgenco", "ap_genco",
-        "nredcap", "solar", "distribution", "billing", "cpdcl", "spdcl",
-        "ltbill", "ltcoll", "billpdb", "apspcldatabase",
+    "pension": [
+        "ntr_bharosa", "ntr_pension", "oap", "pension", "pensionap_mdf_schema",
+        "pensioner", "pensioners", "ssp", "ysr_pension",
     ],
-    "higher_education": [
-        "higher_edu", "higher education", "colleges", "college", "university",
-        "apsche", "sbtet", "diploma", "pharmacy", "allotment", "admissions",
-        "higher_education_mdf_schema", "appecet", "polytechnic", "ecet", "icet",
+    "student_dropout_usecase": [
+        "dropout", "student_dropout", "student_dropout_usecase",
+        "student_dropout_usecase_mdf_schema",
+    ],
+    "transport": [
+        "apsrtc", "apsrtc_service_networking_tab", "apsrtcapplusr_mdf_schema",
+        "bus", "buses", "depot", "depots", "route", "routes", "rtc",
+        "service_operations_tracking", "stree_shakti", "timetable",
     ],
 }
 
@@ -78,7 +76,7 @@ def scan_mdf_tables_directory() -> Dict[str, Dict[str, Any]]:
 
         dept_slug = dept_dir.name
         yaml_files = sorted(dept_dir.glob("*.yaml"))
-        if not yaml_files:
+        if not yaml_files and dept_slug != "student_dropout_usecase":
             continue
 
         # Inspect the first few YAMLs to extract the authoritative database name
@@ -97,16 +95,11 @@ def scan_mdf_tables_directory() -> Dict[str, Dict[str, Any]]:
         if not db_name:
             db_name = f"{dept_slug}_mdf_schema"
 
-        # Energy department spans multiple sub-org databases (CPDCL, SPDCL, TRANSCO, GENCO, etc.)
-        # Use a single canonical identifier for registry/routing purposes.
-        if dept_slug == "energy":
-            db_name = "energy_mdf_schema"
-
         registry[dept_slug] = {
             "slug": dept_slug,
             "name": dept_slug.replace("_", " ").title(),
             "database": db_name,
-            "tables_dir": str(dept_dir.relative_to(SCHEMA_ROOT.parent)),
+            "tables_dir": dept_dir.relative_to(SCHEMA_ROOT.parent).as_posix(),
             "table_count": len(tables),
             "tables": tables,
             "aliases": build_department_aliases(dept_slug, db_name),
@@ -222,11 +215,11 @@ def resolve_layer_and_department(layer: Optional[str] = None, department: Option
     Unified resolution of frontend, WebSocket, and API layer/department parameters.
     Returns (effective_layer, effective_dept).
     Supports single departments or comma-separated multi-department selections
-    (e.g. 'school_education,transport').
+    (e.g. 'pension,transport').
 
-    If the requested department or layer corresponds to an MDF department (e.g. transport,
-    school_education, energy, public_health, civil_supplies_pdsrcms, gsws, wdcw),
-    effective_layer is ALWAYS set to 'schema', and effective_dept is set to the canonical slug(s).
+    If the requested department or layer corresponds to an MDF department (e.g. pension,
+    transport, civil_supplies_pdsrcms, gsws), effective_layer is ALWAYS set to 'schema',
+    and effective_dept is set to the canonical slug(s).
 
     If the layer explicitly starts with 'schema' or equals 'schema', effective_layer is 'schema'.
     Otherwise, defaults to 'curated'.
@@ -239,8 +232,6 @@ def resolve_layer_and_department(layer: Optional[str] = None, department: Option
         m = resolve_mdf_department(d)
         if m:
             return m["slug"]
-        if d in ("school", "school_education", "education"):
-            return "school_education"
         if d in ("pension", "pensionap_mdf_schema"):
             return "pension"
         if d in ("ap_citizen360", "citizen360", "citizen"):
@@ -269,13 +260,11 @@ def resolve_layer_and_department(layer: Optional[str] = None, department: Option
         if norm in ("pension", "ap_citizen360", "ap_community360") or resolve_mdf_department(norm):
             return "schema", norm
 
-    # 3. Check if layer specifies an MDF department (e.g. layer='transport', layer='schema_school')
+    # 3. Check if layer specifies an MDF department (e.g. layer='transport', layer='schema_pension')
     if req_l:
         mdf_info = resolve_mdf_department(req_l)
         if mdf_info:
             return "schema", mdf_info["slug"]
-        if "school" in req_l:
-            return "schema", "school_education"
         if "pension" in req_l:
             return "schema", "pension"
 
@@ -283,7 +272,7 @@ def resolve_layer_and_department(layer: Optional[str] = None, department: Option
     if req_l in ("schema", "schema_layer") or req_l.startswith("schema"):
         if req_d:
             return "schema", _normalize_single_dept(req_d)
-        return "schema", "school_education"
+        return "schema", "pension"
 
     # 5. Curated analytical layer
     return "curated", req_d or "curated"

@@ -26,7 +26,9 @@ raw_ddl: |
     `discom_name` STRING,
     `electricity_status_updated_on` DATE,
     `updated_at` TIMESTAMP,
-    `lpg_consumer_id` STRING
+    `lpg_consumer_id` STRING,
+    `created_at` TIMESTAMP,
+    `consumer_category` STRING
   )
 columns:
 - name: person_id
@@ -88,6 +90,14 @@ columns:
   type: STRING
   nullable: true
   description: LPG consumer identifier for the household gas connection.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
+- name: consumer_category
+  type: STRING
+  nullable: true
+  description: Utility/electricity consumer category.
 primary_key:
 - person_id
 relationships:

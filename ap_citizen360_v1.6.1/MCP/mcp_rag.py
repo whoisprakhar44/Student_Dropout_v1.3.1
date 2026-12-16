@@ -165,28 +165,25 @@ class VectorDB:
         if not base_mdf.is_dir():
             return []
 
+        explicit_dept = bool(department and (not isinstance(department, list) or any(str(d).strip() for d in department)))
         dept_tokens = []
         if department:
             if isinstance(department, list):
                 dept_tokens = [str(d).strip().lower() for d in department if str(d).strip()]
             else:
                 dept_tokens = [d.strip().lower() for d in str(department).split(",") if d.strip()]
-        if not dept_tokens:
-            dept_tokens = ["school_education"]
+        if not dept_tokens and not explicit_dept:
+            dept_tokens = ["pension"]
 
         from schema.mdf_registry import resolve_mdf_department
         candidates = []
         for dt in dept_tokens:
             mdf_info = resolve_mdf_department(dt)
             slug = mdf_info["slug"] if mdf_info else dt
-            if slug in ("school", "education", "sims_schattd_mdf_schema"):
-                slug = "school_education"
-            elif slug in ("health", "apsrdh_mdf_schema"):
-                slug = "public_health"
-            elif slug in ("civil_supplies", "cs_public_mdf_schema"):
+            if slug in ("civil_supplies", "cs_public_mdf_schema"):
                 slug = "civil_supplies_pdsrcms"
-            elif slug in ("women_and_child", "wdcw", "wdcw_mdf_schema"):
-                slug = "women_development_and_child_welfare"
+            elif slug in ("pensionap_mdf_schema",):
+                slug = "pension"
 
             target_dir = base_mdf / slug
             if target_dir.is_dir():
@@ -197,10 +194,12 @@ class VectorDB:
                         candidates.append(d)
                         break
 
-        if not candidates:
-            def_dir = base_mdf / "school_education"
+        if not candidates and not explicit_dept:
+            def_dir = base_mdf / "pension"
             if def_dir.is_dir():
                 candidates = [def_dir]
+        if not candidates:
+            return []
 
         hits = []
         q_tokens = [w for w in query.lower().split() if len(w) > 2]
@@ -249,7 +248,7 @@ class VectorDB:
             else:
                 dept_tokens = [d.strip().lower() for d in str(department).split(",") if d.strip()]
         if not dept_tokens:
-            dept_tokens = ["school_education"]
+            dept_tokens = ["pension"]
 
         from schema.mdf_registry import resolve_mdf_department
         slugs = set()
@@ -259,9 +258,9 @@ class VectorDB:
             if info:
                 slugs.add(info["slug"])
                 db_names.add(info["database"])
-            elif dt in ("school", "education"):
-                slugs.add("school_education")
-                db_names.add("sims_schattd_mdf_schema")
+            elif dt in ("pension", "pensionap_mdf_schema"):
+                slugs.add("pension")
+                db_names.add("pensionap_mdf_schema")
             elif dt not in ("all", "*", "cross"):
                 slugs.add(dt)
                 db_names.add(dt)
@@ -271,62 +270,92 @@ class VectorDB:
                 if self.client.has_collection(self.mdf_collection):
                     self.client.load_collection(self.mdf_collection)
 
-                    filter_clauses = []
                     slug_list = sorted(list(slugs))
                     db_list = sorted(list(db_names))
-                    if slug_list:
-                        if len(slug_list) == 1:
-                            filter_clauses.append(f'dept_name == "{slug_list[0]}"')
-                        else:
-                            filter_clauses.append(f'dept_name in {json.dumps(slug_list)}')
-                    if db_list:
-                        if len(db_list) == 1:
-                            filter_clauses.append(f'(target_db_name == "{db_list[0]}" or target_schema_db == "{db_list[0]}")')
-                        else:
-                            filter_clauses.append(f'target_db_name in {json.dumps(db_list)} or target_schema_db in {json.dumps(db_list)}')
-                    filter_expr = " or ".join(filter_clauses) if filter_clauses else None
-
-                    mdf_kwargs = {
-                        "collection_name": self.mdf_collection,
-                        "data": [embedding],
-                        "limit": top_k,
-                        "output_fields": [
-                            "target_schema_db", "target_db_name", "table_name", "raw_ddl",
-                            "embedding_text", "dept_name", "sub_department", "entity_name", "db_type",
-                            "column_count", "columns_summary", "schema_layer"
-                        ],
-                        "search_params": {"metric_type": "COSINE"},
-                    }
+                    output_fields = [
+                        "target_schema_db", "target_db_name", "table_name", "raw_ddl",
+                        "embedding_text", "dept_name", "sub_department", "entity_name", "db_type",
+                        "column_count", "columns_summary", "schema_layer"
+                    ]
+                    partition_names = None
                     try:
                         if self.client.has_partition(collection_name=self.mdf_collection, partition_name="mdf_store"):
-                            mdf_kwargs["partition_names"] = ["mdf_store"]
+                            partition_names = ["mdf_store"]
                     except Exception:
                         pass
-                    if filter_expr:
-                        mdf_kwargs["filter"] = filter_expr
 
-                    mdf_res = self.client.search(**mdf_kwargs)
-                    mdf_hits = [
-                        {
-                            "database_name": hit["entity"].get("target_schema_db") or hit["entity"].get("database_name", ""),
-                            "table_name":    hit["entity"]["table_name"],
-                            "raw_ddl":       hit["entity"]["raw_ddl"],
-                            "embedding_text":hit["entity"]["embedding_text"],
-                            "dept_name":     hit["entity"].get("dept_name", ""),
-                            "sub_department": hit["entity"].get("sub_department", "") or hit["entity"].get("entity_name", ""),
-                            "entity_name":   hit["entity"].get("entity_name", ""),
-                            "db_type":       hit["entity"].get("db_type", ""),
-                            "column_count":  hit["entity"].get("column_count", 0),
-                            "columns_summary": hit["entity"].get("columns_summary", ""),
-                            "score":         hit["distance"],
-                            "chunk_type":    "mdf_schema_ddl",
+                    def _run_mdf_search(f_expr: str | None, lim: int) -> list[dict]:
+                        kwargs = {
+                            "collection_name": self.mdf_collection,
+                            "data": [embedding],
+                            "limit": lim,
+                            "output_fields": output_fields,
+                            "search_params": {"metric_type": "COSINE"},
                         }
-                        for hit in (mdf_res[0] if mdf_res else [])
-                    ]
+                        if partition_names:
+                            kwargs["partition_names"] = partition_names
+                        if f_expr:
+                            kwargs["filter"] = f_expr
+                        res = self.client.search(**kwargs)
+                        return [
+                            {
+                                "database_name": hit["entity"].get("target_schema_db") or hit["entity"].get("database_name", ""),
+                                "table_name":    hit["entity"]["table_name"],
+                                "raw_ddl":       hit["entity"]["raw_ddl"],
+                                "embedding_text":hit["entity"]["embedding_text"],
+                                "dept_name":     hit["entity"].get("dept_name", ""),
+                                "sub_department": hit["entity"].get("sub_department", "") or hit["entity"].get("entity_name", ""),
+                                "entity_name":   hit["entity"].get("entity_name", ""),
+                                "db_type":       hit["entity"].get("db_type", ""),
+                                "column_count":  hit["entity"].get("column_count", 0),
+                                "columns_summary": hit["entity"].get("columns_summary", ""),
+                                "score":         hit["distance"],
+                                "chunk_type":    "mdf_schema_ddl",
+                            }
+                            for hit in (res[0] if res else [])
+                        ]
+
+                    if len(slug_list) > 1:
+                        # Query per selected department and interleave so multi-dept selections
+                        # include hits from every selected department and zero unselected ones.
+                        import math
+                        per_dept_k = max(3, math.ceil(top_k / len(slug_list)))
+                        per_dept_buckets = []
+                        for s in slug_list:
+                            info = resolve_mdf_department(s)
+                            db_cand = info["database"] if info else None
+                            if db_cand:
+                                f_expr = f'(dept_name == "{s}" or target_db_name == "{db_cand}" or target_schema_db == "{db_cand}")'
+                            else:
+                                f_expr = f'dept_name == "{s}"'
+                            per_dept_buckets.append(_run_mdf_search(f_expr, per_dept_k))
+
+                        seen_keys = set()
+                        max_len = max((len(b) for b in per_dept_buckets), default=0)
+                        for idx in range(max_len):
+                            for bucket in per_dept_buckets:
+                                if idx < len(bucket):
+                                    item = bucket[idx]
+                                    k = (item.get("database_name"), item.get("table_name"), item.get("embedding_text"))
+                                    if k not in seen_keys:
+                                        seen_keys.add(k)
+                                        mdf_hits.append(item)
+                                        if len(mdf_hits) >= top_k:
+                                            break
+                            if len(mdf_hits) >= top_k:
+                                break
+                    else:
+                        filter_clauses = []
+                        if slug_list:
+                            filter_clauses.append(f'dept_name == "{slug_list[0]}"')
+                        if db_list:
+                            filter_clauses.append(f'(target_db_name == "{db_list[0]}" or target_schema_db == "{db_list[0]}")')
+                        filter_expr = " or ".join(filter_clauses) if filter_clauses else None
+                        mdf_hits = _run_mdf_search(filter_expr, top_k)
             except Exception as e:
                 logger.error(f"Error searching mdf_schema_chunks in Milvus: {e}")
 
-        # Fallback to MDF table YAML definitions on disk if Milvus search yields no hits
+        # Fallback to MDF table YAML definitions on disk ONLY for the requested department(s)
         if not mdf_hits:
             mdf_hits = self._load_mdf_from_disk(list(slugs), query)[:top_k]
 
@@ -370,26 +399,18 @@ class VectorDB:
                 q_lower = query.lower() if query else ""
                 if any(k in q_lower for k in ("pension", "pensioner", "ssp", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa")):
                     dept_tokens = ["pension"]
-                elif any(k in q_lower for k in ("student", "school", "attendance", "dropout", "oosc", "apaar")):
-                    dept_tokens = ["school_education"]
-                elif any(k in q_lower for k in ("vehicle", "vahan", "transport", "permit", "chassis", "vt_owner")):
+                elif any(k in q_lower for k in ("transport", "apsrtc", "bus", "depot", "route", "timetable", "service_operations_tracking", "apsrtc_service_networking_tab")):
                     dept_tokens = ["transport"]
-                elif any(k in q_lower for k in ("electricity", "power", "energy", "billing", "consumer", "apcpdcl", "apspdcl", "ltbill", "tariff")):
-                    dept_tokens = ["energy"]
-                elif any(k in q_lower for k in ("anganwadi", "wdcw", "icds", "women", "child", "nutrition")):
-                    dept_tokens = ["women_development_and_child_welfare"]
                 elif any(k in q_lower for k in ("sachivalayam", "gsws", "volunteer", "secretariat")):
                     dept_tokens = ["gsws"]
                 elif any(k in q_lower for k in ("ration", "pds", "fps", "rice_card", "civil_supplies")):
                     dept_tokens = ["civil_supplies_pdsrcms"]
-                elif any(k in q_lower for k in ("birth", "death", "crs", "public_health", "health")):
-                    dept_tokens = ["public_health"]
                 elif any(k in q_lower for k in ("infrastructure", "water", "drainage", "drain", "facility", "community360", "police", "fire station", "dam", "reservoir", "overhead tank", "oht", "hostel", "blood bank", "park", "worship", "temple", "rbk", "phc")):
                     dept_tokens = ["ap_community360"]
                 else:
-                    dept_tokens = ["school_education"]
+                    dept_tokens = ["pension"]
 
-            # 2. Segregate into MDF departments vs schema_store departments (pension, citizen360)
+            # 2. Segregate into MDF departments vs schema_store departments (citizen360 / community360)
             from schema.mdf_registry import resolve_mdf_department, get_all_mdf_aliases
             all_mdf_aliases = get_all_mdf_aliases()
 
@@ -397,14 +418,14 @@ class VectorDB:
             schema_selected = []
 
             for dt in dept_tokens:
-                if dt in ("pension", "pensionap_mdf_schema"):
-                    schema_selected.append("pension")
-                elif dt in ("ap_citizen360", "citizen360", "citizen"):
+                if dt in ("ap_citizen360", "citizen360", "citizen"):
                     schema_selected.append("ap_citizen360")
                 elif dt in ("ap_community360", "community360", "community"):
                     schema_selected.append("ap_community360")
                 elif dt in ("curated", "combined"):
                     schema_selected.extend(["ap_citizen360", "ap_community360"])
+                elif dt in ("pension", "pensionap_mdf_schema"):
+                    mdf_selected.append("pension")
                 elif dt in all_mdf_aliases or resolve_mdf_department(dt):
                     mdf_selected.append(dt)
                 else:
@@ -417,15 +438,40 @@ class VectorDB:
                 mdf_top_k = top_k if not schema_selected else max(3, top_k // 2)
                 mdf_hits = self.search_mdf(embedding, top_k=mdf_top_k, department=mdf_selected, query=query)
                 combined_hits.extend(mdf_hits)
+                # Include pension few-shots from few_shot_store when pension MDF is selected
+                if "pension" in mdf_selected:
+                    pen_fs_limit = min(3, max(1, top_k // max(2, len(mdf_selected)))) if len(mdf_selected) > 1 else n_fewshot
+                    try:
+                        pen_fs_res = self.client.search(
+                            collection_name=self.collection,
+                            data=[embedding],
+                            limit=pen_fs_limit,
+                            output_fields=["database_name", "table_name", "raw_ddl", "embedding_text"],
+                            search_params={"metric_type": "COSINE"},
+                            partition_names=["few_shot_store"],
+                            filter='database_name in ["pension", "pensionap_mdf_schema"]',
+                        )
+                        pen_fs_hits = [
+                            {
+                                "database_name": hit["entity"]["database_name"],
+                                "table_name":    hit["entity"]["table_name"],
+                                "raw_ddl":       hit["entity"]["raw_ddl"],
+                                "embedding_text":hit["entity"]["embedding_text"],
+                                "score":         hit["distance"],
+                                "chunk_type":    "few_shot_example",
+                            }
+                            for hit in (pen_fs_res[0] if pen_fs_res else [])
+                        ]
+                        combined_hits = pen_fs_hits + combined_hits
+                    except Exception as e:
+                        logger.error(f"Error searching pension few_shot_store: {e}")
 
-            # Search schema_store if pension or curated departments are selected
+            # Search schema_store if curated departments are selected
             if schema_selected:
                 schema_top_k = top_k if not mdf_selected else max(3, top_k - len(combined_hits))
                 db_filter_parts = []
                 for s in schema_selected:
-                    if s == "pension":
-                        db_filter_parts.extend(["pension", "pensionap_mdf_schema"])
-                    elif s == "ap_citizen360":
+                    if s == "ap_citizen360":
                         db_filter_parts.append("ap_citizen360")
                     elif s == "ap_community360":
                         db_filter_parts.extend(["ap_community360", "community360"])
@@ -641,7 +687,7 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
         results = vector_db.search(emb, top_k, department=department, query=query)
     except Exception as e:
         logger.warning(f"Vector search failed ({e}), falling back to disk schema loader.")
-        results = vector_db._load_mdf_from_disk(department or "school_education", query)
+        results = vector_db._load_mdf_from_disk(department or "pension", query)
     results = dedupe(results)
     results = threshold(results)
     results = exclude_facts(results)
@@ -692,7 +738,7 @@ def retrive_mdf_schema_rag(query: str, top_k: int = 10, department: str | None =
         results = vector_db.search_mdf(emb, top_k=top_k, department=department, query=query)
     except Exception as e:
         logger.warning(f"Vector search failed ({e}), falling back to disk schema loader.")
-        results = vector_db._load_mdf_from_disk(department or "school_education", query)
+        results = vector_db._load_mdf_from_disk(department or "pension", query)
     if not results:
         return f"No MDF schema metadata found for '{query}' (department={department})."
 
@@ -1005,8 +1051,6 @@ def search_exact_fewshot(query: str, threshold: float = 0.95, department: str | 
             search_kwargs["filter"] = 'database_name == "ap_citizen360"'
         elif dept_norm in ("curated", "combined"):
             search_kwargs["filter"] = 'database_name in ["ap_citizen360", "ap_community360", "community360"]'
-        elif dept_norm in ("school_education", "school", "education", "sims_schattd_mdf_schema"):
-            search_kwargs["filter"] = 'database_name in ["school_education", "sims_schattd_mdf_schema", "student_dropout"]'
         elif dept_norm and "," in dept_norm:
             tokens = [t.strip() for t in dept_norm.split(",") if t.strip()]
             search_kwargs["filter"] = f'database_name in {json.dumps(tokens)}'

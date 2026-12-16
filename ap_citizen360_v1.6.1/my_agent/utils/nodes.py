@@ -300,7 +300,7 @@ def _resolve_target_dept(state: AgentState) -> str:
         if set(dept_scope) == {"ap_citizen360", "ap_community360"}:
             return "curated"
         return ",".join(dept_scope)
-    return "school_education" if layer == "schema" else "curated"
+    return "pension" if layer == "schema" else "curated"
 
 
 def _get_system_prompt(department: str | None = None) -> str:
@@ -368,7 +368,7 @@ STRICT RULES — follow every rule without exception:
         prompt = f"""You are a data assistant for the Andhra Pradesh NTR Pension (pensionap_mdf_schema) data model.
 
 Available tools:
-- retrive_schema_rag: retrieve curated pension table DDL, schema, columns, and rules when you need schema context.
+- retrive_schema_rag: retrieve NTR Pension table DDL, schema, columns, and rules when you need schema context.
 - execute_sql: execute read-only SELECT queries against the pension database.
 - get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, mandal names, pension scheme types). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
 
@@ -1413,9 +1413,9 @@ _DOMAIN_KEYWORDS = {
     "hospital", "income", "caste", "gender", "person", "household", "property",
     "epfo", "tax", "crop", "disbursement", "entitlement", "agriculture", "compliance",
     "avg", "sum", "total", "details", "info", "table", "sql", "data",
-    "pension", "pensioner", "pensioners", "ssp", "transport", "vahan", "permit", "rc",
-    "electricity", "power", "energy", "billing", "consumer", "apcpdcl", "apspdcl",
-    "aptransco", "apgenco", "transco", "genco", "nredcap", "tariff", "meter",
+    "pension", "pensioner", "pensioners", "ssp", "transport", "apsrtc", "bus", "buses",
+    "depot", "depots", "route", "routes", "timetable", "rtc",
+    "gsws", "sachivalayam", "ration", "pds", "fps", "civil_supplies",
     "police", "fire", "dam", "dams", "drain", "drainage", "reservoir", "tank", "oht",
     "hostel", "anganwadi", "phc", "rbk", "blood", "park", "temple", "worship",
     "facility", "facilities", "infrastructure", "community360"
@@ -1437,11 +1437,19 @@ def _is_transport_query(query: str) -> bool:
     if not query:
         return False
     q = query.lower()
-    transport_exact = {"transport", "vahan", "vehicle", "vehicles", "permit", "rc", "chassis"}
+    transport_exact = {
+        "transport", "apsrtc", "rtc", "bus", "buses", "depot", "depots",
+        "route", "routes", "timetable", "halt", "halts", "fare", "fares",
+    }
     words = set(re.findall(r"\b\w+\b", q))
     if words.intersection(transport_exact):
         return True
-    return any(t in q for t in ("vahan4", "vt_owner", "vt_tax", "vt_permit", "tax defaulter", "fitness cert"))
+    return any(t in q for t in (
+        "apsrtc_service_networking_tab", "apsrtc_geography_organization_details",
+        "service_operations_tracking", "apsrtcapplusr_mdf_schema",
+        "bus service", "bus route", "bus station", "seat capacity",
+        "service cancellation", "stree shakti",
+    ))
 
 
 def _is_energy_query(query: str) -> bool:
@@ -1496,7 +1504,6 @@ INTENT_DEPARTMENT_MAP: dict[str, list[str]] = {
     "community_infrastructure":      ["ap_community360", "ap_citizen360"],
     "pension_analysis":              ["pension"],
     "transport_analysis":            ["transport"],
-    "energy_analysis":               ["energy"],
     "greeting":                      [],
     "general_query":                 ["ap_citizen360", "ap_community360"],
 }
@@ -1513,8 +1520,7 @@ INTENT_DESCRIPTIONS = """
 - citizen_socioeconomic_profile: citizen asset, land, property, utility, socioeconomic profiling
 - community_infrastructure: community facilities & public infrastructure (schools, hospitals, PHCs, anganwadis, police stations, fire stations, dams, reservoirs, overhead water tanks, storm-water drains, community hostels, FPS ration shops, blood banks, RBKs, parks, community centers, worship places, electricity feeders, substations, transformers, SCADA, smart meters)
 - pension_analysis: social security pensions (SSP), NTR Bharosa, YSR Pension Kanuka, pensioner payments, monthly additions, monthly deletions, realtime transactions, DBT disbursements, pensioner counts, pension schemes, pension amounts
-- transport_analysis: vehicle registrations, transport permits, RC status, fitness certificates, tax defaulters, vehicle categories, dealer details, transport enforcement
-- energy_analysis: electricity billing, power distribution, power transmission, power generation, consumer connections, tariff, meter readings, substations, DISCOMs (APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP)
+- transport_analysis: APSRTC bus services, routes, stops/halts, timetables, fares, depots, zones, regions, stations, scheduled trips, service cancellations, and seat capacity
 - teacher_attendance: teacher attendance records & teacher master profiling
 - academic_performance: exam marks, scores, pass/fail, assessment analysis
 - greeting: conversational greeting, salutation, or non-data introductory message (e.g. "hi", "hello", "good morning")
@@ -1587,23 +1593,17 @@ def _parse_intent_response(raw: str) -> tuple[str, str]:
 
 
 def _detect_query_cross_departments(query: str) -> list[str]:
-    """Detect department slugs explicitly referenced in cross-department or dropout queries."""
+    """Detect department slugs explicitly referenced in cross-department queries."""
     q = query.lower()
     detected = []
-    if any(k in q for k in ("crs", "birth registry", "birth_data", "birth registration", "births", "death", "deaths", "public health", "health")):
-        detected.append("public_health")
     if any(k in q for k in ("rice card", "rice_card", "ration card", "civil supplies", "cs_public")):
         detected.append("civil_supplies_pdsrcms")
     if any(k in q for k in ("gsws", "sachivalayam", "volunteer mapping", "volunteer_mapping", "secretariat")):
         detected.append("gsws")
-    if any(k in q for k in ("wdcw", "anganwadi", "women development", "child welfare")):
-        detected.append("women_development_and_child_welfare")
-    if any(k in q for k in ("school", "schools", "enrolled", "not enrolled", "dropout", "out of school", "student registry", "sims_schattd")):
-        detected.append("school_education")
-    if any(k in q for k in ("vahan", "vehicle registration", "driving licence", "permit")):
+    if any(k in q for k in ("pension", "pensioner", "ssp_", "monthly_additions", "monthly_deletions", "ntr bharosa")):
+        detected.append("pension")
+    if any(k in q for k in ("apsrtc", "bus service", "bus route", "bus depot", "service_operations_tracking", "apsrtc_service_networking_tab")):
         detected.append("transport")
-    if any(k in q for k in ("apcpdcl", "apspdcl", "electricity bill", "substation")):
-        detected.append("energy")
     return detected
 
 
@@ -1691,8 +1691,6 @@ def intent_node(state: AgentState) -> dict:
             m = resolve_mdf_department(t)
             if m:
                 resolved_slugs.append(m["slug"])
-            elif t in ("school", "school_education", "education"):
-                resolved_slugs.append("school_education")
             elif t in ("pension", "pensionap_mdf_schema"):
                 resolved_slugs.append("pension")
             elif t in ("ap_citizen360", "citizen360"):
@@ -1709,9 +1707,9 @@ def intent_node(state: AgentState) -> dict:
             else:
                 intent = "multi_department_analysis"
     elif layer == "schema":
-        department_scope = ["school_education"]
+        department_scope = ["pension"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
-            intent = "school_education_analysis"
+            intent = "pension_analysis"
     elif _is_pension_query(user_query):
         department_scope = ["pension"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
@@ -1720,18 +1718,14 @@ def intent_node(state: AgentState) -> dict:
         department_scope = ["transport"]
         if intent in ("general_query", "scheme_delivery_gap") or not intent:
             intent = "transport_analysis"
-    elif _is_energy_query(user_query):
-        department_scope = ["energy"]
-        if intent in ("general_query", "scheme_delivery_gap") or not intent:
-            intent = "energy_analysis"
     else:
         # Curated layer: ap_citizen360 and ap_community360 can be cross-referenced
         department_scope = INTENT_DEPARTMENT_MAP.get(intent, ["ap_citizen360", "ap_community360"])
         if not department_scope:
             department_scope = ["ap_citizen360", "ap_community360"]
 
-    # Cross-department auto-expansion applies only outside curated mode
-    if not (layer == "curated" and explicit_norm in _CURATED_DEPT_ALIASES):
+    # Cross-department auto-expansion applies ONLY when no explicit department was selected
+    if not explicit_dept and not (layer == "curated" and explicit_norm in _CURATED_DEPT_ALIASES):
         cross_depts = _detect_query_cross_departments(user_query)
         if len(cross_depts) >= 2:
             for cd in cross_depts:

@@ -38,7 +38,10 @@ raw_ddl: |
     `owner_name` STRING,
     `owner_mobile_number` STRING,
     `data_source` STRING,
-    `updated_at` TIMESTAMP
+    `updated_at` TIMESTAMP,
+    `created_at` TIMESTAMP,
+    `category` STRING,
+    `category_group` STRING
   )
 columns:
 - name: vehicle_id
@@ -420,6 +423,18 @@ columns:
   type: TIMESTAMP
   nullable: true
   description: Timestamp this vehicle record was last updated.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
+- name: category
+  type: STRING
+  nullable: true
+  description: Vehicle category classification.
+- name: category_group
+  type: STRING
+  nullable: true
+  description: Higher-level grouping of the vehicle category.
 primary_key:
 - vehicle_id
 relationships:

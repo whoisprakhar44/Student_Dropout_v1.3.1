@@ -36,7 +36,8 @@ raw_ddl: |
     `loan_outstanding` DECIMAL(12,2),
     `hsrp_issued` BOOLEAN,
     `challan_pending` BOOLEAN,
-    `updated_at` TIMESTAMP
+    `updated_at` TIMESTAMP,
+    `created_at` TIMESTAMP
   )
 columns:
 - name: person_id
@@ -153,6 +154,10 @@ columns:
   type: TIMESTAMP
   nullable: true
   description: Timestamp this compliance record was last updated.
+- name: created_at
+  type: TIMESTAMP
+  nullable: true
+  description: Timestamp when this record was created.
 primary_key:
 - person_id, reg_no
 relationships:

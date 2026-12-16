@@ -4,7 +4,7 @@ department: transport
 description: 'Reference table of the APSRTC organisation: zones, regions, depots and
   the bus stations under each depot. Use it to roll services and depot figures up
   to region and zone, or to look up a depot''s code and name.'
-source_file: apsrtc_service_networking_tab (1)
+source_file: apsrtc_geography_organization_details
 raw_ddl: "CREATE TABLE apsrtcapplusr_mdf_schema.apsrtc_geography_organization_details\
   \ (\n    zone_id bigint,\n    region_id bigint,\n    depot_id bigint,\n    zone_code\
   \ varchar,\n    zone_name varchar,\n    region_code varchar,\n    region_name varchar,\n\
@@ -85,9 +85,7 @@ columns:
   semantic_role: descriptive
   source_column: apsrtcapplusr_mdf_schema.oprs_depot.depot_name
   commonly_used: true
-  data_quality_note: Spelled as in the Stree Shakti feed (GUNTUR1, ANANTHAPUR). The
-    depot daily table core_apsrtc_tab spells 39 depots differently (GUNTUR-I, ANANTAPUR);
-    match those by depot code.
+  data_quality_note: Spelled as in the Stree Shakti feed (GUNTUR1, ANANTHAPUR); match across feeds by depot_code when depot names vary.
 - name: station_code
   type: VARCHAR
   nullable: true
@@ -106,7 +104,7 @@ columns:
   commonly_used: true
 table_type: reference
 business_domain: transport_apsrtc
-data_layer: curated
+data_layer: mdf
 data_model: APSRTC Geography and Organization Reference
 record_semantics: one_row_per_depot_station (a depot repeats for each of its stations)
 row_count: 131 depots in 4 zones and 27 regions (lake snapshot, Dec 2026)
@@ -137,8 +135,6 @@ filters:
 connected_tables:
 - apsrtc_service_networking_tab
 - service_operations_tracking
-- core_apsrtc_tab
-- core_apsrtc_wft_granular
 synonyms:
 - depot
 - depots

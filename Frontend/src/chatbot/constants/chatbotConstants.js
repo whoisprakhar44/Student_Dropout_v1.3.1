@@ -3,60 +3,35 @@ export const CHAT_LAYERS = {
   SCHEMA: 'schema',
   SCHEMA_CITIZEN360: 'schema_citizen360',
   SCHEMA_PENSION: 'schema_pension',
-  SCHEMA_SCHOOL: 'schema_school',
   SCHEMA_TRANSPORT: 'schema_transport',
-  SCHEMA_ENERGY: 'schema_energy',
+  SCHEMA_CIVIL_SUPPLIES: 'schema_civil_supplies',
+  SCHEMA_GSWS: 'schema_gsws',
+  SCHEMA_STUDENT_DROPOUT: 'schema_student_dropout',
 };
 
 export const SCHEMA_DEPARTMENTS = [
   {
-    id: 'school_education',
-    alias: 'school',
-    key: 'schema_school',
+    id: 'pension',
+    key: 'schema_pension',
     layer: 'schema',
-    name: 'School Education',
-    shortName: 'School',
-    description: 'Student attendance, demographics, marks, dropout risk (sims_schattd_mdf_schema)',
-    badge: 'School Data',
-    color: '#059669',
-    database: 'sims_schattd_mdf_schema',
-    available: true,
-  },
-  {
-    id: 'higher_education',
-    alias: 'higher_edu',
-    key: 'schema_higher_education',
-    layer: 'schema',
-    name: 'Higher Education (APSCHE)',
-    shortName: 'Higher Edu',
-    description: 'Admissions, counseling allotments, candidate profiles & academic certificates (APSCHE, SBTET)',
-    badge: 'Higher Edu Data',
-    color: '#7c3aed',
-    database: 'higher_education_mdf_schema',
+    name: 'NTR Pension',
+    shortName: 'Pension',
+    description: 'NTR Pension beneficiaries, monthly additions, unpaid records & transactions (pensionap_mdf_schema)',
+    badge: 'Pension Data',
+    color: '#0284c7',
+    database: 'pensionap_mdf_schema',
     available: true,
   },
   {
     id: 'transport',
     key: 'schema_transport',
     layer: 'schema',
-    name: 'Transport (Vahan)',
+    name: 'Transport (APSRTC)',
     shortName: 'Transport',
-    description: 'Vehicle registrations, permits, chassis, RC status & tax defaulters (vahan_ap_mdf_schema)',
+    description: 'APSRTC bus routes, service networking, depots, zones, schedules & operations (apsrtcapplusr_mdf_schema)',
     badge: 'Transport Data',
     color: '#ea580c',
-    database: 'vahan_ap_mdf_schema',
-    available: true,
-  },
-  {
-    id: 'energy',
-    key: 'schema_energy',
-    layer: 'schema',
-    name: 'Energy & Power',
-    shortName: 'Energy',
-    description: 'Electricity billing, meters, tariffs & distribution (APCPDCL, APSPDCL, TRANSCO, GENCO)',
-    badge: 'Energy Data',
-    color: '#d97706',
-    database: 'energy_mdf_schema',
+    database: 'apsrtcapplusr_mdf_schema',
     available: true,
   },
   {
@@ -84,45 +59,21 @@ export const SCHEMA_DEPARTMENTS = [
     available: true,
   },
   {
-    id: 'public_health',
-    key: 'schema_public_health',
+    id: 'student_dropout_usecase',
+    key: 'schema_student_dropout',
     layer: 'schema',
-    name: 'Public Health & CRS',
-    shortName: 'Public Health',
-    description: 'Civil registration system, birth & death records, PHC facilities (apsrdh_mdf_schema)',
-    badge: 'CRS & Health',
-    color: '#0891b2',
-    database: 'apsrdh_mdf_schema',
+    name: 'Student Dropout Usecase',
+    shortName: 'Dropout Usecase',
+    description: 'Student dropout risk & usecase MDF tables (pending YAML schema upload)',
+    badge: 'Dropout Usecase',
+    color: '#059669',
+    database: 'student_dropout_usecase_mdf_schema',
     available: true,
   },
-  {
-    id: 'women_development_and_child_welfare',
-    key: 'schema_wdcw',
-    layer: 'schema',
-    name: 'Women & Child Welfare (WDCW)',
-    shortName: 'WDCW',
-    description: 'Anganwadi centers, SNP nutrition, THR, maternal & child welfare (wdcw_mdf_schema)',
-    badge: 'WDCW & Anganwadi',
-    color: '#db2777',
-    database: 'wdcw_mdf_schema',
-    available: true,
-  },
-  {
-    id: 'pension',
-    key: 'schema_pension',
-    layer: 'schema',
-    name: 'NTR Pension',
-    shortName: 'Pension',
-    description: 'NTR Pension beneficiaries, monthly additions, unpaid records & transactions',
-    badge: 'Pension Data',
-    color: '#0284c7',
-    database: 'pensionap_mdf_schema',
-    available: true,
-  }
 ];
 
 export const DEFAULT_LAYER = CHAT_LAYERS.CURATED;
-export const DEFAULT_DEPARTMENT = 'school_education';
+export const DEFAULT_DEPARTMENT = 'pension';
 
 export const STORAGE_KEYS = {
   SESSIONS: 'chatbot_widget_sessions',
@@ -320,34 +271,58 @@ export const WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS = [
   'Count unpaid pensioners grouped by scheme type in each district.'
 ];
 
-export const INITIAL_SCHOOL_SCHEMA_WELCOME_MESSAGE = {
-  id: 'msg_welcome_school_schema_initial',
-  role: ROLES.ASSISTANT,
-  content: 'Hello! 🎓 Welcome to School Education Schema Mode.\nAsk questions directly against the School Education MDF tables (`student_registry_ap`, `ap_uid_present_otherstates`) covering state student enrollment, UDISE schools, APAAR ID, academic streams, attendance, and interstate student tracking.',
-  timestamp: new Date().toISOString(),
-};
-
-export const WELCOME_SCHOOL_SCHEMA_FAQ_QUESTIONS = [
-  'Count enrolled students in student_registry_ap grouped by class_id.',
-  'How many students are enrolled in each academic stream (0 vs 1)?',
-  'Show count of students present in other states grouped by state_code.',
-  'Find count of out-of-school children (oosc_yn = 1) in student_registry_ap.',
-  'What is the distribution of students by gender in student_registry_ap?'
-];
-
 export const INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE = {
   id: 'msg_welcome_transport_schema_initial',
   role: ROLES.ASSISTANT,
-  content: 'Hello! 🚗 Welcome to Transport Schema Mode.\nAsk questions directly against Transport MDF tables (`vt_owner`, `vh_permit`, `vt_fitness`, `vt_tax_defaulter_n`, etc.) covering vehicle registrations, permits, fitness certificates, and road tax.',
+  content: 'Hello! 🚌 Welcome to Transport (APSRTC) Schema Mode.\nAsk questions directly against APSRTC MDF tables (`apsrtc_service_networking_tab`, `service_operations_tracking`, `apsrtc_geography_organization_details`) covering bus routes, stops, fares, depots, zones, schedules, and cancellations.',
   timestamp: new Date().toISOString(),
 };
 
 export const WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS = [
-  'Count registered vehicles in vt_owner grouped by vch_catg.',
-  'Find total tax defaulters in vt_tax_defaulter_n grouped by off_cd.',
-  'Show count of active permits in vh_permit grouped by pmt_type.',
-  'How many vehicles have valid fitness certificates in vt_fitness?',
-  'List vehicle owners with temporary registration in vt_owner_temp.'
+  'Count distinct bus depots in each zone from apsrtc_geography_organization_details.',
+  'How many active bus services exist by service_type_name?',
+  'List services scheduled per day in service_operations_tracking.',
+  'Which service types have the highest average adult fare?',
+  'Show the top depots by number of bus stations.'
+];
+
+export const INITIAL_CIVIL_SUPPLIES_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_civil_supplies_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! 🛒 Welcome to Civil Supplies & PDS Schema Mode.\nAsk questions directly against Civil Supplies MDF tables (`ration_card_master`, `fps`, `allocation`, `allocation_commodity`, etc.) covering ration cards, FPS shops, and commodity allocations.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_CIVIL_SUPPLIES_SCHEMA_FAQ_QUESTIONS = [
+  'Count ration cards grouped by card type.',
+  'How many FPS shops are active in each district?',
+  'Show monthly commodity allocations across districts.'
+];
+
+export const INITIAL_GSWS_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_gsws_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! 🏛️ Welcome to Grama / Ward Sachivalayam (GSWS) Schema Mode.\nAsk questions directly against GSWS MDF tables covering secretariats, staff, volunteer mapping, and citizen service delivery.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_GSWS_SCHEMA_FAQ_QUESTIONS = [
+  'Count secretariats grouped by district.',
+  'Show volunteer mapping counts across mandals.',
+  'List active GSWS service delivery records.'
+];
+
+export const INITIAL_STUDENT_DROPOUT_SCHEMA_WELCOME_MESSAGE = {
+  id: 'msg_welcome_student_dropout_schema_initial',
+  role: ROLES.ASSISTANT,
+  content: 'Hello! 🎓 Welcome to Student Dropout Usecase Schema Mode.\nAsk questions directly against the Student Dropout Usecase MDF tables once their YAML schemas are indexed.',
+  timestamp: new Date().toISOString(),
+};
+
+export const WELCOME_STUDENT_DROPOUT_SCHEMA_FAQ_QUESTIONS = [
+  'Show student dropout counts by district.',
+  'List schools with high student dropout rates.',
+  'Analyze dropout risk indicators across mandals.'
 ];
 
 export const WELCOME_SCHEMA_FAQ_QUESTIONS = [
@@ -356,36 +331,6 @@ export const WELCOME_SCHEMA_FAQ_QUESTIONS = [
   'Describe the columns and data types in the scheme_master table.',
   'Show table dependencies and join keys for welfare schemes.',
   'What is the indexing and partitioning structure for citizen event logs?'
-];
-
-export const INITIAL_ENERGY_SCHEMA_WELCOME_MESSAGE = {
-  id: 'msg_welcome_energy_schema_initial',
-  role: ROLES.ASSISTANT,
-  content: 'Hello! ⚡ Welcome to Energy Schema Mode.\nAsk questions directly against the Energy MDF tables (APCPDCL, APSPDCL, APTRANSCO, APGENCO, NREDCAP) covering electricity billing, consumer connections, power distribution, tariff, and meter data.',
-  timestamp: new Date().toISOString(),
-};
-
-export const WELCOME_ENERGY_SCHEMA_FAQ_QUESTIONS = [
-  'Show total active consumer connections in APCPDCL.',
-  'Find consumers with unpaid electricity bills over 3 months.',
-  'Count LT billing records by tariff category.',
-  'Show meter reading records for high-consumption consumers.',
-  'List substations grouped by district in AP TRANSCO.',
-];
-
-export const INITIAL_HIGHER_EDUCATION_SCHEMA_WELCOME_MESSAGE = {
-  id: 'msg_welcome_higher_education_schema_initial',
-  role: ROLES.ASSISTANT,
-  content: 'Hello! 🎓 Welcome to Higher Education Schema Mode.\nAsk questions directly against Higher Education MDF tables (APSCHE, SBTET, APPECET, ECET, ICET, PGECET, Polytechnic, CCIC, TWSH, Diploma) covering candidate counseling, admissions, allotments, academic certificates, and college seats.',
-  timestamp: new Date().toISOString(),
-};
-
-export const WELCOME_HIGHER_EDUCATION_SCHEMA_FAQ_QUESTIONS = [
-  'Count allotted candidates grouped by institute code in allotment.',
-  'Show total candidate admissions in bipc_admissionsreporting.',
-  'Find vacancy seats across colleges in catb_vacancy.',
-  'What is the distribution of candidates by caste category in candidate?',
-  'List diploma examination results grouped by grade in TBL_DIPLOMA_INTERNET_RESULT.'
 ];
 
 

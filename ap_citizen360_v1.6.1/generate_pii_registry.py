@@ -101,6 +101,7 @@ MARKER_RULES: list[MarkerRule] = [
         "audio", "pseudo", "guideline", "menuid", "submenuid", "lengthuid",
         "scoutsandguide", "is_parent_willing", "is_parentname",
         "mobile_from_uids",  # a list of mobile numbers, not a single UID
+        "device_uid",        # hardware/ePOS device identifier, not Aadhaar UID
         "_flag", "_type", "_status", "_token",
     ]),
     MarkerRule("voter_id",        "identity", []),
