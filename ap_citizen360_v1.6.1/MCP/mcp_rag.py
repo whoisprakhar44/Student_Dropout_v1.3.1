@@ -399,7 +399,7 @@ class VectorDB:
                 q_lower = query.lower() if query else ""
                 if any(k in q_lower for k in ("pension", "pensioner", "ssp", "monthly_additions", "monthly_deletions", "ysr pension", "ntr bharosa")):
                     dept_tokens = ["pension"]
-                elif any(k in q_lower for k in ("transport", "apsrtc", "bus", "depot", "route", "timetable", "service_operations_tracking", "apsrtc_service_networking_tab")):
+                elif any(k in q_lower for k in ("transport", "apsrtc", "bus", "depot", "route", "timetable", "service_operations_tracking", "apsrtc_service_networking_tab", "vahan", "vahan_all_details_tab", "vehicle", "permit", "pucc", "noc", "fitness")):
                     dept_tokens = ["transport"]
                 elif any(k in q_lower for k in ("sachivalayam", "gsws", "volunteer", "secretariat")):
                     dept_tokens = ["gsws"]

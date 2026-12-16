@@ -128,8 +128,8 @@ PII_COLUMN_MARKERS: Tuple[str, ...] = (
     # Precise personal location (bare "address" removed — too broad)
     "door_no", "latitude", "longitude", "pincode", "pin_code",
     "applicant_address", "communication_address", "correspondence_address",
-    "permanent_address", "residential_address", "present_address",
-    "alt_address", "comm_address", "corr_address",
+    "permanent_address", "perminant_address", "residential_address", "present_address",
+    "alt_address", "comm_address", "corr_address", "contact_address", "finac_address",
     # Person names (deliberately specific — excludes place/entity names
     # like district_name, scheme_name, facility_name)
     "person_name", "citizen_name", "citizenname",
@@ -138,11 +138,14 @@ PII_COLUMN_MARKERS: Tuple[str, ...] = (
     "student_name", "spouse_name", "child_name", "childname",
     "ben_name", "candidate_name", "volunteer_name",
     "account_holder_name", "aadhar_name", "aadharname",
+    "owner_name", "ownername", "new_owner",
     "applicant_surname", "surname",
     # Date of birth
     "date_of_birth", "dob",
     # Vehicle / document registration numbers
-    "chassis_no", "engine_no", "reg_no", "policy_no",
+    "chassis_no", "chasi_no", "engine_no", "reg_no", "regn_no", "regisration_no", "policy_no",
+    # Enforcement / legal
+    "fir_no", "complain",
     # Health identifiers
     "abha_address", "abha_id", "abdm_id", "aarogyasri_card_no",
     "pmjay_beneficiary_id", "pmjay_family_id",

@@ -1,4 +1,4 @@
-database: apsrtcapplusr_mdf_schema
+database: apdl_models_curated
 table: service_operations_tracking
 department: transport
 description: Single flattened table for the APSRTC Service Operations and Tracking
@@ -9,13 +9,13 @@ description: Single flattened table for the APSRTC Service Operations and Tracki
   started, closed or cancelled on a date and their seat capacity. The booking columns
   are empty in the lake copy, so it cannot answer ridership questions.
 source_file: service_operations_tracking
-raw_ddl: "CREATE TABLE apsrtcapplusr_mdf_schema.service_operations_tracking (\n  \
-  \  service_id bigint,\n    service_code varchar,\n    service_name varchar,\n  \
-  \  introduced_date varchar,\n    withdraw_date varchar,\n    adv_reserve_days bigint,\n\
-  \    curr_book_time varchar,\n    cut_off_time varchar,\n    dinner_serv_cut_off_time\
-  \ varchar,\n    start_place_id bigint,\n    end_place_id bigint,\n    service_travel_type\
-  \ varchar,\n    via_places varchar,\n    max_stand_seats bigint,\n    waiting_list_no\
-  \ bigint,\n    occupancy_percent bigint,\n    is_agent_book varchar,\n    is_current_book\
+raw_ddl: "CREATE TABLE apdl_models_curated.service_operations_tracking (\n    service_id\
+  \ bigint,\n    service_code varchar,\n    service_name varchar,\n    introduced_date\
+  \ varchar,\n    withdraw_date varchar,\n    adv_reserve_days bigint,\n    curr_book_time\
+  \ varchar,\n    cut_off_time varchar,\n    dinner_serv_cut_off_time varchar,\n \
+  \   start_place_id bigint,\n    end_place_id bigint,\n    service_travel_type varchar,\n\
+  \    via_places varchar,\n    max_stand_seats bigint,\n    waiting_list_no bigint,\n\
+  \    occupancy_percent bigint,\n    is_agent_book varchar,\n    is_current_book\
   \ varchar,\n    is_special_service varchar,\n    print_seat_no varchar,\n    return_concession\
   \ varchar,\n    is_e_booking varchar,\n    service_type_flag varchar,\n    book_stand_seats\
   \ varchar,\n    is_child_fare141 varchar,\n    dinner_flag varchar,\n    inactive_date\

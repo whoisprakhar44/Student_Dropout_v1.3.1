@@ -1,12 +1,12 @@
-database: apsrtcapplusr_mdf_schema
+database: apdl_models_curated
 table: apsrtc_geography_organization_details
 department: transport
 description: 'Reference table of the APSRTC organisation: zones, regions, depots and
   the bus stations under each depot. Use it to roll services and depot figures up
   to region and zone, or to look up a depot''s code and name.'
 source_file: apsrtc_geography_organization_details
-raw_ddl: "CREATE TABLE apsrtcapplusr_mdf_schema.apsrtc_geography_organization_details\
-  \ (\n    zone_id bigint,\n    region_id bigint,\n    depot_id bigint,\n    zone_code\
+raw_ddl: "CREATE TABLE apdl_models_curated.apsrtc_geography_organization_details (\n\
+  \    zone_id bigint,\n    region_id bigint,\n    depot_id bigint,\n    zone_code\
   \ varchar,\n    zone_name varchar,\n    region_code varchar,\n    region_name varchar,\n\
   \    depot_code varchar,\n    depot_name varchar,\n    station_code varchar,\n \
   \   station_name varchar\n);"
@@ -85,7 +85,8 @@ columns:
   semantic_role: descriptive
   source_column: apsrtcapplusr_mdf_schema.oprs_depot.depot_name
   commonly_used: true
-  data_quality_note: Spelled as in the Stree Shakti feed (GUNTUR1, ANANTHAPUR); match across feeds by depot_code when depot names vary.
+  data_quality_note: Spelled as in the Stree Shakti feed (GUNTUR1, ANANTHAPUR); match
+    across feeds by depot_code when depot names vary.
 - name: station_code
   type: VARCHAR
   nullable: true

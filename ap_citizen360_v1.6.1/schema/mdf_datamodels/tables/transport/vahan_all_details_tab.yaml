@@ -1,0 +1,789 @@
+database: apdl_models_curated
+table: vahan_all_details_tab
+department: transport
+description: Wide VAHAN vehicle-level details dataset covering registration offices,
+  vehicle specifications, owners, PUCC, fitness, permits, NOC, financing and enforcement
+  fields. Column names and types are taken from supplied schema-only CSV; meanings
+  are provisional.
+source_file: vahan_all_details_tab
+raw_ddl: "CREATE TABLE apdl_models_curated.vahan_all_details_tab (\n    dist_cd string,\n\
+  \    district_name string,\n    office_code string,\n    office_name string,\n \
+  \   office_address string,\n    regisration_no string,\n    regn_date string,\n\
+  \    owner_cd string,\n    maker string,\n    dealer_cd string,\n    vch_catg string,\n\
+  \    fuel string,\n    fueltype_descr string,\n    owner_satus_descr string,\n \
+  \   vh_class string,\n    status string,\n    vehilce_class string,\n    state_cd\
+  \ string,\n    off_cd string,\n    regn_no string,\n    pucc_from string,\n    pucc_upto\
+  \ string,\n    pucc_centreno string,\n    pucc_no string,\n    op_dt string,\n \
+  \   raw_inserted_date string,\n    is_deleted string,\n    is_valid string,\n  \
+  \  chasi_no string,\n    fit_chk_dt string,\n    fit_chk_tm string,\n    fit_result\
+  \ string,\n    fit_valid_to string,\n    fit_nid string,\n    fit_off_cd1 string,\n\
+  \    fit_off_cd2 string,\n    remark string,\n    fare_mtr_no string,\n    speedgov_no\
+  \ string,\n    speedgov_compname string,\n    brake string,\n    steer string,\n\
+  \    susp string,\n    engin string,\n    tyre string,\n    horn string,\n    lamp\
+  \ string,\n    embo string,\n    speed string,\n    paint string,\n    wiper string,\n\
+  \    dimen string,\n    body string,\n    fare string,\n    elec string,\n    finis\
+  \ string,\n    road string,\n    poll string,\n    transm string,\n    glas string,\n\
+  \    emis string,\n    rear string,\n    others string,\n    purchase_dt string,\n\
+  \    sale_amt string,\n    owner_name string,\n    owner_sr string,\n    perminant_address\
+  \ string,\n    contact_address string,\n    father_name string,\n    previous_ownername\
+  \ string,\n    maker_model string,\n    engine_no string,\n    color string,\n \
+  \   body_type string,\n    wheelbase string,\n    manu_mon string,\n    manu_yr\
+  \ string,\n    unload_weght string,\n    loda_weight string,\n    no_cyl string,\n\
+  \    cubic_cap string,\n    seat_cap string,\n    sleeper_cap string,\n    stand_cap\
+  \ string,\n    registration_upto string,\n    fitness_upto string,\n    permit_type\
+  \ string,\n    permit_no string,\n    permit_validupto string,\n    dealer_name\
+  \ string,\n    dealer_regn_no string,\n    dealer_address string,\n    appl_no string,\n\
+  \    state_to string,\n    off_to string,\n    rto_to string,\n    ncrb_ref string,\n\
+  \    dispatch_no string,\n    noc_no string,\n    noc_dt string,\n    reason_cd\
+  \ string,\n    new_owner string,\n    fncr_name string,\n    hp_type string,\n \
+  \   finac_address string,\n    vehicle_norms string,\n    fir_dt string,\n    fir_no\
+  \ string,\n    complain string\n);"
+columns:
+- name: dist_cd
+  type: STRING
+  nullable: true
+  description: District code
+  distinct: []
+  semantic_role: descriptive
+- name: district_name
+  type: STRING
+  nullable: true
+  description: District name
+  distinct: []
+  semantic_role: descriptive
+  commonly_used: true
+- name: office_code
+  type: STRING
+  nullable: true
+  description: Registration office code
+  distinct: []
+  semantic_role: descriptive
+- name: office_name
+  type: STRING
+  nullable: true
+  description: Registration office name
+  distinct: []
+  semantic_role: descriptive
+  commonly_used: true
+- name: office_address
+  type: STRING
+  nullable: true
+  description: Registration office address
+  distinct: []
+  semantic_role: descriptive
+- name: regisration_no
+  type: STRING
+  nullable: true
+  description: Registration number (source spelling)
+  distinct: []
+  semantic_role: identifier
+  commonly_used: true
+- name: regn_date
+  type: STRING
+  nullable: true
+  description: Vehicle registration date (string)
+  distinct: []
+  semantic_role: date_string
+- name: owner_cd
+  type: STRING
+  nullable: true
+  description: Owner category/code
+  distinct: []
+  semantic_role: descriptive
+- name: maker
+  type: STRING
+  nullable: true
+  description: Vehicle manufacturer
+  distinct: []
+  semantic_role: descriptive
+  commonly_used: true
+- name: dealer_cd
+  type: STRING
+  nullable: true
+  description: Dealer code
+  distinct: []
+  semantic_role: descriptive
+- name: vch_catg
+  type: STRING
+  nullable: true
+  description: Vehicle category code
+  distinct: []
+  semantic_role: descriptive
+- name: fuel
+  type: STRING
+  nullable: true
+  description: Fuel code
+  distinct: []
+  semantic_role: descriptive
+- name: fueltype_descr
+  type: STRING
+  nullable: true
+  description: Fuel type description
+  distinct: []
+  semantic_role: descriptive
+  commonly_used: true
+- name: owner_satus_descr
+  type: STRING
+  nullable: true
+  description: Owner status description (source spelling)
+  distinct: []
+  semantic_role: descriptive
+- name: vh_class
+  type: STRING
+  nullable: true
+  description: Vehicle class code
+  distinct: []
+  semantic_role: descriptive
+- name: status
+  type: STRING
+  nullable: true
+  description: Record/vehicle status; codes unverified
+  distinct: []
+  semantic_role: descriptive
+- name: vehilce_class
+  type: STRING
+  nullable: true
+  description: Vehicle class description (source spelling)
+  distinct: []
+  semantic_role: descriptive
+  commonly_used: true
+- name: state_cd
+  type: STRING
+  nullable: true
+  description: State code
+  distinct: []
+  semantic_role: descriptive
+- name: off_cd
+  type: STRING
+  nullable: true
+  description: Office code
+  distinct: []
+  semantic_role: descriptive
+- name: regn_no
+  type: STRING
+  nullable: true
+  description: Registration number (alternate field)
+  distinct: []
+  semantic_role: identifier
+  commonly_used: true
+- name: pucc_from
+  type: STRING
+  nullable: true
+  description: PUCC validity start (string)
+  distinct: []
+  semantic_role: date_string
+- name: pucc_upto
+  type: STRING
+  nullable: true
+  description: PUCC validity end (string)
+  distinct: []
+  semantic_role: date_string
+  commonly_used: true
+- name: pucc_centreno
+  type: STRING
+  nullable: true
+  description: PUCC centre number
+  distinct: []
+  semantic_role: descriptive
+- name: pucc_no
+  type: STRING
+  nullable: true
+  description: PUCC certificate number
+  distinct: []
+  semantic_role: identifier
+- name: op_dt
+  type: STRING
+  nullable: true
+  description: Op dt (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: raw_inserted_date
+  type: STRING
+  nullable: true
+  description: Raw ingestion date (string)
+  distinct: []
+  semantic_role: date_string
+- name: is_deleted
+  type: STRING
+  nullable: true
+  description: Deletion flag; codes unverified
+  distinct: []
+  semantic_role: descriptive
+- name: is_valid
+  type: STRING
+  nullable: true
+  description: Validity flag; codes unverified
+  distinct: []
+  semantic_role: descriptive
+- name: chasi_no
+  type: STRING
+  nullable: true
+  description: Chassis number (sensitive identifier)
+  distinct: []
+  semantic_role: sensitive
+- name: fit_chk_dt
+  type: STRING
+  nullable: true
+  description: Fitness check date (string)
+  distinct: []
+  semantic_role: date_string
+- name: fit_chk_tm
+  type: STRING
+  nullable: true
+  description: Fit chk tm (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: fit_result
+  type: STRING
+  nullable: true
+  description: Fitness check result; codes unverified
+  distinct: []
+  semantic_role: descriptive
+  commonly_used: true
+- name: fit_valid_to
+  type: STRING
+  nullable: true
+  description: Fitness check validity end (string)
+  distinct: []
+  semantic_role: date_string
+- name: fit_nid
+  type: STRING
+  nullable: true
+  description: Fit nid (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: fit_off_cd1
+  type: STRING
+  nullable: true
+  description: Fit off cd1 (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: fit_off_cd2
+  type: STRING
+  nullable: true
+  description: Fit off cd2 (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: remark
+  type: STRING
+  nullable: true
+  description: Remark (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: fare_mtr_no
+  type: STRING
+  nullable: true
+  description: Fare mtr no (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: speedgov_no
+  type: STRING
+  nullable: true
+  description: Speedgov no (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: speedgov_compname
+  type: STRING
+  nullable: true
+  description: Speedgov compname (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: brake
+  type: STRING
+  nullable: true
+  description: Brake (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: steer
+  type: STRING
+  nullable: true
+  description: Steer (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: susp
+  type: STRING
+  nullable: true
+  description: Susp (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: engin
+  type: STRING
+  nullable: true
+  description: Engin (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: tyre
+  type: STRING
+  nullable: true
+  description: Tyre (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: horn
+  type: STRING
+  nullable: true
+  description: Horn (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: lamp
+  type: STRING
+  nullable: true
+  description: Lamp (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: embo
+  type: STRING
+  nullable: true
+  description: Embo (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: speed
+  type: STRING
+  nullable: true
+  description: Speed (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: paint
+  type: STRING
+  nullable: true
+  description: Paint (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: wiper
+  type: STRING
+  nullable: true
+  description: Wiper (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: dimen
+  type: STRING
+  nullable: true
+  description: Dimen (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: body
+  type: STRING
+  nullable: true
+  description: Body (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: fare
+  type: STRING
+  nullable: true
+  description: Fare (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: elec
+  type: STRING
+  nullable: true
+  description: Elec (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: finis
+  type: STRING
+  nullable: true
+  description: Finis (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: road
+  type: STRING
+  nullable: true
+  description: Road (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: poll
+  type: STRING
+  nullable: true
+  description: Poll (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: transm
+  type: STRING
+  nullable: true
+  description: Transm (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: glas
+  type: STRING
+  nullable: true
+  description: Glas (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: emis
+  type: STRING
+  nullable: true
+  description: Emis (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: rear
+  type: STRING
+  nullable: true
+  description: Rear (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: others
+  type: STRING
+  nullable: true
+  description: Others (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: purchase_dt
+  type: STRING
+  nullable: true
+  description: Purchase date (string)
+  distinct: []
+  semantic_role: date_string
+- name: sale_amt
+  type: STRING
+  nullable: true
+  description: Sale amount stored as string
+  distinct: []
+  semantic_role: numeric_string
+- name: owner_name
+  type: STRING
+  nullable: true
+  description: Owner name (personal data)
+  distinct: []
+  semantic_role: sensitive
+- name: owner_sr
+  type: STRING
+  nullable: true
+  description: Owner sr (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: perminant_address
+  type: STRING
+  nullable: true
+  description: Perminant address (source field; definition to confirm)
+  distinct: []
+  semantic_role: sensitive
+- name: contact_address
+  type: STRING
+  nullable: true
+  description: Contact address (source field; definition to confirm)
+  distinct: []
+  semantic_role: sensitive
+- name: father_name
+  type: STRING
+  nullable: true
+  description: Father name (source field; definition to confirm)
+  distinct: []
+  semantic_role: sensitive
+- name: previous_ownername
+  type: STRING
+  nullable: true
+  description: Previous owner name
+  distinct: []
+  semantic_role: sensitive
+- name: maker_model
+  type: STRING
+  nullable: true
+  description: Manufacturer/model
+  distinct: []
+  semantic_role: descriptive
+- name: engine_no
+  type: STRING
+  nullable: true
+  description: Engine number (sensitive identifier)
+  distinct: []
+  semantic_role: sensitive
+- name: color
+  type: STRING
+  nullable: true
+  description: Color (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: body_type
+  type: STRING
+  nullable: true
+  description: Body type (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: wheelbase
+  type: STRING
+  nullable: true
+  description: Wheelbase (source field; definition to confirm)
+  distinct: []
+  semantic_role: numeric_string
+- name: manu_mon
+  type: STRING
+  nullable: true
+  description: Manu mon (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: manu_yr
+  type: STRING
+  nullable: true
+  description: Manu yr (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: unload_weght
+  type: STRING
+  nullable: true
+  description: Unload weght (source field; definition to confirm)
+  distinct: []
+  semantic_role: numeric_string
+- name: loda_weight
+  type: STRING
+  nullable: true
+  description: Loda weight (source field; definition to confirm)
+  distinct: []
+  semantic_role: numeric_string
+- name: no_cyl
+  type: STRING
+  nullable: true
+  description: No cyl (source field; definition to confirm)
+  distinct: []
+  semantic_role: numeric_string
+- name: cubic_cap
+  type: STRING
+  nullable: true
+  description: Cubic cap (source field; definition to confirm)
+  distinct: []
+  semantic_role: numeric_string
+- name: seat_cap
+  type: STRING
+  nullable: true
+  description: Seating capacity stored as string
+  distinct: []
+  semantic_role: numeric_string
+- name: sleeper_cap
+  type: STRING
+  nullable: true
+  description: Sleeper cap (source field; definition to confirm)
+  distinct: []
+  semantic_role: numeric_string
+- name: stand_cap
+  type: STRING
+  nullable: true
+  description: Stand cap (source field; definition to confirm)
+  distinct: []
+  semantic_role: numeric_string
+- name: registration_upto
+  type: STRING
+  nullable: true
+  description: Registration validity end (string)
+  distinct: []
+  semantic_role: date_string
+- name: fitness_upto
+  type: STRING
+  nullable: true
+  description: Fitness expiry (string)
+  distinct: []
+  semantic_role: date_string
+  commonly_used: true
+- name: permit_type
+  type: STRING
+  nullable: true
+  description: Permit type
+  distinct: []
+  semantic_role: descriptive
+  commonly_used: true
+- name: permit_no
+  type: STRING
+  nullable: true
+  description: Permit number
+  distinct: []
+  semantic_role: identifier
+- name: permit_validupto
+  type: STRING
+  nullable: true
+  description: Permit validity end (string)
+  distinct: []
+  semantic_role: date_string
+- name: dealer_name
+  type: STRING
+  nullable: true
+  description: Dealer name (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: dealer_regn_no
+  type: STRING
+  nullable: true
+  description: Dealer regn no (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: dealer_address
+  type: STRING
+  nullable: true
+  description: Dealer address (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: appl_no
+  type: STRING
+  nullable: true
+  description: Appl no (source field; definition to confirm)
+  distinct: []
+  semantic_role: identifier
+- name: state_to
+  type: STRING
+  nullable: true
+  description: State to (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: off_to
+  type: STRING
+  nullable: true
+  description: Off to (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: rto_to
+  type: STRING
+  nullable: true
+  description: Rto to (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: ncrb_ref
+  type: STRING
+  nullable: true
+  description: Ncrb ref (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: dispatch_no
+  type: STRING
+  nullable: true
+  description: Dispatch no (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: noc_no
+  type: STRING
+  nullable: true
+  description: NOC number
+  distinct: []
+  semantic_role: identifier
+- name: noc_dt
+  type: STRING
+  nullable: true
+  description: NOC date (string)
+  distinct: []
+  semantic_role: date_string
+- name: reason_cd
+  type: STRING
+  nullable: true
+  description: Reason cd (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: new_owner
+  type: STRING
+  nullable: true
+  description: New owner field; semantics unverified
+  distinct: []
+  semantic_role: sensitive
+- name: fncr_name
+  type: STRING
+  nullable: true
+  description: Fncr name (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: hp_type
+  type: STRING
+  nullable: true
+  description: Hp type (source field; definition to confirm)
+  distinct: []
+  semantic_role: descriptive
+- name: finac_address
+  type: STRING
+  nullable: true
+  description: Finac address (source field; definition to confirm)
+  distinct: []
+  semantic_role: sensitive
+- name: vehicle_norms
+  type: STRING
+  nullable: true
+  description: Vehicle emission standard/norms
+  distinct: []
+  semantic_role: descriptive
+- name: fir_dt
+  type: STRING
+  nullable: true
+  description: FIR date (string)
+  distinct: []
+  semantic_role: date_string
+- name: fir_no
+  type: STRING
+  nullable: true
+  description: FIR number
+  distinct: []
+  semantic_role: sensitive
+- name: complain
+  type: STRING
+  nullable: true
+  description: Complaint information
+  distinct: []
+  semantic_role: sensitive
+table_type: denormalized
+business_domain: transport_vehicle_registration
+data_layer: mdf
+data_model: VAHAN Vehicle Registration, Compliance and Ownership Details
+record_semantics: Likely one or more records per registration number; actual grain
+  and duplicate/history behavior unknown.
+row_count: 'unknown: source CSV is column metadata only, not data'
+primary_key:
+  name: null
+  type: unverified
+  description: Neither uniqueness nor a primary key can be inferred from schema; assess
+    regn_no and regisration_no, including nulls and duplicates.
+grain:
+  columns:
+  - regn_no
+  note: Candidate only, not verified. Registration identifiers may have multiple rows
+    or versions.
+foreign_key_hints: []
+data_quality_notes:
+- All 110 columns are typed string in the supplied schema. Numeric and date parsing
+  must be validated on actual rows.
+- The source is a schema listing, not sample data; no non-null counts, values, or
+  record totals are verified.
+- 'Preserve source spellings exactly: regisration_no, vehilce_class, owner_satus_descr,
+  perminant_address, unload_weght, loda_weight, finac_address.'
+- regn_no and regisration_no are both present; their relationship is unverified.
+- Fitness and PUCC expiry fields may use different date formats; inspect values before
+  chronological comparisons.
+- is_valid, is_deleted, fit_result and status code semantics are not documented; do
+  not assume Y/N or Pass/Fail.
+- Owner names, addresses, chassis and engine identifiers, FIR and complaint data may
+  be sensitive; use aggregate or masked outputs for CQE demos.
+- PUCC, fitness, permit and NOC fields are present in the same table, but populated
+  coverage is unknown.
+analytic_intents:
+- registration_distribution
+- district_office_analysis
+- vehicle_make_and_class_mix
+- fuel_type_mix
+- pucc_coverage
+- fitness_check_status
+- permit_distribution
+- noc_coverage
+- data_quality_profiling
+filters:
+  commonly_used:
+  - district_name
+  - office_name
+  - maker
+  - fueltype_descr
+  - vehilce_class
+  - vch_catg
+  - permit_type
+  - fit_result
+  - status
+connected_tables: []
+synonyms:
+- VAHAN
+- vehicle registration
+- RTO
+- district transport office
+- vehicle owner
+- PUCC
+- pollution certificate
+- fitness certificate
+- permit
+- NOC
+- manufacturer
+- fuel type
+- vehicle class
+usage_examples:
+- How many registration records are there in each district?
+- What are the most common fuel types?
+- Which manufacturers appear most frequently?
+- How many records have PUCC details?
+- What fitness check results are recorded?
+- How many records have permit or NOC information?

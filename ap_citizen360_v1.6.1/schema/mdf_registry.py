@@ -34,9 +34,11 @@ KNOWN_ALIAS_EXTENSIONS = {
         "student_dropout_usecase_mdf_schema",
     ],
     "transport": [
-        "apsrtc", "apsrtc_service_networking_tab", "apsrtcapplusr_mdf_schema",
-        "bus", "buses", "depot", "depots", "route", "routes", "rtc",
+        "apdl_models_curated", "apsrtc", "apsrtc_geography_organization_details",
+        "apsrtc_service_networking_tab", "bus", "buses", "depot", "depots",
+        "fitness", "noc", "permit", "pucc", "rc", "route", "routes", "rtc", "rto",
         "service_operations_tracking", "stree_shakti", "timetable",
+        "vahan", "vahan_all_details_tab", "vehicle", "vehicles",
     ],
 }
 

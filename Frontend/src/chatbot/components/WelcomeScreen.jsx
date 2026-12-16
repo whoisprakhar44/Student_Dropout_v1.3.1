@@ -128,7 +128,7 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
             {isTransportMode ? (
               <>
                 <Car size={14} className="cb-welcome-sparkle-icon" color="#fb923c" />
-                <span>Transport & APSRTC Schema Layer</span>
+                <span>Transport (VAHAN & APSRTC) Schema Layer</span>
               </>
             ) : isCivilSuppliesMode ? (
               <>
@@ -169,7 +169,7 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
           </div>
           <h2 className="cb-welcome-title">
             {isTransportMode
-              ? 'Query Transport & APSRTC MDF Data'
+              ? 'Query Transport (VAHAN & APSRTC) MDF Data'
               : isCivilSuppliesMode
                 ? 'Query Civil Supplies & PDS MDF Data'
                 : isGswsMode
@@ -188,7 +188,7 @@ export const WelcomeScreen = ({ onSend, onSelect }) => {
           </h2>
           <p className="cb-welcome-desc">
             {isTransportMode
-              ? 'Ask natural-language questions across apsrtc_service_networking_tab, service_operations_tracking, apsrtc_geography_organization_details, bus routes, depots, and schedules.'
+              ? 'Ask natural-language questions across vahan_all_details_tab, apsrtc_geography_organization_details, apsrtc_service_networking_tab, and service_operations_tracking.'
               : isCivilSuppliesMode
                 ? 'Ask natural-language questions across ration_card_master, fps, commodity allocations, and PDS distributions.'
                 : isGswsMode

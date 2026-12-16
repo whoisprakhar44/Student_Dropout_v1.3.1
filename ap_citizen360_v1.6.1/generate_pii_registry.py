@@ -117,6 +117,8 @@ MARKER_RULES: list[MarkerRule] = [
     MarkerRule("hrms_id",         "identity", []),
     MarkerRule("identifier_value","identity", []),
     MarkerRule("caste_base_certificate_no", "identity", []),
+    MarkerRule("fir_no",          "identity", []),
+    MarkerRule("complain",        "identity", []),
 
     # ── Citizen / beneficiary names ─────────────────────────────────────────
     MarkerRule("citizen_name",    "name",     []),
@@ -145,6 +147,9 @@ MARKER_RULES: list[MarkerRule] = [
     MarkerRule("relation_name",   "name",     []),
     MarkerRule("aadhar_name",     "name",     []),
     MarkerRule("aadharname",      "name",     []),
+    MarkerRule("owner_name",      "name",     []),
+    MarkerRule("ownername",       "name",     []),
+    MarkerRule("new_owner",       "name",     []),
 
     # ── Contact ─────────────────────────────────────────────────────────────
     MarkerRule("phone",           "contact",  ["headphone", "microphone", "type", "flag"]),
@@ -162,6 +167,7 @@ MARKER_RULES: list[MarkerRule] = [
     MarkerRule("corr_address",    "location", []),
     MarkerRule("correspondence_address","location", []),
     MarkerRule("permanent_address","location", []),
+    MarkerRule("perminant_address","location", []),
     MarkerRule("residential_address","location", []),
     MarkerRule("present_address", "location", []),
     MarkerRule("alt_address",     "location", []),
@@ -169,6 +175,8 @@ MARKER_RULES: list[MarkerRule] = [
     MarkerRule("ben_address",     "location", []),
     MarkerRule("actual_address",  "location", []),
     MarkerRule("con_address",     "location", []),
+    MarkerRule("contact_address", "location", []),
+    MarkerRule("finac_address",   "location", []),
     MarkerRule("latitude",        "location", []),
     MarkerRule("longitude",       "location", []),
     MarkerRule("pincode",         "location", ["type", "flag"]),
@@ -190,8 +198,11 @@ MARKER_RULES: list[MarkerRule] = [
 
     # ── Vehicle / registration ───────────────────────────────────────────────
     MarkerRule("chassis_no",      "vehicle",  []),
+    MarkerRule("chasi_no",        "vehicle",  []),
     MarkerRule("engine_no",       "vehicle",  []),
     MarkerRule("reg_no",          "vehicle",  ["type", "flag"]),
+    MarkerRule("regn_no",         "vehicle",  ["type", "flag"]),
+    MarkerRule("regisration_no",  "vehicle",  ["type", "flag"]),
     MarkerRule("policy_no",       "vehicle",  []),
 
     # ── Health identifiers ───────────────────────────────────────────────────

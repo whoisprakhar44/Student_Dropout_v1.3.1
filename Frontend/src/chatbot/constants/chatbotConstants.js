@@ -26,12 +26,12 @@ export const SCHEMA_DEPARTMENTS = [
     id: 'transport',
     key: 'schema_transport',
     layer: 'schema',
-    name: 'Transport (APSRTC)',
+    name: 'Transport (VAHAN & APSRTC)',
     shortName: 'Transport',
-    description: 'APSRTC bus routes, service networking, depots, zones, schedules & operations (apsrtcapplusr_mdf_schema)',
+    description: 'VAHAN vehicle registrations, PUCC, fitness & permits + APSRTC bus routes, depots & operations (apdl_models_curated)',
     badge: 'Transport Data',
     color: '#ea580c',
-    database: 'apsrtcapplusr_mdf_schema',
+    database: 'apdl_models_curated',
     available: true,
   },
   {
@@ -274,16 +274,16 @@ export const WELCOME_PENSION_SCHEMA_FAQ_QUESTIONS = [
 export const INITIAL_TRANSPORT_SCHEMA_WELCOME_MESSAGE = {
   id: 'msg_welcome_transport_schema_initial',
   role: ROLES.ASSISTANT,
-  content: 'Hello! 🚌 Welcome to Transport (APSRTC) Schema Mode.\nAsk questions directly against APSRTC MDF tables (`apsrtc_service_networking_tab`, `service_operations_tracking`, `apsrtc_geography_organization_details`) covering bus routes, stops, fares, depots, zones, schedules, and cancellations.',
+  content: 'Hello! 🚌 Welcome to Transport (VAHAN & APSRTC) Schema Mode.\nAsk questions directly against `apdl_models_curated` transport tables (`vahan_all_details_tab`, `apsrtc_geography_organization_details`, `apsrtc_service_networking_tab`, `service_operations_tracking`) covering vehicle registrations, fuel/class mix, PUCC, fitness, permits, bus routes, depots, and operations.',
   timestamp: new Date().toISOString(),
 };
 
 export const WELCOME_TRANSPORT_SCHEMA_FAQ_QUESTIONS = [
-  'Count distinct bus depots in each zone from apsrtc_geography_organization_details.',
-  'How many active bus services exist by service_type_name?',
-  'List services scheduled per day in service_operations_tracking.',
-  'Which service types have the highest average adult fare?',
-  'Show the top depots by number of bus stations.'
+  'Show the number of VAHAN registration records in each district.',
+  'How many vehicle records are there for each fuel type?',
+  'Show me the total number of APSRTC depots in each zone.',
+  'Show the number of APSRTC bus services available under each service type.',
+  'Show the top 10 APSRTC depots with the highest number of associated bus services.'
 ];
 
 export const INITIAL_CIVIL_SUPPLIES_SCHEMA_WELCOME_MESSAGE = {

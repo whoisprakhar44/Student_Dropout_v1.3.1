@@ -1414,6 +1414,7 @@ _DOMAIN_KEYWORDS = {
     "avg", "sum", "total", "details", "info", "table", "sql", "data",
     "pension", "pensioner", "pensioners", "ssp", "transport", "apsrtc", "bus", "buses",
     "depot", "depots", "route", "routes", "timetable", "rtc",
+    "vahan", "vehicle", "vehicles", "permit", "pucc", "noc", "rto", "rc", "fitness",
     "gsws", "sachivalayam", "ration", "pds", "fps", "civil_supplies",
     "police", "fire", "dam", "dams", "drain", "drainage", "reservoir", "tank", "oht",
     "hostel", "anganwadi", "phc", "rbk", "blood", "park", "temple", "worship",
@@ -1439,15 +1440,17 @@ def _is_transport_query(query: str) -> bool:
     transport_exact = {
         "transport", "apsrtc", "rtc", "bus", "buses", "depot", "depots",
         "route", "routes", "timetable", "halt", "halts", "fare", "fares",
+        "vahan", "vehicle", "vehicles", "permit", "pucc", "noc", "rto", "rc",
     }
     words = set(re.findall(r"\b\w+\b", q))
     if words.intersection(transport_exact):
         return True
     return any(t in q for t in (
         "apsrtc_service_networking_tab", "apsrtc_geography_organization_details",
-        "service_operations_tracking", "apsrtcapplusr_mdf_schema",
+        "service_operations_tracking", "vahan_all_details_tab", "apdl_models_curated",
         "bus service", "bus route", "bus station", "seat capacity",
-        "service cancellation", "stree shakti",
+        "service cancellation", "stree shakti", "vehicle registration",
+        "fuel type", "vehicle class", "fitness check", "registration office",
     ))
 
 
@@ -1519,7 +1522,7 @@ INTENT_DESCRIPTIONS = """
 - citizen_socioeconomic_profile: citizen asset, land, property, utility, socioeconomic profiling
 - community_infrastructure: community facilities & public infrastructure (schools, hospitals, PHCs, anganwadis, police stations, fire stations, dams, reservoirs, overhead water tanks, storm-water drains, community hostels, FPS ration shops, blood banks, RBKs, parks, community centers, worship places, electricity feeders, substations, transformers, SCADA, smart meters)
 - pension_analysis: social security pensions (SSP), NTR Bharosa, YSR Pension Kanuka, pensioner payments, monthly additions, monthly deletions, realtime transactions, DBT disbursements, pensioner counts, pension schemes, pension amounts
-- transport_analysis: APSRTC bus services, routes, stops/halts, timetables, fares, depots, zones, regions, stations, scheduled trips, service cancellations, and seat capacity
+- transport_analysis: APSRTC bus services, routes, stops/halts, timetables, fares, depots, zones, regions, stations, scheduled trips, service cancellations, seat capacity, and VAHAN vehicle registrations, manufacturers, fuel types, vehicle classes, PUCC, fitness checks, permits, and NOCs
 - teacher_attendance: teacher attendance records & teacher master profiling
 - academic_performance: exam marks, scores, pass/fail, assessment analysis
 - greeting: conversational greeting, salutation, or non-data introductory message (e.g. "hi", "hello", "good morning")
@@ -1601,7 +1604,7 @@ def _detect_query_cross_departments(query: str) -> list[str]:
         detected.append("gsws")
     if any(k in q for k in ("pension", "pensioner", "ssp_", "monthly_additions", "monthly_deletions", "ntr bharosa")):
         detected.append("pension")
-    if any(k in q for k in ("apsrtc", "bus service", "bus route", "bus depot", "service_operations_tracking", "apsrtc_service_networking_tab")):
+    if any(k in q for k in ("apsrtc", "bus service", "bus route", "bus depot", "service_operations_tracking", "apsrtc_service_networking_tab", "vahan", "vahan_all_details_tab", "vehicle registration", "pucc", "permit")):
         detected.append("transport")
     return detected
 
