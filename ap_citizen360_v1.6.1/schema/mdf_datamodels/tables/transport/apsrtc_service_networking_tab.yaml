@@ -1,0 +1,1786 @@
+database: apsrtcapplusr_mdf_schema
+table: apsrtc_service_networking_tab
+department: transport
+description: Single flattened table for the APSRTC Route and Service Network data
+  model. It joins the OPRS (online passenger reservation system) service master with
+  its trips, service route, route halts, places, route master, bus layout and service
+  type into one wide table, so each row describes one stop of one trip of one bus
+  service with its timings, distance and fares. Use it for questions about which services
+  run, their routes, stops, departure and arrival times, distances, fares and service
+  types. It holds no ticket bookings or ridership.
+source_file: apsrtc_service_networking_tab (1)
+raw_ddl: "CREATE TABLE apsrtcapplusr_mdf_schema.apsrtc_service_networking_tab (\n\
+  \    service_id bigint,\n    service_code varchar,\n    service_name varchar,\n\
+  \    introduced_date varchar,\n    withdraw_date varchar,\n    adv_reserve_days\
+  \ bigint,\n    curr_book_time varchar,\n    cut_off_time varchar,\n    dinner_serv_cut_off_time\
+  \ varchar,\n    start_place_id bigint,\n    end_place_id bigint,\n    service_travel_type\
+  \ varchar,\n    via_places varchar,\n    max_stand_seats bigint,\n    waiting_list_no\
+  \ bigint,\n    occupancy_percent bigint,\n    is_agent_book varchar,\n    is_current_book\
+  \ varchar,\n    is_special_service varchar,\n    print_seat_no varchar,\n    return_concession\
+  \ varchar,\n    is_e_booking varchar,\n    service_type_flag varchar,\n    book_stand_seats\
+  \ varchar,\n    is_child_fare141 varchar,\n    dinner_flag varchar,\n    inactive_date\
+  \ varchar,\n    is_flexi_part varchar,\n    is_item_service varchar,\n    vehicle_track_allowed\
+  \ varchar,\n    demand_potential_id varchar,\n    week_day_fare_flag varchar,\n\
+  \    dcp_no varchar,\n    ret_service_code varchar,\n    rest_stops_enabled varchar,\n\
+  \    is_edge_booking varchar,\n    cancellation_type varchar,\n    service_message\
+  \ varchar,\n    is_covid_service varchar,\n    is_ladies_special varchar,\n    basis_for_rate_calc\
+  \ varchar,\n    is_multi_trip varchar,\n    open_tkts varchar,\n    service_tkts\
+  \ varchar,\n    trip_count bigint,\n    adv_res_time varchar,\n    agent_percentage\
+  \ bigint,\n    online_percentage bigint,\n    counter_percentage bigint,\n    driver_percentage\
+  \ bigint,\n    is_seat_based_book varchar,\n    payment_auth_text varchar,\n   \
+  \ is_auth_enabled varchar,\n    is_pin_mandatory varchar,\n    is_oprs_sevice varchar,\n\
+  \    is_operator_book varchar,\n    is_vehicle_change varchar,\n    allow_single_child\
+  \ varchar,\n    is_ground_staff_booking varchar,\n    is_driver_book varchar,\n\
+  \    is_city_search varchar,\n    is_vehicle_track varchar,\n    is_packaged varchar,\n\
+  \    product_type varchar,\n    apply_sciative_fare varchar,\n    is_enroute varchar,\n\
+  \    rjt_concession varchar,\n    is_epos_rjt_tkt varchar,\n    is_non_stop varchar,\n\
+  \    raw_inserted_date varchar,\n    is_deleted varchar,\n    trip_master_id bigint,\n\
+  \    trip_no bigint,\n    trip_code varchar,\n    effective_date varchar,\n    is_active\
+  \ varchar,\n    copy_from_id bigint,\n    adv_resev_time varchar,\n    station_id\
+  \ bigint,\n    is_oprs_trip varchar,\n    is_spl_trip varchar,\n    sector_id bigint,\n\
+  \    basis_for_rate_calc_1 varchar,\n    service_start_time varchar,\n    service_end_time\
+  \ varchar,\n    non_wft_srvc varchar,\n    route_code varchar,\n    service_halt_id\
+  \ bigint,\n    service_route_id bigint,\n    distance_km bigint,\n    stop_type_id\
+  \ bigint,\n    end_stop_type_id bigint,\n    departure_time varchar,\n    arrival_time_2\
+  \ varchar,\n    departure_day bigint,\n    arrival_day_1 bigint,\n    is_halt_provided\
+  \ varchar,\n    no_of_tolls bigint,\n    tolls_price bigint,\n    adult_fare bigint,\n\
+  \    child_fare bigint,\n    platform_no varchar,\n    end_platform_no varchar,\n\
+  \    seq_no bigint,\n    act_arrival_time varchar,\n    total_stages bigint,\n \
+  \   stage_seq_no bigint,\n    end_stage_seq_no bigint,\n    mini_fare bigint,\n\
+  \    request_stop varchar,\n    sr_ctz_fare bigint,\n    pickup_id bigint,\n   \
+  \ pickup_time varchar,\n    is_active_1 varchar,\n    gps_sync_frequency bigint,\n\
+  \    latitude varchar,\n    stop_type varchar,\n    is_map_route_point varchar,\n\
+  \    arrival_day bigint,\n    sub_route_id bigint,\n    stage_no bigint,\n    drop_stage_no\
+  \ bigint,\n    pickup_distance bigint,\n    waybill varchar,\n    origin_place_id\
+  \ bigint,\n    pickup_address varchar,\n    effective_date_4 varchar,\n    distance\
+  \ varchar,\n    arrival_time varchar,\n    departure_time_2 varchar,\n    is_virtual_place\
+  \ bigint,\n    waiting_period bigint,\n    virtual_place_type varchar,\n    place_direction_id\
+  \ bigint,\n    route_id bigint,\n    is_ghat_fare varchar,\n    flexi_fare varchar,\n\
+  \    flexi_days varchar,\n    min_travel_distance bigint,\n    min_travel_days varchar,\n\
+  \    effective_date_1 varchar,\n    is_active_5 varchar,\n    remarks_txt varchar,\n\
+  \    place_id bigint,\n    place_name varchar,\n    place_code varchar,\n    state_code\
+  \ varchar,\n    link_place_id bigint,\n    near_by_place varchar,\n    place_type_id\
+  \ bigint,\n    sector_code varchar,\n    is_sector varchar,\n    is_active_3 varchar,\n\
+  \    place_address varchar,\n    phone_no varchar,\n    telugu_hex_code varchar,\n\
+  \    is_cargo_1 varchar,\n    pincode varchar,\n    district varchar,\n    mandal_name\
+  \ varchar,\n    pickuppoint1 varchar,\n    depot_id bigint,\n    stg_code bigint,\n\
+  \    module_type_id bigint,\n    module_type_ids varchar,\n    is_trans_point varchar,\n\
+  \    is_cargo_point varchar,\n    is_noman_place varchar,\n    is_cargo_delivery\
+  \ varchar,\n    module_type varchar,\n    is_gb_point varchar,\n    erst_dist_code\
+  \ varchar,\n    is_active_4 varchar,\n    linked_route varchar,\n    route_name\
+  \ varchar,\n    ret_route_id bigint,\n    is_ready_to_prod varchar,\n    is_new_route\
+  \ varchar,\n    is_oprs_route varchar,\n    module_type_1 varchar,\n    is_cargo\
+  \ bigint,\n    service_catg_id bigint,\n    layout_id bigint,\n    effective_date_3\
+  \ varchar,\n    conductor_seat varchar,\n    rows_no bigint,\n    columns_no bigint,\n\
+  \    divider_row bigint,\n    total_seats bigint,\n    no_of_levels bigint,\n  \
+  \  created_date varchar,\n    total_window_seats bigint,\n    trip_nos varchar,\n\
+  \    service_type_id bigint,\n    service_type_name varchar,\n    short_code varchar,\n\
+  \    description varchar,\n    service_category_id bigint,\n    min_e_tickets bigint,\n\
+  \    e_tkt_concession bigint,\n    e_tkt_concession_ret bigint,\n    ret_conc_opr\
+  \ varchar,\n    ret_conc_agent varchar,\n    ret_conc_ebook varchar,\n    service_class_id\
+  \ bigint,\n    level_no bigint,\n    round_type_id bigint,\n    round_apply_on varchar,\n\
+  \    single_lady_seat varchar,\n    caution_deposit bigint,\n    depot_time_km bigint,\n\
+  \    bus_capacity bigint,\n    cooling_period bigint,\n    seat_type_id bigint,\n\
+  \    is_boc_flag varchar,\n    luggage_caution_deposit bigint,\n    avg_speed bigint\n\
+  );"
+columns:
+- name: service_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the service.
+  distinct: []
+  semantic_role: identifier
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_SERVICE_MASTER
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.service_id
+  links_to: service_operations_tracking.service_id
+  commonly_used: true
+- name: service_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the service.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.service_code
+  commonly_used: true
+- name: service_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the service.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.service_name
+  commonly_used: true
+- name: introduced_date
+  type: VARCHAR
+  nullable: true
+  description: Date of introduced.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.introduced_date
+  commonly_used: true
+  data_quality_note: Stored as text (e.g. 01-Apr-2015 12.00.00.000000000 AM or 2015-04-01);
+    read the date from the text.
+- name: withdraw_date
+  type: VARCHAR
+  nullable: true
+  description: Date of withdraw.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.withdraw_date
+  commonly_used: true
+  data_quality_note: Stored as text; empty when the service has not been withdrawn.
+- name: adv_reserve_days
+  type: BIGINT
+  nullable: true
+  description: Days pattern/count for adv reserve.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.adv_reserve_days
+- name: curr_book_time
+  type: VARCHAR
+  nullable: true
+  description: Time of curr book.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.curr_book_time
+- name: cut_off_time
+  type: VARCHAR
+  nullable: true
+  description: Time of cut off.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.cut_off_time
+- name: dinner_serv_cut_off_time
+  type: VARCHAR
+  nullable: true
+  description: Time of dinner serv cut off.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.dinner_serv_cut_off_time
+- name: start_place_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the start place.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_PLACE_MASTER
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.start_place_id
+- name: end_place_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the end place.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_PLACE_MASTER
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.end_place_id
+- name: service_travel_type
+  type: VARCHAR
+  nullable: true
+  description: Type/category of service travel.
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.service_travel_type
+- name: via_places
+  type: VARCHAR
+  nullable: true
+  description: Via places of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.via_places
+- name: max_stand_seats
+  type: BIGINT
+  nullable: true
+  description: Number of seats for max stand.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.max_stand_seats
+- name: waiting_list_no
+  type: BIGINT
+  nullable: true
+  description: Number of the waiting list.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.waiting_list_no
+- name: occupancy_percent
+  type: BIGINT
+  nullable: true
+  description: Percentage value of occupancy.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.occupancy_percent
+- name: is_agent_book
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether agent book (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_agent_book
+- name: is_current_book
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether current book (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_current_book
+- name: is_special_service
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether special service (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_special_service
+- name: print_seat_no
+  type: VARCHAR
+  nullable: true
+  description: Number of the print seat.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.print_seat_no
+- name: return_concession
+  type: VARCHAR
+  nullable: true
+  description: Return concession of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.return_concession
+- name: is_e_booking
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether e booking (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_e_booking
+- name: service_type_flag
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating service type.
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.service_type_flag
+- name: book_stand_seats
+  type: VARCHAR
+  nullable: true
+  description: Number of seats for book stand.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.book_stand_seats
+- name: is_child_fare141
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether child fare141 (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_child_fare141
+- name: dinner_flag
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating dinner.
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.dinner_flag
+- name: inactive_date
+  type: VARCHAR
+  nullable: true
+  description: Date from which this record is inactive; NULL indicates the record
+    is still effective.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.inactive_date
+- name: is_flexi_part
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether flexi part (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_flexi_part
+- name: is_item_service
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether item service (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_item_service
+- name: vehicle_track_allowed
+  type: VARCHAR
+  nullable: true
+  description: Vehicle track allowed of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.vehicle_track_allowed
+- name: demand_potential_id
+  type: VARCHAR
+  nullable: true
+  description: Unique identifier of the demand potential.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.demand_potential_id
+- name: week_day_fare_flag
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating week day fare.
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.week_day_fare_flag
+- name: dcp_no
+  type: VARCHAR
+  nullable: true
+  description: Depot computerisation (DCP) number of the service.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.dcp_no
+- name: ret_service_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the ret service.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.ret_service_code
+- name: rest_stops_enabled
+  type: VARCHAR
+  nullable: true
+  description: Rest stops enabled of the record.
+  distinct: []
+  semantic_role: status
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.rest_stops_enabled
+- name: is_edge_booking
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether edge booking (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_edge_booking
+- name: cancellation_type
+  type: VARCHAR
+  nullable: true
+  description: Type/category of cancellation.
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.cancellation_type
+- name: service_message
+  type: VARCHAR
+  nullable: true
+  description: Message text for service.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.service_message
+- name: is_covid_service
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether covid service (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_covid_service
+- name: is_ladies_special
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether ladies special (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_ladies_special
+- name: basis_for_rate_calc
+  type: VARCHAR
+  nullable: true
+  description: Basis for rate calc of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.basis_for_rate_calc
+- name: is_multi_trip
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether multi trip (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_multi_trip
+- name: open_tkts
+  type: VARCHAR
+  nullable: true
+  description: Open tkts of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.open_tkts
+- name: service_tkts
+  type: VARCHAR
+  nullable: true
+  description: Service tkts of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.service_tkts
+- name: trip_count
+  type: BIGINT
+  nullable: true
+  description: Trip count of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.trip_count
+- name: adv_res_time
+  type: VARCHAR
+  nullable: true
+  description: Time of adv res.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.adv_res_time
+- name: agent_percentage
+  type: BIGINT
+  nullable: true
+  description: Percentage value of agent.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.agent_percentage
+- name: online_percentage
+  type: BIGINT
+  nullable: true
+  description: Percentage value of online.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.online_percentage
+- name: counter_percentage
+  type: BIGINT
+  nullable: true
+  description: Percentage value of counter.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.counter_percentage
+- name: driver_percentage
+  type: BIGINT
+  nullable: true
+  description: Percentage value of driver.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.driver_percentage
+- name: is_seat_based_book
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether seat based book (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_seat_based_book
+- name: payment_auth_text
+  type: VARCHAR
+  nullable: true
+  description: Payment auth text of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.payment_auth_text
+- name: is_auth_enabled
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether auth enabled (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_auth_enabled
+- name: is_pin_mandatory
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether pin mandatory (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_pin_mandatory
+- name: is_oprs_sevice
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether oprs sevice (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_oprs_sevice
+  data_quality_note: Column name is spelled sevice in the table (OPRS service flag).
+- name: is_operator_book
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether operator book (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_operator_book
+- name: is_vehicle_change
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether vehicle change (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_vehicle_change
+- name: allow_single_child
+  type: VARCHAR
+  nullable: true
+  description: Allow single child of the record.
+  distinct: []
+  semantic_role: status
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.allow_single_child
+- name: is_ground_staff_booking
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether ground staff booking (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_ground_staff_booking
+- name: is_driver_book
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether driver book (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_driver_book
+- name: is_city_search
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether city search (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_city_search
+- name: is_vehicle_track
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether vehicle track (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_vehicle_track
+- name: is_packaged
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether packaged (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_packaged
+- name: product_type
+  type: VARCHAR
+  nullable: true
+  description: Type/category of product.
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.product_type
+- name: apply_sciative_fare
+  type: VARCHAR
+  nullable: true
+  description: Fare amount for apply sciative.
+  distinct: []
+  semantic_role: status
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.apply_sciative_fare
+- name: is_enroute
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether enroute (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_enroute
+- name: rjt_concession
+  type: VARCHAR
+  nullable: true
+  description: Rjt concession of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.rjt_concession
+- name: is_epos_rjt_tkt
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether epos rjt tkt (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_epos_rjt_tkt
+- name: is_non_stop
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether non stop (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.is_non_stop
+- name: raw_inserted_date
+  type: VARCHAR
+  nullable: true
+  description: Date and time the row was loaded into the data lake (load audit column,
+    not a business date).
+  distinct: []
+  semantic_role: temporal
+  source_column: data lake load
+- name: is_deleted
+  type: VARCHAR
+  nullable: true
+  description: 'Soft-delete flag set by the data lake load: Y when the source row
+    has been deleted.'
+  distinct: []
+  semantic_role: status
+  source_column: data lake load
+- name: trip_master_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the trip master.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_SERVICE_TRIP_MASTER
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.trip_master_id
+- name: trip_no
+  type: BIGINT
+  nullable: true
+  description: Trip number of the service (identifies onward/return or multiple trips
+    within a day).
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_master.trip_no
+- name: trip_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the trip.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.trip_code
+- name: effective_date
+  type: VARCHAR
+  nullable: true
+  description: Date from which this record/configuration is effective.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.effective_date
+- name: is_active
+  type: VARCHAR
+  nullable: true
+  description: Active/inactive indicator of the record (soft-delete/enable flag).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.is_active
+  commonly_used: true
+- name: copy_from_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the copy from.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.copy_from_id
+- name: adv_resev_time
+  type: VARCHAR
+  nullable: true
+  description: Time of adv resev.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.adv_resev_time
+- name: station_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the station.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_STATION_MASTER
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.station_id
+- name: is_oprs_trip
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether oprs trip (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.is_oprs_trip
+- name: is_spl_trip
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether spl trip (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.is_spl_trip
+- name: sector_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the sector.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_ROUTE_HALTS
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.sector_id
+- name: basis_for_rate_calc_1
+  type: VARCHAR
+  nullable: true
+  description: Basis for rate calc of the record. (Second copy of basis_for_rate_calc,
+    taken from OPRS_SERVICE_TRIP_MASTER.)
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.basis_for_rate_calc
+- name: service_start_time
+  type: VARCHAR
+  nullable: true
+  description: Time of service start.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.service_start_time
+- name: service_end_time
+  type: VARCHAR
+  nullable: true
+  description: Time of service end.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.service_end_time
+- name: non_wft_srvc
+  type: VARCHAR
+  nullable: true
+  description: Non wft srvc of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.non_wft_srvc
+- name: route_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the route.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.route_code
+- name: service_halt_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the service halt.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.service_halt_id
+- name: service_route_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the service route.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_SERVICE_ROUTE
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_trip_master.service_route_id
+- name: distance_km
+  type: BIGINT
+  nullable: true
+  description: Distance in kilometres for distance.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.distance_km
+  commonly_used: true
+- name: stop_type_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the stop type.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.stop_type_id
+- name: end_stop_type_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the end stop type.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.end_stop_type_id
+- name: departure_time
+  type: VARCHAR
+  nullable: true
+  description: Scheduled departure time at this point.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.departure_time
+  commonly_used: true
+- name: arrival_time_2
+  type: VARCHAR
+  nullable: true
+  description: Scheduled arrival time at this point. (Second copy of arrival_time,
+    taken from OPRS_SERVICE_HALTS.)
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.arrival_time
+- name: departure_day
+  type: BIGINT
+  nullable: true
+  description: Departure day of the record.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.departure_day
+- name: arrival_day_1
+  type: BIGINT
+  nullable: true
+  description: Arrival day of the record. (Second copy of arrival_day, taken from
+    OPRS_SERVICE_HALTS.)
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.arrival_day
+- name: is_halt_provided
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether halt provided (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.is_halt_provided
+- name: no_of_tolls
+  type: BIGINT
+  nullable: true
+  description: No of tolls of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.no_of_tolls
+- name: tolls_price
+  type: BIGINT
+  nullable: true
+  description: Price amount for tolls.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.tolls_price
+- name: adult_fare
+  type: BIGINT
+  nullable: true
+  description: Fare amount for adult.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.adult_fare
+  commonly_used: true
+- name: child_fare
+  type: BIGINT
+  nullable: true
+  description: Fare amount for child.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.child_fare
+- name: platform_no
+  type: VARCHAR
+  nullable: true
+  description: Platform number at the station/bus stand.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.platform_no
+- name: end_platform_no
+  type: VARCHAR
+  nullable: true
+  description: Number of the end platform.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.end_platform_no
+- name: seq_no
+  type: BIGINT
+  nullable: true
+  description: Sequence number defining the ordering of this record within its parent.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.seq_no
+- name: act_arrival_time
+  type: VARCHAR
+  nullable: true
+  description: Time of act arrival.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.act_arrival_time
+- name: total_stages
+  type: BIGINT
+  nullable: true
+  description: Total stages of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.total_stages
+- name: stage_seq_no
+  type: BIGINT
+  nullable: true
+  description: Number of the stage seq.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.stage_seq_no
+- name: end_stage_seq_no
+  type: BIGINT
+  nullable: true
+  description: Number of the end stage seq.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.end_stage_seq_no
+- name: mini_fare
+  type: BIGINT
+  nullable: true
+  description: Fare amount for mini.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.mini_fare
+- name: request_stop
+  type: VARCHAR
+  nullable: true
+  description: Request stop of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.request_stop
+- name: sr_ctz_fare
+  type: BIGINT
+  nullable: true
+  description: Fare amount for sr ctz.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_halts.sr_ctz_fare
+- name: pickup_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the pickup.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.pickup_id
+- name: pickup_time
+  type: VARCHAR
+  nullable: true
+  description: Time of pickup.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.pickup_time
+- name: is_active_1
+  type: VARCHAR
+  nullable: true
+  description: Active/inactive indicator of the record (soft-delete/enable flag).
+    (Second copy of is_active, taken from OPRS_SERVICE_PICKUP_POINTS.)
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.is_active
+- name: gps_sync_frequency
+  type: BIGINT
+  nullable: true
+  description: Gps sync frequency of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.gps_sync_frequency
+- name: latitude
+  type: VARCHAR
+  nullable: true
+  description: GPS latitude coordinate of the location.
+  distinct: []
+  semantic_role: geo
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.latitude
+- name: stop_type
+  type: VARCHAR
+  nullable: true
+  description: Type/category of stop.
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.stop_type
+- name: is_map_route_point
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether map route point (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.is_map_route_point
+- name: arrival_day
+  type: BIGINT
+  nullable: true
+  description: Arrival day of the record.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.arrival_day
+- name: sub_route_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the sub route.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.sub_route_id
+- name: stage_no
+  type: BIGINT
+  nullable: true
+  description: Number of the stage.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.stage_no
+- name: drop_stage_no
+  type: BIGINT
+  nullable: true
+  description: Number of the drop stage.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.drop_stage_no
+- name: pickup_distance
+  type: BIGINT
+  nullable: true
+  description: Distance value for pickup.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.pickup_distance
+- name: waybill
+  type: VARCHAR
+  nullable: true
+  description: Waybill of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.waybill
+- name: origin_place_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the origin place.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.origin_place_id
+- name: pickup_address
+  type: VARCHAR
+  nullable: true
+  description: Pickup address of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.pickup_address
+- name: effective_date_4
+  type: VARCHAR
+  nullable: true
+  description: Date from which this record/configuration is effective. (Second copy
+    of effective_date, taken from OPRS_SERVICE_PICKUP_POINTS.)
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.effective_date
+- name: distance
+  type: VARCHAR
+  nullable: true
+  description: Distance of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.distance
+- name: arrival_time
+  type: VARCHAR
+  nullable: true
+  description: Scheduled arrival time at this point.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.arrival_time
+  commonly_used: true
+- name: departure_time_2
+  type: VARCHAR
+  nullable: true
+  description: Scheduled departure time at this point. (Second copy of departure_time,
+    taken from OPRS_SERVICE_PICKUP_POINTS.)
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.departure_time
+- name: is_virtual_place
+  type: BIGINT
+  nullable: true
+  description: Flag indicating whether virtual place (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: 1 = Yes/Active, 0 = No/Inactive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.is_virtual_place
+- name: waiting_period
+  type: BIGINT
+  nullable: true
+  description: Waiting period of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.waiting_period
+- name: virtual_place_type
+  type: VARCHAR
+  nullable: true
+  description: Type/category of virtual place.
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.virtual_place_type
+- name: place_direction_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the place direction.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_pickup_points.place_direction_id
+- name: route_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the route.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_ROUTE_MASTER
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.route_id
+- name: is_ghat_fare
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether ghat fare (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.is_ghat_fare
+- name: flexi_fare
+  type: VARCHAR
+  nullable: true
+  description: Fare amount for flexi.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.flexi_fare
+- name: flexi_days
+  type: VARCHAR
+  nullable: true
+  description: Days pattern/count for flexi.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.flexi_days
+- name: min_travel_distance
+  type: BIGINT
+  nullable: true
+  description: Distance value for min travel.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.min_travel_distance
+- name: min_travel_days
+  type: VARCHAR
+  nullable: true
+  description: Days pattern/count for min travel.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.min_travel_days
+- name: effective_date_1
+  type: VARCHAR
+  nullable: true
+  description: Date from which this record/configuration is effective. (Second copy
+    of effective_date, taken from OPRS_SERVICE_ROUTE.)
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.effective_date
+- name: is_active_5
+  type: VARCHAR
+  nullable: true
+  description: Active/inactive indicator of the record (soft-delete/enable flag).
+    (Second copy of is_active, taken from OPRS_SERVICE_ROUTE.)
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.is_active
+- name: remarks_txt
+  type: VARCHAR
+  nullable: true
+  description: Free-text remarks/notes entered for the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_route.remarks_txt
+- name: place_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the place.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_PLACE_MASTER
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.place_id
+- name: place_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the place.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.place_name
+  commonly_used: true
+- name: place_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the place.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.place_code
+- name: state_code
+  type: VARCHAR
+  nullable: true
+  description: Two-letter state code (e.g., AP, TS) referencing the state master.
+  distinct: []
+  semantic_role: descriptive
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_STATE_CODES
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.state_code
+- name: link_place_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the link place.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.link_place_id
+- name: near_by_place
+  type: VARCHAR
+  nullable: true
+  description: Near by place of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.near_by_place
+- name: place_type_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the place type.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.place_type_id
+- name: sector_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the sector.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.sector_code
+- name: is_sector
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether sector (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_sector
+- name: is_active_3
+  type: VARCHAR
+  nullable: true
+  description: Active/inactive indicator of the record (soft-delete/enable flag).
+    (Second copy of is_active, taken from OPRS_PLACE_MASTER.)
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_active
+- name: place_address
+  type: VARCHAR
+  nullable: true
+  description: Place address of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.place_address
+- name: phone_no
+  type: VARCHAR
+  nullable: true
+  description: Number of the phone.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.phone_no
+- name: telugu_hex_code
+  type: VARCHAR
+  nullable: true
+  description: Telugu-language display name stored as hex/unicode code for local-language
+    rendering.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.telugu_hex_code
+- name: is_cargo_1
+  type: VARCHAR
+  nullable: true
+  description: Indicator whether the service also carries cargo/parcels. (Second copy
+    of is_cargo, taken from OPRS_PLACE_MASTER.)
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_cargo
+- name: pincode
+  type: VARCHAR
+  nullable: true
+  description: Pincode of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.pincode
+- name: district
+  type: VARCHAR
+  nullable: true
+  description: District of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.district
+  commonly_used: true
+- name: mandal_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the mandal.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.mandal_name
+- name: pickuppoint1
+  type: VARCHAR
+  nullable: true
+  description: Pickuppoint1 of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.pickuppoint1
+- name: depot_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the depot.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_DEPOT
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.depot_id
+  links_to: apsrtc_geography_organization_details.depot_id
+  commonly_used: true
+  data_quality_note: Filled with a valid (non-zero) depot in about 1.6 million of
+    15 million rows, covering 33,452 of 47,201 services.
+- name: stg_code
+  type: BIGINT
+  nullable: true
+  description: Code of the stg.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.stg_code
+- name: module_type_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the module type.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.module_type_id
+- name: module_type_ids
+  type: VARCHAR
+  nullable: true
+  description: Module type ids of the record.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.module_type_ids
+- name: is_trans_point
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether trans point (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_trans_point
+- name: is_cargo_point
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether cargo point (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_cargo_point
+- name: is_noman_place
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether noman place (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_noman_place
+- name: is_cargo_delivery
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether cargo delivery (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_cargo_delivery
+- name: module_type
+  type: VARCHAR
+  nullable: true
+  description: Application module/channel to which the record applies (e.g., OPRS/UTS/mobile).
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.module_type
+- name: is_gb_point
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether gb point (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.is_gb_point
+- name: erst_dist_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the erst dist.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_place_master.erst_dist_code
+- name: is_active_4
+  type: VARCHAR
+  nullable: true
+  description: Active/inactive indicator of the record (soft-delete/enable flag).
+    (Second copy of is_active, taken from OPRS_ROUTE_MASTER.)
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.is_active
+- name: linked_route
+  type: VARCHAR
+  nullable: true
+  description: Linked route of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.linked_route
+- name: route_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the route.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.route_name
+  commonly_used: true
+- name: ret_route_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the ret route.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.ret_route_id
+- name: is_ready_to_prod
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether ready to prod (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.is_ready_to_prod
+- name: is_new_route
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether new route (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.is_new_route
+- name: is_oprs_route
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether oprs route (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.is_oprs_route
+- name: module_type_1
+  type: VARCHAR
+  nullable: true
+  description: Application module/channel to which the record applies (e.g., OPRS/UTS/mobile).
+    (Second copy of module_type, taken from OPRS_ROUTE_MASTER.)
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.module_type
+- name: is_cargo
+  type: BIGINT
+  nullable: true
+  description: Indicator whether the service also carries cargo/parcels.
+  distinct: []
+  semantic_role: status
+  code_values: 1 = Yes/Active, 0 = No/Inactive
+  source_column: apsrtcapplusr_mdf_schema.oprs_route_master.is_cargo
+- name: service_catg_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the service catg.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.service_catg_id
+- name: layout_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the layout.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.layout_id
+- name: effective_date_3
+  type: VARCHAR
+  nullable: true
+  description: Date from which this record/configuration is effective. (Second copy
+    of effective_date, taken from OPRS_SERVICE_CATEGORY.)
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.effective_date
+- name: conductor_seat
+  type: VARCHAR
+  nullable: true
+  description: Conductor seat of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.conductor_seat
+- name: rows_no
+  type: BIGINT
+  nullable: true
+  description: Number of the rows.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.rows_no
+- name: columns_no
+  type: BIGINT
+  nullable: true
+  description: Number of the columns.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.columns_no
+- name: divider_row
+  type: BIGINT
+  nullable: true
+  description: Divider row of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.divider_row
+- name: total_seats
+  type: BIGINT
+  nullable: true
+  description: Total number of seats.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.total_seats
+- name: no_of_levels
+  type: BIGINT
+  nullable: true
+  description: No of levels of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.no_of_levels
+- name: created_date
+  type: VARCHAR
+  nullable: true
+  description: Date and time when the record was created.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.created_date
+- name: total_window_seats
+  type: BIGINT
+  nullable: true
+  description: Number of seats for total window.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.total_window_seats
+- name: trip_nos
+  type: VARCHAR
+  nullable: true
+  description: Trip nos of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_category.trip_nos
+- name: service_type_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the service type.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_SERVICE_TYPE
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.service_type_id
+- name: service_type_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the service type.
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.service_type_name
+  commonly_used: true
+- name: short_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the short.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.short_code
+- name: description
+  type: VARCHAR
+  nullable: true
+  description: Description of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.description
+- name: service_category_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the service category.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_SERVICE_CATEGORY
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.service_category_id
+- name: min_e_tickets
+  type: BIGINT
+  nullable: true
+  description: Min e tickets of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.min_e_tickets
+- name: e_tkt_concession
+  type: BIGINT
+  nullable: true
+  description: E tkt concession of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.e_tkt_concession
+- name: e_tkt_concession_ret
+  type: BIGINT
+  nullable: true
+  description: E tkt concession ret of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.e_tkt_concession_ret
+- name: ret_conc_opr
+  type: VARCHAR
+  nullable: true
+  description: Ret conc opr of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.ret_conc_opr
+- name: ret_conc_agent
+  type: VARCHAR
+  nullable: true
+  description: Ret conc agent of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.ret_conc_agent
+- name: ret_conc_ebook
+  type: VARCHAR
+  nullable: true
+  description: Ret conc ebook of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.ret_conc_ebook
+- name: service_class_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the service class.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.service_class_id
+- name: level_no
+  type: BIGINT
+  nullable: true
+  description: Number of the level.
+  distinct: []
+  semantic_role: classification
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.level_no
+- name: round_type_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the round type.
+  distinct: []
+  semantic_role: foreign_key
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.round_type_id
+- name: round_apply_on
+  type: VARCHAR
+  nullable: true
+  description: Round apply on of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.round_apply_on
+- name: single_lady_seat
+  type: VARCHAR
+  nullable: true
+  description: Single lady seat of the record.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.single_lady_seat
+- name: caution_deposit
+  type: BIGINT
+  nullable: true
+  description: Caution deposit of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.caution_deposit
+- name: depot_time_km
+  type: BIGINT
+  nullable: true
+  description: Distance in kilometres for depot time.
+  distinct: []
+  semantic_role: temporal
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.depot_time_km
+- name: bus_capacity
+  type: BIGINT
+  nullable: true
+  description: Bus capacity of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.bus_capacity
+- name: cooling_period
+  type: BIGINT
+  nullable: true
+  description: Cooling period of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.cooling_period
+- name: seat_type_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the seat type.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_QUOTA_SEATS
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.seat_type_id
+- name: is_boc_flag
+  type: VARCHAR
+  nullable: true
+  description: Flag indicating whether boc flag (Y/N or 1/0 indicator).
+  distinct: []
+  semantic_role: status
+  code_values: '''Y'' = Yes/Active, ''N'' = No/Inactive'
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.is_boc_flag
+- name: luggage_caution_deposit
+  type: BIGINT
+  nullable: true
+  description: Luggage caution deposit of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.luggage_caution_deposit
+- name: avg_speed
+  type: BIGINT
+  nullable: true
+  description: Avg speed of the record.
+  distinct: []
+  semantic_role: measure
+  source_column: apsrtcapplusr_mdf_schema.oprs_service_type.avg_speed
+table_type: denormalized
+business_domain: transport_apsrtc
+data_layer: curated
+data_model: APSRTC Route and Service Network
+record_semantics: 'one_row_per_service_trip_stop (denormalised: a service repeats
+  across its trips, halts and places)'
+row_count: about 15.0 million rows; 47,201 distinct services; 13,522 places; 36 service
+  types (lake snapshot, Dec 2026)
+primary_key:
+  name: null
+  type: none
+  description: No single-column key. service_id identifies a bus service and repeats
+    on every trip and stop row of that service.
+grain:
+  columns:
+  - service_id
+  - trip_master_id
+  - service_halt_id
+  - place_id
+  note: Likely grain of the flattened join; to be confirmed by the data team.
+foreign_key_hints:
+- column: depot_id
+  references: apsrtc_geography_organization_details.depot_id
+- column: service_id
+  references: service_operations_tracking.service_id
+data_quality_notes:
+- 'Columns that appear in more than one source table are kept with a number suffix
+  (is_active_1, effective_date_4, arrival_time_2): each copy comes from a different
+  source table, named in source_column.'
+- Date columns are stored as text in Oracle format; filter by reading the year/month
+  from the text.
+- 'Counting services needs COUNT(DISTINCT service_id): rows repeat per trip and stop.'
+- depot_id is filled for about a third of services; join to geography only where it
+  is non-zero.
+analytic_intents:
+- service_network_analysis
+- route_analysis
+- stop_and_halt_analysis
+- fare_analysis
+- service_type_analysis
+- depot_service_coverage
+- timetable_lookup
+filters:
+  commonly_used:
+  - service_type_name
+  - district
+  - place_name
+  - route_name
+  - depot_id
+  - is_active
+  - is_oprs_sevice
+  - introduced_date
+connected_tables:
+- apsrtc_geography_organization_details
+- service_operations_tracking
+synonyms:
+- bus service
+- bus services
+- service network
+- route
+- routes
+- bus route
+- stops
+- halts
+- timetable
+- APSRTC services
+- RTC bus
+usage_examples:
+- Number of active services by service type
+- Routes passing through a given place
+- Average adult fare per km by service type
+- Services operated by each depot
+- Services introduced per year
+- Stops and timings of a service
+- Longest routes by distance

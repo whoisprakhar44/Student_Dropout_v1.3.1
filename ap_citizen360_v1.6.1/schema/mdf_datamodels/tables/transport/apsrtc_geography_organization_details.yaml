@@ -1,0 +1,154 @@
+database: apsrtcapplusr_mdf_schema
+table: apsrtc_geography_organization_details
+department: transport
+description: 'Reference table of the APSRTC organisation: zones, regions, depots and
+  the bus stations under each depot. Use it to roll services and depot figures up
+  to region and zone, or to look up a depot''s code and name.'
+source_file: apsrtc_service_networking_tab (1)
+raw_ddl: "CREATE TABLE apsrtcapplusr_mdf_schema.apsrtc_geography_organization_details\
+  \ (\n    zone_id bigint,\n    region_id bigint,\n    depot_id bigint,\n    zone_code\
+  \ varchar,\n    zone_name varchar,\n    region_code varchar,\n    region_name varchar,\n\
+  \    depot_code varchar,\n    depot_name varchar,\n    station_code varchar,\n \
+  \   station_name varchar\n);"
+columns:
+- name: zone_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the zone.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_ZONES
+  source_column: apsrtcapplusr_mdf_schema.oprs_regions.zone_id
+- name: region_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the region.
+  distinct: []
+  semantic_role: foreign_key
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_REGIONS
+  source_column: apsrtcapplusr_mdf_schema.oprs_regions.region_id
+- name: depot_id
+  type: BIGINT
+  nullable: true
+  description: Unique identifier of the depot.
+  distinct: []
+  semantic_role: identifier
+  code_values: Refer master table APSRTCAPPLUSR.OPRS_DEPOT
+  source_column: apsrtcapplusr_mdf_schema.oprs_depot.depot_id
+  commonly_used: true
+- name: zone_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the zone.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_zones.zone_code
+- name: zone_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the zone.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_zones.zone_name
+  commonly_used: true
+  data_quality_note: 'Four zones: ZONE1-VZM, ZONE2-VJA, ZONE3-NLR, ZONE4-KDP.'
+- name: region_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the region.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_regions.region_code
+- name: region_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the region.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_regions.region_name
+  commonly_used: true
+  data_quality_note: Regions follow the districts (for example SPS NELLORE, YSR KADAPA,
+    MARKAPURAM).
+- name: depot_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the depot.
+  distinct: []
+  semantic_role: identifier
+  source_column: apsrtcapplusr_mdf_schema.oprs_depot.depot_code
+  commonly_used: true
+- name: depot_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the depot.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_depot.depot_name
+  commonly_used: true
+  data_quality_note: Spelled as in the Stree Shakti feed (GUNTUR1, ANANTHAPUR). The
+    depot daily table core_apsrtc_tab spells 39 depots differently (GUNTUR-I, ANANTAPUR);
+    match those by depot code.
+- name: station_code
+  type: VARCHAR
+  nullable: true
+  description: Code of the station.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_station_master.station_code
+  commonly_used: true
+- name: station_name
+  type: VARCHAR
+  nullable: true
+  description: Name of the station.
+  distinct: []
+  semantic_role: descriptive
+  source_column: apsrtcapplusr_mdf_schema.oprs_station_master.station_name
+  commonly_used: true
+table_type: reference
+business_domain: transport_apsrtc
+data_layer: curated
+data_model: APSRTC Geography and Organization Reference
+record_semantics: one_row_per_depot_station (a depot repeats for each of its stations)
+row_count: 131 depots in 4 zones and 27 regions (lake snapshot, Dec 2026)
+primary_key:
+  name: null
+  type: none
+  description: No single-column key. depot_id or depot_code identifies a depot and
+    repeats for each station.
+grain:
+  columns:
+  - depot_id
+  - station_code
+  note: One row per depot and station.
+foreign_key_hints: []
+data_quality_notes:
+- 'Count depots with COUNT(DISTINCT depot_id): a depot repeats for each station.'
+- 'Two depots have no rows in the depot daily feed: GAJUWAKA2 and KADAPA OLD.'
+analytic_intents:
+- organisation_hierarchy_lookup
+- depot_lookup
+- zone_and_region_rollup
+filters:
+  commonly_used:
+  - zone_name
+  - region_name
+  - depot_name
+  - depot_code
+connected_tables:
+- apsrtc_service_networking_tab
+- service_operations_tracking
+- core_apsrtc_tab
+- core_apsrtc_wft_granular
+synonyms:
+- depot
+- depots
+- region
+- zone
+- bus station
+- APSRTC organisation
+- depot master
+usage_examples:
+- Depots in each zone
+- Regions and their depots
+- Stations under a depot
+- Depot code for a depot name

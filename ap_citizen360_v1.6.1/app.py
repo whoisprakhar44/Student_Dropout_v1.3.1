@@ -986,7 +986,7 @@ def render_template_with_base_path(template_content: str, base_path: str) -> str
 
 app = FastAPI(
     title="Student Dropout Intent API",
-    version="1.5.4",
+    version="1.6.1",
     description="API backend for natural-language SQL with Intent Classification (v1.5.4).",
     root_path=get_base_path(),
     lifespan=lifespan,
