@@ -1055,7 +1055,7 @@ def llm_node(state: AgentState) -> dict:
 
     if getattr(response, "tool_calls", None):
         for tc in response.tool_calls:
-            if tc.get("name") in ("retrive_schema_rag", "search_exact_fewshot"):
+            if tc.get("name") == "retrive_schema_rag":
                 if not tc.get("args"):
                     tc["args"] = {}
                 tc["args"]["department"] = target_dept
@@ -1817,8 +1817,8 @@ def route_node(state: AgentState) -> str:
     elif qt == "document_query":
         return "doc_search_node"
     elif qt == "hybrid":
-        return "deterministic_search_node"  # Runs fast path check first
-    return "deterministic_search_node"   # existing SQL path goes to fast path first
+        return "initialize_node"
+    return "initialize_node"
 
 def deterministic_search_node(state: AgentState) -> dict:
     """Force-calls the search_exact_fewshot MCP tool to check for a 0.95+ cosine match."""

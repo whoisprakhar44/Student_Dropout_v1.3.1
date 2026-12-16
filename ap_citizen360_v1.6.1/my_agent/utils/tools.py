@@ -485,13 +485,13 @@ async def init_tools() -> None:
         if not rag_tool or not doc_tool:
             raise RuntimeError("RAG server did not return both tools.")
 
-        # SQL path tools: schema RAG + column values + few-shot + date + SQL execution
+        # SQL path tools: schema RAG + column values + date + SQL execution
+        # (search_exact_fewshot fast-path bypass is intentionally excluded;
+        # few-shots are still retrieved alongside schemas inside retrive_schema_rag)
         execution_tools.clear()
         tools_to_add = [rag_tool]
         if col_val_tool:
             tools_to_add.append(col_val_tool)
-        if fewshot_tool:
-            tools_to_add.append(fewshot_tool)
         if date_tool:
             tools_to_add.append(date_tool)
         execution_tools.extend(tools_to_add + sql_tools_list)
