@@ -49,15 +49,24 @@ def load_table_chunks(yaml_files: list) -> list[dict]:
         raw_ddl = (doc.get("raw_ddl") or "").strip()
         description = doc.get("description", "")
 
+        pk_cols = {str(p).lower() for p in (doc.get("primary_key") or [])}
         col_lines = []
         for col in doc.get("columns") or []:
             name = col.get("name", "")
-            ctype = col.get("type", "")
+            ctype = str(col.get("type", "") or "").upper()
             desc = col.get("description", "")
-            sample = col.get("sample_values", [])
-            col_str = f"- {name} ({ctype}): {desc}"
-            if sample:
-                col_str += f" (e.g. {', '.join(str(s) for s in sample[:3])})"
+            distinct = col.get("distinct", []) or []
+            sample = col.get("sample_values", []) or []
+            flags = [ctype] if ctype else []
+            if name.lower() in pk_cols:
+                flags.append("PK")
+            if col.get("nullable") is False:
+                flags.append("NOT NULL")
+            col_str = f"- {name} ({', '.join(flags)}): {desc}"
+            if distinct:
+                col_str += f" (verified values: {', '.join(str(d) for d in distinct[:5])})"
+            elif sample:
+                col_str += f" (example format only: {', '.join(str(s) for s in sample[:3])} — verify with get_column_values)"
             col_lines.append(col_str)
 
         biz_terms = doc.get("business_terms") or []

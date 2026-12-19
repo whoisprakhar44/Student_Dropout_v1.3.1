@@ -104,21 +104,31 @@ def extract_embedding_text(schema: dict) -> str:
     # Columns
     columns = schema.get("columns", [])
     if columns:
+        pk_cols = {str(p).lower() for p in (schema.get("primary_key") or [])}
         col_parts = []
         for col in columns:
             name          = col.get("name", "")
-            dtype         = col.get("type", "")
+            dtype         = str(col.get("type", "") or "").upper()
             col_desc      = col.get("description", "")
             key           = col.get("key", "")
-            sample        = col.get("sample_values", [])
+            distinct      = col.get("distinct", []) or []
+            sample        = col.get("sample_values", []) or []
 
-            col_str = f"{name} ({dtype}"
+            flags = [dtype] if dtype else []
             if key:
-                col_str += f", {key} key"
+                flags.append(f"{key} key")
+            elif name.lower() in pk_cols:
+                flags.append("PK")
+            if col.get("nullable") is False:
+                flags.append("NOT NULL")
+
+            col_str = f"{name} ({', '.join(flags)}"
             if col_desc:
                 col_str += f": {col_desc}"
-            if sample:
-                col_str += f", e.g. {', '.join(str(s) for s in sample[:3])}"
+            if distinct:
+                col_str += f", verified values: {', '.join(str(d) for d in distinct[:5])}"
+            elif sample:
+                col_str += f", example format only: {', '.join(str(s) for s in sample[:3])}"
             col_str += ")"
             col_parts.append(col_str)
         parts.append("Columns: " + "; ".join(col_parts) + ".")
@@ -1318,7 +1328,10 @@ def load_mdf_yaml_schemas(
         total_chunks = len(col_chunks)
 
         for c_idx, col_slice in enumerate(col_chunks):
-            chunk_cols_summary = ", ".join(f"{c.get('name', '')} ({c.get('type', '')})" for c in col_slice)
+            chunk_cols_summary = ", ".join(
+                f"{c.get('name', '')} ({str(c.get('type', '')).upper()}{', NOT NULL' if c.get('nullable') is False else ''})"
+                for c in col_slice
+            )
 
             if total_chunks > 1:
                 col_start = c_idx * CHUNK_SIZE + 1

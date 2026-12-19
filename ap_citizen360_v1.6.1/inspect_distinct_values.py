@@ -174,66 +174,111 @@ CATEGORICAL_COLUMNS = {
 }
 
 
-def load_from_yamls(yaml_dir: Path) -> dict:
-    """Auto-discover categorical and dimensional columns directly from YAML files."""
-    cols_map = {}
+MAX_DISTINCT_CAP = 200
+
+
+def load_from_yamls(yaml_dir: Path, default_db: str = "ap_citizen360") -> dict[str, tuple[Path, list[str]]]:
+    """Auto-discover categorical/string columns and target database dynamically from YAML files."""
+    cols_map: dict[str, tuple[Path, list[str]]] = {}
     skip_cols = {
-        'payload_json', 'eventdata', 'client_secret_hash', 'payload_hash',
-        'metadata', 'details'
+        "payload_json", "eventdata", "client_secret_hash", "payload_hash",
+        "metadata", "details", "raw_ddl", "boundary_wkt",
     }
-    for p in sorted(yaml_dir.glob('*.yaml')):
-        doc = yaml.safe_load(p.read_text(encoding='utf-8'))
-        if not doc or not doc.get('table'):
+    for p in sorted(yaml_dir.rglob("*.yaml")):
+        doc = yaml.safe_load(p.read_text(encoding="utf-8"))
+        if not doc or not doc.get("table"):
             continue
-        tname = f"ap_citizen360.{doc['table']}"
+        db_name = str(doc.get("database") or default_db).strip()
+        tname = f"{db_name}.{doc['table']}"
         cols = []
-        for c in doc.get('columns', []):
-            name = c.get('name', '')
-            if name and name.lower() not in skip_cols:
-                cols.append(name.upper())
+        for c in doc.get("columns", []) or []:
+            if not isinstance(c, dict):
+                continue
+            name = c.get("name", "")
+            ctype = str(c.get("type", "") or "").upper()
+            # Focus on categorical/text/boolean columns rather than high-precision floats or timestamps
+            if name and name.lower() not in skip_cols and ctype not in ("TIMESTAMP", "BINARY"):
+                cols.append(name)
         if cols:
-            cols_map[tname] = sorted(cols)
+            cols_map[tname] = (p, cols)
     return cols_map
+
+
+def _write_distinct_to_yaml(yaml_path: Path, col_distinct_map: dict[str, list[str]]) -> bool:
+    """Safely update `distinct:` lists (<=200 entries) inside a table YAML without breaking formatting."""
+    doc = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
+    changed = False
+    for col in doc.get("columns") or []:
+        if not isinstance(col, dict):
+            continue
+        cname = str(col.get("name", "")).lower()
+        if cname in col_distinct_map:
+            new_vals = col_distinct_map[cname][:MAX_DISTINCT_CAP]
+            if col.get("distinct") != new_vals:
+                col["distinct"] = new_vals
+                changed = True
+    if changed:
+        yaml_path.write_text(
+            yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=120),
+            encoding="utf-8",
+        )
+    return changed
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Inspect distinct values for categorical columns in Impala tables."
+        description="Inspect distinct values for categorical columns in Impala tables (capped at 200)."
     )
     parser.add_argument(
         "--from-yamls", action="store_true",
         help="Dynamically load categorical columns from schema YAMLs instead of hardcoded list"
     )
     parser.add_argument(
-        "--limit", type=int, default=200,
-        help="Maximum distinct values to return per column (default: 200)"
+        "--yaml-dir", type=str, default="schema/curated_datamodels/tables/ap_citizen360",
+        help="Directory of YAMLs to scan (e.g. schema/curated_datamodels/tables/community360)"
+    )
+    parser.add_argument(
+        "--write-yamls", action="store_true",
+        help="Persist low-cardinality (<200) distinct values into YAML `distinct:` fields (implies --from-yamls)"
+    )
+    parser.add_argument(
+        "--limit", type=int, default=MAX_DISTINCT_CAP,
+        help="Maximum distinct values to return per column (hard-capped at 200)"
     )
     parser.add_argument(
         "--output", type=str, default="impala_distinct_values.txt",
         help="Output report file path (default: impala_distinct_values.txt)"
     )
     args = parser.parse_args()
+    capped_limit = max(1, min(int(args.limit or MAX_DISTINCT_CAP), MAX_DISTINCT_CAP))
 
-    yaml_tables_dir = PROJECT_ROOT / "schema" / "curated_datamodels" / "tables" / "ap_citizen360"
-    if args.from_yamls:
+    yaml_tables_dir = Path(args.yaml_dir)
+    if not yaml_tables_dir.is_absolute():
+        yaml_tables_dir = PROJECT_ROOT / yaml_tables_dir
+
+    use_yamls = args.from_yamls or args.write_yamls
+    yaml_paths_by_table: dict[str, Path] = {}
+    if use_yamls:
         if not yaml_tables_dir.exists():
             print(f"Error: YAML directory not found: {yaml_tables_dir}")
             sys.exit(1)
-        target_columns = load_from_yamls(yaml_tables_dir)
-        print(f"Loaded {len(target_columns)} tables dynamically from schema YAMLs.")
+        loaded = load_from_yamls(yaml_tables_dir)
+        target_columns = {tbl: cols for tbl, (_, cols) in loaded.items()}
+        yaml_paths_by_table = {tbl: ypath for tbl, (ypath, _) in loaded.items()}
+        print(f"Loaded {len(target_columns)} tables dynamically from {yaml_tables_dir}.")
     else:
         target_columns = CATEGORICAL_COLUMNS
 
     print("=" * 80)
     print("🔍 DISTINCT VALUES EXTRACTOR (CATEGORICAL COLUMNS)")
     print(f"Target Tables: {len(target_columns)}")
+    print(f"Limit Cap:     {capped_limit} (max {MAX_DISTINCT_CAP})")
     print(f"Output File:   {args.output}")
     print("=" * 80)
 
     try:
         executor = HiveExecutor()
         print("Successfully initialized Impala connection.\n")
-        # Increase memory limit directly on the connection bypassing the SELECT validator
         conn = executor._get_connection()
         cursor = conn.cursor()
         cursor.execute("SET MEM_LIMIT='5g'")
@@ -259,12 +304,16 @@ def main():
             f.write("-" * 80 + "\n")
             f.write(f"Table: {table}\n")
             f.write("-" * 80 + "\n")
+            yaml_updates: dict[str, list[str]] = {}
 
             for col in columns:
                 current_query += 1
                 print(f"[{current_query}/{total_queries}] Querying {table}.{col} ...", end=" ", flush=True)
 
-                query = f"SELECT {col}, COUNT(*) as cnt FROM {table} GROUP BY {col} ORDER BY cnt DESC LIMIT {args.limit}"
+                query = (
+                    f"SELECT `{col}`, COUNT(*) as cnt FROM {table} "
+                    f"GROUP BY `{col}` ORDER BY cnt DESC LIMIT {capped_limit}"
+                )
                 try:
                     cursor.execute(query)
                     raw_rows = cursor.fetchall()
@@ -275,20 +324,33 @@ def main():
                         print("Empty")
                     else:
                         f.write(f"\nColumn: {col} (Top distinct values by frequency):\n")
-                        for value, cnt in raw_rows:
+                        non_null_vals: list[str] = []
+                        for value, cnt in raw_rows[:capped_limit]:
                             if value is None:
-                                value = "NULL"
-                            f.write(f"  - {value}: {cnt}\n")
+                                f.write(f"  - NULL: {cnt}\n")
+                            else:
+                                s_val = str(value)
+                                non_null_vals.append(s_val)
+                                f.write(f"  - {s_val}: {cnt}\n")
 
-                        if len(raw_rows) == args.limit:
-                            f.write(f"  ... (Truncated to top {args.limit} values)\n")
+                        is_capped = len(raw_rows) >= capped_limit
+                        if is_capped:
+                            f.write(f"  ... (Capped at {capped_limit} values — use SQL LIKE in get_column_values)\n")
 
-                        print("Done")
+                        # Persist low-cardinality (< cap) columns to YAML to avoid bloating YAML storage
+                        if args.write_yamls and non_null_vals and not is_capped:
+                            yaml_updates[col.lower()] = non_null_vals
+
+                        print("Done" + (" (capped)" if is_capped else ""))
 
                 except Exception as e:
                     f.write(f"\nColumn: {col}\n")
                     f.write(f"  Error querying: {str(e)}\n")
                     print("Error")
+
+            if args.write_yamls and yaml_updates and table in yaml_paths_by_table:
+                if _write_distinct_to_yaml(yaml_paths_by_table[table], yaml_updates):
+                    print(f"  -> Updated {yaml_paths_by_table[table].name} with {len(yaml_updates)} distinct column(s).")
 
             f.write("\n")
         cursor.close()

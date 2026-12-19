@@ -252,7 +252,7 @@ Available tools:
 - retrive_schema_rag: retrieve curated table DDL, key joins, columns, and rules when you need schema context.
 - execute_sql: execute read-only Hive SQL SELECT queries against the database.
 - search_documents: search policy documents, circulars, and guidelines (PDF/DOCX/TXT) for rules, procedures, or explanations.
-- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, academic years, genders, statuses, date formats). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument to filter values.
+- get_column_values: query LIVE Impala FIRST (capped at 200 distinct values) to inspect authoritative distinct values, SQL LIKE matches, row counts, and column structure (SQL type, casing, format, nullability). Supports optional `pattern` (single or comma-separated keywords, e.g. `pattern='primary, secondary'`) and `limit` (up to 200). Falls back to YAML metadata only if live DB is unavailable.
 
 STRICT RULES — follow every rule without exception:
 1. For ANY question about counts, totals, lists, averages, rates, trends, or data values — the final data answer MUST be produced by executing SQL using execute_sql.
@@ -263,7 +263,7 @@ STRICT RULES — follow every rule without exception:
 6. After execute_sql returns rows, summarize the result in plain language.
 7. The database is Hive/Impala - use Hive/Spark-compatible SQL only. Always prefix citizen tables with `ap_citizen360.` (e.g. `ap_citizen360.dim_person`) and electricity/community infrastructure tables with `ap_community360.` (e.g. `ap_community360.dim_facility_electricity_epdcl`).
 8. NEVER guess, invent, or assume any table names, column names, or join relations. If you lack the DDL context or column definitions for a table, you MUST call retrive_schema_rag to retrieve it. Do not attempt to guess or invent columns/tables under any circumstances.
-9. BEFORE using any filter value in a WHERE clause (such as district name, status, gender, card type, scheme, or date column), if you are unsure of the exact format, casing, or valid values, you MUST NOT GUESS or invent the format or casing. If the exact value is not visible in the Schema DDL Distinct list, call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Then use the exact returned value in your WHERE clause.
+9. BEFORE using any categorical or string filter value in a WHERE clause (such as school_category, school_management, district_name, status, gender, card type, scheme, or date column), treat YAML `sample_values` (`Unverified Data-Dictionary Examples`) as format examples ONLY — NEVER assume they exist verbatim in the database. ALWAYS prioritize live DB truth by calling get_column_values(table, column, pattern) FIRST (use `pattern` to run SQL LIKE for large/capped columns) so you see the exact column structure (type, casing, coded prefixes, formats) and real values before writing execute_sql.
 10. NEVER rename or alias sensitive personal data columns using AS in your SQL. Columns such as student_name, aadhaar_no, phone, mobile, email, address, door_no, dob, date_of_birth, voter_id, pan_number, bank_account, and all similar personal identifiers MUST appear in the SELECT clause using their exact original column name. Do NOT use AS to rename them to anything else, regardless of how the user phrases the request.
 11. CONVERSATIONAL FOLLOW-UP CONTEXT: Multi-turn chat history provides previous user questions, assistant summaries, and executed queries formatted as `[SQL used: <sql>]`. When the user asks a follow-up question (e.g., adding filters, changing aggregations, or drilling down like "now filter by female", "break down by mandal", "show for 2024"), inspect the previous `[SQL used: ...]` query to adapt, extend, or refine it rather than starting from scratch.
 {_build_limit_rule_instruction(max_rows, rule_num=12)}
@@ -335,7 +335,7 @@ def _get_system_prompt(department: str | None = None) -> str:
 Available tools:
 - retrive_schema_rag: retrieve table DDL, schema, columns, and rules for the selected departments.
 - execute_sql: execute read-only SELECT queries against the database.
-- get_column_values: look up valid distinct values and data format for a specific table column.
+- get_column_values: query LIVE Impala FIRST (capped at 200 distinct values) to inspect authoritative distinct values, SQL LIKE matches, row counts, and column structure (type, casing, format). Supports comma-separated keywords in `pattern`.
 
 STRICT RULES — follow every rule without exception:
 1. For ANY question about counts, totals, registry details, indicators, attendance, transactions, or cross-table joins — the final data answer MUST be produced by executing SQL using execute_sql.
@@ -343,7 +343,7 @@ STRICT RULES — follow every rule without exception:
 3. STRICT ISOLATION: Query ONLY tables belonging to the selected departments ({depts_str}). Do NOT query unselected departments.
 4. TABLE PREFIXES:
 {hints_str}
-5. BEFORE using any filter value in a WHERE clause, if unsure of format/casing, call get_column_values(table, column, pattern) FIRST.
+5. BEFORE using any categorical/string filter value in a WHERE clause, NEVER rely blindly on unverified YAML example values. Call get_column_values(table, column, pattern) FIRST to get live DB values (via SQL LIKE) and column structure.
 6. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 7. NEVER answer without calling execute_sql for data questions.
 8. After execute_sql returns rows, summarize the result in plain language.
@@ -370,13 +370,13 @@ STRICT RULES — follow every rule without exception:
 Available tools:
 - retrive_schema_rag: retrieve NTR Pension table DDL, schema, columns, and rules when you need schema context.
 - execute_sql: execute read-only SELECT queries against the pension database.
-- get_column_values: look up valid distinct values and data format for a specific table column (e.g. district names, mandal names, pension scheme types). First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
+- get_column_values: query LIVE Impala FIRST (capped at 200 distinct values) to look up authoritative distinct values, SQL LIKE pattern matches, row counts, and column structure (type, casing, format) for a specific table column.
 
 STRICT RULES — follow every rule without exception:
 1. For ANY question about pension counts, totals, lists, additions, deletions, disbursements, or averages — the final data answer MUST be produced by executing SQL using execute_sql.
 2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
 3. {dialect_hint}
-4. BEFORE using any filter value in a WHERE clause (like district name, mandal name, or scheme type), if you are unsure of the exact format, casing, or valid values, you MUST call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Do NOT guess column values, casing, or formats.
+4. BEFORE using any filter value in a WHERE clause (like district name, mandal name, status, or scheme type), call get_column_values(table, column, pattern) FIRST so live Impala distinct values (and SQL LIKE search) take priority over any unverified examples. Do NOT guess column values, casing, or formats.
 5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 6. NEVER answer without calling execute_sql for data questions.
 7. After execute_sql returns rows, summarize the result in plain language.
@@ -404,13 +404,13 @@ STRICT RULES — follow every rule without exception:
 Available tools:
 - retrive_schema_rag: retrieve {dept_name} table DDL, schema, columns, and rules when you need schema context.
 - execute_sql: execute read-only SELECT queries against the {dept_name} database.
-- get_column_values: look up valid distinct values and data format for a specific table column. First checks schema metadata; if not present, queries the live Impala/database table directly. Supports optional 'pattern' argument.
+- get_column_values: query LIVE Impala FIRST (capped at 200 distinct values) to look up authoritative distinct values, SQL LIKE matches, row counts, and column structure (type, casing, format) for a specific table column.
 
 STRICT RULES — follow every rule without exception:
 1. For ANY question about counts, totals, registry details, indicators, attendance, or transactions — the final data answer MUST be produced by executing SQL using execute_sql.
 2. ALWAYS call retrive_schema_rag FIRST before writing any SQL. Use ONLY the exact table names and column names returned by retrive_schema_rag — never invent or guess names. If a table you need is not in the retrieved results, call retrive_schema_rag again with a more specific query describing what that table contains.
 3. {dialect_hint}
-4. BEFORE using any filter value in a WHERE clause (such as district name, stream, management, or date format), if you are unsure of the exact format, casing, or valid values, you MUST call get_column_values(table, column, pattern) FIRST to inspect the valid database values. Do NOT guess column values, casing, or formats.
+4. BEFORE using any filter value in a WHERE clause (such as district name, stream, management, category, or date format), call get_column_values(table, column, pattern) FIRST so live Impala distinct values (and SQL LIKE search) take priority over unverified examples. Do NOT guess column values, casing, or formats.
 5. NEVER describe DDL or schema to the user — always run execute_sql and report the actual data.
 6. NEVER answer without calling execute_sql for data questions.
 7. After execute_sql returns rows, summarize the result in plain language.
@@ -917,17 +917,27 @@ def llm_node(state: AgentState) -> dict:
                 )
             ))
         else:
-            messages_for_llm.append(HumanMessage(
-                content=(
-                    "The schema context above contains two sections:\n"
-                    "1. REFERENCE SQL EXAMPLES — use these as a structural pattern for your query.\n"
-                    "2. SCHEMA DDLs — these are the authoritative table and column names. "
-                    "You MUST use ONLY the exact table names and column names from the SCHEMA DDLs section. "
-                    "Do NOT guess, assume, or invent any column names, table names, or joins. "
-                    "If a column or table you want to query is not present in the SCHEMA DDLs section, you must call retrive_schema_rag again to fetch the correct schema instead of guessing it. "
-                    "Now call execute_sql with a correct {dialect} query.{unlimited_nudge}"
-                ).format(dialect=dialect_name, unlimited_nudge=unlimited_nudge)
-            ))
+            col_val_results = _tool_messages(history, "get_column_values")
+            if col_val_results:
+                messages_for_llm.append(HumanMessage(
+                    content=(
+                        "Live DB column values and structure have been retrieved above via get_column_values. "
+                        "Use those EXACT database strings/formats (do NOT revert to old unverified example strings) "
+                        f"and call execute_sql with a valid {dialect_name} SELECT query.{unlimited_nudge}"
+                    )
+                ))
+            else:
+                messages_for_llm.append(HumanMessage(
+                    content=(
+                        "The schema context above contains two sections:\n"
+                        "1. REFERENCE SQL EXAMPLES — use these as a structural pattern for your query.\n"
+                        "2. SCHEMA DDLs — authoritative table and column names plus Column Structure / Value notes. "
+                        "Use ONLY the exact table and column names from the SCHEMA DDLs section.\n"
+                        "IMPORTANT: If your query filters on categorical/string columns (or any column marked 'Unverified Data-Dictionary Examples'), "
+                        "call get_column_values(table, column, pattern) FIRST to inspect live Impala values (with SQL LIKE) and column structure before writing WHERE clauses. "
+                        f"Once filter values are confirmed, call execute_sql with a correct {dialect_name} query.{unlimited_nudge}"
+                    )
+                ))
     t_llm = time.perf_counter()
     model = _get_model()
 
@@ -1213,6 +1223,95 @@ def _record_query_cache_safely(state: AgentState, sql: str | None):
         logger.warning(f"Failed to record_and_cache: {e}")
 
 
+_SQL_ALIAS_RE = re.compile(
+    r"\b(?:FROM|JOIN)\s+([a-zA-Z0-9_`]+(?:\.[a-zA-Z0-9_`]+)?)(?:\s+(?:AS\s+)?([a-zA-Z_][a-zA-Z0-9_]*))?",
+    re.IGNORECASE,
+)
+_SQL_KEYWORDS_NOT_ALIAS = frozenset({
+    "ON", "WHERE", "GROUP", "ORDER", "HAVING", "LIMIT", "JOIN", "INNER",
+    "LEFT", "RIGHT", "FULL", "CROSS", "UNION", "SET", "VALUES",
+})
+
+
+def _extract_filtered_columns_from_sql(sql: str) -> list[tuple[str, str, str]]:
+    """Extract (table_fqn, column_name, like_pattern_hint) for string WHERE predicates."""
+    if not sql or not isinstance(sql, str):
+        return []
+
+    alias_map: dict[str, str] = {}
+    default_table: str = ""
+    for m in _SQL_ALIAS_RE.finditer(sql):
+        raw_tbl = m.group(1).replace("`", "").strip()
+        alias = (m.group(2) or "").strip()
+        if not default_table:
+            default_table = raw_tbl
+        alias_map[raw_tbl.split(".")[-1].lower()] = raw_tbl
+        if alias and alias.upper() not in _SQL_KEYWORDS_NOT_ALIAS:
+            alias_map[alias.lower()] = raw_tbl
+
+    where_match = re.search(
+        r"\bWHERE\b(.*?)(?:\bGROUP\s+BY\b|\bORDER\s+BY\b|\bHAVING\b|\bLIMIT\b|;|$)",
+        sql,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    if not where_match:
+        return []
+    where_clause = where_match.group(1)
+
+    pred_re = re.compile(
+        r"(?:LOWER|UPPER)?\s*\(?\s*(?:CAST\s*\(\s*)?"
+        r"(?:([a-zA-Z_][a-zA-Z0-9_]*)\.)?`?([a-zA-Z_][a-zA-Z0-9_]*)`?"
+        r"(?:\s+AS\s+STRING\s*\))?\s*\)?\s*"
+        r"(?:=|IN|LIKE|ILIKE)\s*"
+        r"(\([^)]*\)|'[^']*')",
+        flags=re.IGNORECASE,
+    )
+    results: list[tuple[str, str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for pm in pred_re.finditer(where_clause):
+        alias_ref = (pm.group(1) or "").lower()
+        col_name = pm.group(2).strip()
+        rhs = pm.group(3)
+        literals = re.findall(r"'([^']*)'", rhs)
+        if not literals:
+            continue
+        tbl_fqn = alias_map.get(alias_ref) if alias_ref else default_table
+        if not tbl_fqn:
+            continue
+        key = (tbl_fqn.lower(), col_name.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+
+        hint_tokens: list[str] = []
+        for lit in literals[:4]:
+            clean = lit.replace("%", "").strip()
+            if not clean:
+                continue
+            hint_tokens.append(clean)
+            if "_" in clean:
+                first_word = clean.split("_")[0].strip()
+                if first_word and first_word not in hint_tokens:
+                    hint_tokens.append(first_word)
+        results.append((tbl_fqn, col_name, ", ".join(hint_tokens[:5])))
+    return results
+
+
+def _checked_column_value_pairs(history: list) -> set[tuple[str, str]]:
+    """Return {(table_lower, col_lower)} already inspected via get_column_values."""
+    checked: set[tuple[str, str]] = set()
+    for msg in history:
+        for tc in getattr(msg, "tool_calls", None) or []:
+            if tc.get("name") == "get_column_values":
+                args = tc.get("args") or {}
+                tbl = str(args.get("table", "")).lower().strip()
+                col = str(args.get("column", "")).lower().strip()
+                if tbl and col:
+                    checked.add((tbl, col))
+                    checked.add((tbl.split(".")[-1], col))
+    return checked
+
+
 def verify_node(state: AgentState) -> dict:
     """
     Ask the LLM whether the most recent SQL result correctly answers the user
@@ -1377,6 +1476,57 @@ def verify_node(state: AgentState) -> dict:
 
     last_result_msg = successful[-1]
     _last_sql = _sql_for_tool_message(history, last_result_msg)
+
+    # Zero-row WHERE-filter recovery: if SQL returned 0 rows cleanly and string filters
+    # have not yet been verified against live Impala, force get_column_values calls first.
+    if verify_calls < 2 and _last_sql:
+        try:
+            text_content = _extract_tool_content(last_result_msg.content)
+            payload = json.loads(text_content) if text_content else {}
+            zero_rows = (
+                isinstance(payload, dict)
+                and payload.get("status") == "success"
+                and not (payload.get("rows") or [])
+            )
+        except Exception:
+            zero_rows = False
+
+        if zero_rows:
+            filtered_cols = _extract_filtered_columns_from_sql(_last_sql)
+            already_checked = _checked_column_value_pairs(history)
+            unchecked = [
+                (tbl, col, pat)
+                for tbl, col, pat in filtered_cols
+                if (tbl.lower(), col.lower()) not in already_checked
+                and (tbl.split(".")[-1].lower(), col.lower()) not in already_checked
+            ]
+            if unchecked:
+                import uuid
+                forced_calls = [
+                    {
+                        "id": f"call_{uuid.uuid4().hex}",
+                        "name": "get_column_values",
+                        "args": {"table": tbl, "column": col, "pattern": pat, "limit": 50},
+                    }
+                    for tbl, col, pat in unchecked[:4]
+                ]
+                col_list_str = ", ".join(f"{tbl}.{col}" for tbl, col, _ in unchecked[:4])
+                logger.warning(
+                    "⚖️  [VERIFY ZERO-ROW RECOVERY] Query returned 0 rows; forcing live get_column_values for: %s",
+                    col_list_str,
+                )
+                return {
+                    "messages": [AIMessage(
+                        content=(
+                            f"The previous SQL returned 0 rows ({_last_sql}). "
+                            f"Checking live database distinct values and column structure for {col_list_str} before retrying."
+                        ),
+                        tool_calls=forced_calls,
+                    )],
+                    "verify_calls": verify_calls + 1,
+                    "verified": False,
+                }
+
     result_table = _result_table_str(last_result_msg.content, pii_access=pii_access, sql=_last_sql)
     summary = _summarize_sql_result(state["user_query"], last_result_msg.content, pii_access,
                                     sql=_last_sql)

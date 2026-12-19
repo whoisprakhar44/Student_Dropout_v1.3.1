@@ -730,7 +730,7 @@ def retrive_schema_rag(query: str, top_k: int = 15, department: str | None = Non
         for r in schema_items:
             # embedding_text is a compact summary (~100-150 tokens vs ~400 for raw_ddl)
             content = r.get("embedding_text") or r.get("raw_ddl", "")
-            distinct_summary = _get_yaml_distinct_summary(r.get("table_name", ""))
+            distinct_summary = _get_yaml_distinct_summary(r.get("table_name", ""), r.get("database_name", ""))
             sections.append(f"[DDL: {r['database_name']}.{r['table_name']} | score={r['score']:.3f}]\n{content}{distinct_summary}")
 
     return "\n\n".join(sections) if sections else str(results)
@@ -758,35 +758,132 @@ def retrive_mdf_schema_rag(query: str, top_k: int = 10, department: str | None =
         content = r.get("embedding_text") or r.get("raw_ddl", "")
         dept_info = f" | Dept: {r.get('dept_name', '')}" if r.get('dept_name') else ""
         sub_info = f" | Sub-Dept: {r.get('sub_department', '')}" if r.get('sub_department') else ""
-        distinct_summary = _get_yaml_distinct_summary(r.get("table_name", ""))
+        distinct_summary = _get_yaml_distinct_summary(r.get("table_name", ""), r.get("database_name", ""))
         sections.append(f"[DDL: {r['database_name']}.{r['table_name']}{dept_info}{sub_info} | score={r['score']:.3f}]\n{content}{distinct_summary}")
 
     return "\n\n".join(sections)
 
 
 # =========================
-# RUN
+# LIVE DISTINCT VALUES & COLUMN STRUCTURE
 # =========================
-def _get_yaml_distinct_summary(table_name: str) -> str:
-    """Helper to extract distinct and sample values for a table from its YAML definition."""
+_MAX_DISTINCT_CAP = 200
+
+
+def _locate_table_yaml(table_name: str, database_name: str = "") -> Path | None:
+    """Locate a table YAML file, preferring exact database match when given."""
     yaml_dir = Path(__file__).parent.parent / "schema"
     tbl = table_name.split(".")[-1].lower()
-    yaml_files = [f for f in yaml_dir.rglob("*.yaml") if f.stem.lower() == tbl]
-    if not yaml_files:
+    db_part = database_name.lower().strip() or (table_name.split(".")[0].lower().strip() if "." in table_name else "")
+    candidates = [f for f in yaml_dir.rglob("*.yaml") if f.stem.lower() == tbl]
+    if not candidates:
+        return None
+    if db_part and len(candidates) > 1:
+        for cand in candidates:
+            try:
+                with open(cand, "r", encoding="utf-8") as f:
+                    doc = yaml.safe_load(f) or {}
+                if str(doc.get("database", "")).lower().strip() == db_part:
+                    return cand
+            except Exception:
+                continue
+    return candidates[0]
+
+
+def _analyze_value_structure(values: list[str], col_type: str = "") -> str:
+    """Infer casing, formatting, and length structure hints from observed values."""
+    if not values:
+        return ""
+    sample_strs = [str(v) for v in values[:50] if v is not None]
+    if not sample_strs:
+        return ""
+
+    alpha_vals = [s for s in sample_strs if any(c.isalpha() for c in s)]
+    hints: list[str] = []
+    if alpha_vals:
+        if all(s == s.upper() for s in alpha_vals):
+            hints.append("casing=UPPERCASE")
+        elif all(s == s.lower() for s in alpha_vals):
+            hints.append("casing=lowercase")
+        elif all(s.replace("_", " ").replace("-", " ").istitle() for s in alpha_vals):
+            hints.append("casing=Title Case")
+        else:
+            hints.append("casing=Mixed Case")
+    elif col_type.upper() in ("INT", "BIGINT", "DECIMAL", "DOUBLE", "FLOAT", "NUMBER"):
+        hints.append("format=numeric")
+
+    if any("_" in s for s in sample_strs):
+        hints.append("uses_underscores")
+    elif any(" - " in s or re.match(r"^\d+\s*[-:]\s*\w", s) for s in sample_strs):
+        hints.append("coded_label (e.g. '1 - ...')")
+    if any(re.match(r"^\d{4}-\d{2}-\d{2}", s) for s in sample_strs):
+        hints.append("date_format=YYYY-MM-DD")
+    elif any(re.match(r"^\d{2}/\d{2}/\d{4}", s) for s in sample_strs):
+        hints.append("date_format=DD/MM/YYYY")
+
+    lens = [len(s) for s in sample_strs]
+    min_l, max_l = min(lens), max(lens)
+    hints.append(f"len={min_l}" if min_l == max_l else f"len={min_l}..{max_l}")
+    return ", ".join(hints)
+
+
+def _get_yaml_distinct_summary(table_name: str, database_name: str = "") -> str:
+    """Extract column structure, verified distinct values, and unverified sample_values separately."""
+    yaml_path = _locate_table_yaml(table_name, database_name)
+    if not yaml_path:
         return ""
     try:
-        with open(yaml_files[0], "r", encoding="utf-8") as f:
+        with open(yaml_path, "r", encoding="utf-8") as f:
             doc = yaml.safe_load(f)
         if not doc or "columns" not in doc:
             return ""
-        distinct_lines = []
+
+        pk_cols = {str(p).lower() for p in (doc.get("primary_key") or [])}
+        structure_lines = []
+        verified_lines = []
+        sample_lines = []
+
         for c in doc.get("columns", []):
-            dist = c.get("distinct") or c.get("sample_values")
-            if dist:
-                vals = [str(x) for x in dist[:10]]
-                distinct_lines.append(f"  - {c.get('name')}: [{', '.join(vals)}{'...' if len(dist) > 10 else ''}]")
-        if distinct_lines:
-            return "\nKnown Distinct / Sample Values:\n" + "\n".join(distinct_lines)
+            if not isinstance(c, dict):
+                continue
+            cname = c.get("name", "")
+            ctype = str(c.get("type", "STRING")).upper()
+            nullable = c.get("nullable", True)
+            desc = str(c.get("description", "") or "").strip()
+
+            tags = [ctype]
+            if cname.lower() in pk_cols or "PK" in desc[:10].upper():
+                tags.append("PK")
+            elif cname.lower().endswith("_id") and cname.lower() not in pk_cols:
+                tags.append("FK/ID")
+            if nullable is False:
+                tags.append("NOT NULL")
+            if "date" in ctype.lower() or "timestamp" in ctype.lower() or any(w in desc.lower() for w in ("format", "yyyy", "dd-mm", "e.g.")):
+                short_desc = desc[:110] + ("..." if len(desc) > 110 else "")
+                structure_lines.append(f"  - {cname} ({', '.join(tags)}): {short_desc}")
+            elif cname.lower() in pk_cols or cname.lower().endswith("_id"):
+                structure_lines.append(f"  - {cname} ({', '.join(tags)})")
+
+            verified_dist = c.get("distinct") or []
+            sample_vals = c.get("sample_values") or []
+            if verified_dist:
+                vals = [str(x) for x in verified_dist[:12]]
+                more = f" (+{len(verified_dist) - 12} more — use get_column_values with SQL LIKE pattern)" if len(verified_dist) > 12 else ""
+                verified_lines.append(f"  - {cname} ({ctype}): [{', '.join(vals)}]{more}")
+            elif sample_vals:
+                vals = [str(x) for x in sample_vals[:6]]
+                sample_lines.append(
+                    f"  - {cname} ({ctype}) [UNVERIFIED example format only]: [{', '.join(vals)}] -> MUST call get_column_values('{doc.get('database', '')}.{doc.get('table', table_name)}', '{cname}', pattern='') before filtering!"
+                )
+
+        blocks = []
+        if structure_lines:
+            blocks.append("\nColumn Structure Highlights:\n" + "\n".join(structure_lines[:15]))
+        if verified_lines:
+            blocks.append("\nVerified YAML Distinct Values (call get_column_values for live DB counts or LIKE search):\n" + "\n".join(verified_lines))
+        if sample_lines:
+            blocks.append("\nUnverified Data-Dictionary Examples (DO NOT assume exact DB values — call get_column_values FIRST):\n" + "\n".join(sample_lines))
+        return "\n".join(blocks)
     except Exception:
         pass
     return ""
@@ -812,125 +909,241 @@ def _get_hive_executor():
     return _hive_executor_instance
 
 
-def _query_impala_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
-    """Execute a distinct query against Impala via HiveExecutor."""
+def _build_like_predicate(column: str, pattern: str) -> str:
+    """Build an Impala case-insensitive SQL LIKE predicate for single or comma-separated keywords."""
+    terms = [t.strip() for t in re.split(r"[,|]+", pattern) if t.strip()]
+    if not terms:
+        return ""
+    clauses = []
+    for term in terms:
+        clean = term.replace("'", "''")
+        like_expr = clean if "%" in clean else f"%{clean}%"
+        clauses.append(f"LOWER(CAST(`{column}` AS STRING)) LIKE LOWER('{like_expr}')")
+    return " OR ".join(clauses)
+
+
+def _query_impala_distinct_profile(
+    table: str,
+    column: str,
+    pattern: str = "",
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Execute a capped (<=200) count-ordered distinct + SQL LIKE lookup against live Impala."""
+    capped_limit = max(1, min(int(limit or 50), _MAX_DISTINCT_CAP))
     executor = _get_hive_executor()
     if not executor:
-        return []
-    if pattern:
-        clean_pat = pattern.replace("'", "''").strip()
-        sql = (
-            f"SELECT DISTINCT `{column}` FROM {table} "
-            f"WHERE `{column}` IS NOT NULL AND LOWER(CAST(`{column}` AS STRING)) LIKE LOWER('%{clean_pat}%') "
-            f"LIMIT {limit}"
-        )
-    else:
-        sql = (
-            f"SELECT `{column}`, COUNT(*) AS cnt FROM {table} "
-            f"WHERE `{column}` IS NOT NULL GROUP BY `{column}` ORDER BY cnt DESC LIMIT {limit}"
-        )
+        return {"ok": False, "values": [], "error": "HiveExecutor unavailable"}
+
+    like_sql = _build_like_predicate(column, pattern) if pattern else ""
+    where_clause = f"`{column}` IS NOT NULL" + (f" AND ({like_sql})" if like_sql else "")
+    sql = (
+        f"SELECT `{column}` AS val, COUNT(*) AS cnt FROM {table} "
+        f"WHERE {where_clause} "
+        f"GROUP BY `{column}` ORDER BY cnt DESC LIMIT {capped_limit}"
+    )
     try:
         res_json = executor.execute(sql)
         data = json.loads(res_json)
         if data.get("status") == "success":
-            rows = data.get("rows", [])
-            vals = []
-            for r in rows:
+            rows = data.get("rows", []) or []
+            entries: list[dict[str, Any]] = []
+            for r in rows[:_MAX_DISTINCT_CAP]:
                 if isinstance(r, dict):
-                    v = r.get(column)
+                    v = r.get("val", r.get(column))
+                    cnt = r.get("cnt")
                 elif isinstance(r, (list, tuple)):
                     v = r[0]
+                    cnt = r[1] if len(r) > 1 else None
                 else:
                     v = r
+                    cnt = None
                 if v is not None:
-                    vals.append(str(v))
-            return vals
+                    entries.append({"value": str(v), "count": int(cnt) if isinstance(cnt, (int, float)) else None})
+            return {"ok": True, "values": entries, "sql": sql, "limit": capped_limit}
+        return {"ok": False, "values": [], "error": data.get("error_msg", "Query failed"), "sql": sql}
     except Exception as exc:
         logger.warning("Impala distinct query failed for %s.%s: %s", table, column, exc)
-    return []
+        return {"ok": False, "values": [], "error": str(exc), "sql": sql}
 
 
-def _execute_live_distinct(table: str, column: str, pattern: str = "", limit: int = 25) -> list[str]:
-    """Execute a live distinct query against Impala with identifier sanitization."""
-    # Sanitize table and column names to prevent SQL injection
+def _query_impala_distinct(table: str, column: str, pattern: str = "", limit: int = 50) -> list[str]:
+    """Execute a capped distinct query against Impala via HiveExecutor and return value strings."""
+    profile = _query_impala_distinct_profile(table, column, pattern=pattern, limit=limit)
+    return [item["value"] for item in profile.get("values", [])]
+
+
+def _validate_identifier(table: str, column: str) -> bool:
     if not re.match(r"^[a-zA-Z0-9_\.]+$", table):
         logger.warning("Invalid table identifier: %s", table)
-        return []
+        return False
     if not re.match(r"^[a-zA-Z0-9_]+$", column):
         logger.warning("Invalid column identifier: %s", column)
-        return []
+        return False
+    return True
 
-    return _query_impala_distinct(table, column, pattern, limit)
+
+def _execute_live_distinct(table: str, column: str, pattern: str = "", limit: int = 50) -> list[str]:
+    """Execute a live distinct query against Impala with identifier sanitization."""
+    if not _validate_identifier(table, column):
+        return []
+    return _query_impala_distinct(table, column, pattern, min(max(1, limit), _MAX_DISTINCT_CAP))
+
+
+def _execute_live_distinct_profile(table: str, column: str, pattern: str = "", limit: int = 50) -> dict[str, Any]:
+    """Execute a live distinct profile query against Impala with identifier sanitization."""
+    if not _validate_identifier(table, column):
+        return {"ok": False, "values": [], "error": "Invalid identifier"}
+    return _query_impala_distinct_profile(table, column, pattern, min(max(1, limit), _MAX_DISTINCT_CAP))
 
 
 @mcp.tool()
-def get_column_values(table: str, column: str, pattern: str = "") -> str:
+def get_column_values(table: str, column: str, pattern: str = "", limit: int = 50) -> str:
     """
-    Look up valid distinct values and data format for a specific table column (e.g. district names, 
-    academic years, school management types, gender values, scheme types, date formats).
-    First checks schema metadata; if not found, queries the live Impala/database table directly.
-    
-    Args:
-        table: Table name (e.g. 'ap_citizen360.dim_student' or 'sims_schattd_mdf_schema.student_registry_ap')
-        column: Column name to inspect (e.g. 'district_name', 'gender_value', 'legal_dob')
-        pattern: Optional substring/keyword to filter matching values (e.g. 'anantapur', 'female', 'crs')
-    """
-    import yaml
-    from pathlib import Path
-    
-    # Locate the YAML file for this table (scans Citizen, Community, and Pension)
-    yaml_dir = Path(__file__).parent.parent / "schema"
-    table_name = table.split(".")[-1].lower()
-    yaml_files = [f for f in yaml_dir.rglob("*.yaml") if f.stem.lower() == table_name]
-    
-    # 1. Try to find distinct values from YAML schema metadata first
-    distinct_vals = []
-    val_desc = ""
-    samples = []
+    Look up authoritative distinct values, SQL LIKE pattern matches, and column structure
+    (data type, description, casing/format) for a specific table column.
 
-    if yaml_files:
+    Priority order:
+      1. Queries LIVE Impala database FIRST using GROUP BY / COUNT(*) and optional SQL LIKE filter
+         (strictly capped at 200 distinct values). Supports comma-separated keywords in `pattern`
+         (e.g. pattern='primary, secondary' or pattern='gov') as well as SQL `%` / `_` wildcards.
+      2. Falls back to verified YAML `distinct` metadata only if live DB is unreachable or empty.
+      3. Falls back last to unverified YAML `sample_values` examples (clearly labeled unverified).
+
+    Args:
+        table: Fully-qualified table name (e.g. 'ap_community360.dim_facility_school').
+        column: Column name to inspect (e.g. 'school_management', 'school_category').
+        pattern: Optional SQL LIKE keyword(s) to check if matching data exists (e.g. 'primary, secondary').
+        limit: Max distinct values to return (default 50, hard-capped at 200).
+    """
+    capped_limit = max(1, min(int(limit or 50), _MAX_DISTINCT_CAP))
+
+    # 1. Read YAML column structure metadata (for type/description/fallback only — NEVER blocks live DB lookup)
+    yaml_path = _locate_table_yaml(table)
+    col_type = ""
+    col_nullable = None
+    col_desc = ""
+    val_desc = ""
+    distinct_vals: list[str] = []
+    samples: list[str] = []
+    is_pk = False
+
+    if yaml_path:
         try:
-            with open(yaml_files[0], "r", encoding="utf-8") as f:
+            with open(yaml_path, "r", encoding="utf-8") as f:
                 doc = yaml.safe_load(f)
             if doc and "columns" in doc:
+                pk_cols = {str(p).lower() for p in (doc.get("primary_key") or [])}
+                is_pk = column.lower() in pk_cols
                 for col in doc["columns"]:
-                    if col.get("name", "").lower() == column.lower():
-                        val_desc = col.get("value_description", "")
-                        distinct_vals = col.get("distinct", []) or []
-                        samples = col.get("sample_values", []) or []
+                    if isinstance(col, dict) and col.get("name", "").lower() == column.lower():
+                        col_type = str(col.get("type", "") or "").upper()
+                        col_nullable = col.get("nullable")
+                        col_desc = str(col.get("description", "") or "").strip()
+                        val_desc = str(col.get("value_description", "") or "").strip()
+                        distinct_vals = [str(v) for v in (col.get("distinct", []) or [])[:_MAX_DISTINCT_CAP]]
+                        samples = [str(v) for v in (col.get("sample_values", []) or [])[:_MAX_DISTINCT_CAP]]
                         break
         except Exception as e:
             logger.warning(f"Error reading schema YAML for {table}: {e}")
 
-    # If pattern is provided and we found distinct values in YAML, filter them
-    if pattern and distinct_vals:
-        filtered = [v for v in distinct_vals if pattern.lower() in str(v).lower()]
-        if filtered:
-            distinct_vals = filtered
-
-    res = []
+    struct_parts = []
+    if col_type:
+        key_note = ", PRIMARY KEY" if is_pk else (", FOREIGN KEY / ID" if column.lower().endswith("_id") else "")
+        null_note = "" if col_nullable is None else (", NOT NULL" if col_nullable is False else ", NULLABLE")
+        struct_parts.append(f"type={col_type}{key_note}{null_note}")
+    if col_desc:
+        struct_parts.append(f"meaning={col_desc}")
     if val_desc:
-        res.append(f"Description: {val_desc}")
-    if distinct_vals:
-        res.append(f"Distinct values (from schema metadata): {', '.join(str(d) for d in distinct_vals)}")
-    if samples and not distinct_vals:
-        res.append(f"Sample values: {', '.join(str(s) for s in samples)}")
+        struct_parts.append(f"notes={val_desc}")
 
-    if res:
-        return f"Values for {table}.{column}:\n" + "\n".join(res)
+    # 2. PRIORITY 1: Always query live Impala FIRST (with SQL LIKE when pattern is given)
+    logger.info("get_column_values: Querying LIVE Impala first for %s.%s (pattern='%s', limit=%d)...", table, column, pattern, capped_limit)
+    live_profile = _execute_live_distinct_profile(table, column, pattern=pattern, limit=capped_limit)
+    live_entries = live_profile.get("values", [])
 
-    # 2. Fallback: Query live database (Impala)
-    logger.info("get_column_values: No YAML values for %s.%s, querying live database (pattern='%s')...", table, column, pattern)
-    live_vals = _execute_live_distinct(table, column, pattern=pattern, limit=25)
-    if live_vals:
-        pat_info = f" matching '{pattern}'" if pattern else ""
+    if live_entries:
+        raw_vals = [e["value"] for e in live_entries]
+        val_struct = _analyze_value_structure(raw_vals, col_type)
+        if val_struct:
+            struct_parts.append(val_struct)
+
+        formatted_vals = [
+            f"'{e['value']}' ({e['count']:,} rows)" if e.get("count") is not None else f"'{e['value']}'"
+            for e in live_entries
+        ]
+        pat_note = f" matching SQL LIKE '{pattern}'" if pattern else ""
+        cap_note = (
+            f"\nNote: Capped at {capped_limit} values (max cap {_MAX_DISTINCT_CAP}). Call get_column_values with pattern='<keyword>' to run SQL LIKE for specific values."
+            if len(live_entries) >= capped_limit
+            else ""
+        )
         return (
-            f"Values for {table}.{column} (from live database{pat_info}):\n"
-            f"Distinct values: {', '.join(live_vals)}\n"
-            f"Sample format: '{live_vals[0]}'"
+            f"Live DB Profile for {table}.{column}{pat_note}:\n"
+            f"- Column Structure: {'; '.join(struct_parts) or 'unknown'}\n"
+            f"- Authoritative Live Distinct Values (top {len(live_entries)} by count): {', '.join(formatted_vals)}\n"
+            f"- Exact SQL filter format example: `{column} = '{raw_vals[0]}'`"
+            f"{cap_note}"
         )
 
-    return f"No distinct values found in schema or database for {table}.{column}."
+    # If a SQL LIKE pattern had 0 live matches, inspect unfiltered top values so LLM learns actual DB values & structure
+    if pattern and live_profile.get("ok"):
+        logger.info("get_column_values: SQL LIKE '%s' matched 0 live rows on %s.%s; fetching unfiltered sample...", pattern, table, column)
+        unfiltered = _execute_live_distinct_profile(table, column, pattern="", limit=min(25, capped_limit))
+        unfiltered_entries = unfiltered.get("values", [])
+        if unfiltered_entries:
+            raw_vals = [e["value"] for e in unfiltered_entries]
+            val_struct = _analyze_value_structure(raw_vals, col_type)
+            if val_struct:
+                struct_parts.append(val_struct)
+            formatted_vals = [
+                f"'{e['value']}' ({e['count']:,} rows)" if e.get("count") is not None else f"'{e['value']}'"
+                for e in unfiltered_entries
+            ]
+            return (
+                f"Live DB Profile for {table}.{column}:\n"
+                f"- SQL LIKE Search Result: 0 live rows matched pattern '{pattern}'.\n"
+                f"- Column Structure: {'; '.join(struct_parts) or 'unknown'}\n"
+                f"- Actual Top Values in Live DB (unfiltered): {', '.join(formatted_vals)}\n"
+                f"Use the exact values or try another SQL LIKE pattern."
+            )
+        return (
+            f"Live DB Profile for {table}.{column}:\n"
+            f"- Column Structure: {'; '.join(struct_parts) or 'unknown'}\n"
+            f"- SQL LIKE Search Result: Column has no non-null values matching '{pattern}' (or table has 0 non-null rows)."
+        )
+
+    # 3. PRIORITY 2: Fallback to verified YAML `distinct` if live DB unreachable/failed
+    if distinct_vals:
+        filtered_dist = distinct_vals
+        if pattern:
+            terms = [t.strip().lower() for t in re.split(r"[,|]+", pattern) if t.strip()]
+            matched = [v for v in distinct_vals if any(t in v.lower() for t in terms)]
+            if matched:
+                filtered_dist = matched
+        val_struct = _analyze_value_structure(filtered_dist, col_type)
+        if val_struct:
+            struct_parts.append(val_struct)
+        return (
+            f"Metadata Fallback for {table}.{column} (live DB unavailable/empty; showing verified YAML distincts):\n"
+            f"- Column Structure: {'; '.join(struct_parts) or 'unknown'}\n"
+            f"- Distinct values: {', '.join(repr(v) for v in filtered_dist[:capped_limit])}"
+        )
+
+    # 4. PRIORITY 3: Last-resort UNVERIFIED YAML `sample_values`
+    if samples:
+        val_struct = _analyze_value_structure(samples, col_type)
+        if val_struct:
+            struct_parts.append(val_struct)
+        return (
+            f"UNVERIFIED Example Values for {table}.{column} (live DB unavailable/empty — actual DB strings may differ):\n"
+            f"- Column Structure: {'; '.join(struct_parts) or 'unknown'}\n"
+            f"- Example values only: {', '.join(repr(v) for v in samples[:capped_limit])}"
+        )
+
+    return (
+        f"No distinct values found in live DB or schema metadata for {table}.{column}.\n"
+        f"- Column Structure: {'; '.join(struct_parts) or 'unknown'}"
+    )
 
 
 @mcp.tool()

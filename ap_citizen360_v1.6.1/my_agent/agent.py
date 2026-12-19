@@ -97,7 +97,10 @@ def after_tool_node(state: AgentState) -> Literal["verify_node", "summarization_
                         payload = _json.loads(content)
                         if payload.get("status") == "error":
                             return "verify_node"   # SQL failed -> error recovery loop
-                        return "summarization_node"  # SQL succeeded -> summarize directly
+                        rows = payload.get("rows") or []
+                        if not rows and state.get("verify_calls", 0) < 2:
+                            return "verify_node"   # 0 rows -> verify WHERE filter values against live DB
+                        return "summarization_node"  # SQL succeeded with rows -> summarize directly
                     except Exception:
                         break  # Can't parse -> fall back to verify_node below
             return "verify_node"
