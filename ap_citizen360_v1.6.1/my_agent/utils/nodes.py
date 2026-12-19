@@ -50,12 +50,6 @@ if _BACKEND == "vllm":
     _VLLM_API_KEY = os.getenv("VLLM_API_KEY", "EMPTY")
     _CHAT_MODEL = os.getenv("VLLM_CHAT_MODEL") or os.getenv("OLLAMA_CHAT_MODEL", "qwen")
     _NUM_CTX = int(os.getenv("VLLM_NUM_CTX") or os.getenv("OLLAMA_NUM_CTX", "16384"))
-    _MAX_TOKENS = int(os.getenv("VLLM_MAX_TOKENS") or os.getenv("OLLAMA_NUM_PREDICT", "1024"))
-    _SUMMARIZE_MAX_TOKENS = int(os.getenv("VLLM_SUMMARIZE_MAX_TOKENS") or os.getenv("OLLAMA_SUMMARIZE_NUM_PREDICT", "256"))
-    _SUMMARIZE_NUM_CTX = int(os.getenv("VLLM_SUMMARIZE_NUM_CTX") or os.getenv("OLLAMA_SUMMARIZE_NUM_CTX", "2048"))
-    _DOC_MAX_TOKENS = int(os.getenv("VLLM_DOC_MAX_TOKENS") or os.getenv("OLLAMA_DOC_NUM_PREDICT", "512"))
-    _DOC_NUM_CTX = int(os.getenv("VLLM_DOC_NUM_CTX") or os.getenv("OLLAMA_DOC_NUM_CTX", "4096"))
-
     _raw_reasoning = os.getenv("VLLM_REASONING", "false").strip().lower()
     if _raw_reasoning in ("low", "medium", "high"):
         _REASONING = True
@@ -68,11 +62,19 @@ if _BACKEND == "vllm":
         _REASONING = False
         _REASONING_EFFORT = None
 
+    _default_max_tokens = "3072" if _REASONING else "1024"
+    _MAX_TOKENS = int(os.getenv("VLLM_MAX_TOKENS") or os.getenv("OLLAMA_NUM_PREDICT") or _default_max_tokens)
+    _SUMMARIZE_MAX_TOKENS = int(os.getenv("VLLM_SUMMARIZE_MAX_TOKENS") or os.getenv("OLLAMA_SUMMARIZE_NUM_PREDICT", "256"))
+    _SUMMARIZE_NUM_CTX = int(os.getenv("VLLM_SUMMARIZE_NUM_CTX") or os.getenv("OLLAMA_SUMMARIZE_NUM_CTX", "2048"))
+    _DOC_MAX_TOKENS = int(os.getenv("VLLM_DOC_MAX_TOKENS") or os.getenv("OLLAMA_DOC_NUM_PREDICT", "512"))
+    _DOC_NUM_CTX = int(os.getenv("VLLM_DOC_NUM_CTX") or os.getenv("OLLAMA_DOC_NUM_CTX", "4096"))
+
     logger.info(
-        "vLLM model: %s  |  base_url: %s  |  context_window: %s  |  thinking=%s%s",
+        "vLLM model: %s  |  base_url: %s  |  context_window: %s  |  max_tokens: %s  |  thinking=%s%s",
         _CHAT_MODEL,
         _VLLM_BASE_URL,
         _NUM_CTX,
+        _MAX_TOKENS,
         "on" if _REASONING else "off",
         f" (effort={_REASONING_EFFORT})" if _REASONING_EFFORT else "",
     )
@@ -95,7 +97,19 @@ if _BACKEND == "vllm":
         _base_model_kwargs["reasoning_effort"] = _REASONING_EFFORT
 
     _base_model = ChatOpenAI(**_base_model_kwargs)
+    _nothink_model = ChatOpenAI(
+        model=_CHAT_MODEL,
+        temperature=0,
+        base_url=_VLLM_BASE_URL,
+        api_key=_VLLM_API_KEY,
+        max_tokens=1024,
+        extra_body={
+            "truncate_prompt_tokens": _NUM_CTX,
+            "chat_template_kwargs": {"enable_thinking": False},
+        },
+    )
     _model_with_tools = None
+    _model_with_tools_nothink = None
 
     _summarize_extra_body = {
         "truncate_prompt_tokens": _SUMMARIZE_NUM_CTX,
@@ -139,7 +153,16 @@ else:
         num_ctx=_NUM_CTX,
         num_predict=_MAX_TOKENS,
     )
+    _nothink_model = ChatOllama(
+        model=_CHAT_MODEL,
+        temperature=0,
+        reasoning=False,
+        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        num_ctx=_NUM_CTX,
+        num_predict=_MAX_TOKENS,
+    )
     _model_with_tools = None
+    _model_with_tools_nothink = None
 
     _summarize_model = ChatOllama(
         model=os.getenv("OLLAMA_SUMMARIZE_MODEL", _CHAT_MODEL),
@@ -424,13 +447,17 @@ STRICT RULES — follow every rule without exception:
     return _build_curated_system_prompt(current_max_rows)
 
 
-def _get_model():
-    global _model_with_tools
+def _get_model(allow_thinking: bool = True):
+    global _model_with_tools, _model_with_tools_nothink
+    if not tool_registry.all_tools:
+        raise RuntimeError(
+            "Tools not loaded. Make sure init_tools() was awaited before compiling the graph."
+        )
+    if not allow_thinking:
+        if _model_with_tools_nothink is None:
+            _model_with_tools_nothink = _nothink_model.bind_tools(tool_registry.all_tools)
+        return _model_with_tools_nothink
     if _model_with_tools is None:
-        if not tool_registry.all_tools:
-            raise RuntimeError(
-                "Tools not loaded. Make sure init_tools() was awaited before compiling the graph."
-            )
         _model_with_tools = _base_model.bind_tools(tool_registry.all_tools)
     return _model_with_tools
 
@@ -958,9 +985,18 @@ def llm_node(state: AgentState) -> dict:
                 sql = (tc.get("args", {}).get("sql") or tc.get("args", {}).get("query") or "").strip().replace("\n", " ")
                 logger.info("📝 [GENERATED SQL] %s", sql)
     else:
+        meta = getattr(response, "response_metadata", {}) or {}
+        akw = getattr(response, "additional_kwargs", {}) or {}
+        finish_reason = meta.get("finish_reason") or akw.get("finish_reason") or ""
+        reasoning_len = len(str(akw.get("reasoning_content") or akw.get("reasoning") or ""))
+        extra_diag = (
+            f" | finish_reason={finish_reason}, reasoning_chars={reasoning_len}"
+            if (not response.content and (finish_reason or reasoning_len))
+            else ""
+        )
         logger.info(
-            "🤖 [LLM GENERATION] Turn #%d | duration=%.2fms | Verbal response (%d chars)",
-            current_calls + 1, llm_duration_ms, len(response.content or "")
+            "🤖 [LLM GENERATION] Turn #%d | duration=%.2fms | Verbal response (%d chars)%s",
+            current_calls + 1, llm_duration_ms, len(response.content or ""), extra_diag
         )
 
     # Retry 1: model answered without calling any tool at all.
@@ -976,7 +1012,10 @@ def llm_node(state: AgentState) -> dict:
                 "Do NOT answer without running SQL."
             )
         )
-        response = _get_model().invoke(_sanitize_messages_for_llm(messages_for_llm + [retry_hint]))
+        retry_use_nothink = not bool(response.content)
+        response = _get_model(allow_thinking=not retry_use_nothink).invoke(
+            _sanitize_messages_for_llm(messages_for_llm + [retry_hint])
+        )
         response = _normalize_llm_response(response)
         llm_steps += 1
 
@@ -1027,7 +1066,12 @@ def llm_node(state: AgentState) -> dict:
                 f"Do NOT describe the schema — call execute_sql right now.{unlimited_nudge}"
             )
         )
-        response = _get_model().invoke(_sanitize_messages_for_llm(messages_for_llm + [sql_nudge]))
+        # If previous turn returned empty (e.g. reasoning truncated at max_tokens),
+        # disable thinking on the retry so vLLM emits the execute_sql tool call directly.
+        retry_use_nothink = not bool(response.content)
+        response = _get_model(allow_thinking=not retry_use_nothink).invoke(
+            _sanitize_messages_for_llm(messages_for_llm + [sql_nudge])
+        )
         response = _normalize_llm_response(response)
         llm_steps += 1
 

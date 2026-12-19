@@ -855,35 +855,43 @@ def _get_yaml_distinct_summary(table_name: str, database_name: str = "") -> str:
             if cname.lower() in pk_cols or "PK" in desc[:10].upper():
                 tags.append("PK")
             elif cname.lower().endswith("_id") and cname.lower() not in pk_cols:
-                tags.append("FK/ID")
+                tags.append("FK")
             if nullable is False:
                 tags.append("NOT NULL")
-            if "date" in ctype.lower() or "timestamp" in ctype.lower() or any(w in desc.lower() for w in ("format", "yyyy", "dd-mm", "e.g.")):
-                short_desc = desc[:110] + ("..." if len(desc) > 110 else "")
-                structure_lines.append(f"  - {cname} ({', '.join(tags)}): {short_desc}")
-            elif cname.lower() in pk_cols or cname.lower().endswith("_id"):
-                structure_lines.append(f"  - {cname} ({', '.join(tags)})")
+            if cname.lower() in pk_cols or "date" in ctype.lower() or "timestamp" in ctype.lower():
+                structure_lines.append(f"{cname} ({'/'.join(tags)})")
 
             verified_dist = c.get("distinct") or []
             sample_vals = c.get("sample_values") or []
+            is_categorical_str = (
+                ctype in ("STRING", "VARCHAR", "TEXT")
+                and cname.lower() not in pk_cols
+                and not cname.lower().endswith("_id")
+                and cname.lower() not in {"source_system", "batch_id", "udise_plus_code", "record_status"}
+            )
             if verified_dist:
-                vals = [str(x) for x in verified_dist[:12]]
-                more = f" (+{len(verified_dist) - 12} more — use get_column_values with SQL LIKE pattern)" if len(verified_dist) > 12 else ""
+                vals = [str(x) for x in verified_dist[:8]]
+                more = f" (+{len(verified_dist) - 8} more; use SQL LIKE via get_column_values)" if len(verified_dist) > 8 else ""
                 verified_lines.append(f"  - {cname} ({ctype}): [{', '.join(vals)}]{more}")
-            elif sample_vals:
-                vals = [str(x) for x in sample_vals[:6]]
-                sample_lines.append(
-                    f"  - {cname} ({ctype}) [UNVERIFIED example format only]: [{', '.join(vals)}] -> MUST call get_column_values('{doc.get('database', '')}.{doc.get('table', table_name)}', '{cname}', pattern='') before filtering!"
-                )
+            elif sample_vals and is_categorical_str and len(sample_lines) < 10:
+                vals = [str(x) for x in sample_vals[:4]]
+                sample_lines.append(f"  - {cname} ({ctype}): example [{', '.join(vals)}]")
 
         blocks = []
         if structure_lines:
-            blocks.append("\nColumn Structure Highlights:\n" + "\n".join(structure_lines[:15]))
+            blocks.append("\nKey/Date Column Structure: " + ", ".join(structure_lines[:10]))
+        rels = [str(r).strip() for r in (doc.get("relationships") or []) if r][:5]
+        if rels:
+            blocks.append("Join Hints: " + " | ".join(rels))
         if verified_lines:
-            blocks.append("\nVerified YAML Distinct Values (call get_column_values for live DB counts or LIKE search):\n" + "\n".join(verified_lines))
+            blocks.append("Verified YAML Distinct Values (call get_column_values for live DB counts / LIKE search):\n" + "\n".join(verified_lines))
         if sample_lines:
-            blocks.append("\nUnverified Data-Dictionary Examples (DO NOT assume exact DB values — call get_column_values FIRST):\n" + "\n".join(sample_lines))
-        return "\n".join(blocks)
+            blocks.append(
+                f"Unverified Data-Dictionary Examples for `{doc.get('database', '')}.{doc.get('table', table_name)}` "
+                "(DO NOT use literally — call get_column_values(table, column, pattern) FIRST):\n"
+                + "\n".join(sample_lines)
+            )
+        return ("\n" + "\n".join(blocks)) if blocks else ""
     except Exception:
         pass
     return ""
