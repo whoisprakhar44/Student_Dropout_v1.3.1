@@ -43,6 +43,9 @@ columns:
   sample_values:
   - PHC
   - UPHC
+  distinct:
+  - PHC
+  - UPHC
 - name: ambulance_available
   type: STRING
   nullable: true
@@ -50,6 +53,8 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'YES'
 - name: pharmacy_available
   type: STRING
   nullable: true
@@ -57,12 +62,16 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'YES'
 - name: delivery_services_available
   type: STRING
   nullable: true
   description: Indicates availability of delivery services.
   sample_values:
   - 'YES'
+  - 'NO'
+  distinct:
   - 'NO'
 - name: emergency_services_available
   type: STRING
@@ -71,6 +80,8 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'YES'
 - name: inpatient_services_available
   type: STRING
   nullable: true
@@ -78,6 +89,8 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'YES'
 - name: outpatient_services_available
   type: STRING
   nullable: true
@@ -85,11 +98,16 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'YES'
 - name: has_doctor_facility
   type: STRING
   nullable: true
   description: Indicator whether a doctor is available at the PHC (stored as STRING).
   sample_values:
+  - 'YES'
+  - 'NO'
+  distinct:
   - 'YES'
   - 'NO'
 - name: has_diagnostic_service
@@ -99,6 +117,9 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'NO'
+  - 'YES'
 - name: has_bed_facility
   type: STRING
   nullable: true
@@ -106,6 +127,9 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'NO'
+  - 'YES'
 - name: has_ward_facility
   type: STRING
   nullable: true
@@ -113,6 +137,9 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'NO'
+  - 'YES'
 - name: has_block_facility
   type: STRING
   nullable: true
@@ -120,6 +147,9 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'NO'
+  - 'YES'
 - name: has_multifloor_facility
   type: STRING
   nullable: true
@@ -127,18 +157,25 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'NO'
+  - 'YES'
 - name: operational_status
   type: STRING
   nullable: true
   description: Current operational status of the facility.
   sample_values:
   - OPERATIONAL
+  distinct:
+  - ACTIVE
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - HMIS_PHC_PORTAL
+  distinct:
+  - EHR_UPHC
 - name: batch_id
   type: STRING
   nullable: true
@@ -162,6 +199,8 @@ columns:
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
+  - ACTIVE
+  distinct:
   - ACTIVE
 primary_key:
 - canonical_facility_id

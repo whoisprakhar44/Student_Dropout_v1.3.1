@@ -33,6 +33,35 @@ columns:
   type: BIGINT
   nullable: true
   description: Foreign key to dim_geography.geography_id — conformed geography shared with Citizen 360.
+  distinct:
+  - '10'
+  - '1'
+  - '16'
+  - '3'
+  - '8'
+  - '23'
+  - '7'
+  - '26'
+  - '19'
+  - '14'
+  - '25'
+  - '12'
+  - '24'
+  - '9'
+  - '27'
+  - '22'
+  - '15'
+  - '2'
+  - '17'
+  - '5'
+  - '6'
+  - '20'
+  - '4'
+  - '13'
+  - '28'
+  - '11'
+  - '18'
+  - '21'
 - name: canonical_facility_id
   type: STRING
   nullable: true
@@ -41,6 +70,8 @@ columns:
   type: INT
   nullable: true
   description: Foreign key to dim_facility_type.facility_type_id — facility type taxonomy.
+  distinct:
+  - '23'
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
@@ -53,10 +84,15 @@ columns:
   type: BOOLEAN
   nullable: true
   description: Indicates whether this is the nearest facility of its type for the geography.
+  distinct:
+  - 'True'
 - name: within_norm_distance
   type: BOOLEAN
   nullable: true
   description: Indicates whether the distance meets the prescribed service-norm radius.
+  distinct:
+  - 'True'
+  - 'False'
 - name: population_served
   type: BIGINT
   nullable: true
@@ -69,6 +105,8 @@ columns:
   type: DATE
   nullable: true
   description: Date on which the accessibility metrics were computed.
+  distinct:
+  - '2026-10-22'
 - name: eligible_student_population
   type: BIGINT
   nullable: true
@@ -105,10 +143,63 @@ columns:
   type: DECIMAL(5,2)
   nullable: true
   description: Percentage of hostel seats accessible to the eligible students.
+  distinct:
+  - '0.01'
+  - '0.04'
+  - '0.02'
+  - '0.03'
+  - '0.09'
+  - '0.06'
+  - '0.00'
+  - '0.05'
+  - '0.10'
+  - '0.11'
+  - '0.07'
+  - '0.08'
+  - '0.14'
 - name: alternative_hostel_count
   type: BIGINT
   nullable: true
   description: Number of alternative hostels available in the catchment.
+  distinct:
+  - '3'
+  - '5'
+  - '10'
+  - '2'
+  - '6'
+  - '4'
+  - '8'
+  - '11'
+  - '12'
+  - '14'
+  - '9'
+  - '7'
+  - '1'
+  - '13'
+  - '15'
+  - '16'
+  - '29'
+  - '0'
+  - '17'
+  - '18'
+  - '19'
+  - '20'
+  - '25'
+  - '32'
+  - '36'
+  - '28'
+  - '33'
+  - '23'
+  - '31'
+  - '21'
+  - '34'
+  - '26'
+  - '30'
+  - '24'
+  - '22'
+  - '27'
+  - '35'
+  - '37'
 - name: nearest_alternative_hostel_km
   type: DECIMAL(7,3)
   nullable: true
@@ -117,14 +208,20 @@ columns:
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - COMMUNITY_HOSTEL_ACCESS
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+  distinct:
+  - '2026-10-22'
 - name: load_ts
   type: TIMESTAMP WITH LOCAL TIME ZONE
   nullable: true
   description: Timestamp at which the record was first loaded into the data lake (audit column).
+  distinct:
+  - '2026-10-22 17:38:49.963179'
 primary_key:
 - facility_access_id
 relationships:

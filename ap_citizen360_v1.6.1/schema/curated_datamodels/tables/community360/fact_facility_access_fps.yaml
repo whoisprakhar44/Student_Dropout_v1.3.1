@@ -47,6 +47,8 @@ columns:
   sample_values:
   - 7
   - 8
+  distinct:
+  - '8'
 - name: geography_id
   type: BIGINT
   nullable: true
@@ -76,6 +78,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: within_norm_distance
   type: BOOLEAN
   nullable: true
@@ -83,24 +87,33 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: computed_date
   type: DATE
   nullable: true
   description: Date on which the accessibility metrics were computed.
   sample_values:
   - '2026-01-01'
+  distinct:
+  - '2026-09-28'
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - FPS_GIS_ENGINE
+  distinct:
+  - ap_citizen360.dim_household + ap_community360.household_lat_longs_details + ap_community360.dim_facility
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - FPS_20260928
 - name: load_ts
   type: TIMESTAMP
   nullable: true

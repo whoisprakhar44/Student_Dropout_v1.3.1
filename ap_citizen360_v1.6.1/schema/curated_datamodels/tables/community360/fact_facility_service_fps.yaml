@@ -48,6 +48,9 @@ columns:
   description: Identifier of the scheme under which the commodity was distributed.
   sample_values:
   - SCHEME-PDS-01
+  distinct:
+  - '3'
+  - '2'
 - name: beneficiary_id
   type: STRING
   nullable: true
@@ -61,6 +64,13 @@ columns:
   sample_values:
   - RICE
   - SUGAR
+  distinct:
+  - '98'
+  - '3'
+  - '32'
+  - '5'
+  - '30'
+  - '7'
 - name: commodity_quantity
   type: DECIMAL(12,2)
   nullable: true
@@ -68,6 +78,24 @@ columns:
   sample_values:
   - 25.0
   - 1.0
+  distinct:
+  - '1.00'
+  - '20.00'
+  - '10.00'
+  - '15.00'
+  - '5.00'
+  - '25.00'
+  - '35.00'
+  - '2.00'
+  - '3.00'
+  - '30.00'
+  - '40.00'
+  - '45.00'
+  - '50.00'
+  - '55.00'
+  - '60.00'
+  - '65.00'
+  - '75.00'
 - name: transaction_amount
   type: DECIMAL(16,2)
   nullable: true
@@ -75,6 +103,22 @@ columns:
   sample_values:
   - 0.0
   - 17.0
+  distinct:
+  - '17.00'
+  - '0.00'
+  - '13.50'
+  - '84.00'
+  - '67.00'
+  - '80.50'
+  - '6.75'
+  - '33.00'
+  - '73.75'
+  - '29.50'
+  - '100.00'
+  - '16.00'
+  - '96.50'
+  - '83.00'
+  - '22.75'
 - name: subsidy_amount
   type: DECIMAL(16,2)
   nullable: true
@@ -82,6 +126,9 @@ columns:
   sample_values:
   - 925.0
   - 25.0
+  distinct:
+  - '41.73'
+  - '0.00'
 - name: household_units
   type: INT
   nullable: true
@@ -89,12 +136,77 @@ columns:
   sample_values:
   - 4
   - 5
+  distinct:
+  - '4'
+  - '2'
+  - '3'
+  - '1'
+  - '5'
+  - '0'
+  - '6'
+  - '7'
+  - '8'
+  - '9'
+  - '10'
+  - '11'
+  - '12'
+  - '13'
+  - '15'
+  - '14'
 - name: carry_forward_quantity
   type: DECIMAL(12,2)
   nullable: true
   description: Quantity carried forward to the next period.
   sample_values:
   - 0.0
+  distinct:
+  - '1.00'
+  - '20.00'
+  - '10.00'
+  - '15.00'
+  - '5.00'
+  - '25.00'
+  - '35.00'
+  - '2.00'
+  - '3.00'
+  - '30.00'
+  - '17.00'
+  - '7.00'
+  - '12.00'
+  - '22.00'
+  - '32.00'
+  - '19.00'
+  - '18.00'
+  - '9.00'
+  - '14.00'
+  - '8.00'
+  - '13.00'
+  - '24.00'
+  - '23.00'
+  - '4.00'
+  - '34.00'
+  - '33.00'
+  - '27.00'
+  - '40.00'
+  - '29.00'
+  - '28.00'
+  - '45.00'
+  - '6.00'
+  - '11.00'
+  - '16.00'
+  - '50.00'
+  - '37.00'
+  - '21.00'
+  - '31.00'
+  - '42.00'
+  - '38.00'
+  - '39.00'
+  - '26.00'
+  - '47.00'
+  - '44.00'
+  - '43.00'
+  - '49.00'
+  - '48.00'
 - name: commodity_value
   type: DECIMAL(16,2)
   nullable: true
@@ -102,6 +214,13 @@ columns:
   sample_values:
   - 925.0
   - 42.0
+  distinct:
+  - '0.00'
+  - '17.00'
+  - '13.50'
+  - '67.00'
+  - '6.75'
+  - '16.00'
 - name: transaction_count
   type: INT
   nullable: true
@@ -109,12 +228,16 @@ columns:
   sample_values:
   - 1
   - 2
+  distinct:
+  - '1'
 - name: service_status
   type: STRING
   nullable: true
   description: Status of the service / transaction.
   sample_values:
   - DISBURSED
+  distinct:
+  - 'null'
 - name: distribution_mode
   type: STRING
   nullable: true
@@ -122,18 +245,24 @@ columns:
   sample_values:
   - BIOMETRIC
   - IRIS
+  distinct:
+  - R
 - name: authentication_type
   type: STRING
   nullable: true
   description: Type of beneficiary authentication used (e.g. biometric / OTP).
   sample_values:
   - AADHAAR_FP
+  distinct:
+  - UNKNOWN
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - EPOS_TRANSACTIONS
+  distinct:
+  - CIVIL_SUPPLIES
 - name: batch_id
   type: STRING
   nullable: true
@@ -157,6 +286,8 @@ columns:
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
+  - ACTIVE
+  distinct:
   - ACTIVE
 primary_key:
 - facility_service_id

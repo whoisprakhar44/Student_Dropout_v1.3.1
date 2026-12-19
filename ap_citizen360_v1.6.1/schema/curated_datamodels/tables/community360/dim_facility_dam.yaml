@@ -38,10 +38,14 @@ columns:
   type: STRING
   nullable: true
   description: Type of dam.
+  distinct:
+  - CHECK DAM
 - name: dam_type_code
   type: STRING
   nullable: true
   description: Code of the dam type.
+  distinct:
+  - '2'
 - name: basin_code
   type: STRING
   nullable: true
@@ -50,18 +54,104 @@ columns:
   type: STRING
   nullable: true
   description: Basin type.
+  distinct:
+  - '33'
+  - 'null'
+  - '25'
+  - '6'
+  - '9'
+  - '5'
+  - '39'
+  - '27'
+  - '4'
+  - '7'
+  - '10'
+  - '29'
+  - '8'
+  - '31'
+  - '30'
+  - '38'
+  - '2'
+  - '35'
+  - '14'
+  - '3'
+  - '1'
+  - '12'
+  - '20'
+  - '37'
+  - '15'
+  - '16'
+  - '34'
+  - '21'
+  - '17'
+  - '19'
+  - '18'
+  - '36'
+  - '26'
+  - '28'
+  - '23'
+  - '11'
+  - '32'
+  - '22'
+  - '24'
+  - '13'
 - name: basin_name
   type: STRING
   nullable: true
   description: Basin name.
+  distinct:
+  - Pennar
+  - Krishna
+  - Gundlakamma
+  - Nagavali
+  - Palar
+  - Champavathi
+  - Vamsadara
+  - Musi
+  - Noupada Minor Drainages
+  - Manneru
+  - Peddagedda
+  - Gosthani
+  - Paleru
+  - Kandivalasagedda
+  - Koratlair
+  - Swarnamukhi
+  - Mahendratanya
+  - Sarada
+  - Pundiminor Basin
+  - Godavari
+  - Arani
+  - Upputeru
+  - Bahuda
+  - Narvagedda
+  - Varaha
+  - Thandava
+  - Yerrakalva
+  - Romperu
+  - Kalangi
+  - Pampa
+  - Yeleru
+  - Suddagedda
+  - Minor Drainages between Musi & Gundlakamma
+  - Ramileru
+  - Kandaleru
+  - Mathurvada
+  - Budameru
+  - Tammileru
+  - Anakapalli
 - name: minor_basin_code
   type: STRING
   nullable: true
   description: Minor basin code.
+  distinct:
+  - '46.0'
+  - 'null'
 - name: minor_basin_name
   type: STRING
   nullable: true
   description: Minor basin name.
+  distinct:
+  - Vedavathi_K9
 - name: basin_location_id
   type: STRING
   nullable: true
@@ -90,14 +180,114 @@ columns:
   type: STRING
   nullable: true
   description: Name of the district.
+  distinct:
+  - ANANTAPUR
+  - KURNOOL
+  - KADAPA
+  - CHITTOOR
+  - SRIKAKULAM
+  - PRAKASAM
+  - VIZIANAGARAM
+  - NELLORE
+  - VISAKHAPATNAM
+  - EAST GODAVARI
+  - KRISHNA
+  - GUNTUR
+  - WEST GODAVARI
+  - VISHAKAPATNAM
 - name: census_district_code_1991
   type: STRING
   nullable: true
   description: Census 1991 district code.
+  distinct:
+  - '12'
+  - 'null'
+  - '11'
+  - '13'
+  - '01'
+  - '10'
+  - '02'
+  - 08
+  - '03'
+  - 09
+  - '04'
+  - '06'
+  - '07'
+  - '05'
+  - '1064'
 - name: census_mandal_code_1991
   type: STRING
   nullable: true
   description: Census 1991 mandal code.
+  distinct:
+  - 'null'
+  - '23'
+  - '06'
+  - '27'
+  - '13'
+  - '11'
+  - '33'
+  - '07'
+  - '01'
+  - '16'
+  - '02'
+  - '25'
+  - '26'
+  - '21'
+  - '22'
+  - '31'
+  - 09
+  - '29'
+  - '19'
+  - '05'
+  - '32'
+  - '30'
+  - '10'
+  - '48'
+  - '34'
+  - '24'
+  - '35'
+  - '17'
+  - '14'
+  - '28'
+  - '37'
+  - '18'
+  - '15'
+  - '04'
+  - '03'
+  - '38'
+  - '36'
+  - '49'
+  - '47'
+  - 08
+  - '20'
+  - '12'
+  - '51'
+  - '39'
+  - '46'
+  - '60'
+  - '50'
+  - '45'
+  - '52'
+  - '40'
+  - '41'
+  - '43'
+  - '42'
+  - '44'
+  - '55'
+  - '62'
+  - '54'
+  - '63'
+  - '53'
+  - '56'
+  - '59'
+  - '58'
+  - '57'
+  - '66'
+  - '61'
+  - '65'
+  - '64'
+  - '1064'
 - name: nrsc_grid_id
   type: STRING
   nullable: true
@@ -106,10 +296,22 @@ columns:
   type: STRING
   nullable: true
   description: Flag controlling display of the dam in map layers.
+  distinct:
+  - '1'
+  - '2'
 - name: minimum_zoom_level
   type: INT
   nullable: true
   description: Minimum map zoom level at which the dam is displayed.
+  distinct:
+  - '12'
+  - '13'
+  - '14'
+  - '15'
+  - '16'
+  - '18'
+  - '17'
+  - '0'
 - name: wc_structure_id
   type: STRING
   nullable: true
@@ -126,6 +328,8 @@ columns:
   type: STRING
   nullable: true
   description: UUID of the catchment.
+  distinct:
+  - 'null'
 - name: nrsc_2_grid_id
   type: STRING
   nullable: true
@@ -138,10 +342,14 @@ columns:
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - GEOSERVER_MDF_CASS_BUSINESS_DATA
 - name: record_status
   type: STRING
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
+  distinct:
+  - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:

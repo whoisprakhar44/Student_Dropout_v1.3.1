@@ -49,6 +49,8 @@ columns:
   sample_values:
   - 5
   - 6
+  distinct:
+  - '11'
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
@@ -70,6 +72,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: within_norm_distance
   type: BOOLEAN
   nullable: true
@@ -77,6 +81,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: population_served
   type: BIGINT
   nullable: true
@@ -97,24 +104,35 @@ columns:
   description: Date on which the accessibility metrics were computed.
   sample_values:
   - '2026-01-01'
+  distinct:
+  - '2026-09-05'
+  - '2026-08-28'
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - RBK_GIS_ENGINE
+  distinct:
+  - dim_household/gws_hh_lat_longs
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - RBK_20260905
+  - RBK_20260828
 - name: load_ts
   type: TIMESTAMP WITH LOCAL TIME ZONE
   nullable: true
   description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
+  distinct:
+  - '2026-09-05 17:42:19.937298'
+  - '2026-08-28 17:35:15.185063'
 primary_key:
 - facility_access_id
 relationships:

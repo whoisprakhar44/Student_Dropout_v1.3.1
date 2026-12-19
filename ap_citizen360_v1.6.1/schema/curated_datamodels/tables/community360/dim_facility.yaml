@@ -42,6 +42,30 @@ columns:
   - 1
   - 2
   - 3
+  distinct:
+  - '21'
+  - '31'
+  - '32'
+  - '11'
+  - '7'
+  - '1'
+  - '29'
+  - '25'
+  - '8'
+  - '5'
+  - '10'
+  - '30'
+  - '22'
+  - '23'
+  - '26'
+  - '6'
+  - '28'
+  - '12'
+  - '18'
+  - '9'
+  - '14'
+  - '24'
+  - '33'
 - name: facility_category
   type: STRING
   nullable: true
@@ -49,6 +73,31 @@ columns:
   sample_values:
   - EDUCATION
   - HEALTH
+  distinct:
+  - WATER_RESOURCE
+  - STORM_WATER_DRAIN
+  - WATER_SUPPLY
+  - AGRICULTURE
+  - EDUCATION
+  - WELFARE
+  - CHECK DAM
+  - VR
+  - FOOD_SECURITY
+  - HEALTH
+  - GOVERNANCE
+  - Sewerage
+  - ELECTRICITY
+  - HOSTEL
+  - OVER HEAD TANK
+  - RECREATION
+  - POLICE_STATION
+  - COMMUNITY
+  - RELIGIOUS
+  - ODR
+  - PUBLIC_SAFETY
+  - MDR
+  - SURFACE SOURCE
+  - WATER_INFRASTRUCTURE
 - name: facility_name
   type: STRING
   nullable: true
@@ -70,6 +119,13 @@ columns:
   sample_values:
   - GOVERNMENT
   - AIDED
+  distinct:
+  - GOVERNMENT
+  - Government
+  - PR
+  - Endowments Department
+  - PRIVATE
+  - ULB
 - name: managing_authority
   type: STRING
   nullable: true
@@ -84,6 +140,14 @@ columns:
   sample_values:
   - OPERATIONAL
   - CLOSED
+  distinct:
+  - ACTIVE
+  - OPERATIONAL
+  - Active
+  - Existing
+  - NOT OPERATIONAL
+  - NON-OPERATIONAL
+  - INACTIVE
 - name: established_date
   type: DATE
   nullable: true
@@ -167,6 +231,15 @@ columns:
   description: Website URL of the facility.
   sample_values:
   - https://school.ap.gov.in
+  distinct:
+  - https://krishna.ap.gov.in/agriculture-2/
+  - https://balasanjeevani.ap.gov.in/
+  - https://civilsupplies.ap.gov.in/
+  - http://www.apeasternpower.com/
+  - https://nivas.apcfss.in
+  - https://pwdrims.ap.gov.in/
+  - https://www.appolice.gov.in/
+  - stgfireservices.ap.gov.in
 - name: verification_status
   type: STRING
   nullable: true
@@ -174,6 +247,12 @@ columns:
   sample_values:
   - VERIFIED
   - UNVERIFIED
+  distinct:
+  - VERIFIED
+  - 'true'
+  - UNVERIFIED
+  - PENDING_GEO_VALIDATION
+  - SYSTEM_GENERATED
 - name: golden_source
   type: STRING
   nullable: true
@@ -181,6 +260,30 @@ columns:
   sample_values:
   - UDISE_PLUS
   - HMIS
+  distinct:
+  - GEOSERVER_BOREWELLS
+  - DRAINAGE_NETWORK
+  - default.farm_ponds
+  - fertilizer_schema_new.tbl_ft_rbk_master
+  - ap_citizen360.dim_school
+  - wcdsc_wdcw_schema_new.sp_anganwadi_master
+  - GEOSERVER_CHECK_DAM
+  - PRED_EXISTING_ROADS
+  - FPSMASTER
+  - ehr_uphc_schema_new.facility_details
+  - DIM_GEOGRAPHY
+  - sewerage_network_29102026
+  - EPDCL_FEEDER_MASTER
+  - HOSTEL_INFORMATION
+  - Over Head Tank Information
+  - greencpdb_schema_new.park
+  - POLICE_STATION_INFORMATION
+  - greencpdb_schema_new.community_hall
+  - ASRIM_BLOOD_STORAGE_CENTERS
+  - E_TEMPLE_MASTER
+  - apnoc_fire_station_master_data
+  - RWS_SOURCE_TBL
+  - STP_111126
 - name: valid_from
   type: TIMESTAMP
   nullable: true
@@ -200,18 +303,45 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - COMMUNITY_SPINE
+  distinct:
+  - GEOSERVER
+  - STORM_WATER_DRAIN
+  - RBK
+  - AP_CITIZEN360
+  - WDCW
+  - GEOSERVER_MDF
+  - PRED
+  - CIVIL_SUPPLIES
+  - ehr_uphc_schema_new.facility_details|ehr_uphc_schema_new.facility_details_public
+  - GSWS
+  - GIS
+  - EPDCL
+  - COMMUNITY_HOSTEL
+  - OVER HEAD TANK
+  - PARK
+  - POLICE_STATION
+  - COMMUNITY_HALL
+  - ASRIM
+  - ENDOWMENTS
+  - AP_FIRE_SERVICES
+  - APRWSS
+  - STP_111126
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - BOREWELL_LOAD
 - name: load_ts
   type: TIMESTAMP
   nullable: true
@@ -230,6 +360,9 @@ columns:
   description: Record status of the facility row (ACTIVE / MERGED / QUARANTINED).
   sample_values:
   - ACTIVE
+  distinct:
+  - ACTIVE
+  - Active
 - name: condition_grade
   type: STRING
   nullable: true
@@ -244,6 +377,9 @@ columns:
   sample_values:
   - 1995
   - 2012
+  distinct:
+  - '2019'
+  - '2018'
 - name: last_inspection_date
   type: DATE
   nullable: true

@@ -42,6 +42,8 @@ columns:
   sample_values:
   - 2
   - 3
+  distinct:
+  - '5'
 - name: geography_id
   type: BIGINT
   nullable: true
@@ -56,6 +58,8 @@ columns:
   description: Date of the snapshot to which the metrics relate.
   sample_values:
   - '2026-01-01'
+  distinct:
+  - '2026-09-24'
 - name: households_served
   type: BIGINT
   nullable: true
@@ -118,12 +122,16 @@ columns:
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - HMIS_COVERAGE
+  distinct:
+  - fact_facility_access_phc
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - PHC_COVERAGE_20260924
 - name: load_ts
   type: TIMESTAMP
   nullable: true

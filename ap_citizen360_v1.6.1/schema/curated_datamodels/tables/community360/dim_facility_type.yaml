@@ -30,6 +30,39 @@ columns:
   - 1
   - 2
   - 3
+  distinct:
+  - '6'
+  - '22'
+  - '7'
+  - '17'
+  - '8'
+  - '20'
+  - '30'
+  - '32'
+  - '21'
+  - '4'
+  - '19'
+  - '28'
+  - '26'
+  - '24'
+  - '5'
+  - '11'
+  - '12'
+  - '23'
+  - '10'
+  - '1'
+  - '2'
+  - '9'
+  - '14'
+  - '29'
+  - '31'
+  - '25'
+  - '13'
+  - '18'
+  - '33'
+  - '15'
+  - '16'
+  - '27'
 - name: type_code
   type: STRING
   nullable: true
@@ -38,6 +71,38 @@ columns:
   - SCHOOL
   - HOSPITAL
   - PHC
+  distinct:
+  - POLICE_STATION
+  - COMMUNITY_HALL
+  - COMMUNITY_CENTER
+  - RBK
+  - OVER HEAD TANK
+  - SP_OFFICE
+  - RESERVOIR
+  - ENERGY_INFRASTRUCTURE
+  - WORSHIP
+  - BOREWELL
+  - BLOOD_BANK
+  - SEWER_NETWORK
+  - FIRE_STATION
+  - SHOP
+  - WATER_INFRASTRUCTURE
+  - STROM_WATER_DRAIN
+  - RTO
+  - ANGANWADI
+  - PARK
+  - ROAD_INFRA
+  - STP
+  - ELECTRICITY INFRASTRUCTURE
+  - COMMUNITY HOSTEL
+  - SEW_NET
+  - SCHOOL
+  - SECRETARIAT
+  - GOVT_OFFICE
+  - HOSPITAL
+  - DISTRICT_FIRE_OFFICE
+  - CHECK_DAM
+  - FARM_PONDS
 - name: type_name
   type: STRING
   nullable: true
@@ -46,6 +111,37 @@ columns:
   - Primary Health Centre
   - Government School
   - Anganwadi Centre
+  distinct:
+  - Sewerage Network
+  - Water Infrastructure
+  - Community Hall
+  - Anganwadi Centre
+  - Public Park
+  - School
+  - POLICE_STATION
+  - Police Station
+  - Regional Transport Office
+  - Fair Price Shop (FPS)
+  - BOREWELL
+  - SEWAGE TREATMENT PLANT
+  - Place of Worship
+  - OVER HEAD TANK
+  - Blood Bank
+  - Fire Service Station
+  - Superintendent of Police Office
+  - Drainage Network
+  - ELECTRICITY INFRASTRUCTURE
+  - Road Infrastructure
+  - Community Center
+  - Farm Ponds
+  - Energy Infrastructure
+  - Hospital
+  - Government Office
+  - Reservoir
+  - District Fire Office
+  - COMMUNITY HOSTEL
+  - Grama / Ward Secretariat
+  - Rythu Bharosa Kendra
 - name: type_category
   type: STRING
   nullable: true
@@ -54,6 +150,30 @@ columns:
   - HEALTH
   - EDUCATION
   - WELFARE
+  distinct:
+  - PUBLIC_SAFETY
+  - WATER_SUPPLY
+  - HEALTH
+  - WELFARE
+  - Utility Infrastructure
+  - SURFACE SOURCE
+  - RELIGIOUS
+  - ELECTRICITY
+  - GOVERNANCE
+  - TRANSPORT
+  - AGRICULTURE
+  - WATER_RESOURCE
+  - COMMUNITY
+  - WATER_INFRASTRUCTURE
+  - INFRASTRUCTURE
+  - GOVERNMENT
+  - SOCIAL
+  - ROAD_INFRASTRUCTURE
+  - EDUCATION
+  - FOOD_SECURITY
+  - RECREATION
+  - ENERGY
+  - ADMIN
 - name: sector
   type: STRING
   nullable: true
@@ -61,6 +181,20 @@ columns:
   sample_values:
   - PUBLIC
   - PRIVATE
+  distinct:
+  - PUBLIC
+  - GOVERNMENT
+  - WATER_RESOURCE
+  - INFRASTRUCTURE
+  - MIXED
+  - Sewerage
+  - URBAN INFRASTRUCTURE
+  - ROADS_AND_TRANSPORT
+  - Drainage
+  - PUBLIC_SERVICE
+  - AGRICULTURE
+  - WATER
+  - FOOD_SECURITY
 - name: parent_type_id
   type: INT
   nullable: true
@@ -77,6 +211,36 @@ columns:
   sample_values:
   - dim_facility_school
   - dim_facility_hospital
+  distinct:
+  - dim_facility_police_station
+  - dim_facility_energy_infrastructure
+  - dim_facility_fire_station
+  - dim_facility_strom_water_drain
+  - dim_facility_anganwadi
+  - dim_facility_community_center
+  - dim_facility_reservoir
+  - dim_facility_over_head_water_tank
+  - dim_facility_stp
+  - dim_facility_electricity_epdcl
+  - dim_facility_FPS
+  - dim_facility_water_infrastructure
+  - dim_facility_school
+  - dim_facility_govt_office
+  - dim_facility_farm_ponds
+  - dim_facility_worship
+  - dim_facility_blood_bank
+  - dim_facility_check_dam
+  - dim_facility_park
+  - dim_facility_rto
+  - dim_facility_sewerage_network
+  - dim_facility_district_fire_office
+  - dim_facility_community_hostel
+  - dim_facility_community_hall
+  - dim_facility_sp_office
+  - dim_facility_hospital
+  - dim_facility_borewell
+  - dim_facility_road
+  - geojson_raw.sewerage_network
 - name: governing_department
   type: STRING
   nullable: true
@@ -84,6 +248,33 @@ columns:
   sample_values:
   - HM&FW
   - School Education
+  distinct:
+  - Municipal Administration & Urban Development
+  - Rural Water Supply Department
+  - AP Water Resource Department
+  - Fire Services Department
+  - Police Department
+  - School Education Department
+  - Roads & Buildings Department
+  - Government Departments
+  - GSWS
+  - Municipal Administration & Urban Development Department
+  - Municipal Administration and Urban Development
+  - APSPDCL / APCPDCL / APEPDCL / NREDCAP
+  - Health Medical and Family Welfare Department
+  - MUNICIPAL ADMINISTRATION
+  - Health, Medical and Family Welfare Department
+  - APED
+  - Women Development and Child Welfare Department
+  - AP Police Department
+  - MAUD
+  - Transport, Roads and Buildings Department
+  - Endowments Department
+  - Consumer Affairs, Food and Civil Supplies Department
+  - Panchayat Raj / Urban Local Body
+  - APGWD
+  - AP Social Welfare Department
+  - Agriculture Department
 - name: service_norm_radius_km
   type: DECIMAL(6,2)
   nullable: true
@@ -92,6 +283,16 @@ columns:
   - 2.0
   - 5.0
   - 10.0
+  distinct:
+  - '10.00'
+  - '5.00'
+  - '1.00'
+  - '50.00'
+  - '2.00'
+  - '3.00'
+  - '15.00'
+  - '25.00'
+  - '13.00'
 - name: description
   type: STRING
   nullable: true
@@ -99,6 +300,44 @@ columns:
   sample_values:
   - Primary healthcare facility
   - State run school
+  distinct:
+  - Small ponds for farming and agriculture perspective
+  - Electrical and renewable energy infrastructure including substations, transformers, solar assets and power distribution
+    facilities
+  - Electricity Infrastructure facility - EPDCL
+  - Storm Water Drain facility designed to collect, channel, and safely convey rainwater runoff, helping prevent waterlogging,
+    urban flooding, soil erosion, and damage to surrounding infrastructure
+  - Over Head Water Tank
+  - Small water conservation structure built across streams or drainage channels to retain runoff, improve groundwater recharge,
+    reduce soil erosion, and support irrigation, agriculture, and local water resource management.
+  - Sewage Treatment Plant facility used for collection and treatment of wastewater
+  - Primary, Upper Primary, Secondary and Higher Secondary Schools
+  - Surface water reservoir
+  - Underground sewerage network asset including sewer mains and sewer lines
+  - Facility for blood collection, testing, storage and transfusion support services
+  - Underground sewer pipeline network used for collection and conveyance of wastewater.
+  - Police Station facility providing law enforcement, crime prevention, FIR registration, investigation, emergency response,
+    public safety, and community policing services.
+  - Government and ULB managed community halls used for social, community, cultural and public events
+  - Regional Transport Office providing vehicle registration, licensing and transport regulatory services
+  - Temples, Mosques, Churches and Other Religious Institutions
+  - Citizen Service and Administrative Offices
+  - Government-managed residential hostel facility providing accommodation, food, welfare support, and essential amenities
+    for students across various welfare departments.
+  - Public Recreation and Green Spaces
+  - Community Halls and Public Gathering Facilities
+  - Village level water assets including borewells, OHTs, pipelines, pump houses and water supply schemes
+  - Agriculture service and input distribution centres
+  - Early Childhood Care and Nutrition Centres
+  - Groundwater extraction borewell facility
+  - Public and Private Healthcare Facilities
+  - District level police administration and supervision office
+  - Law enforcement and public safety facility serving mandal and urban areas
+  - Citizen service delivery centers
+  - Road infrastructure assets including roads, bridges, culverts and related transportation infrastructure.
+  - District level fire administration, emergency coordination and disaster response office
+  - Emergency response facility for fire and disaster management services
+  - Retail and Commercial Establishments
 - name: is_active
   type: BOOLEAN
   nullable: true
@@ -106,6 +345,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: source_system
   type: STRING
   nullable: true
@@ -113,12 +354,24 @@ columns:
   sample_values:
   - AP_PORTAL
   - DEPT_REGISTRY
+  distinct:
+  - COMMUNITY360_REFERENCE
+  - GEOJSON
+  - GEOSERVER
+  - APGWD
+  - GIS
+  - STP_111126
+  - EPDCL
+  - COMMUNITY360
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - 'NULL'
+  - MANUAL_LOAD
 - name: load_ts
   type: TIMESTAMP
   nullable: true
@@ -138,6 +391,8 @@ columns:
   sample_values:
   - ACTIVE
   - RETIRED
+  distinct:
+  - ACTIVE
 primary_key:
 - facility_type_id
 relationships:

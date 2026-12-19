@@ -43,17 +43,22 @@ columns:
   description: Type of electricity asset.
   distinct:
   - FEEDER
-  - SUBSTATION
-  - TRANSFORMER
-  - SWITCHYARD
 - name: asset_level
   type: STRING
   nullable: true
   description: Network level of the asset.
+  distinct:
+  - FEEDER
 - name: asset_category
   type: STRING
   nullable: true
   description: Category of the asset.
+  distinct:
+  - DISTRIBUTION
+  - RURAL_DISTRIBUTION
+  - URBAN_DISTRIBUTION
+  - CONTINUOUS_SUPPLY
+  - LIFT_IRRIGATION
 - name: feeder_name
   type: STRING
   nullable: true
@@ -67,15 +72,59 @@ columns:
   nullable: true
   description: Feeder type.
   distinct:
-  - AGRICULTURAL
-  - INDUSTRIAL
-  - DOMESTIC
+  - RURAL
+  - 'null'
+  - TOWN
   - MIXED
+  - 24 HRS SUPPLY
+  - MHQ
+  - INDUSTRIAL-DEDICATED
+  - PURE AGL
+  - INDUSTRIAL-EXPRESS
+  - DHQ
+  - DOMESTIC
+  - INDUSTRIAL
+  - 24 HRS SUP
+  - RESCO
+  - MIXED INDL
+  - LIFT IRRIGATION
+  - WATER WORKS
+  - REC Feeder
+  - RWS
+  - LIFT IRRIG
+  - REC
+  - SSHQ
+  - SOLAR
   - COMMERCIAL
+  - MIXED RURAL
+  - WATER WORK
+  - AGL
+  - INDUSTRIAL DEDICATED
+  - AGL DEDICATED
+  - 24 HRS
+  - URAL
+  - COMMERCIAL DEDICATED
 - name: feeder_type_code
   type: STRING
   nullable: true
   description: Code of the feeder type.
+  distinct:
+  - 'null'
+  - U1
+  - R7
+  - R6
+  - R5
+  - R2
+  - R1
+  - R9
+  - R8
+  - R3
+  - R11
+  - R4
+  - U3
+  - U2
+  - U5
+  - U4
 - name: sub_station_name
   type: STRING
   nullable: true
@@ -84,10 +133,29 @@ columns:
   type: STRING
   nullable: true
   description: Feeder class.
+  distinct:
+  - Urban Mixed
+  - 'null'
+  - Rural (Agl+Domestic)
+  - Rural Domestic
+  - Rural Pure Agl
+  - Rural SS Head Quarters
+  - Rural MHQ
+  - Rural Ind Express
+  - Rural Ind.Dedicated
+  - Rural RWS
+  - Supply 24 Hrs to Tribal Villages
+  - Rural Lift Irrigation
+  - Urban Express Ind
+  - Urban Dedicated Ind
+  - Urban Water Works
+  - Urban Govt. Hospital
 - name: discom_code
   type: STRING
   nullable: true
   description: Code of the electricity distribution company (DISCOM), e.g. EPDCL.
+  distinct:
+  - '906'
 - name: discom_name
   type: STRING
   nullable: true
@@ -98,32 +166,308 @@ columns:
   type: STRING
   nullable: true
   description: Code of the circle.
+  distinct:
+  - '930'
+  - '931'
+  - '900'
+  - '891'
+  - '889'
+  - '933'
+  - '894'
+  - '932'
+  - '890'
+  - '892'
+  - '893'
 - name: circle_name
   type: STRING
   nullable: true
   description: Name of the administrative circle.
   distinct:
-  - VISAKHAPATNAM
-  - VIZIANAGARAM
-  - SRIKAKULAM
-  - RAJAHMUNDRY
+  - EAST GODAVARI
   - ELURU
+  - VISAKHAPATNAM
+  - KAKINADA
+  - WEST GODAVARI
+  - VIZIANAGARAM
+  - ANAKAPALLI
+  - SRIKAKULAM
+  - DR.B.R.AMBEDKAR KONASEEMA
+  - PARVATHIPURAM MANYAM
+  - ALLURI SITHARAMARAJU
 - name: division_code
   type: STRING
   nullable: true
   description: Code of the division.
+  distinct:
+  - '935'
+  - '936'
+  - '997'
+  - '895'
+  - '995'
+  - '941'
+  - '909'
+  - '940'
+  - '897'
+  - '943'
+  - '922'
+  - '934'
+  - '939'
+  - '937'
+  - '996'
+  - '944'
+  - '938'
+  - '921'
+  - '601'
+  - '946'
+  - '896'
+  - '945'
+  - '942'
+  - '614'
+  - '604'
+  - '898'
+  - '905'
+  - '610'
+  - '609'
+  - '615'
 - name: division_name
   type: STRING
   nullable: true
   description: Name of the division.
+  distinct:
+  - ELURU
+  - NIDADAVOLE
+  - JANGAREDDYGUDEM
+  - RAJAMAHENDRAVARAM RURAL
+  - VISAKHAPATNAM ZONE-3
+  - RAJAMAHENDRAVARAM TOWN
+  - VISAKHAPATNAM ZONE-1
+  - KAKINADA
+  - VIZIANAGARAM RURAL
+  - SRIKAKULAM
+  - VISAKHAPATNAM ZONE-2
+  - BHIMAVARAM
+  - JAGGAMPETA
+  - TADEPALLIGUDEM
+  - NARSIPATNAM
+  - TEKKALI
+  - AMALAPURAM
+  - ANAKAPALLE
+  - NARSAPURAM
+  - VIZIANAGARAM TOWN
+  - PEDDAPURAM
+  - BOBBILI
+  - KOTHAPETA
+  - KASIMKOTA
+  - PARVATHIPURAM
+  - PALASA
+  - PADERU
+  - PALAKONDA
+  - RAMPACHODAVARAM
+  - CHIPURUPALLI
 - name: subdivision_code
   type: STRING
   nullable: true
   description: Code of the subdivision.
+  distinct:
+  - '957'
+  - '395'
+  - '958'
+  - '960'
+  - '974'
+  - '970'
+  - '992'
+  - '973'
+  - '971'
+  - '967'
+  - '977'
+  - '910'
+  - '399'
+  - '968'
+  - '976'
+  - '985'
+  - '982'
+  - '393'
+  - '991'
+  - '913'
+  - '986'
+  - '947'
+  - '602'
+  - '975'
+  - '993'
+  - '963'
+  - '964'
+  - '410'
+  - '955'
+  - '961'
+  - '397'
+  - '948'
+  - '608'
+  - '980'
+  - '603'
+  - '965'
+  - '966'
+  - '969'
+  - '950'
+  - '990'
+  - '392'
+  - '912'
+  - '949'
+  - '902'
+  - '904'
+  - '989'
+  - '394'
+  - '987'
+  - '613'
+  - '908'
+  - '398'
+  - '926'
+  - '389'
+  - '924'
+  - '954'
+  - '951'
+  - '952'
+  - '612'
+  - '901'
+  - '899'
+  - '903'
+  - '387'
+  - '390'
+  - '386'
+  - '959'
+  - '978'
+  - '923'
+  - '911'
+  - '915'
+  - '929'
+  - '928'
+  - '988'
+  - '887'
+  - '391'
+  - '979'
+  - '925'
+  - '606'
+  - '956'
+  - '927'
+  - '396'
+  - '607'
+  - '623'
+  - '994'
+  - '618'
+  - '984'
+  - '611'
+  - '620'
+  - '888'
+  - '619'
+  - '388'
+  - '907'
+  - '962'
+  - '617'
+  - '999'
+  - '605'
+  - '972'
+  - '616'
 - name: subdivision_name
   type: STRING
   nullable: true
   description: Name of the sub-division.
+  distinct:
+  - BHIMADOLU
+  - PEDAVEGI
+  - DENDULURU
+  - KAMAVARAPUKOTA
+  - RAJAMAHENDRAVARAM
+  - KOVVURU
+  - VIZIANAGARAM
+  - RAJAMAHENDRAVARAM RURAL
+  - NIDADAVOLE
+  - SAMALKOTA
+  - MANDAPETA
+  - MADHURAWADA
+  - GOPALAPURAM
+  - UNGUTURU
+  - ANAPARTHY
+  - PEDATADEPALLI
+  - SARPAVARAM
+  - SRIKAKULAM
+  - WALTAIR
+  - S.KOTA
+  - TANUKU
+  - AMALAPURAM
+  - PALAKOL
+  - MORAMPUDI
+  - AKIVEEDU
+  - TUNI
+  - KARAPA
+  - PALAKODERU
+  - PARVATHIPURAM
+  - JAGGAMPETA
+  - POLAVARAM
+  - KOTHAPETA
+  - BHOGAPURAM
+  - RAJAM
+  - NALLAJERLA
+  - KAKINADA
+  - PITHAPURAM
+  - RAZOLE
+  - JANGAREDDYGUDEM
+  - NELLIMARLA
+  - KORUKONDA
+  - KANCHARAPALEM
+  - NARSIPATNAM
+  - GAJUWAKA
+  - MUMMIDIVARAM
+  - PALASA
+  - PRATHIPADU
+  - TEKKALI
+  - OLD CITY
+  - SEETHAMMADHARA
+  - CHINTALAPUDI
+  - AUTONAGAR
+  - MADUGULA
+  - BHIMAVARAM
+  - BHEEMILI
+  - BOBBILI
+  - KOTABOMMALI
+  - NARSAPURAM
+  - CHODAVARAM
+  - ANANDAPURAM
+  - ELAMANCHILI
+  - GAJAPATHINAGARAM
+  - ELURU
+  - PATHAPATNAM
+  - ATCHUTHAPURAM
+  - RAMACHANDRAPURAM
+  - ANAKAPALLE
+  - MALKAPURAM
+  - DONDAPARTHY
+  - ETCHERLA
+  - PENDURTHI
+  - SOMPETA
+  - CHINTAPALLI
+  - RANASTHALAM
+  - AMADALAVALASA
+  - GOPALAPATNAM
+  - SALURU
+  - PAYAKARAO PETA
+  - NARASANNAPETA
+  - ACHANTA
+  - BADANGI
+  - JNPC-PARAWADA
+  - NATHAVARAM
+  - TADEPALLIGUDEM
+  - CHIPURUPALLI
+  - PALAKONDA
+  - JEELUGUMILLI
+  - KOTTURU
+  - AGANAMPUDI
+  - KURUPAM ITDA
+  - PADERU
+  - RAMPACHODAVARAM
+  - KASIMKOTA
+  - CHINTOOR
+  - RAMPACHODAVARAM RURAL
+  - ARAKU
+  - SABBAVARAM
 - name: section_code
   type: STRING
   nullable: true
@@ -136,24 +480,90 @@ columns:
   type: STRING
   nullable: true
   description: Code of the Electricity Revenue Office (ERO).
+  distinct:
+  - '505'
+  - '503'
+  - '998'
+  - '508'
+  - '513'
+  - '914'
+  - '511'
+  - '522'
+  - '516'
+  - '501'
+  - '510'
+  - '506'
+  - '514'
+  - '919'
+  - '195'
+  - '518'
+  - '917'
+  - '504'
+  - '502'
+  - '523'
+  - '512'
+  - '515'
+  - '918'
+  - '920'
+  - '542'
+  - '520'
+  - '621'
+  - '521'
+  - '519'
+  - '517'
+  - '622'
 - name: ero_name
   type: STRING
   nullable: true
   description: Name of the Electricity Revenue Office (ERO).
+  distinct:
+  - ERO-NIDADAVOLE
+  - ERO-TANGELLAMUDI
+  - ERO-JANGAREDDYGUDEM
+  - ERO-AMALAPURAM
+  - ERO-RAJAHMUNDRY RURAL
+  - ERO-MAHARANIPETA
+  - ERO-KAKINADA
+  - ERO-VIZIANAGARAM RURAL
+  - ERO-SRIKAKULAM
+  - ERO-BHIMAVARAM
+  - ERO-JAGGAMPETA
+  - ERO-TADEPALLIGUDEM
+  - ERO-RAJAHMUNDRY TOWN
+  - ERO-NARSIPATNAM
+  - ERO-MADURAWADA
+  - ERO-TEKKALI
+  - ERO-ANAKAPALLI
+  - ERO-ELURU
+  - ERO-PALACOLE
+  - ERO-VIZIANAGARAM TOWN
+  - ERO-PEDDAPURAM
+  - ERO-RCPURAM
+  - ERO-GAJUWAKA
+  - ERO-GOPALAPATNAM
+  - ERO-PADERU
+  - ERO-BOBBILI
+  - ERO-KASIMKOTA
+  - ERO-PARVATHIPURAM
+  - ERO-PALASA
+  - ERO-PALAKONDA
+  - ERO-CHIPURUPALLI
 - name: district_name
   type: STRING
   nullable: true
   description: Name of the district.
   distinct:
-  - VISAKHAPATNAM
-  - EAST GODAVARI
-  - ANAKAPALLI
-  - ALLURI SITHARAMA RAJU
-  - SRIKAKULAM
-  - VIZIANAGARAM
-  - KAKINADA
-  - KONASEEMA
   - ELURU
+  - EAST GODAVARI
+  - VISAKHAPATNAM
+  - KAKINADA
+  - WEST GODAVARI
+  - VIZIANAGARAM
+  - ANAKAPALLI
+  - SRIKAKULAM
+  - DR.B.R.AMBEDKAR KONASEEMA
+  - PARVATHIPURAM MANYAM
+  - ALLURI SITHARAMARAJU
 - name: mandal_name
   type: STRING
   nullable: true
@@ -163,40 +573,68 @@ columns:
   nullable: true
   description: Area type served (e.g. urban / rural).
   distinct:
-  - URBAN
   - RURAL
+  - URBAN
+  - MIXED
+  - AGENCY
 - name: is_active
   type: BOOLEAN
   nullable: true
   description: Indicates whether the record / entity is active.
+  distinct:
+  - 'True'
+  - 'False'
 - name: is_town_feeder
   type: BOOLEAN
   nullable: true
   description: Indicates whether the feeder is a town feeder.
+  distinct:
+  - 'False'
+  - 'True'
 - name: is_scada_enabled
   type: BOOLEAN
   nullable: true
   description: Indicates whether the asset is SCADA enabled.
+  distinct:
+  - 'True'
 - name: is_smart_meter_integrated
   type: BOOLEAN
   nullable: true
   description: Indicates whether smart meters are integrated.
+  distinct:
+  - 'True'
+  - 'False'
 - name: is_remote_monitoring_available
   type: BOOLEAN
   nullable: true
   description: Indicates whether remote monitoring is available.
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_metering
   type: BOOLEAN
   nullable: true
   description: Indicates whether metering is available.
+  distinct:
+  - 'True'
+  - 'False'
 - name: record_status_source
   type: STRING
   nullable: true
   description: Record status as reported by the source system.
+  distinct:
+  - ACTIVE
+  - INACTIVEE
+  - INACTIVE
+  - IINACTIVE
+  - 'INACTIVE '
+  - IACTIVE
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - EPDCL
 - name: batch_id
   type: STRING
   nullable: true
@@ -213,6 +651,8 @@ columns:
   type: STRING
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
+  distinct:
+  - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:

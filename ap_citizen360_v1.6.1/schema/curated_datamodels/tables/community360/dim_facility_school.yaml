@@ -46,6 +46,50 @@ columns:
   sample_values:
   - GOVERNMENT
   - PRIVATE_UNAIDED
+  distinct:
+  - MPP_ZPP SCHOOLS
+  - PVT.UNAIDED
+  - PVT.AIDED
+  - MUNCIPAL
+  - STATE GOVT.
+  - GOVT TW DEPT.PRIMARY SCHOOLS
+  - TW DEPT. ASHRAM SCHOOLS
+  - MADARSA UNRECOGNIZED
+  - PVT.UNAIDED (CBSE SYLLABUS)
+  - KGBVS(SSA)
+  - UNRECOGNISED SCHOOLS
+  - APSWREI SOCIETY SCHOOLS
+  - APTWREI SOCIETY SCHOOLS
+  - AP MODEL SCHOOLS
+  - BC WELFARE SCHOOLS
+  - NCLP
+  - APREI SOCIETY SCHOOLS
+  - PVT.AIDED ORIENTAL SCHOOLS
+  - PVT.UNAIDED (ICSE SYLLABUS)
+  - STATE GOVT.(DNT)
+  - KENDRIYA VIDYALAYA
+  - MADARSA RECOGNIZED (BY WAKF BOARD/MADARSA BOARD)
+  - PVT.UNAIDED (DEAF AND DUMB)
+  - PVT.UNAIDED (MENTALLY RETARDED)
+  - PVT DIET
+  - NAVODAYA VIDYALAYA
+  - RAILWAY SCHOOLS
+  - PVT.UNAIDED (BLIND)
+  - MINI GURUKULAMS
+  - PVT.UNAIDED ORIENTAL SCHOOLS
+  - GOVT.SCHOOLS(DEAF AND DUMB)
+  - GOVT.SCHOOLS(BLIND)
+  - CENTRAL GOVT.
+  - BOARSTAL OR JUVENILLE SCHOOLS
+  - PVT.UNAIDED SANSKRIT PATASHALAS
+  - URBAN RESIDENTIAL SCHOOL
+  - GOVT. ORIENTAL SCHOOLS
+  - SAINIK SCHOOLS
+  - PVT.UNAIDED (ORTHOPAEDICALLY HANDICAPPED)
+  - PVT.AIDED SANSKRIT PATASHALAS
+  - KGBVS RUN BY APSWREI SOCIETY
+  - FISHERES DEPT SCHOOLS
+  - AP SPORTS SCHOOL RUN BY GOVT
 - name: school_category
   type: STRING
   nullable: true
@@ -53,6 +97,19 @@ columns:
   sample_values:
   - SECONDARY
   - PRIMARY
+  distinct:
+  - PRIMARY
+  - UPPER PR. AND SECONDARY
+  - PRIMARY WITH UPPER PRIMARY
+  - PR. UP PR. AND SECONDARY ONLY
+  - HIGHER SECONDARY ONLY
+  - UP. PR. SECONDARY AND HIGHER SEC
+  - ''
+  - PR. WITH UP.PR. SEC. AND H.SEC.
+  - UPPER PRIMARY ONLY
+  - SECONDARY WITH HIGHER SECONDARY
+  - SECONDARY ONLY
+  - primary with upper primary
 - name: lowest_class
   type: INT
   nullable: true
@@ -60,6 +117,19 @@ columns:
   sample_values:
   - 1
   - 6
+  distinct:
+  - '1'
+  - '6'
+  - '11'
+  - '5'
+  - '3'
+  - '13'
+  - '-2'
+  - '8'
+  - '9'
+  - '4'
+  - '2'
+  - '7'
 - name: highest_class
   type: INT
   nullable: true
@@ -67,12 +137,29 @@ columns:
   sample_values:
   - 10
   - 12
+  distinct:
+  - '5'
+  - '10'
+  - '7'
+  - '12'
+  - '2'
+  - '8'
+  - '18'
+  - '4'
+  - '9'
+  - '6'
+  - '3'
+  - '1'
+  - '11'
 - name: board_affiliation
   type: STRING
   nullable: true
   description: Board affiliation (SSC / CBSE / ICSE / STATE_OPEN).
   sample_values:
   - SSC
+  - CBSE
+  distinct:
+  - STATE
   - CBSE
 - name: medium_of_instruction
   type: STRING
@@ -81,6 +168,14 @@ columns:
   sample_values:
   - ENGLISH
   - TELUGU
+  distinct:
+  - Telugu
+  - English
+  - Urdu
+  - Oriya
+  - Tamil
+  - Kannada
+  - Hindi
 - name: gender_type
   type: STRING
   nullable: true
@@ -88,6 +183,10 @@ columns:
   sample_values:
   - CO_ED
   - GIRLS
+  distinct:
+  - CO_ED
+  - GIRLS
+  - BOYS
 - name: total_students
   type: INT
   nullable: true
@@ -116,6 +215,181 @@ columns:
   sample_values:
   - 18
   - 32
+  distinct:
+  - '0'
+  - '2'
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - '6'
+  - '9'
+  - '8'
+  - '7'
+  - '11'
+  - '10'
+  - '13'
+  - '12'
+  - '15'
+  - '14'
+  - '16'
+  - '222'
+  - '22'
+  - '17'
+  - '18'
+  - '19'
+  - '20'
+  - '111'
+  - '21'
+  - '23'
+  - '24'
+  - '333'
+  - '25'
+  - '26'
+  - '33'
+  - '29'
+  - '28'
+  - '444'
+  - '27'
+  - '44'
+  - '30'
+  - '55'
+  - '31'
+  - '555'
+  - '32'
+  - '36'
+  - '35'
+  - '888'
+  - '220'
+  - '202'
+  - '77'
+  - '666'
+  - '40'
+  - '34'
+  - '777'
+  - '211'
+  - '112'
+  - '121'
+  - '37'
+  - '43'
+  - '66'
+  - '232'
+  - '122'
+  - '101'
+  - '200'
+  - '221'
+  - '42'
+  - '100'
+  - '110'
+  - '322'
+  - '999'
+  - '41'
+  - '212'
+  - '39'
+  - '48'
+  - '88'
+  - '330'
+  - '45'
+  - '47'
+  - '38'
+  - '303'
+  - '404'
+  - '51'
+  - '50'
+  - '91'
+  - '223'
+  - '80'
+  - '550'
+  - '334'
+  - '117'
+  - '70'
+  - '522'
+  - '441'
+  - '52'
+  - '46'
+  - '54'
+  - '99'
+  - '770'
+  - '454'
+  - '60'
+  - '511'
+  - '300'
+  - '90'
+  - '53'
+  - '133'
+  - '411'
+  - '311'
+  - '344'
+  - '665'
+  - '86'
+  - '844'
+  - '727'
+  - '191'
+  - '98'
+  - '700'
+  - '710'
+  - '95'
+  - '312'
+  - '201'
+  - '71'
+  - '900'
+  - '62'
+  - '688'
+  - '445'
+  - '120'
+  - '79'
+  - '92'
+  - '58'
+  - '638'
+  - '255'
+  - '72'
+  - '106'
+  - '61'
+  - '377'
+  - '800'
+  - '505'
+  - '544'
+  - '414'
+  - '911'
+  - '707'
+  - '81'
+  - '636'
+  - '353'
+  - '75'
+  - '49'
+  - '97'
+  - '331'
+  - '729'
+  - '313'
+  - '919'
+  - '76'
+  - '711'
+  - '59'
+  - '150'
+  - '554'
+  - '998'
+  - '621'
+  - '383'
+  - '229'
+  - '113'
+  - '400'
+  - '213'
+  - '443'
+  - '433'
+  - '166'
+  - '56'
+  - '224'
+  - '78'
+  - '889'
+  - '225'
+  - '67'
+  - '600'
+  - '162'
+  - '545'
+  - '82'
+  - '428'
+  - '87'
+  - '131'
 - name: sanctioned_teachers
   type: INT
   nullable: true
@@ -137,6 +411,99 @@ columns:
   sample_values:
   - 15
   - 25
+  distinct:
+  - '2'
+  - '1'
+  - '5'
+  - '3'
+  - '4'
+  - '10'
+  - '7'
+  - '8'
+  - '6'
+  - '12'
+  - '9'
+  - '13'
+  - '14'
+  - '15'
+  - '16'
+  - '11'
+  - '20'
+  - '18'
+  - '17'
+  - '0'
+  - '22'
+  - '24'
+  - '25'
+  - '19'
+  - '21'
+  - '23'
+  - '30'
+  - '26'
+  - '28'
+  - '27'
+  - '32'
+  - '40'
+  - '36'
+  - '35'
+  - '31'
+  - '34'
+  - '33'
+  - '29'
+  - '38'
+  - '37'
+  - '50'
+  - '42'
+  - '39'
+  - '44'
+  - '45'
+  - '52'
+  - '46'
+  - '48'
+  - '41'
+  - '47'
+  - '64'
+  - '54'
+  - '55'
+  - '60'
+  - '51'
+  - '49'
+  - '43'
+  - '56'
+  - '59'
+  - '87'
+  - '69'
+  - '63'
+  - '72'
+  - '53'
+  - '70'
+  - '57'
+  - '66'
+  - '67'
+  - '75'
+  - '96'
+  - '92'
+  - '107'
+  - '84'
+  - '62'
+  - '116'
+  - '78'
+  - '58'
+  - '144'
+  - '114'
+  - '120'
+  - '95'
+  - '148'
+  - '94'
+  - '65'
+  - '76'
+  - '88'
+  - '108'
+  - '106'
+  - '73'
+  - '79'
+  - '125'
+  - '68'
 - name: classrooms_good_condition
   type: INT
   nullable: true
@@ -144,12 +511,111 @@ columns:
   sample_values:
   - 12
   - 22
+  distinct:
+  - '2'
+  - '1'
+  - '0'
+  - '5'
+  - '3'
+  - '4'
+  - '10'
+  - '8'
+  - '6'
+  - '7'
+  - '12'
+  - '9'
+  - '14'
+  - '15'
+  - '13'
+  - '16'
+  - '11'
+  - '20'
+  - '18'
+  - '17'
+  - '22'
+  - '24'
+  - '25'
+  - '19'
+  - '21'
+  - '23'
+  - '30'
+  - '26'
+  - '27'
+  - '28'
+  - '32'
+  - '40'
+  - '35'
+  - '33'
+  - '36'
+  - '34'
+  - '31'
+  - '29'
+  - '38'
+  - '42'
+  - '37'
+  - '39'
+  - '44'
+  - '48'
+  - '41'
+  - '50'
+  - '60'
+  - '52'
+  - '54'
+  - '46'
+  - '47'
+  - '64'
+  - '45'
+  - '55'
+  - '56'
+  - '63'
+  - '70'
+  - '53'
+  - '43'
+  - '51'
+  - '59'
+  - '49'
+  - '73'
+  - '87'
+  - '75'
+  - '68'
+  - '69'
+  - '66'
+  - '72'
+  - '57'
+  - '94'
+  - '144'
+  - '98'
+  - '62'
+  - '95'
+  - '96'
+  - '108'
+  - '79'
+  - '58'
+  - '106'
+  - '92'
+  - '107'
+  - '135'
+  - '148'
+  - '88'
+  - '99'
+  - '76'
+  - '65'
+  - '84'
+  - '120'
+  - '114'
+  - '121'
+  - '61'
 - name: building_status
   type: STRING
   nullable: true
   description: Building status (PUCCA / SEMI_PUCCA / KUTCHA / NO_BUILDING).
   sample_values:
   - PUCCA
+  distinct:
+  - PUCCA
+  - SEMI_PUCCA
+  - KUTCHA
+  - NO_BUILDING
 - name: has_electricity
   type: BOOLEAN
   nullable: true
@@ -157,6 +623,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_drinking_water
   type: BOOLEAN
   nullable: true
@@ -164,6 +633,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_boys_toilet
   type: BOOLEAN
   nullable: true
@@ -171,6 +643,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_girls_toilet
   type: BOOLEAN
   nullable: true
@@ -178,6 +653,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_cwsn_toilet
   type: BOOLEAN
   nullable: true
@@ -185,6 +663,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'False'
+  - 'True'
 - name: has_ramp
   type: BOOLEAN
   nullable: true
@@ -192,6 +673,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_library
   type: BOOLEAN
   nullable: true
@@ -199,6 +683,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_computer_lab
   type: BOOLEAN
   nullable: true
@@ -206,6 +693,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_smart_classroom
   type: BOOLEAN
   nullable: true
@@ -213,6 +703,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'False'
+  - 'True'
 - name: has_playground
   type: BOOLEAN
   nullable: true
@@ -220,6 +713,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_boundary_wall
   type: BOOLEAN
   nullable: true
@@ -227,6 +723,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: has_midday_meal
   type: BOOLEAN
   nullable: true
@@ -234,6 +733,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: internet_available
   type: BOOLEAN
   nullable: true
@@ -241,17 +743,24 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: academic_session
   type: STRING
   nullable: true
   description: Academic session of the record (e.g. 2025-26).
   sample_values:
   - 2025-26
+  distinct:
+  - 2026-27
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
+  - UDISE_PLUS
+  distinct:
   - UDISE_PLUS
 - name: batch_id
   type: STRING
@@ -276,6 +785,8 @@ columns:
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
+  - ACTIVE
+  distinct:
   - ACTIVE
 primary_key:
 - canonical_facility_id

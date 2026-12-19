@@ -35,6 +35,186 @@ columns:
   sample_values:
   - 50101
   - 50102
+  distinct:
+  - '0'
+  - '21809'
+  - '22512'
+  - '18701'
+  - '67'
+  - '7'
+  - '13221'
+  - '116'
+  - '29331'
+  - '3980'
+  - '2109'
+  - '21798'
+  - '16'
+  - '88'
+  - '148'
+  - '85'
+  - '19088'
+  - '154'
+  - '15492'
+  - '25517'
+  - '13'
+  - '27395'
+  - '80'
+  - '22439'
+  - '27392'
+  - '169'
+  - '21914'
+  - '10291'
+  - '13201'
+  - '20420'
+  - '22493'
+  - '211'
+  - '93'
+  - '25908'
+  - '20072'
+  - '12006'
+  - '30566'
+  - '27396'
+  - '20471'
+  - '6'
+  - '11725'
+  - '27127'
+  - '12112'
+  - '10131'
+  - '69'
+  - '25633'
+  - '21785'
+  - '10'
+  - '28653'
+  - '3662'
+  - '20370'
+  - '10497'
+  - '21545'
+  - '176'
+  - '27474'
+  - '11308'
+  - '158'
+  - '27920'
+  - '31578'
+  - '10804'
+  - '21'
+  - '500'
+  - '22781'
+  - '202'
+  - '21938'
+  - '28471'
+  - '18704'
+  - '28284'
+  - '13464'
+  - '21607'
+  - '8504'
+  - '19091'
+  - '147'
+  - '96'
+  - '16215'
+  - '6307'
+  - '30515'
+  - '22338'
+  - '19868'
+  - '11609'
+  - '22460'
+  - '19105'
+  - '28820'
+  - '19035'
+  - '10150'
+  - '27413'
+  - '26925'
+  - '15'
+  - '30993'
+  - '15377'
+  - '25432'
+  - '28122'
+  - '13206'
+  - '5564'
+  - '11326'
+  - '20635'
+  - '17885'
+  - '12'
+  - '10034'
+  - '21022'
+  - '14'
+  - '18756'
+  - '21487'
+  - '28203'
+  - '3'
+  - '28368'
+  - '27504'
+  - '19020'
+  - '4'
+  - '22423'
+  - '113'
+  - '11639'
+  - '25524'
+  - '150'
+  - '1071'
+  - '25099'
+  - '11911'
+  - '9'
+  - '56'
+  - '133'
+  - '132'
+  - '9821'
+  - '28249'
+  - '20630'
+  - '27433'
+  - '2944'
+  - '10386'
+  - '8'
+  - '16492'
+  - '27193'
+  - '117'
+  - '19038'
+  - '9693'
+  - '161'
+  - '13017'
+  - '10057'
+  - '102'
+  - '24862'
+  - '14471'
+  - '22367'
+  - '21402'
+  - '104'
+  - '15641'
+  - '21255'
+  - '162'
+  - '2'
+  - '77'
+  - '13536'
+  - '21657'
+  - '27417'
+  - '25298'
+  - '18794'
+  - '22273'
+  - '8741'
+  - '200'
+  - '129'
+  - '57'
+  - '9967'
+  - '11407'
+  - '165'
+  - '21485'
+  - '28395'
+  - '160'
+  - '209'
+  - '87'
+  - '28867'
+  - '4106'
+  - '10393'
+  - '27918'
+  - '7646'
+  - '2314'
+  - '11'
+  - '18'
+  - '253'
+  - '24641'
+  - '22409'
+  - '9782'
+  - '13671'
+  - '17'
 - name: geography_id
   type: BIGINT
   nullable: true
@@ -42,6 +222,32 @@ columns:
   sample_values:
   - 101001
   - 101002
+  distinct:
+  - '8'
+  - '20'
+  - '11'
+  - '13'
+  - '5'
+  - '17'
+  - '19'
+  - '18'
+  - '23'
+  - '9'
+  - '26'
+  - '3'
+  - '22'
+  - '6'
+  - '7'
+  - '12'
+  - '24'
+  - '10'
+  - '1'
+  - '2'
+  - '21'
+  - '4'
+  - '14'
+  - '25'
+  - '15'
 - name: religion
   type: STRING
   nullable: true
@@ -50,6 +256,8 @@ columns:
   - HINDU
   - MUSLIM
   - CHRISTIAN
+  distinct:
+  - HINDU
 - name: worship_place_type
   type: STRING
   nullable: true
@@ -57,6 +265,8 @@ columns:
   sample_values:
   - TEMPLE
   - CHURCH
+  distinct:
+  - TEMPLE
 - name: temple_classification
   type: STRING
   nullable: true
@@ -64,6 +274,11 @@ columns:
   sample_values:
   - 6A
   - MAJOR_TEMPLE
+  distinct:
+  - 6A
+  - AC
+  - DC
+  - JC
 - name: managing_trust
   type: STRING
   nullable: true
@@ -77,6 +292,8 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'true'
 - name: entry_pass_enabled
   type: STRING
   nullable: true
@@ -84,24 +301,40 @@ columns:
   sample_values:
   - 'YES'
   - 'NO'
+  distinct:
+  - 'true'
+  - 'false'
 - name: protocol_officer_name
   type: STRING
   nullable: true
   description: Name of the protocol officer. Personal data.
   sample_values:
   - R. Krishna Murthy
+  distinct:
+  - B Ch V Balaji Krishna
+  - ML GANAPATHI RAO
+  - 'null'
+  - Ravi Teja
+  - Protocol Office Offcial Number
 - name: protocol_officer_mobile
   type: STRING
   nullable: true
   description: Mobile number of the protocol officer. Personal data.
   sample_values:
   - '9848012345'
+  distinct:
+  - '7659842115'
+  - '9866667864'
+  - '9160016215'
+  - '9951997666'
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - ENDOWMENTS_DWH_AP
+  distinct:
+  - ENDOWMENTS
 - name: batch_id
   type: STRING
   nullable: true
@@ -125,6 +358,8 @@ columns:
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
+  - ACTIVE
+  distinct:
   - ACTIVE
 primary_key:
 - canonical_facility_id

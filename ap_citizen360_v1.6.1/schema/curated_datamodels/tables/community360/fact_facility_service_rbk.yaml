@@ -41,6 +41,8 @@ columns:
   sample_values:
   - 5
   - 6
+  distinct:
+  - '11'
 - name: geography_id
   type: BIGINT
   nullable: true
@@ -61,6 +63,8 @@ columns:
   description: 'Period grain; values: DAILY / MONTHLY.'
   sample_values:
   - MONTHLY
+  distinct:
+  - DAY
 - name: footfall
   type: BIGINT
   nullable: true
@@ -75,6 +79,21 @@ columns:
   sample_values:
   - 380
   - 890
+  distinct:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  - '6'
+  - '7'
+  - '8'
+  - '9'
+  - '10'
+  - '11'
+  - '13'
+  - '12'
+  - '16'
 - name: throughput_units
   type: BIGINT
   nullable: true
@@ -82,6 +101,80 @@ columns:
   sample_values:
   - 510
   - 1150
+  distinct:
+  - '0'
+  - '10'
+  - '5'
+  - '6'
+  - '4'
+  - '11'
+  - '12'
+  - '9'
+  - '2'
+  - '3'
+  - '20'
+  - '1'
+  - '7'
+  - '8'
+  - '15'
+  - '19'
+  - '13'
+  - '22'
+  - '18'
+  - '14'
+  - '17'
+  - '16'
+  - '23'
+  - '24'
+  - '25'
+  - '30'
+  - '21'
+  - '27'
+  - '29'
+  - '26'
+  - '31'
+  - '28'
+  - '40'
+  - '39'
+  - '44'
+  - '32'
+  - '33'
+  - '35'
+  - '34'
+  - '37'
+  - '36'
+  - '38'
+  - '50'
+  - '48'
+  - '47'
+  - '43'
+  - '45'
+  - '56'
+  - '60'
+  - '69'
+  - '46'
+  - '42'
+  - '53'
+  - '77'
+  - '55'
+  - '72'
+  - '49'
+  - '41'
+  - '88'
+  - '79'
+  - '66'
+  - '62'
+  - '71'
+  - '82'
+  - '68'
+  - '109'
+  - '58'
+  - '153'
+  - '70'
+  - '89'
+  - '95'
+  - '136'
+  - '63'
 - name: occupancy_pct
   type: DECIMAL(5,2)
   nullable: true
@@ -109,18 +202,24 @@ columns:
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - RBK_PORTAL_AP
+  distinct:
+  - RBK
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - RBK_20260805
 - name: load_ts
   type: TIMESTAMP WITH LOCAL TIME ZONE
   nullable: true
   description: Timestamp at which the record was first loaded into the data lake (audit column).
   sample_values:
   - '2026-01-01 00:00:00'
+  distinct:
+  - '2026-08-05 17:34:46.721751'
 primary_key:
 - facility_service_id
 relationships:

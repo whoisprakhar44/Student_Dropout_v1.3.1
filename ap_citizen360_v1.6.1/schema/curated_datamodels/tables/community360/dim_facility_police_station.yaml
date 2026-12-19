@@ -39,6 +39,9 @@ columns:
   type: STRING
   nullable: true
   description: Type of police station.
+  distinct:
+  - Rural
+  - Urban
 - name: district_name
   type: STRING
   nullable: true
@@ -75,10 +78,14 @@ columns:
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - POLICE_STATION
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+  distinct:
+  - '2026-11-03'
 - name: load_ts
   type: TIMESTAMP
   nullable: true
@@ -91,6 +98,8 @@ columns:
   type: STRING
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
+  distinct:
+  - ACTIVE
 primary_key:
 - canonical_facility_id
 relationships:

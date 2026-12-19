@@ -36,23 +36,60 @@ columns:
   type: INT
   nullable: true
   description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+  distinct:
+  - '28'
 - name: geography_id
   type: BIGINT
   nullable: true
   description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
     shared with Citizen 360.
+  distinct:
+  - '3'
+  - '23'
+  - '8'
+  - '25'
+  - '1'
+  - '22'
+  - '26'
+  - '10'
+  - '9'
+  - '2'
+  - '12'
+  - '19'
+  - '6'
+  - '7'
+  - '24'
+  - '15'
+  - '17'
+  - '13'
+  - '4'
+  - '27'
+  - '21'
+  - '18'
+  - '5'
+  - '20'
+  - '14'
+  - '16'
+  - '28'
+  - '11'
 - name: period_date
   type: DATE
   nullable: true
   description: Period start date.
+  distinct:
+  - '2026-11-03'
 - name: period_grain
   type: STRING
   nullable: true
   description: Period grain.
+  distinct:
+  - MONTHLY
 - name: footfall
   type: BIGINT
   nullable: true
   description: Visitors during the period.
+  distinct:
+  - '0'
 - name: beneficiaries_served
   type: BIGINT
   nullable: true
@@ -61,6 +98,8 @@ columns:
   type: BIGINT
   nullable: true
   description: Facility specific service volume.
+  distinct:
+  - '0'
 - name: occupancy_pct
   type: DECIMAL(5,2)
   nullable: true
@@ -69,6 +108,8 @@ columns:
   type: DECIMAL(16,2)
   nullable: true
   description: Revenue amount.
+  distinct:
+  - '0.00'
 - name: utilization_index
   type: DECIMAL(6,3)
   nullable: true
@@ -77,14 +118,20 @@ columns:
   type: INT
   nullable: true
   description: Total complaints received.
+  distinct:
+  - '0'
 - name: fir_registered_count
   type: INT
   nullable: true
   description: Number of FIRs registered.
+  distinct:
+  - '0'
 - name: case_registered_count
   type: INT
   nullable: true
   description: Number of cases registered.
+  distinct:
+  - '0'
 - name: case_disposed_count
   type: INT
   nullable: true
@@ -125,14 +172,20 @@ columns:
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - POLICE_STATION
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+  distinct:
+  - '2026-11-03'
 - name: load_ts
   type: TIMESTAMP WITH LOCAL TIME ZONE
   nullable: true
   description: Timestamp at which the record was first loaded into the data lake (audit column).
+  distinct:
+  - '2026-11-03 13:19:22.409236'
 primary_key:
 - facility_service_id
 relationships:

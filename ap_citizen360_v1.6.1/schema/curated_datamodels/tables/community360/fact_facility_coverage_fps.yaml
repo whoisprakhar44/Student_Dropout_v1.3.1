@@ -42,6 +42,8 @@ columns:
   sample_values:
   - 7
   - 8
+  distinct:
+  - '8'
 - name: geography_id
   type: BIGINT
   nullable: true
@@ -56,6 +58,8 @@ columns:
   description: Date of the snapshot to which the metrics relate.
   sample_values:
   - '2026-01-01'
+  distinct:
+  - '2026-09-28'
 - name: households_served
   type: BIGINT
   nullable: true
@@ -125,12 +129,16 @@ columns:
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - FPS_COVERAGE_ENGINE
+  distinct:
+  - fact_facility_access_fps
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - FPS_COVERAGE_20260928
 - name: load_ts
   type: TIMESTAMP
   nullable: true

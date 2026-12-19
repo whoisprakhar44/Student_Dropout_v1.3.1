@@ -34,34 +34,91 @@ columns:
   type: DATE
   nullable: true
   description: Date of the service / transaction record.
+  distinct:
+  - '2026-09-30'
 - name: feeder_length_km
   type: DECIMAL(18,2)
   nullable: true
   description: Length of the feeder in km.
+  distinct:
+  - '15.00'
+  - '10.00'
+  - '3.00'
+  - '7.00'
+  - '8.50'
+  - '8.00'
+  - '12.00'
+  - '5.00'
+  - '14.00'
+  - '4.00'
+  - '12.10'
+  - '6.40'
+  - '4.50'
+  - '4.04'
+  - '34.00'
+  - '7.50'
+  - '6.50'
+  - '17.00'
+  - '6.30'
+  - '8.20'
+  - '7.40'
+  - '9.50'
+  - '6.90'
+  - '23.00'
+  - '3.50'
+  - '42.00'
+  - '2.61'
+  - '31.00'
+  - '7.70'
+  - '4.30'
+  - '12.50'
+  - '2.00'
+  - '0.50'
+  - '13.00'
+  - '2.20'
+  - '9.70'
+  - '15.01'
+  - '6.20'
 - name: metering_available_flag
   type: BOOLEAN
   nullable: true
   description: Flag indicating metering available.
+  distinct:
+  - 'True'
+  - 'False'
 - name: remote_monitoring_available_flag
   type: BOOLEAN
   nullable: true
   description: Flag indicating remote monitoring available.
+  distinct:
+  - 'True'
+  - 'False'
 - name: scada_enabled_flag
   type: BOOLEAN
   nullable: true
   description: Flag indicating SCADA enabled.
+  distinct:
+  - 'True'
 - name: smart_meter_enabled_flag
   type: BOOLEAN
   nullable: true
   description: Flag indicating smart meter enabled.
+  distinct:
+  - 'True'
+  - 'False'
 - name: active_service_flag
   type: BOOLEAN
   nullable: true
   description: Flag indicating active service.
+  distinct:
+  - 'True'
+  - 'False'
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - EPDCL
 - name: batch_id
   type: STRING
   nullable: true
@@ -78,6 +135,8 @@ columns:
   type: STRING
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
+  distinct:
+  - ACTIVE
 primary_key:
 - facility_service_id
 relationships:

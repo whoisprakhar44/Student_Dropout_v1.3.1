@@ -49,12 +49,30 @@ columns:
   sample_values:
   - CPWS
   - MVS
+  distinct:
+  - PWS
+  - CPWS
+  - mpws scheme
+  - OTHERS
+  - augmentation to pwss
+  - PO
+  - Sustainibility Scheme
+  - DP
+  - OW
+  - 'null'
+  - Hand Pumps
 - name: scheme_category
   type: STRING
   nullable: true
   description: Category of the scheme.
   sample_values:
   - RURAL_DRINKING_WATER
+  distinct:
+  - PWS
+  - Augmentation
+  - Spot
+  - SPOT
+  - Sustainibility
 - name: sanction_year
   type: STRING
   nullable: true
@@ -62,6 +80,57 @@ columns:
   sample_values:
   - 2023-24
   - 2024-25
+  distinct:
+  - 2012-2013
+  - 1997-1998
+  - 1998-1999
+  - 2008-2009
+  - 2000-2001
+  - 2002-2003
+  - 2004-2005
+  - 2003-2004
+  - 2007-2008
+  - 1999-2000
+  - 2001-2002
+  - 2006-2007
+  - 2005-2006
+  - 2013-2014
+  - 1985-1986
+  - 1993-1994
+  - 1989-1990
+  - 1984-1985
+  - 1995-1996
+  - 1996-1997
+  - 2010-2011
+  - 1992-1993
+  - 1994-1995
+  - 2011-2012
+  - 1991-1992
+  - 1988-1989
+  - 1990-1991
+  - 2014-2015
+  - 2009-2010
+  - 1986-1987
+  - 1987-1988
+  - 2017-2018
+  - 1983-1984
+  - 1978-1979
+  - 1968-1969
+  - 1982-1983
+  - 1979-1980
+  - 1971-1972
+  - 1972-1973
+  - 1973-1974
+  - 1981-1982
+  - 1969-1970
+  - 2015-2016
+  - 1980-1981
+  - 1970-1971
+  - 1977-1978
+  - 1975-1976
+  - 2016-2017
+  - 1974-1975
+  - 1976-1977
 - name: estimated_cost
   type: DECIMAL(18,2)
   nullable: true
@@ -95,6 +164,8 @@ columns:
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - RWS_WORKS_ACCOUNTING
+  distinct:
+  - APRWSS
 - name: batch_id
   type: STRING
   nullable: true
@@ -118,6 +189,8 @@ columns:
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
+  - ACTIVE
+  distinct:
   - ACTIVE
 primary_key:
 - facility_service_id

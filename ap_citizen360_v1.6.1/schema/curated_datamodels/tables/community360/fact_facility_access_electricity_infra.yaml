@@ -31,77 +31,172 @@ columns:
   type: STRING
   nullable: false
   description: PK — Surrogate identifier of the electricity infrastructure access record (STRING in this table).
+  distinct:
+  - '7'
+  - '5'
+  - '2'
+  - '3'
+  - '1'
+  - '9'
+  - '4'
+  - '6'
+  - '8'
 - name: geography_id
   type: BIGINT
   nullable: true
   description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
     shared with Citizen 360.
+  distinct:
+  - '10'
+  - '16'
+  - '19'
+  - '17'
+  - '11'
+  - '14'
 - name: canonical_facility_id
   type: STRING
   nullable: true
   description: Foreign key to dim_facility.canonical_facility_id — the facility to which the record relates.
+  distinct:
+  - FAC-EI-EPDCL-106133
+  - FAC-EI-EPDCL-100717529
+  - FAC-EI-EPDCL-1000154540
+  - FAC-EI-EPDCL-1061141
+  - FAC-EI-EPDCL-1001025
+  - FAC-EI-EPDCL-106137
+  - FAC-EI-EPDCL-1001034
+  - FAC-EI-EPDCL-106138
+  - FAC-EI-EPDCL-106136
 - name: facility_type_id
   type: INT
   nullable: true
   description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+  distinct:
+  - '22'
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
   description: Distance in kilometres between the habitation / household and the facility.
+  distinct:
+  - '1.676'
+  - '0.597'
+  - '7.103'
+  - '1.055'
+  - '18.954'
+  - '3.683'
+  - '0.196'
+  - '23.644'
+  - '0.769'
 - name: travel_time_min
   type: DECIMAL(7,2)
   nullable: true
   description: Estimated travel time in minutes from the habitation / household to the facility.
+  distinct:
+  - '2.35'
+  - '227.45'
+  - '7.17'
+  - '12.66'
+  - '20.11'
+  - '283.73'
+  - '44.20'
+  - '9.22'
+  - '85.24'
 - name: is_nearest_of_type
   type: STRING
   nullable: true
   description: Indicates whether this is the nearest facility of its type for the habitation / household.
   distinct:
-  - Y
-  - N
+  - 'true'
 - name: within_norm_distance
   type: STRING
   nullable: true
   description: Indicates whether the distance meets the service norm radius defined for this facility type.
   distinct:
-  - Y
-  - N
+  - 'true'
+  - 'false'
 - name: population_served
   type: BIGINT
   nullable: true
   description: Population mapped to (served by) the facility.
+  distinct:
+  - '393050'
+  - '123177'
+  - '1179017'
+  - '483'
+  - '8378'
+  - '23050'
+  - '315157'
+  - '451962'
+  - '1'
 - name: households_served
   type: BIGINT
   nullable: true
   description: Number of households mapped to (served by) the facility.
+  distinct:
+  - '130461'
+  - '401451'
+  - '132'
+  - '2544'
+  - '102937'
+  - '39707'
+  - '7131'
+  - '157604'
+  - '1'
 - name: computed_date
   type: DATE
   nullable: true
   description: Date on which the accessibility metrics were computed.
+  distinct:
+  - '2026-10-06'
 - name: total_household_count
   type: BIGINT
   nullable: true
   description: Total number of households in the area served.
+  distinct:
+  - '16559327'
 - name: electrified_household_count
   type: BIGINT
   nullable: true
   description: Number of electrified households.
+  distinct:
+  - '0'
+  - '130461'
+  - '2544'
+  - '401451'
+  - '132'
+  - '1'
 - name: unelectrified_household_count
   type: BIGINT
   nullable: true
   description: Number of un-electrified households.
+  distinct:
+  - '0'
+  - '102937'
+  - '7131'
+  - '157604'
+  - '39707'
 - name: consumer_connection_count
   type: BIGINT
   nullable: true
   description: Number of consumer connections.
+  distinct:
+  - '0'
+  - '157604'
+  - '39707'
 - name: agricultural_connection_count
   type: BIGINT
   nullable: true
   description: Number of agricultural connections.
+  distinct:
+  - '0'
 - name: institutional_connection_count
   type: BIGINT
   nullable: true
   description: Number of institutional connections.
+  distinct:
+  - '0'
+  - '7131'
+  - '102937'
 - name: three_phase_coverage_count
   type: BIGINT
   nullable: true
@@ -114,10 +209,29 @@ columns:
   type: DECIMAL(10,2)
   nullable: true
   description: Percentage of households covered by electricity.
+  distinct:
+  - '0.00'
+  - '0.02'
+  - '2.42'
+  - '0.95'
+  - '0.79'
+  - '0.24'
+  - '0.04'
+  - '0.62'
 - name: nearest_transformer_distance_km
   type: DECIMAL(7,3)
   nullable: true
   description: Distance in km to the nearest transformer.
+  distinct:
+  - '1.676'
+  - '0.597'
+  - '7.103'
+  - '1.055'
+  - '18.954'
+  - '3.683'
+  - '0.196'
+  - '23.644'
+  - '0.769'
 - name: network_covered_area_sq_km
   type: DOUBLE
   nullable: true
@@ -126,10 +240,14 @@ columns:
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - ENERGY_ACCESSIBILITY
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+  distinct:
+  - '2026-10-06'
 - name: load_ts
   type: TIMESTAMP
   nullable: true

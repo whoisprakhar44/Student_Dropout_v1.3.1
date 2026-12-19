@@ -50,6 +50,9 @@ columns:
   sample_values:
   - GOVT_HOSPITAL
   - RED_CROSS
+  distinct:
+  - BLOODBANK
+  - BLOODCENTER
 - name: parent_hospital_key
   type: STRING
   nullable: true
@@ -70,12 +73,21 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'False'
+  - 'True'
 - name: blood_component_types
   type: STRING
   nullable: true
   description: Supported blood components.
   sample_values:
   - PRBC,FFP,PLATELETS
+  distinct:
+  - Packed RBC
+  - Whole Blood
+  - Packed RBC, Whole Blood
+  - Packed RBC, Plasma
+  - Fresh frozen plasma
 - name: cold_storage_available
   type: BOOLEAN
   nullable: true
@@ -97,6 +109,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: mobile_collection_unit_available
   type: BOOLEAN
   nullable: true
@@ -124,6 +138,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'False'
+  - 'True'
 - name: operating_24x7_indicator
   type: BOOLEAN
   nullable: true
@@ -137,6 +154,8 @@ columns:
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - E_RAKTAKOSH_AP
+  distinct:
+  - ASRIM
 - name: batch_id
   type: STRING
   nullable: true
@@ -160,6 +179,8 @@ columns:
   nullable: true
   description: Record Status.
   sample_values:
+  - ACTIVE
+  distinct:
   - ACTIVE
 primary_key:
 - canonical_facility_id

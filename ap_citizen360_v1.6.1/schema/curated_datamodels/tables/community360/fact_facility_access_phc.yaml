@@ -49,6 +49,8 @@ columns:
   sample_values:
   - 2
   - 3
+  distinct:
+  - '5'
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
@@ -77,6 +79,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
+  - 'False'
 - name: population_served
   type: BIGINT
   nullable: true
@@ -97,18 +102,24 @@ columns:
   description: Access computation date.
   sample_values:
   - '2026-01-01'
+  distinct:
+  - '2026-09-24'
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - PHC_GIS_ENGINE
+  distinct:
+  - ap_citizen360.dim_household +ap_community360.household_lat_longs_details + ap_community360.dim_facility
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
   sample_values:
   - BATCH_2026_01
+  distinct:
+  - PHC_20260924
 - name: load_ts
   type: TIMESTAMP
   nullable: true

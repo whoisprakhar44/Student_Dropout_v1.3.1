@@ -50,6 +50,13 @@ columns:
   sample_values:
   - REGULAR
   - MOBILE_FPS
+  distinct:
+  - P
+  - Online
+  - T
+  - Offline
+  - NP
+  - 'NULL'
 - name: fps_type
   type: STRING
   nullable: true
@@ -57,6 +64,9 @@ columns:
   sample_values:
   - RURAL_FPS
   - URBAN_FPS
+  distinct:
+  - N
+  - K
 - name: trade_license_no
   type: STRING
   nullable: true
@@ -76,6 +86,8 @@ columns:
   sample_values:
   - SHG
   - INDIVIDUAL
+  distinct:
+  - GOVERNMENT
 - name: depot_id
   type: STRING
   nullable: true
@@ -89,6 +101,24 @@ columns:
   sample_values:
   - WOMEN_SHG
   - OPEN
+  distinct:
+  - '14'
+  - '4'
+  - '6'
+  - '10'
+  - '17'
+  - '3'
+  - '1'
+  - '11'
+  - '7'
+  - '12'
+  - '8'
+  - '9'
+  - '15'
+  - '13'
+  - '2'
+  - '5'
+  - '0'
 - name: license_valid_from
   type: DATE
   nullable: true
@@ -113,6 +143,8 @@ columns:
   description: Status of the Fair Price Shop in the source system.
   sample_values:
   - ACTIVE
+  distinct:
+  - Active
 - name: is_registered
   type: BOOLEAN
   nullable: true
@@ -120,6 +152,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: is_license_active
   type: BOOLEAN
   nullable: true
@@ -127,6 +161,9 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'False'
+  - 'True'
 - name: is_operational
   type: BOOLEAN
   nullable: true
@@ -134,6 +171,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: electronic_pos_available
   type: BOOLEAN
   nullable: true
@@ -141,6 +180,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: biometric_authentication_available
   type: BOOLEAN
   nullable: true
@@ -148,6 +189,8 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'True'
 - name: mobile_fps_indicator
   type: BOOLEAN
   nullable: true
@@ -155,12 +198,16 @@ columns:
   sample_values:
   - true
   - false
+  distinct:
+  - 'False'
 - name: source_system
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
   sample_values:
   - EPOS_AP_CIVIL_SUPPLIES
+  distinct:
+  - CIVIL_SUPPLIES
 - name: batch_id
   type: STRING
   nullable: true
@@ -184,6 +231,8 @@ columns:
   nullable: true
   description: Lifecycle status of the record in the data lake (e.g. ACTIVE / RETIRED).
   sample_values:
+  - ACTIVE
+  distinct:
   - ACTIVE
 primary_key:
 - canonical_facility_id

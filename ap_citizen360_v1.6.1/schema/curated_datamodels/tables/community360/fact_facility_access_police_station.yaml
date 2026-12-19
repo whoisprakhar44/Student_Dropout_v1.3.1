@@ -34,6 +34,35 @@ columns:
   nullable: true
   description: Surrogate key of the geography (state / district / mandal / village / habitation) from the conformed dim_geography
     shared with Citizen 360.
+  distinct:
+  - '3'
+  - '23'
+  - '8'
+  - '25'
+  - '1'
+  - '22'
+  - '26'
+  - '10'
+  - '9'
+  - '12'
+  - '2'
+  - '6'
+  - '19'
+  - '7'
+  - '24'
+  - '17'
+  - '15'
+  - '13'
+  - '4'
+  - '27'
+  - '21'
+  - '18'
+  - '5'
+  - '20'
+  - '14'
+  - '28'
+  - '16'
+  - '11'
 - name: canonical_facility_id
   type: STRING
   nullable: true
@@ -42,6 +71,8 @@ columns:
   type: INT
   nullable: true
   description: Surrogate key of the facility type from the type taxonomy (dim_facility_type).
+  distinct:
+  - '28'
 - name: distance_km
   type: DECIMAL(7,3)
   nullable: true
@@ -54,10 +85,15 @@ columns:
   type: BOOLEAN
   nullable: true
   description: Indicates whether facility is the nearest police station.
+  distinct:
+  - 'True'
 - name: within_norm_distance
   type: BOOLEAN
   nullable: true
   description: Indicates whether facility is within prescribed access norm.
+  distinct:
+  - 'True'
+  - 'False'
 - name: population_served
   type: BIGINT
   nullable: true
@@ -70,6 +106,8 @@ columns:
   type: DATE
   nullable: true
   description: Date on which accessibility metrics were computed.
+  distinct:
+  - '2026-11-03'
 - name: jurisdiction_village_count
   type: BIGINT
   nullable: true
@@ -110,10 +148,14 @@ columns:
   type: STRING
   nullable: true
   description: Name of the source system / department application from which the record was loaded (audit column).
+  distinct:
+  - POLICE_STATION_ACCESS
 - name: batch_id
   type: STRING
   nullable: true
   description: Identifier of the ingestion / ETL batch that loaded the record (audit column).
+  distinct:
+  - '2026-11-03'
 - name: load_ts
   type: TIMESTAMP
   nullable: true
